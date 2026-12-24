@@ -130,8 +130,7 @@ export function focusControl(control: HTMLElement | undefined): void {
   if (target instanceof HTMLInputElement) target.select();
 }
 
-function firstInvalidControl(registry: FormRegistry, invalid: FieldEntry[]): HTMLElement | undefined {
-  void registry;
+function firstInvalidControl(invalid: FieldEntry[]): HTMLElement | undefined {
   let first: HTMLElement | undefined;
   for (const field of invalid) {
     const control = field.control();
@@ -150,7 +149,7 @@ export function submitForm(registry: FormRegistry | undefined): { valid: boolean
   for (const field of registry.fields) {
     if (field.enabled() && !field.validate()) invalid.push(field);
   }
-  focusControl(firstInvalidControl(registry, invalid));
+  focusControl(firstInvalidControl(invalid));
   return { valid: invalid.length === 0, values: formValues(registry) };
 }
 
@@ -164,7 +163,7 @@ export function focusFirstInvalid(registry: FormRegistry | undefined, errors: Fo
   const invalid = [...registry.fields].filter(
     (field) => field.enabled() && (formErrorsFor(errors, field.name()).length > 0 || !field.valid()),
   );
-  focusControl(firstInvalidControl(registry, invalid));
+  focusControl(firstInvalidControl(invalid));
 }
 
 /** What a form's last submit came back with: `id` numbers the submits, so a field can tell one answer from the next. */

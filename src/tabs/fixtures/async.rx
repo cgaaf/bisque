@@ -6,8 +6,7 @@ export default component Fixture() {
   // 1. Each tab's panel loads when its tab is chosen: `onValueChange` writes what the loading question reads. The
   // previous panel's answer stays until the new one lands (no `loading on`), so the app's change is held.
   source tab := "overview"
-  panel = await fetchText(tab) -> ""
-  shown = panel catch (e) => "failed"
+  panel = await fetchText(tab) -> "" catch (e) => "failed"
 
   // 2. A panel that shows a fallback while it loads, and fails, with a retry.
   source report := "sales"
@@ -57,11 +56,11 @@ export default component Fixture() {
         <TabsTab value="account">Account</TabsTab>
         <TabsIndicator data-testid="indicator" />
       </TabsList>
-      <TabsPanel value="overview" data-testid="panel-overview">{shown}</TabsPanel>
-      <TabsPanel value="projects" data-testid="panel-projects">{shown}</TabsPanel>
-      <TabsPanel value="account" data-testid="panel-account">{shown}</TabsPanel>
+      <TabsPanel value="overview" data-testid="panel-overview">{panel}</TabsPanel>
+      <TabsPanel value="projects" data-testid="panel-projects">{panel}</TabsPanel>
+      <TabsPanel value="account" data-testid="panel-account">{panel}</TabsPanel>
     </TabsRoot>
-    <output data-testid="loading">{pending? shown ? "loading" : ""}</output>
+    <output data-testid="loading">{pending? panel ? "loading" : ""}</output>
 
     <TabsRoot onValueChange={(next) => { report := next }}>
       <TabsList>

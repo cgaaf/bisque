@@ -4,7 +4,7 @@ Headless, unstyled, accessible components for [ReactiveScript](https://reactives
 language from the Solid team that compiles to Solid 2.0, with the component families, ARIA and keyboard
 behaviour you would expect from a headless library.
 
-Experimental, like ReactiveScript 0.3 itself: expect the API to change.
+Experimental, like ReactiveScript 0.4 itself: expect the API to change.
 
 ## What is different about it
 
@@ -21,20 +21,26 @@ Experimental, like ReactiveScript 0.3 itself: expect the API to change.
 Accordion, Alert Dialog, Autocomplete, Avatar, Button, Checkbox, Checkbox Group, Collapsible, Combobox, Context
 Menu, Dialog, Drawer, Field, Fieldset, Form, Input, Menu, Menubar, Meter, Navigation Menu, Number Field,
 Popover, Preview Card, Progress, Radio, Scroll Area, Select, Separator, Slider, Switch, Tabs, Toast, Toggle,
-Toggle Group, Toolbar, Tooltip.
+Toggle Group, Toolbar, Tooltip, Tree.
+
+For a widget that isn't one of these, `src/primitives/` has selection, list focus and long lists (rendering only the
+rows in view) as separate functions that work on your data.
 
 ## Use
 
-ReactiveScript 0.3 resolves an `.rx` import only by relative path, so the library is distributed as source that
+ReactiveScript 0.4 resolves an `.rx` import only by relative path, so the library is distributed as source that
 is copied into the app. It isn't on npm yet, so install it from GitHub:
 
 ```bash
-pnpm add github:cgaaf/bisque @reactivescript/runtime solid-js @solidjs/web
+pnpm add github:cgaaf/bisque @reactivescript/runtime solid-js@2.0.4 @solidjs/web@2.0.4 @solidjs/signals@2.0.4
 ```
 
 ```bash
 pnpm exec bisque copy src/bisque
 ```
+
+Solid is held at 2.0.4: ReactiveScript 0.4.0 doesn't recognise the stores of Solid 2.0.5 and later, and an `effect`
+over a list or an object then stops running. `@solidjs/signals` is named because `solid-js` would bring a newer one.
 
 Run `pnpm exec bisque copy` again after updating to refresh the copy. It replaces only a folder that holds nothing
 but files it wrote, and refuses one holding anything else, such as a file you added.

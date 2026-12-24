@@ -1,0 +1,67 @@
+import { DocsPage, Demo } from "../../shell.rx"
+import { HandbookLongList } from "../../demos/handbook/long-list.rx"
+
+export default component Page() {
+  <DocsPage title="Primitives" subtitle="Selection, keyboard focus and long lists as separate functions, for a widget that isn't in the catalogue.">
+    <p>
+      Where a component fits, use it: <code>Listbox</code> is this and more, with a form value and groups. The
+      primitives are for what no component covers, and what <code>Tree</code> is made of. They render nothing. Each takes your items as data, a list of{" "}
+      <code>{"{ key, label, disabled }"}</code>, and returns state, functions and props to spread on elements of
+      your own. Working from data is what lets a key reach, and a range select, a row that isn't rendered.
+    </p>
+    <Demo source="handbook/long-list"><HandbookLongList /></Demo>
+    <p>
+      Bind each call to a name in your component, as above. They don't depend on each other, so take the ones
+      you need: a short list needs no <code>createVirtualRows</code>. The roles and names are yours to give.
+    </p>
+
+    <h2 id="selection">createSelection</h2>
+    <p>
+      <code>createSelection(items, options)</code>, from <code>primitives/selection.rx</code>. The options are{" "}
+      <code>multiple</code>, <code>value</code> or <code>defaultValue</code>, and <code>onValueChange</code>; the
+      value is always a list of keys. It returns <code>value</code>, <code>has(key)</code>,{" "}
+      <code>select</code>, <code>toggle</code>, <code>extendTo</code>, <code>toggleAll</code> and{" "}
+      <code>clear</code>. <code>selectionItem(selection, item)</code> gives a row's props:{" "}
+      <code>aria-selected</code>, <code>data-selected</code>, and what a press, Space, Enter and Ctrl+A do.
+    </p>
+    <p>
+      A range adds the enabled items between the last one pressed and this one, and removes nothing. A key stays
+      selected when its item leaves the list, so filtering doesn't lose a selection.
+    </p>
+
+    <h2 id="focus">createListFocus</h2>
+    <p>
+      <code>createListFocus(items, options)</code>, from <code>primitives/list-focus.rx</code>, makes a vertical
+      list one Tab stop, with the arrow keys, Home, End, PageUp, PageDown and typeahead on the labels. Spread{" "}
+      <code>focus.list</code> on the element that holds the rows and{" "}
+      <code>listFocusItem(focus, item)</code> on each row. The options are <code>loop</code>,{" "}
+      <code>defaultActive</code>, the key of the first Tab stop, and <code>onMove</code>. Give{" "}
+      <code>onMove</code> a selection's <code>follow</code> and Shift with a key that moves focus selects on the
+      way.
+    </p>
+    <p>
+      When the row with focus is removed or disabled, the nearest one takes focus over, so a keyboard user isn't
+      sent back to the top of the page. <code>successors</code> says who comes first instead: it is
+      called with the key that went, and returns the keys to try in order.
+    </p>
+
+    <h2 id="virtual-rows">createVirtualRows</h2>
+    <p>
+      <code>createVirtualRows(items, options)</code>, from <code>primitives/virtual-rows.rx</code>, renders only
+      the rows in view. Spread <code>virtual.scroller</code> on the element that scrolls, which needs a height and{" "}
+      <code>overflow-y: auto</code>, <code>virtual.content</code> on the one inside it, and{" "}
+      <code>virtualRow(virtual, row)</code> on each row. Loop over a keyed equation of <code>virtual.rows</code>,
+      so that a row keeps its element while you scroll. The options are <code>rowHeight</code>,{" "}
+      <code>overscan</code>, and <code>keep</code>, a row to render wherever the list is: pass{" "}
+      <code>focus.index</code>, or scrolling away would remove the row that has focus.
+    </p>
+    <div class="note">
+      <p>
+        Try <code>content-visibility: auto</code> on the rows first. It is one line of CSS, every row stays in the
+        document, and it is enough for hundreds of rows. Here every row must have the same height, and the
+        browser's find sees only the rows that are rendered. Browsers also limit how tall an element can be, which
+        ends a list of 32px rows at some 500,000.
+      </p>
+    </div>
+  </DocsPage>
+}

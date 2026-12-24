@@ -5,6 +5,7 @@
 // The DOM is the registry, as for every list here: an option carries `data-bisque-item`, its value as `data-value`,
 // and `data-disabled` while it can't be chosen. Options of a list nested inside the listbox aren't its own.
 import { createEffect, type Accessor } from "solid-js";
+import { rangeBetween } from "./list-data.ts";
 import { listItems } from "./roving.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -39,13 +40,7 @@ export function enabledValues(list: MaybeElement): string[] {
  * disabled), the range is `to` alone.
  */
 export function valuesBetween(list: MaybeElement, from: string, to: string): string[] {
-  if (!list) return [];
-  const values = enabledValues(list);
-  const end = values.indexOf(to);
-  if (end === -1) return [];
-  const start = values.indexOf(from);
-  if (start === -1) return [to];
-  return values.slice(Math.min(start, end), Math.max(start, end) + 1);
+  return rangeBetween(enabledValues(list), from, to);
 }
 
 /** The value of the enabled option of `list` that has focus, or undefined when focus is elsewhere. */

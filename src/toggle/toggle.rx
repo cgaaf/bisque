@@ -1,4 +1,4 @@
-import { mergeProps, createId } from "../internal/props.js"
+import { mergeProps, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { ButtonProps, PartProps } from "../internal/types.rx"
 import { button, gateButtonHandlers } from "../button/button.rx"
 import { toggleGroup, ToggleGroupContext } from "../toggle-group/toggle-group.rx"
@@ -23,8 +23,10 @@ export fn toggle(ref group: ToggleGroupContext, ref bar: ToolbarContext, ref o: 
   key = latest o.value ?? fallbackValue
   // `pressed` and `disabled` are often read from an answer that can fail (`pressed={setting}` with
   // `setting = await load()`): a failure there is the app's to show, in its `errored` region, not the toggle's.
-  givenPressed = o.pressed catch (e) => undefined
-  givenDisabled = (latest o.disabled ?? false) catch (e) => false
+  safe: ToggleOptions = createSafeProps()
+  _safe = guardProps(safe, o, ["pressed", "disabled"], ["disabled"])
+  givenPressed = safe.pressed
+  givenDisabled = latest safe.disabled ?? false
   isPressed = group.present ? group.value.includes(key) : (givenPressed ?? uncontrolled)
   isDisabled = givenDisabled || group.disabled
   composite = group.present || bar.present
@@ -65,11 +67,15 @@ export type ToggleProps = {
   value?: string
 } & Omit<ButtonProps, "value" | "disabled">
 
-export component Toggle({ pressed, defaultPressed, onPressedChange, disabled = false, value, children, ...rest }: ToggleProps) {
+export component Toggle(props: ToggleProps) {
+  safe: ToggleProps = createSafeProps()
+  _safe = guardProps(safe, props, ["pressed", "disabled"], ["disabled"])
+  { pressed, defaultPressed, onPressedChange, disabled, value, children, ...rest } = safe
+  givenDisabled = latest safe.disabled ?? false
   group = use toggleGroup
   bar = use toolbar
-  own = toggle(group, bar, { pressed: pressed, defaultPressed: latest defaultPressed, onPressedChange: onPressedChange, disabled: latest disabled, value: latest value })
-  external = gateButtonHandlers(rest, (latest disabled) || group.disabled)
+  own = toggle(group, bar, { pressed: pressed, defaultPressed: latest defaultPressed, onPressedChange: onPressedChange, disabled: givenDisabled, value: latest value })
+  external = gateButtonHandlers(rest, givenDisabled || group.disabled)
   merged = latest mergeProps(own, external)
   <button {...merged}>{children}</button>
 }

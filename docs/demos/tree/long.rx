@@ -1,0 +1,31 @@
+import { createTree, TreeRoot, TreeItem, TreeItemToggle } from "../../../src/tree/tree.rx"
+import { createVirtualRows, virtualRow, VirtualRows, VirtualRow } from "../../../src/primitives/virtual-rows.rx"
+
+component Row(props: { virtual: VirtualRows, row: VirtualRow }) {
+  place = virtualRow(props.virtual, props.row)
+  // Only where the row goes: the item says its place among its siblings itself.
+  <TreeItem class="Item" row={props.row.item} style={place.style}>
+    <TreeItemToggle class="Toggle"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></TreeItemToggle>
+    {props.row.item.label}
+  </TreeItem>
+}
+
+export component TreeLong() {
+  // 100 shelves of 100 books, all open.
+  shelves = ",".repeat(99).split(",").map((_, shelf) => ({
+    key: `${shelf}`,
+    label: `Shelf ${shelf + 1}`,
+    children: ",".repeat(99).split(",").map((_, book) => ({ key: `${shelf}.${book}`, label: `Book ${shelf * 100 + book + 1}` })),
+  }))
+  tree = createTree(shelves, { multiple: true, defaultExpanded: shelves.map((shelf) => shelf.key) })
+  virtual = createVirtualRows(tree.rows, { rowHeight: 28, keep: tree.focus.index })
+  rows key key = virtual.rows
+  <div class="TreeLong">
+    <TreeRoot class="Tree" tree={tree} aria-label="Library" {...virtual.scroller}>
+      <div role="presentation" {...virtual.content}>
+        {for row in rows { <Row virtual={virtual} row={row} /> }}
+      </div>
+    </TreeRoot>
+    <p class="Status">{tree.rows.length} rows, {rows.length} rendered</p>
+  </div>
+}

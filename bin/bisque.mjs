@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copies the component source into an app.
 //
-// ReactiveScript 0.3 resolves an `.rx` import only by relative path, so an app can't import components from
+// ReactiveScript 0.4 resolves an `.rx` import only by relative path, so an app can't import components from
 // node_modules. Until it can, the components live in the app's own tree:
 //   pnpm exec bisque copy [directory]     default: src/bisque
 // Run it again after upgrading the package to refresh the copy. Tests and fixtures are left out.
@@ -76,7 +76,7 @@ const files = readdirSync(destination, { recursive: true, withFileTypes: true })
 writeFileSync(path.join(destination, MANIFEST), JSON.stringify(files, null, 1) + "\n");
 
 const families = readdirSync(destination, { withFileTypes: true }).filter(
-  (entry) => entry.isDirectory() && entry.name !== "internal",
+  (entry) => entry.isDirectory() && entry.name !== "internal" && entry.name !== "primitives",
 );
 console.log(`Copied ${families.length} component families to ${target}.`);
 console.log(`Import them by relative path, e.g. import { DialogRoot } from "./bisque/dialog/dialog.rx"`);

@@ -1,0 +1,166 @@
+// A tree view: items inside items, opened and closed in place, with selection. The WAI-ARIA Authoring Practices tree
+// pattern.
+//
+// The tree is data, and what is rendered is the flat list of its visible rows, each saying its level and its place
+// among its siblings (`aria-level`, `aria-posinset`, `aria-setsize`). So a tree is a list to the primitives it is
+// made of: ../primitives/selection.rx and list-focus.rx here, and virtual-rows.rx for one that is long.
+import { mergeProps } from "../internal/props.js"
+import { treeRows, ancestorKeys, treeKey } from "../internal/tree.js"
+import { createKeptRows, withKeys, withoutKeys, rowKey } from "../internal/primitives.js"
+import { createSelection, selectionItem, Selection } from "../primitives/selection.rx"
+import { createListFocus, listFocusItem, ListFocus } from "../primitives/list-focus.rx"
+import { DivProps, SpanProps, PartProps, TreeNode, TreeRow } from "../internal/types.rx"
+
+export type TreeOptions = {
+  // The keys of the open branches, when the caller holds them.
+  expanded?: string[]
+  defaultExpanded?: string[]
+  onExpandedChange?: (expanded: string[]) => void
+  // Whether more than one item can be selected. Default: false.
+  multiple?: boolean
+  // The selected keys, when the caller holds them.
+  value?: string[]
+  defaultValue?: string[]
+  onValueChange?: (value: string[]) => void
+}
+
+export type Tree = {
+  // The visible rows, in order. Loop over a keyed equation of them: `rows key key = tree.rows`.
+  rows: TreeRow[]
+  expanded: string[]
+  // Opens exactly these branches.
+  setExpanded: (keys: string[]) => void
+  // Opens a closed branch, or closes an open one.
+  toggle: (key: string) => void
+  selection: Selection
+  focus: ListFocus
+}
+
+// The state of a tree, for TreeRoot. `items` is the nested data: `{ key, label, disabled, children }`, with keys that
+// are unique in the whole tree. An item with `children` is a branch, even an empty one.
+export fn createTree(ref items: TreeNode[], ref options: TreeOptions): Tree {
+  initial = peek([...(options.defaultExpanded ?? [])])
+  // Held as it is given, not seeded with a list: see createSelection.
+  source uncontrolled: string[] | undefined := undefined
+  expanded = options.expanded ?? uncontrolled ?? initial
+  current = treeRows(items, expanded)
+  rows: TreeRow[] = createKeptRows(current)
+  selection = createSelection(rows, options)
+  // When a branch closes over the row that has focus, the branch takes over, whoever closed it.
+  focus = createListFocus(rows, {
+    defaultActive: (options.value ?? options.defaultValue ?? [])[0],
+    onMove: selection.follow,
+    successors: (key) => ancestorKeys(items, key),
+  })
+
+  // The owner's handler is called in a change of its own (`onFlush`), as createSelection's is.
+  action setExpanded(keys: string[]) {
+    uncontrolled := keys
+    if (options.onExpandedChange) {
+      let report = options.onExpandedChange
+      onFlush(() => { report(keys) })
+    }
+  }
+  action toggle(key: string) {
+    setExpanded(expanded.includes(key) ? withoutKeys(expanded, [key]) : [...expanded, key])
+  }
+  { rows: rows, expanded: expanded, setExpanded: setExpanded, toggle: toggle, selection: selection, focus: focus }
+}
+
+export context tree: Tree
+
+export fn treeRoot(ref t: Tree): PartProps {
+  action keyDown(event: KeyboardEvent) {
+    // A key pressed in a control inside a row is that control's.
+    if (rowKey(event.target, true) == undefined) { return }
+    let move = treeKey(event, t.rows, t.focus.index)
+    if (move == undefined) { return }
+    event.preventDefault()
+    if (move.focus != undefined) { t.focus.setActive(move.focus) }
+    if (move.collapse != undefined) { t.toggle(move.collapse) }
+    if (move.expand != undefined && move.expand.length > 0) { t.setExpanded(withKeys(t.expanded, move.expand)) }
+  }
+  isMultiple = t.selection.multiple
+  own = { role: "tree", "aria-multiselectable": isMultiple ? "true" : undefined, "data-multiple": isMultiple ? "" : undefined }
+  list = t.focus.list
+  // The tree's keys first: the list leaves a key alone that was handled.
+  keys = mergeProps(list, { onKeyDown: keyDown })
+  mergeProps(own, keys)
+}
+
+export type TreeRootProps = {
+  // The tree, from `createTree`.
+  tree: Tree
+  children?: View
+} & Omit<DivProps, "children">
+
+export component TreeRoot(props: TreeRootProps) {
+  provide tree = props.tree
+  { tree: given, children, ...rest } = props
+  own = treeRoot(given)
+  merged = mergeProps(own, rest)
+  <div {...merged}>{children}</div>
+}
+
+export type TreeItemContext = {
+  row: TreeRow
+  toggle: (key: string) => void
+}
+
+export context treeItemState: TreeItemContext
+
+export fn treeItem(ref t: Tree, ref row: TreeRow): PartProps {
+  focusable = listFocusItem(t.focus, row)
+  selectable = selectionItem(t.selection, row)
+  own = {
+    role: "treeitem",
+    "aria-level": row.level,
+    "aria-posinset": row.position,
+    "aria-setsize": row.size,
+    "aria-expanded": row.isBranch ? (row.isExpanded ? "true" : "false") : undefined,
+    "data-branch": row.isBranch ? "" : undefined,
+    "data-expanded": row.isExpanded ? "" : undefined,
+    style: { "--tree-item-level": row.level },
+  }
+  behaviour = mergeProps(focusable, selectable)
+  mergeProps(own, behaviour)
+}
+
+export type TreeItemProps = {
+  // The row to render, from `tree.rows`.
+  row: TreeRow
+  children?: View
+} & Omit<DivProps, "children">
+
+export component TreeItem(props: TreeItemProps) {
+  t = use tree
+  toggle = t.toggle
+  provide treeItemState = { row: props.row, toggle: toggle }
+  { row, children, ...rest } = props
+  own = treeItem(t, row)
+  merged = mergeProps(own, rest)
+  <div {...merged}>{children}</div>
+}
+
+// Opens and closes its branch with a press, without selecting it. It is for the pointer only: the keyboard has Left and
+// Right, and assistive technology has `aria-expanded`. On an item that is no branch it is an empty space as wide.
+export fn treeItemToggle(ref c: TreeItemContext): PartProps {
+  action click(event: MouseEvent) {
+    if (!c.row.isBranch || c.row.disabled) { return }
+    event.stopPropagation()
+    c.toggle(c.row.key)
+  }
+  {
+    "aria-hidden": "true",
+    "data-branch": c.row.isBranch ? "" : undefined,
+    "data-expanded": c.row.isExpanded ? "" : undefined,
+    onClick: click,
+  }
+}
+
+export component TreeItemToggle({ children, ...rest }: SpanProps) {
+  c = use treeItemState
+  own = treeItemToggle(c)
+  merged = mergeProps(own, rest)
+  <span {...merged}>{children}</span>
+}

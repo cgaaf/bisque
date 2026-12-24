@@ -23,7 +23,7 @@ const out = join(root, "docs/generated/api");
 const notesDir = join(root, "docs/api-notes");
 const check = process.argv.includes("--check");
 
-const SKIP = new Set(["internal", "test", "platform"]);
+const SKIP = new Set(["internal", "test", "platform", "primitives"]);
 const families = readdirSync(src, { withFileTypes: true })
   .filter(
     (entry) =>
@@ -65,7 +65,9 @@ const COMMON = {
 
 const read = (file) => readFileSync(file, "utf8");
 const sources = new Map(families.map((family) => [family, read(join(src, family, `${family}.rx`))]));
-const shared = ["popover.rx"].map((name) => read(join(src, "internal", name))).join("\n");
+const shared = ["internal/popover.rx", "primitives/selection.rx", "primitives/list-focus.rx"]
+  .map((name) => read(join(src, name)))
+  .join("\n");
 
 /** The text between the brace at `open` and its match. */
 function braced(text, open) {
@@ -261,7 +263,7 @@ function elementOf(component, seen = new Set()) {
   return null;
 }
 
-const FALLBACK = /props\.(\w+) \?\? ("[^"]*"|-?\d[\d.]*|true|false)/g;
+const FALLBACK = /(?:props|safe)\.(\w+) \?\? ("[^"]*"|-?\d[\d.]*|true|false)/g;
 
 /** The text of a component body's top-level equations: the body without its actions, functions and effects. */
 function equations(body) {
@@ -285,7 +287,7 @@ function destructured(component) {
   const patterns = [];
   if (component.params.trim().startsWith("{"))
     patterns.push(braced(component.params, component.params.indexOf("{")));
-  for (const match of component.body.matchAll(/^\s*\{([^}]*)\} = props$/gm)) patterns.push(match[1]);
+  for (const match of component.body.matchAll(/^\s*\{([^}]*)\} = (?:props|safe)$/gm)) patterns.push(match[1]);
   for (const pattern of patterns) {
     for (const match of pattern.matchAll(/(?:^|,)\s*(\w+)/g)) names.add(match[1]);
   }

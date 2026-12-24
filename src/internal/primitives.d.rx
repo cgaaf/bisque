@@ -1,0 +1,18 @@
+// How .rx may use ./primitives.js (implemented in ./impl/primitives.ts and ./impl/list-data.ts): what the primitives
+// in ../primitives are made of. Items are data (`{ key, label, disabled }`), in the list's order.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./primitives.d.ts.
+export pure fn enabledKeys(items: import("./impl/list-data.ts").ListItem[]): string[]
+export pure fn rangeBetween(keys: string[], from: string, to: string): string[]
+export pure fn withKeys(selected: string[], added: string[]): string[]
+export pure fn withoutKeys(selected: string[], removed: string[]): string[]
+export pure fn keyTest(keys: string[]): (key: string) => boolean
+export pure fn createViewport(ref scroller: HTMLElement | undefined): [ref number, ref number] instantiates
+export pure fn firstRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number
+export pure fn endRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number
+export pure fn renderedRows(start: number, end: number, keep: number | undefined, count: number): number[]
+export pure fn createKeptRows(ref rows: any[]): ref any[] instantiates
+export fn scrollRowIntoView(scroller: HTMLElement | undefined, index: number, rowHeight: number): void
+export pure fn createActiveItem(ref items: import("./impl/list-data.ts").ListItem[], first: string | undefined, ref successors: ((key: string) => string[]) | undefined): [ref import("./impl/list-data.ts").ActiveItem, (key: string) => void] instantiates
+export pure fn createListKeys(): (event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, loop: boolean, list: HTMLElement | undefined) => number | undefined instantiates
+export pure fn createRowFocus(ref list: HTMLElement | undefined, ref active: import("./impl/list-data.ts").ActiveItem) instantiates
+export fn rowKey(target: EventTarget | null, itself: boolean): string | undefined

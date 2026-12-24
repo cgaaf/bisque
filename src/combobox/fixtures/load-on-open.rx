@@ -25,6 +25,6 @@ export default component Fixture() {
       </ComboboxPopup>
     </ComboboxRoot>
     <output data-testid="looking">{pending? details ? "looking up" : ""}</output>
-    <output data-testid="details">{details.map((d) => d.label).join(",") catch (e) => "failed"}</output>
+    <output data-testid="details">{errored fallback(e) { {"failed"} } { {details.map((d) => d.label).join(",")} }}</output>
   </div>
 }

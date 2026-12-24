@@ -22,7 +22,7 @@
 // and toggles the option it reaches; Shift+Space and Shift+click select every option from the anchor (the option
 // last toggled) to this one; Ctrl/Cmd+Shift+Home and End select from the focused option to the first or last and
 // move there; Ctrl/Cmd+A selects every enabled option, or clears them when all are already selected.
-import { mergeProps, withoutHandlers, createId, createRef } from "../internal/props.js"
+import { mergeProps, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createRovingFocus, focusElement, focusListItem } from "../internal/dom.js"
 import { createTypeahead, itemValue } from "../internal/listbox.js"
 import { selectionValues, enabledValues, valuesBetween, focusedValue, createSelectedTabStop } from "../internal/listbox-selection.js"
@@ -79,11 +79,13 @@ export component ListboxRoot(props: ListboxRootProps) {
   isMultiple = props.multiple ?? false
   // `value` is often read from an answer that can fail (`value={saved}` with `saved = await load()`): a failure
   // there is the app's to show, in its `errored` region, not the listbox's. `null` is a controlled "nothing".
-  givenValue = props.value catch (e) => undefined
+  safe: ListboxRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], ["disabled"])
+  givenValue = safe.value
   selected = givenValue != undefined ? selectionValues(givenValue) : uncontrolled
   // Read through `latest`, so the list's own state doesn't wait on an app's change that one of them comes from
   // (listbox.held.browser.test.ts). `disabled` is also often computed from a request that can fail.
-  isDisabled = ((latest props.disabled ?? false) catch (e) => false) || (f?.disabled ?? false)
+  isDisabled = (latest safe.disabled ?? false) || (f?.disabled ?? false)
   isRequired = latest props.required ?? false
   axis = latest props.orientation ?? "vertical"
   shouldLoop = latest props.loop ?? false
@@ -219,7 +221,7 @@ export component ListboxRoot(props: ListboxRootProps) {
 
   provide listbox = { multiple: isMultiple, selected: selected, disabled: isDisabled, orientation: axis, press: press }
 
-  { value, defaultValue, onValueChange, multiple, disabled, required, name, orientation, loop, selectionFollowsFocus, children, ...rest } = props
+  { value, defaultValue, onValueChange, multiple, disabled, required, name, orientation, loop, selectionFollowsFocus, children, ...rest } = safe
   inField = fieldGroupProps(f)
   own = mergeProps(inField, {
     role: "listbox",

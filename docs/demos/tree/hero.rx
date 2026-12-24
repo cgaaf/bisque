@@ -1,0 +1,26 @@
+import { createTree, TreeRoot, TreeItem, TreeItemToggle } from "../../../src/tree/tree.rx"
+
+export component TreeHero() {
+  files = [
+    { key: "recipes", label: "Recipes", children: [
+      { key: "bread", label: "Bread", children: [{ key: "sourdough", label: "Sourdough.md" }, { key: "focaccia", label: "Focaccia.md" }] },
+      { key: "soups", label: "Soups", children: [{ key: "minestrone", label: "Minestrone.md" }] },
+      { key: "pancakes", label: "Pancakes.md" },
+    ] },
+    { key: "photos", label: "Photos", children: [{ key: "kitchen", label: "Kitchen.jpg" }, { key: "market", label: "Market.jpg" }] },
+    { key: "archive", label: "Archive", disabled: true, children: [] },
+    { key: "shopping", label: "Shopping list.txt" },
+  ]
+  tree = createTree(files, { defaultExpanded: ["recipes", "bread"], defaultValue: ["sourdough"] })
+  rows key key = tree.rows
+  <div class="TreeHero">
+    <TreeRoot class="Tree" tree={tree} aria-label="Files">
+      {for row in rows {
+        <TreeItem class="Item" row={row}>
+          <TreeItemToggle class="Toggle"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></TreeItemToggle>
+          <span class="Name">{row.label}</span>
+        </TreeItem>
+      }}
+    </TreeRoot>
+  </div>
+}

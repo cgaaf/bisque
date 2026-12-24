@@ -19,6 +19,6 @@ export default component Fixture() {
         }
       }}>Save</button>
     </FieldsetRoot>
-    <output data-testid="stored">{stored catch (e) => "failed"}</output>
+    <output data-testid="stored">{errored fallback(e) { {"failed"} } { {stored} }}</output>
   </div>
 }

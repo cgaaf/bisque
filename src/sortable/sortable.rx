@@ -30,7 +30,7 @@
 // from scrolling from then on, so a swipe over the list still scrolls it.
 //
 // Not done: a wrapping grid (items are measured along one axis per list).
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createSortable, createOrderCache, cachedOrder, sortableMessages, moveInOrder, moveInLists, sameOrder, sameLists, copyLists } from "../internal/sortable.js"
 import { DivProps, ListProps, ListItemProps, ButtonProps, PartProps } from "../internal/types.rx"
 
@@ -147,8 +147,10 @@ export component SortableGroup(props: SortableGroupProps) {
   source draft: SortableLists | undefined := undefined
   source element: HTMLElement | undefined := undefined
   source message := ""
-  givenValue = props.value catch (e) => undefined
-  givenDisabled = (props.disabled ?? false) catch (e) => false
+  safe: SortableGroupProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], [])
+  givenValue = safe.value
+  givenDisabled = safe.disabled ?? false
   lists = draft ?? givenValue ?? uncontrolled
   texts = sortableMessages(latest props.messages)
   instructionsId = createId("sortable-instructions")
@@ -209,7 +211,7 @@ export component SortableGroup(props: SortableGroupProps) {
   }
   provide sortableGroupScope = self
 
-  { value, defaultValue, onValueChange, disabled, messages, onSortStart, onSortMove, onSortEnd, onSortCancel, children, ...rest } = props
+  { value, defaultValue, onValueChange, disabled, messages, onSortStart, onSortMove, onSortEnd, onSortCancel, children, ...rest } = safe
   own = sortableGroup(self)
   merged = latest mergeProps(own, rest)
   <div {...merged}>
@@ -269,8 +271,10 @@ export component SortableRoot(props: SortableRootProps) {
   source element: HTMLElement | undefined := undefined
   source message := ""
   listId = props.listId ?? ""
-  givenValue = props.value catch (e) => undefined
-  givenDisabled = (props.disabled ?? false) catch (e) => false
+  safe: SortableRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], [])
+  givenValue = safe.value
+  givenDisabled = safe.disabled ?? false
   ownOrder = draft ?? givenValue ?? uncontrolled
   // The same array while the order's content is the same (a drop changes it several times with equal content).
   orderCache = createOrderCache()
@@ -340,7 +344,7 @@ export component SortableRoot(props: SortableRootProps) {
   }
   provide sortable = self
 
-  { value, defaultValue, onValueChange, listId: _listId, orientation, disabled, messages, onSortStart, onSortMove, onSortEnd, onSortCancel, children, ...rest } = props
+  { value, defaultValue, onValueChange, listId: _listId, orientation, disabled, messages, onSortStart, onSortMove, onSortEnd, onSortCancel, children, ...rest } = safe
   own = sortableRoot(self)
   merged = latest mergeProps(own, rest)
   <ul {...merged}>{children}</ul>

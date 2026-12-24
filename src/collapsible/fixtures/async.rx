@@ -7,7 +7,6 @@ export default component Fixture() {
   // previous answer stays until the new one lands (no `loading on`), so the app's change is held.
   source wanted: boolean := false
   details = wanted ? await fetchText("notes") -> "" : ""
-  shown = details catch (e) => "failed"
 
   // 2. Content behind a fallback that fails, with a retry.
   source asked: boolean := false
@@ -52,9 +51,9 @@ export default component Fixture() {
   <main>
     <CollapsibleRoot data-testid="notes" onOpenChange={(open) => { if (open) { wanted := true } }}>
       <CollapsibleTrigger>Notes</CollapsibleTrigger>
-      <CollapsiblePanel data-testid="notes-panel">{shown}</CollapsiblePanel>
+      <CollapsiblePanel data-testid="notes-panel">{errored fallback(e) { {"failed"} } { {details} }}</CollapsiblePanel>
     </CollapsibleRoot>
-    <output data-testid="notes-loading">{pending? shown ? "loading" : ""}</output>
+    <output data-testid="notes-loading">{pending? details ? "loading" : ""}</output>
 
     <CollapsibleRoot data-testid="history" onOpenChange={(open) => { if (open) { asked := true } }}>
       <CollapsibleTrigger>History</CollapsibleTrigger>

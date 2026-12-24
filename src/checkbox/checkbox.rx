@@ -6,7 +6,7 @@
 // An <input> can't have children, so CheckboxRoot renders its children right after the box: CheckboxIndicator, or
 // any element of the consumer's, is the box's next sibling and is styled from it (`input:checked + span`), or the
 // box draws its own mark (`input:checked::before`).
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
@@ -60,9 +60,11 @@ export component CheckboxRoot(props: CheckboxRootProps) {
   groupAll = group?.allValues ?? []
   // `checked`, `indeterminate` and `disabled` are often read from an answer that can fail (`checked={setting}` with
   // `setting = await load()`): a failure there is the app's to show, in its `errored` region, not the box's.
-  givenChecked = props.checked catch (e) => undefined
-  givenIndeterminate = (latest props.indeterminate ?? false) catch (e) => false
-  givenDisabled = (latest props.disabled ?? false) catch (e) => false
+  safe: CheckboxRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["checked", "indeterminate", "disabled"], ["indeterminate", "disabled"])
+  givenChecked = safe.checked
+  givenIndeterminate = latest safe.indeterminate ?? false
+  givenDisabled = latest safe.disabled ?? false
   isChecked = isParent ? groupAll.length > 0 && groupValue.length == groupAll.length : inGroup ? groupValue.includes(latest props.value ?? "") : givenChecked ?? uncontrolled
   // Plain values first, then the objects built from them: a group's context is a new object on every change, and
   // a box's own objects (`self`, `own`) should be rebuilt only when something about this box changed.
@@ -133,7 +135,7 @@ export component CheckboxRoot(props: CheckboxRootProps) {
 
   provide checkbox = self
 
-  { checked, defaultChecked, onCheckedChange, indeterminate, disabled, readOnly, required, name, value, parent, children, ...rest } = props
+  { checked, defaultChecked, onCheckedChange, indeterminate, disabled, readOnly, required, name, value, parent, children, ...rest } = safe
   inField = fieldInputProps(fieldOf)
   own = mergeProps(inField, {
     type: "checkbox",

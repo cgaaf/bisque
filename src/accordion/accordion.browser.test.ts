@@ -92,8 +92,11 @@ test("an item open from the start can animate out before its size has settled", 
   trigger(getByText, "One").click();
   flush();
   expect(panel.style.getPropertyValue("--accordion-panel-height")).toBe("80px");
+  // The transition is only pending in its first frame.
+  await Promise.all(panel.getAnimations().map((animation) => animation.ready));
   await frame();
   await frame();
+  expect(details(getByTestId("item-one")).open).toBe(true);
   expect(panel.getBoundingClientRect().height).toBeLessThan(80);
   await expect.poll(() => details(getByTestId("item-one")).open).toBe(false);
 });

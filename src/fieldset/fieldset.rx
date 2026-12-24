@@ -1,7 +1,7 @@
 // A native <fieldset> named by its native <legend>. The browser provides the group role, the name (from the
 // fieldset's first <legend> child), and disabling: a disabled fieldset disables every form control inside it, and
 // `:disabled` matches the fieldset and those controls. This family tells the Fields inside that they are disabled.
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { FieldsetProps, LegendProps } from "../internal/types.rx"
 
@@ -20,7 +20,9 @@ export type FieldsetRootProps = {
 export component FieldsetRoot(props: FieldsetRootProps) {
   source element: HTMLElement | undefined := undefined
   // Often `disabled={pending? save}`, or read from an answer that can fail: a failure there is the app's to show.
-  isDisabled = (props.disabled ?? false) catch (e) => false
+  safe: FieldsetRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["disabled"], [])
+  isDisabled = safe.disabled ?? false
   // Disabled while a control inside had focus (a section locked while its save is out), that control takes focus
   // back when the fieldset is enabled again.
   _focus = createFocusKeeper(element, isDisabled)
@@ -29,7 +31,7 @@ export component FieldsetRoot(props: FieldsetRootProps) {
 
   provide fieldset = { disabled: isDisabled }
 
-  { disabled, children, ...rest } = props
+  { disabled, children, ...rest } = safe
   merged = latest mergeProps({ disabled: isDisabled ? true : undefined, ref: setElement }, rest)
   <fieldset {...merged}>{children}</fieldset>
 }

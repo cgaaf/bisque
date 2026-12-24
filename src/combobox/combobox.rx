@@ -7,7 +7,7 @@
 // opened it as a press outside (in Chrome, Firefox and Safari alike: the `source` of `showPopover()` is not
 // exempt), so this family closes it itself, on Escape, on Tab and on a press outside. There is no Portal or
 // Positioner part, and the options stay in the document while it is closed.
-import { mergeProps, withoutHandlers, createId, createRef } from "../internal/props.js"
+import { mergeProps, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { capturePointer } from "../internal/scroll-area.js"
 import { focusElement } from "../internal/dom.js"
 import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue, itemValueById, elementText, matchesFilter, createOnShow, createOutsidePress, createItemLabels, createItemObserver, createInputValue } from "../internal/listbox.js"
@@ -168,8 +168,10 @@ export component InputListRoot(props: InputListRootProps) {
   selected = isAutocomplete ? [] : isMultiple ? props.values ?? many : currentSingle == null ? [] : [currentSingle]
   // `items` and `loading` are often read from an answer that can fail (`items={results}`): a failure there is the
   // app's to show, in its `errored` region around the list, not a reason for the root to fail.
-  givenLabels = (props.items ?? []) catch (e) => []
-  isLoading = (props.loading ?? false) catch (e) => false
+  safe: InputListRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["items", "loading"], [])
+  givenLabels = safe.items ?? []
+  isLoading = safe.loading ?? false
   labels = [...givenLabels, ...registered]
   selectedLabel = !isAutocomplete && !isMultiple && currentSingle != null ? labelFor(labels, currentSingle) : ""
   shownText = echo ?? props.inputValue ?? typed ?? selectedLabel
@@ -364,8 +366,9 @@ export component InputListRoot(props: InputListRootProps) {
   // The input's text is written by this, not by a `value` prop: see createInputValue.
   _text = createInputValue(input, inputValue)
 
-  // `autoHighlight`: once the options have been filtered for new input, the first one is highlighted.
-  effect (query) { if ((props.autoHighlight ?? false) && peek(isOpen) && $0 != "") { highlightFirst() } }
+  // `autoHighlight`: once the options have been filtered for new input, the first one is highlighted. In a change of
+  // its own (`onFlush`): text the app holds until its server answers would hold the highlight with it.
+  effect (query) { if ((props.autoHighlight ?? false) && peek(isOpen) && $0 != "") { onFlush(() => { highlightFirst() }) } }
   effect (selected, inputValue) {
     if (f) { f.setValue(isAutocomplete ? $1 : isMultiple ? $0 : $0.length > 0 ? $0[0] : null) }
   }

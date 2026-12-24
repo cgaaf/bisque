@@ -5,3 +5,7 @@ export pure fn withoutHandlers(external: any, disabled: boolean): any
 export pure fn createId(prefix: string): string instantiates
 export fn preventDefaultBehavior(event: Event): void
 export pure fn createRef(set: (element: any) => void): (element: any) => void instantiates
+// A stand-in for a part's props, in which the `guarded` ones read as undefined while they have failed. `ahead` names
+// those of them the part reads with `latest`.
+export pure fn createSafeProps(): any instantiates
+export pure fn guardProps(ref safe: any, ref props: any, guarded: string[], ahead: string[]) instantiates

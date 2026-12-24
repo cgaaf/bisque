@@ -5,7 +5,7 @@ import { search } from "../../combobox/fixtures/server.js"
 // and through `latest`.
 export default component Fixture() {
   source fruit: string | null := "apple"
-  related = await search(fruit ?? "") -> []
+  related = await search(fruit ?? "") -> [] catch (e) => []
   <div style="padding: 40px 0 0 40px">
     <SelectRoot value={fruit} onValueChange={(next) => { fruit := next }}>
       <SelectTrigger data-testid="plain"><SelectValue data-testid="trigger-plain-value" /></SelectTrigger>
@@ -21,6 +21,6 @@ export default component Fixture() {
         <SelectItem value="cherry">Cherry</SelectItem>
       </SelectPopup>
     </SelectRoot>
-    <output data-testid="related">{related.length catch (e) => -1}</output>
+    <output data-testid="related">{related.length}</output>
   </div>
 }

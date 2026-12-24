@@ -1,0 +1,85 @@
+{
+  "family": "tree",
+  "parts": [
+    {
+      "name": "TreeRoot",
+      "element": "div",
+      "description": "The tree itself, with `role=\"tree\"`: one Tab stop, the keyboard, and the tree its items read. Label it with `aria-label` or `aria-labelledby`. The state comes from `createTree`, so the component that loops over the rows holds it.",
+      "props": [
+        {
+          "name": "tree",
+          "type": "Tree",
+          "default": null,
+          "required": true,
+          "description": "The tree, from `createTree(items, options)`. The options are `expanded` or `defaultExpanded` (keys of open branches) with `onExpandedChange`, `value` or `defaultValue` (selected keys) with `onValueChange`, and `multiple`. The tree has `rows`, `toggle(key)`, `setExpanded(keys)`, `selection` and `focus`."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-multiple",
+          "description": "Present when more than one item can be selected."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TreeItem",
+      "element": "div",
+      "description": "One visible row, with `role=\"treeitem\"`, its level, its place among its siblings, and `aria-expanded` when it is a branch. It takes real focus: style the focused item with `:focus-visible`. A press selects it.",
+      "props": [
+        {
+          "name": "row",
+          "type": "TreeRow",
+          "default": null,
+          "required": true,
+          "description": "The row, from `tree.rows`. `row.item` is your own item, with whatever else you put in it."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-branch",
+          "description": "Present when the item has `children`, also an empty list of them."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the item is disabled."
+        },
+        {
+          "name": "data-expanded",
+          "description": "Present while the branch is open."
+        },
+        {
+          "name": "data-key",
+          "description": "The item's key."
+        },
+        {
+          "name": "data-selected",
+          "description": "Present while the item is selected."
+        }
+      ],
+      "cssVariables": [
+        {
+          "name": "--tree-item-level",
+          "description": "How deep the item is, from 1. Indent by it."
+        }
+      ]
+    },
+    {
+      "name": "TreeItemToggle",
+      "element": "span",
+      "description": "Opens and closes its branch with a press, without selecting it. It is for the pointer: the keyboard has the arrow keys, and assistive technology hears `aria-expanded` on the item, so it is hidden from both. Render it on every item, so that names line up.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-branch",
+          "description": "Present when there is something to open or close."
+        },
+        {
+          "name": "data-expanded",
+          "description": "Present while the branch is open."
+        }
+      ],
+      "cssVariables": []
+    }
+  ]
+}

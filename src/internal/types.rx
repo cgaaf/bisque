@@ -66,3 +66,9 @@ export type KeyedSegment = import("./impl/segmented-field.ts").KeyedSegment
 
 // Time Range Picker: the range it holds; either end may be missing while it is being chosen.
 export type TimeRange = { start: Temporal.PlainTime | undefined; end: Temporal.PlainTime | undefined }
+
+// An item of a list held as data (../primitives): what the list is ordered, searched and selected by.
+export type ListItem = import("./impl/list-data.ts").ListItem
+// An item of a tree (../tree), and a visible row of one.
+export type TreeNode = import("./impl/tree.ts").TreeNode
+export type TreeRow = import("./impl/tree.ts").TreeRow

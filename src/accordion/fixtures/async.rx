@@ -7,7 +7,6 @@ export default component Fixture() {
   // answer stays until the new one lands (no `loading on`), so the app's change is held.
   source section := ""
   answer = section == "" ? "" : await fetchText(section) -> ""
-  shown = answer catch (e) => "failed"
 
   // 2. An item whose content shows a fallback while it loads, and fails, with a retry.
   source askedFaq: boolean := false
@@ -38,7 +37,7 @@ export default component Fixture() {
   }
 
   // 5. A controlled accordion whose owner guesses.
-  source guessed: string[] = []
+  source guessed: string[] := []
   action changeGuessed(next: string[]) {
     try {
       guess guessed := next
@@ -53,14 +52,14 @@ export default component Fixture() {
     <AccordionRoot data-testid="loads" onValueChange={(next) => { section := next.length > 0 ? next[0] : "" }}>
       <AccordionItem value="shipping" data-testid="item-shipping">
         <AccordionTrigger>Shipping</AccordionTrigger>
-        <AccordionPanel data-testid="panel-shipping">{shown}</AccordionPanel>
+        <AccordionPanel data-testid="panel-shipping">{errored fallback(e) { {"failed"} } { {answer} }}</AccordionPanel>
       </AccordionItem>
       <AccordionItem value="returns" data-testid="item-returns">
         <AccordionTrigger>Returns</AccordionTrigger>
-        <AccordionPanel data-testid="panel-returns">{shown}</AccordionPanel>
+        <AccordionPanel data-testid="panel-returns">{errored fallback(e) { {"failed"} } { {answer} }}</AccordionPanel>
       </AccordionItem>
     </AccordionRoot>
-    <output data-testid="loading">{pending? shown ? "loading" : ""}</output>
+    <output data-testid="loading">{pending? answer ? "loading" : ""}</output>
 
     <AccordionRoot multiple>
       <AccordionItem value="faq" data-testid="item-faq" onOpenChange={(open) => { if (open) { askedFaq := true } }}>

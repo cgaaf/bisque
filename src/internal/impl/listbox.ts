@@ -5,6 +5,7 @@
 // `data-label` when its label differs from its text, and `data-disabled` while it can't be chosen.
 
 import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
+import { createLabelSearch } from "./list-data.ts";
 
 type MaybeElement = HTMLElement | undefined;
 
@@ -40,37 +41,23 @@ export function itemValue(element: EventTarget | null | undefined): string | und
 
 /**
  * Typeahead over a list's items, per list. Returns `match`, which takes a printable key and gives the next
- * enabled item whose label starts with what was typed, and `reset`, which starts a new search.
- *
- * Typing within 500 ms of the last key extends the search; the same letter again cycles through the items that
- * start with it. The search starts after `current` (a value), else after the focused item of `container`.
+ * enabled item whose label starts with what was typed (`createLabelSearch`), and `reset`, which starts a new search.
+ * The search starts after `current` (a value), else after the focused item of `container`.
  */
 export function createTypeahead(): [
   (container: MaybeElement, key: string, current: string | undefined) => HTMLElement | undefined,
   () => void,
 ] {
-  let typed = "";
-  let typedAt = 0;
+  const [find, reset] = createLabelSearch();
   const match = (container: MaybeElement, key: string, current: string | undefined) => {
     if (!container || key.length !== 1 || key === " ") return undefined;
-    const now = Date.now();
-    typed = now - typedAt > 500 ? key : typed + key;
-    typedAt = now;
     const items = enabledItems(container);
     const focused = container.ownerDocument.activeElement;
     const index =
       current !== undefined
         ? items.findIndex((item) => item.getAttribute("data-value") === current)
         : items.findIndex((item) => item === focused);
-    const repeated = Array.from(typed).every((character) => character === typed[0]);
-    const query = (repeated ? typed[0] : typed).toLowerCase();
-    const from = repeated ? index + 1 : Math.max(index, 0);
-    const ordered = [...items.slice(from), ...items.slice(0, from)];
-    return ordered.find((item) => labelOf(item).toLowerCase().startsWith(query));
-  };
-  const reset = () => {
-    typed = "";
-    typedAt = 0;
+    return items[find(key, items.length, index, (at) => labelOf(items[at]))];
   };
   return [match, reset];
 }

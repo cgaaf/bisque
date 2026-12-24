@@ -1,0 +1,12 @@
+import { createTree, TreeRoot, TreeItem, TreeItemToggle } from "./bisque/tree/tree.rx"
+
+tree = createTree(items, {})
+rows key key = tree.rows
+
+<TreeRoot tree={tree}>
+  {for row in rows {
+    <TreeItem row={row}>
+      <TreeItemToggle />
+    </TreeItem>
+  }}
+</TreeRoot>

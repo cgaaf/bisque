@@ -56,7 +56,7 @@
 //   stays open; the next Escape closes the popup as usual.
 // - Otherwise the visible month doesn't follow a controlled `value`: pass `month` to choose it, or call
 //   `c.focusDate(value)`.
-import { mergeProps, withoutHandlers, createRef } from "../internal/props.js"
+import { mergeProps, withoutHandlers, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset, setInputValue, isEmptyView } from "../internal/field.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { isSameDay, isSameMonth, isDateInRange, isMonthInRange, isWeekend, today, monthGrid, weekdayNames, formatDayLabel, formatDayNumber, formatWeekNumber, monthOptions, yearOptions, dateMoveForKey, moveDate, normalizeRange, isInRange, isRangeStart, isRangeEnd, previewRange, rangeHasDisabledDate, dateToString } from "../internal/date.js"
@@ -232,7 +232,7 @@ type CalendarRootState = {
 // Everything both roots own: a CalendarRoot is this in "single" mode, a RangeCalendarRoot in "range" mode. It is a
 // function, not a component both roots render: a root that spread its props onto an inner component made the
 // checker believe the inner component's actions read `value` uncaught, and refuse an app whose value comes from a
-// request (UNCAUGHT_ACTION_FAILURE), though `value` is read only through a catch.
+// request (UNCAUGHT_ACTION_FAILURE), though `value` is read only through `createSafeProps`.
 // The hidden inputs are the roots' own (`input`, `endInput`): an action in a root that read this function's result
 // would be refused the same way.
 fn calendarRootState(ref props: CalendarCoreProps, ref f: FieldContext | undefined, ref input: HTMLInputElement | undefined, ref endInput: HTMLInputElement | undefined, mode: CalendarMode): CalendarRootState {
@@ -246,7 +246,9 @@ fn calendarRootState(ref props: CalendarCoreProps, ref f: FieldContext | undefin
 
   // `value` is often read from an answer that can fail: a failure there is the app's to show, not the calendar's.
   // `null` is a controlled "nothing"; undefined leaves the calendar uncontrolled.
-  given = props.value catch (e) => undefined
+  safe: CalendarCoreProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], ["disabled"])
+  given = safe.value
   isControlled = given != undefined
   selectedDate = isRange ? undefined : isControlled ? given ?? undefined : held.date
   startDate = isRange ? isControlled ? given?.start : held.start : undefined
@@ -262,7 +264,7 @@ fn calendarRootState(ref props: CalendarCoreProps, ref f: FieldContext | undefin
   minDate = latest props.min
   maxDate = latest props.max
   unavailable = latest props.isDateUnavailable
-  isDisabled = ((latest props.disabled ?? false) catch (e) => false) || (f?.disabled ?? false)
+  isDisabled = (latest safe.disabled ?? false) || (f?.disabled ?? false)
   isReadOnly = latest props.readOnly ?? false
   isRequired = latest props.required ?? false
   contiguous = !(latest props.allowsNonContiguousRanges ?? false)
@@ -497,7 +499,9 @@ export component CalendarRoot(props: CalendarRootProps) {
   state = calendarRootState(props, f, input, undefined, "single")
   self = state.context
   provide calendar = self
-  { value, defaultValue, onValueChange, onSelectionComplete, name, month, defaultMonth, onMonthChange, min, max, isDateUnavailable, disabled, readOnly, required, locale, firstDayOfWeek, fixedWeeks, numberOfMonths, timeZone, today: _today, autoFocus, showWeekNumbers, weekNumberLabel, children, ...rest } = props
+  safe: CalendarRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], [])
+  { value, defaultValue, onValueChange, onSelectionComplete, name, month, defaultMonth, onMonthChange, min, max, isDateUnavailable, disabled, readOnly, required, locale, firstDayOfWeek, fixedWeeks, numberOfMonths, timeZone, today: _today, autoFocus, showWeekNumbers, weekNumberLabel, children, ...rest } = safe
   own = state.root
   inputs = state.inputs
   merged = latest mergeProps(own, rest)
@@ -522,7 +526,9 @@ export component RangeCalendarRoot(props: RangeCalendarRootProps) {
   state = calendarRootState(props, f, input, endInput, "range")
   self = state.context
   provide calendar = self
-  { value, defaultValue, onValueChange, onSelectionComplete, allowsNonContiguousRanges, name, startName, endName, month, defaultMonth, onMonthChange, min, max, isDateUnavailable, disabled, readOnly, required, locale, firstDayOfWeek, fixedWeeks, numberOfMonths, timeZone, today: _today, autoFocus, showWeekNumbers, weekNumberLabel, children, ...rest } = props
+  safe: RangeCalendarRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], [])
+  { value, defaultValue, onValueChange, onSelectionComplete, allowsNonContiguousRanges, name, startName, endName, month, defaultMonth, onMonthChange, min, max, isDateUnavailable, disabled, readOnly, required, locale, firstDayOfWeek, fixedWeeks, numberOfMonths, timeZone, today: _today, autoFocus, showWeekNumbers, weekNumberLabel, children, ...rest } = safe
   own = state.root
   inputs = state.inputs
   merged = latest mergeProps(own, rest)

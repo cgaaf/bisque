@@ -21,7 +21,7 @@
 // either side is. Each side's segments get the Field's description and error ids and that side's invalid state
 // through TimePickerRoot's `describedBy` / `invalid`. A form reset puts `defaultValue` back and Field starts again
 // from it (not dirty).
-import { mergeProps } from "../internal/props.js"
+import { mergeProps, createSafeProps, guardProps } from "../internal/props.js"
 import { parseTime, isSameTime, compareTimes, timeToString, isTimeInRange } from "../internal/date.js"
 import { createLateFormReset, createTimeRangeValidity, rangeFieldValue } from "../internal/time-picker.js"
 import { setInputValue } from "../internal/field.js"
@@ -110,7 +110,9 @@ export component TimeRangePickerRoot(props: TimeRangePickerRootProps) {
   source element: HTMLElement | undefined := undefined
   initialStart = peek(props.defaultValue?.start)
   initialEnd = peek(props.defaultValue?.end)
-  givenValue = props.value catch (e) => undefined
+  safe: TimeRangePickerRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled", "readOnly"], ["disabled", "readOnly"])
+  givenValue = safe.value
   controlled = givenValue != undefined
   // Kept as text and parsed back only when it changes (see TimePickerRoot).
   start = parseTime(timeKey(givenValue == undefined ? held.start : givenValue == null ? undefined : givenValue.start))
@@ -132,7 +134,7 @@ export component TimeRangePickerRoot(props: TimeRangePickerRootProps) {
   // The end can't be before the start, nor the start after the end: the later (earlier) of the bound and the other side.
   endMin = !overnight && start != undefined && (minTime == undefined || compareTimes(start, minTime) > 0) ? start : minTime
   startMax = !overnight && end != undefined && (maxTime == undefined || compareTimes(end, maxTime) < 0) ? end : maxTime
-  isDisabled = ((latest props.disabled ?? false) catch (e) => false) || (f?.disabled ?? false)
+  isDisabled = (latest safe.disabled ?? false) || (f?.disabled ?? false)
   inputName = (latest props.name) ?? f?.name
   startName = (latest props.startName) ?? (inputName == undefined ? undefined : `${inputName}-start`)
   endName = (latest props.endName) ?? (inputName == undefined ? undefined : `${inputName}-end`)
@@ -203,7 +205,7 @@ export component TimeRangePickerRoot(props: TimeRangePickerRootProps) {
   minuteStep = latest props.minuteStep
   secondStep = latest props.secondStep
   placeholder = parseTime(timeKey(latest props.placeholderValue))
-  isReadOnly = (latest props.readOnly ?? false) catch (e) => false
+  isReadOnly = latest safe.readOnly ?? false
   isRequired = latest props.required ?? false
   formId = latest props.form
   provide timeRangePicker = latest {
@@ -235,7 +237,7 @@ export component TimeRangePickerRoot(props: TimeRangePickerRootProps) {
     setEnd: setEnd,
   }
 
-  { value, defaultValue, onValueChange, allowOvernight, min, max, locale: _locale, granularity: _granularity, hourCycle: _hourCycle, minuteStep: _minuteStep, secondStep: _secondStep, placeholderValue, disabled, readOnly, required, name, startName: _startName, endName: _endName, form, incompleteMessage, rangeOrderMessage, children, ...rest } = props
+  { value, defaultValue, onValueChange, allowOvernight, min, max, locale: _locale, granularity: _granularity, hourCycle: _hourCycle, minuteStep: _minuteStep, secondStep: _secondStep, placeholderValue, disabled, readOnly, required, name, startName: _startName, endName: _endName, form, incompleteMessage, rangeOrderMessage, children, ...rest } = safe
   inField = fieldGroupProps(f)
   own = mergeProps(inField, {
     role: "group",

@@ -7,7 +7,7 @@
 //
 // An <input> can't have children, so RadioRoot renders its children right after the radio: RadioIndicator is the
 // radio's next sibling, styled from it (`input:checked + span`), or the radio draws its own mark (`::before`).
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
@@ -55,8 +55,10 @@ export component RadioGroup(props: RadioGroupProps) {
   source anyRadio: HTMLInputElement | undefined := undefined
   // `value` and `disabled` are often read from an answer that can fail (`value={saved}` with
   // `saved = await load()`): a failure there is the app's to show, in its `errored` region, not the group's.
-  givenValue = props.value catch (e) => undefined
-  givenDisabled = (latest props.disabled ?? false) catch (e) => false
+  safe: RadioGroupProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], ["disabled"])
+  givenValue = safe.value
+  givenDisabled = latest safe.disabled ?? false
   current = givenValue ?? uncontrolled
   // The value a form reset puts back: each radio's `defaultChecked` is whether it holds this one.
   initialValue = peek(current)
@@ -114,7 +116,7 @@ export component RadioGroup(props: RadioGroupProps) {
     setInput: setInput,
   }
 
-  { value, defaultValue, onValueChange, disabled, readOnly, required, name, children, ...rest } = props
+  { value, defaultValue, onValueChange, disabled, readOnly, required, name, children, ...rest } = safe
   inField = fieldGroupProps(f)
   own = mergeProps(inField, {
     role: "radiogroup",

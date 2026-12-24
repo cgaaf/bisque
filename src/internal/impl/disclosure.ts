@@ -120,7 +120,7 @@ export function createDisclosure(
       // From `auto` (or nothing yet) the exit transition has nothing to start from: give it a length, laid out
       // now. A length means the open transition is still running, and it simply reverses.
       if (!p.style.getPropertyValue(heightVar).endsWith("px")) measure(p);
-      void p.offsetHeight;
+      p.getBoundingClientRect();
       const cancel = animateOut(p, () => {
         cancelExit = undefined;
         push(el, false);

@@ -10,7 +10,11 @@ export default component Page() {
     </p>
     <Code file="overview/install.sh.txt" />
     <p>
-      The copy step is there because ReactiveScript 0.3 resolves an <code>.rx</code> import only by relative
+      Solid is held at 2.0.4 for now: ReactiveScript 0.4.0 doesn't recognise the stores of later versions, and an{" "}
+      <code>effect</code> over a list or an object then stops running.
+    </p>
+    <p>
+      The copy step is there because ReactiveScript 0.4 resolves an <code>.rx</code> import only by relative
       path, so a component can't yet be imported from <code>node_modules</code>. <code>bisque copy</code> writes
       the library's source into a folder of your app (<code>src/bisque</code> unless you name another). Run it
       again after upgrading the package; it replaces only a folder it wrote.

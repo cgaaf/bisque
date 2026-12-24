@@ -6,7 +6,6 @@ import { fetchText, save } from "../../test/slow-server.js"
 export default component Fixture() {
   source wanted: boolean := false
   hint = wanted ? await fetchText("shortcut") -> null : null
-  shownHint = (hint ?? "…") catch (e) => "No hint"
   source logged := ""
   action log(next: boolean) {
     affects logged
@@ -20,7 +19,7 @@ export default component Fixture() {
   <main style="padding: 160px 0 120px 200px">
     <TooltipRoot onOpenChange={(open) => { if (open) { wanted := true } }}>
       <TooltipTrigger delay={0}>Save</TooltipTrigger>
-      <TooltipPopup data-testid="popup">{pending? hint ? "…" : shownHint}</TooltipPopup>
+      <TooltipPopup data-testid="popup">{errored fallback(e) { {"No hint"} } { {pending? hint ? "…" : hint ?? "…"} }}</TooltipPopup>
     </TooltipRoot>
     <TooltipRoot onOpenChange={log}>
       <TooltipTrigger delay={0}>Logged</TooltipTrigger>

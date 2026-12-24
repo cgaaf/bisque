@@ -55,7 +55,7 @@ export default component Page() {
 
     <h2 id="status">Status</h2>
     <p>
-      Bisque is experimental, as ReactiveScript itself is (version 0.3). Expect its API to change. Server
+      Bisque is experimental, as ReactiveScript itself is (version 0.4). Expect its API to change. Server
       rendering has not been tested. It is distributed as source that you copy into your app, because the
       language can't yet import <code>.rx</code> from a package.
     </p>

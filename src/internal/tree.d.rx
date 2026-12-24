@@ -1,0 +1,5 @@
+// How .rx may use ./tree.js (implemented in ./impl/tree.ts): a tree held as data, as its visible rows.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./tree.d.ts.
+export pure fn treeRows(nodes: import("./impl/tree.ts").TreeNode[], expanded: string[]): import("./impl/tree.ts").TreeRow[]
+export pure fn ancestorKeys(nodes: import("./impl/tree.ts").TreeNode[], key: string): string[]
+export fn treeKey(event: KeyboardEvent, rows: import("./impl/tree.ts").TreeRow[], index: number): { focus?: string, expand?: string[], collapse?: string } | undefined

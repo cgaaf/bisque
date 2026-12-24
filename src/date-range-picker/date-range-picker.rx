@@ -24,7 +24,7 @@
 //
 // Presets ("Last 7 days"), two months side by side and a month/year select are composition: a button that sets
 // `value`, `numberOfMonths={2}` on the calendar, Calendar's selects.
-import { mergeProps, createId } from "../internal/props.js"
+import { mergeProps, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { focusElement, createKeptFocus } from "../internal/dom.js"
 import { parseDate, dateToString, isDateInRange, compareDates } from "../internal/date.js"
 import { createFormReset, setInputValue } from "../internal/field.js"
@@ -115,7 +115,9 @@ export component DateRangePickerRoot(props: DateRangePickerRootProps) {
   f = use field
   // Temporal values are boxed (../internal/date.d.rx): a source seeded with one breaks its methods.
   // `value` and `disabled` are often read from an answer that can fail: that failure is the app's to show.
-  given = props.value catch (e) => undefined
+  safe: DateRangePickerRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled", "readOnly"], [])
+  given = safe.value
   source sides: { start: PlainDate | undefined; end: PlainDate | undefined } := { start: peek(given?.start ?? props.defaultValue?.start), end: peek(given?.end ?? props.defaultValue?.end) }
   source startIncomplete: boolean := false
   source endIncomplete: boolean := false
@@ -147,8 +149,8 @@ export component DateRangePickerRoot(props: DateRangePickerRootProps) {
   key = rangeKey(start, end)
   current = rangeOf(start, end)
   isReversed = start != undefined && end != undefined && compareDates(start, end) > 0
-  isDisabled = ((props.disabled ?? false) catch (e) => false) || (f?.disabled ?? false)
-  isReadOnly = (props.readOnly ?? false) catch (e) => false
+  isDisabled = (safe.disabled ?? false) || (f?.disabled ?? false)
+  isReadOnly = safe.readOnly ?? false
   // What the app supplies is read through `latest`: an equation that read a prop the app holds in an action beside
   // the picker's own state would hold that state too (an action then reads the held value, ../../.claude/skills/
   // bisque-components/references/language-notes.md, "Actions, holds and components").

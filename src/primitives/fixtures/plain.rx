@@ -1,0 +1,33 @@
+import { createSelection, selectionItem, Selection } from "../selection.rx"
+import { createListFocus, listFocusItem, ListFocus } from "../list-focus.rx"
+import { ListItem } from "../../internal/types.rx"
+
+component Row(props: { selection: Selection, focus: ListFocus, item: ListItem }) {
+  focusable = listFocusItem(props.focus, props.item)
+  selectable = selectionItem(props.selection, props.item)
+  <div role="option" data-testid={props.item.key} {...focusable} {...selectable}>
+    {props.item.label}
+    {if props.item.key == "d" { <input aria-label="Note" /> }}
+  </div>
+}
+
+// Selection and focus on a short list that is rendered whole, and a selection whose value the owner keeps.
+export default component Fixture() {
+  source changes: string[] := []
+  source asked: string[] := []
+  items = [{ key: "a", label: "Ada" }, { key: "b", label: "Bo", disabled: true }, { key: "c", label: "Cy" }, { key: "d", label: "Di" }]
+  action changed(next: string[]) { changes := [...changes, next.join(" ")] }
+  action ask(next: string[]) { asked := next }
+  selection = createSelection(items, { defaultValue: ["c"], onValueChange: changed })
+  focus = createListFocus(items, { defaultActive: "c", loop: true, onMove: selection.follow })
+  held = createSelection(items, { multiple: true, value: ["x", "y"], onValueChange: ask })
+  <div role="listbox" aria-label="People" {...focus.list}>
+    {for item in items { <Row selection={selection} focus={focus} item={item} /> }}
+  </div>
+  <button type="button" onClick={() => { held.toggle("b") }}>Toggle b</button>
+  <button type="button" onClick={() => { held.clear() }}>Clear</button>
+  <output data-testid="single">{selection.value.join(" ")}</output>
+  <output data-testid="changes">{changes.join(" ")}</output>
+  <output data-testid="held">{held.value.join(" ")}</output>
+  <output data-testid="asked">{asked.join(" ")}</output>
+}

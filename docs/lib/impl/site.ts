@@ -70,6 +70,7 @@ const COMPONENTS = [
   "toggle-group",
   "toolbar",
   "tooltip",
+  "tree",
 ];
 
 // Words that aren't written with only their first letter capital.
@@ -97,6 +98,7 @@ const GROUPS: { title: string; pages: [title: string, path: string][] }[] = [
       ["Styling", "handbook/styling"],
       ["Animation", "handbook/animation"],
       ["Composition", "handbook/composition"],
+      ["Primitives", "handbook/primitives"],
       ["Forms", "handbook/forms"],
       ["Working with a server", "handbook/server-data"],
     ],

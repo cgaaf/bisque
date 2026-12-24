@@ -1,0 +1,27 @@
+import { createSelection, selectionItem, Selection } from "../../../src/primitives/selection.rx"
+import { createListFocus, listFocusItem, ListFocus } from "../../../src/primitives/list-focus.rx"
+import { createVirtualRows, virtualRow, VirtualRows, VirtualRow } from "../../../src/primitives/virtual-rows.rx"
+
+component Row(props: { selection: Selection, focus: ListFocus, virtual: VirtualRows, row: VirtualRow }) {
+  place = virtualRow(props.virtual, props.row)
+  focusable = listFocusItem(props.focus, props.row.item)
+  selectable = selectionItem(props.selection, props.row.item)
+  <div class="Row" role="option" {...place} {...focusable} {...selectable}>{props.row.item.label}</div>
+}
+
+export component HandbookLongList() {
+  // 10,000 orders; every seventh has shipped and can't be selected.
+  orders = ",".repeat(9999).split(",").map((_, index) => ({ key: `${index}`, label: `#${10001 + index}`, disabled: index % 7 == 6 }))
+  selection = createSelection(orders, { multiple: true })
+  focus = createListFocus(orders, { onMove: selection.follow })
+  virtual = createVirtualRows(orders, { rowHeight: 32, keep: focus.index })
+  rows key key = virtual.rows
+  <div class="HandbookLongList">
+    <div class="List" role="listbox" aria-label="Orders" aria-multiselectable="true" {...virtual.scroller} {...focus.list}>
+      <div role="presentation" {...virtual.content}>
+        {for row in rows { <Row selection={selection} focus={focus} virtual={virtual} row={row} /> }}
+      </div>
+    </div>
+    <p class="Status">{selection.value.length} of {virtual.count} selected</p>
+  </div>
+}
