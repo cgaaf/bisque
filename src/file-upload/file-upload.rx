@@ -14,7 +14,7 @@
 // rejections with their reasons, a drop zone's drag state, removal buttons that keep focus in the list, and the
 // Field wiring. Uploading is not in scope: the family hands the app `File` objects through `onFilesChange`, and
 // the app sends them, tracks progress and retries.
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { clickElement } from "../internal/dom.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
@@ -81,8 +81,10 @@ export component FileUploadRoot(props: FileUploadRootProps) {
   source revision := 0
   source input: HTMLInputElement | undefined := undefined
   // `files` and `disabled` are often read from an answer that can fail: that failure is the app's to show.
-  givenFiles = props.files catch (e) => undefined
-  givenDisabled = (latest props.disabled ?? false) catch (e) => false
+  safe: FileUploadRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["files", "disabled"], ["disabled"])
+  givenFiles = safe.files
+  givenDisabled = latest safe.disabled ?? false
   current = givenFiles ?? uncontrolled
   isMultiple = latest props.multiple ?? false
   isDisabled = givenDisabled || (f?.disabled ?? false)
@@ -168,7 +170,7 @@ export component FileUploadRoot(props: FileUploadRootProps) {
     setInput: setInput,
   }
 
-  { files, onFilesChange, onFilesReject, accept, multiple, maxFiles, maxFileSize, minFileSize, validate, disabled, required, name, children, ...rest } = props
+  { files, onFilesChange, onFilesReject, accept, multiple, maxFiles, maxFileSize, minFileSize, validate, disabled, required, name, children, ...rest } = safe
   own = {
     "data-bisque-file-upload": "",
     "data-disabled": isDisabled ? "" : undefined,

@@ -1,8 +1,13 @@
-# ReactiveScript 0.3.1, as observed in this repo
+# ReactiveScript 0.4.0, as observed in this repo
 
 What was learned by running the compiler, with the symptom each one produces. Versions: `@reactivescript/*`
-0.3.1, `solid-js` 2.0.0-rc.22, `@solidjs/vite-plugin` 3.0.0-next.57. Re-test an entry here before relying on it
-after an upgrade, and delete the ones the compiler has since fixed.
+0.4.0, `solid-js` 2.0.4, `@solidjs/vite-plugin` 3.0.1. Most entries were observed on 0.3.1 and Solid 2.0.0-rc.22 and
+weren't each run again on 0.4.0; the families' tests, which rely on many of them, were. Re-test an entry before
+relying on it, and delete the ones the compiler has since fixed.
+
+**Solid is held at 2.0.4.** The runtime tells a store from a plain object by `$TARGET`, which stores stopped answering
+to in `@solidjs/signals` 2.0.5. `effect (list)` then doesn't track the list's contents and never runs again: a Field
+never becomes dirty, an error never clears. No diagnostic is reported.
 
 ## Syntax the parser refuses
 
@@ -155,7 +160,14 @@ actions it calls.** `HELD_WRITE` doesn't see a called action's writes. What was 
   is then false during the first load, so "not answered yet" is `x == null` with `-> null`.
 - **A failing value read through a prop with no `errored` region above halts the whole reactive system**
   (`REACTIVITY_HALTED`); the compiler doesn't warn. A component guards the props an app is likely to compute
-  from a request: `isLoading = (props.loading ?? false) catch (e) => false`.
+  from a request with `createSafeProps` and `guardProps` (`src/internal/impl/props.ts`).
+- **The checker carries a prop's possible failure through everything computed from it**: a call's result when an
+  argument can fail, whatever the `.d.rx` declares; `...rest` when any prop can; `props["aria-label"]`, which counts
+  as reading every prop. If an action reads any of those, an app that passes an answer gets `UNCAUGHT_ACTION_FAILURE`.
+- **`catch` follows an `await`, after the first value**: `await f() -> v catch (e) => w`. An equation written that way
+  can't be named in `affects` (`INVALID_AFFECTS_TARGET`, at run time): show the failure in an `errored` region.
+- **An action called from an `effect` joins the change that ran it**, so if the app holds that change the action's
+  writes wait too. Call it in `onFlush` (Combobox's `autoHighlight`).
 - **No actions in an effect's cleanup.** When a new answer removes `for` rows, the cleanup runs in an owned scope
   and the action throws (`ACTION_CALLED_IN_OWNED_SCOPE`) into the app's `errored` boundary. Keep such
   registries in TypeScript (`createLabels`), or read the DOM (`createItemObserver`).

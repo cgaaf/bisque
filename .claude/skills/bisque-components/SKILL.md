@@ -7,7 +7,7 @@ description: How to write, change or review a component in Bisque, the headless 
 
 The language itself is documented in `node_modules/@reactivescript/compiler/guide/` (`language.md` first, then
 `libraries.md`; `diagnostics.md` when the compiler reports a code). This skill is what those guides don't say:
-how a headless component is shaped here, and how ReactiveScript 0.3.1 actually behaves at the edges a component
+how a headless component is shaped here, and how ReactiveScript 0.4.0 actually behaves at the edges a component
 library hits. Everything in it was checked against the compiler; `references/language-notes.md` has the detail.
 
 ## Platform first
@@ -101,7 +101,11 @@ Conventions the existing families follow, and consumers will rely on:
 7. **An element setter in a props object goes through `createRef`.** A `ref` inside a spread object is applied
    again whenever the object recomputes, and the repeat runs inside a computation, where calling an action
    throws `ACTION_CALLED_IN_OWNED_SCOPE`. `setPopup = createRef(writePopup)` ignores the same element twice.
-8. **A read doesn't see the same run's write.** After `x := v`, `x` is still the old value: keep `v` in a `let`.
+8. **A prop an app may fill from a request is read through `createSafeProps`**: the controlled value, `disabled`,
+   `items`. `catch` works only on an `await`, and a failure read in a part would take the part down. Take `rest`
+   from `safe` as well (`{ value, ...rest } = safe`), or the checker refuses the app for every action in the part,
+   and name the guarded props the part reads with `latest` in the last argument.
+9. **A read doesn't see the same run's write.** After `x := v`, `x` is still the old value: keep `v` in a `let`.
 
 ## The JavaScript boundary
 

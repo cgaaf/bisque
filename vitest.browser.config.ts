@@ -7,6 +7,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [solid()],
+  // Found only when a test first imports it, it reloads the page under the tests that are running.
+  optimizeDeps: { include: ["solid-js/internal"] },
   test: {
     include: ["src/**/*.browser.test.ts"],
     setupFiles: ["src/test/browser-setup.ts"],

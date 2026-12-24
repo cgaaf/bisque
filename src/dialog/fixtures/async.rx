@@ -136,7 +136,7 @@ export default component Fixture() {
       <DialogTrigger>Open form</DialogTrigger>
       <DialogPopup aria-label="Form" data-testid="form-dialog">
         {loading on(formVisit) fallback { <p data-testid="form-loading">Loading…</p> } {
-          <p>{form catch (e) => e.message}</p>
+          <p>{errored fallback(e) { {e.message} } { {form} }}</p>
           <input aria-label="Title" />
         }}
       </DialogPopup>

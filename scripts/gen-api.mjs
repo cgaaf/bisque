@@ -261,7 +261,7 @@ function elementOf(component, seen = new Set()) {
   return null;
 }
 
-const FALLBACK = /props\.(\w+) \?\? ("[^"]*"|-?\d[\d.]*|true|false)/g;
+const FALLBACK = /(?:props|safe)\.(\w+) \?\? ("[^"]*"|-?\d[\d.]*|true|false)/g;
 
 /** The text of a component body's top-level equations: the body without its actions, functions and effects. */
 function equations(body) {
@@ -285,7 +285,7 @@ function destructured(component) {
   const patterns = [];
   if (component.params.trim().startsWith("{"))
     patterns.push(braced(component.params, component.params.indexOf("{")));
-  for (const match of component.body.matchAll(/^\s*\{([^}]*)\} = props$/gm)) patterns.push(match[1]);
+  for (const match of component.body.matchAll(/^\s*\{([^}]*)\} = (?:props|safe)$/gm)) patterns.push(match[1]);
   for (const pattern of patterns) {
     for (const match of pattern.matchAll(/(?:^|,)\s*(\w+)/g)) names.add(match[1]);
   }

@@ -3,3 +3,8 @@ permissions:
     skills: false
   solid-js:
     skills: true
+# ReactiveScript 0.4.0 doesn't recognise a store from Solid 2.0.5 on (it looks for a marker stores no longer carry),
+# and an `effect` over a list or an object then never runs again. solid-js asks for `^2.0.4` of this package, so it
+# has to be held here. Drop it, and the `<2.0.5` in package.json, once a ReactiveScript release reads the new one.
+overrides:
+  "@solidjs/signals": 2.0.4

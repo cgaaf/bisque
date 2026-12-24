@@ -1,2 +1,2 @@
-pnpm add github:cgaaf/bisque @reactivescript/runtime solid-js @solidjs/web
+pnpm add github:cgaaf/bisque @reactivescript/runtime solid-js@2.0.4 @solidjs/web@2.0.4 @solidjs/signals@2.0.4
 pnpm exec bisque copy src/bisque

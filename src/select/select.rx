@@ -3,7 +3,7 @@
 // `popover`: the trigger opens and closes it with `popovertarget`, and the browser provides the top layer,
 // closing on Escape and on a press outside, and the placement against the trigger (CSS anchor positioning). There
 // is no Portal, Positioner, Backdrop or Arrow part, and the items stay in the document while it is closed.
-import { mergeProps, withoutHandlers, createId } from "../internal/props.js"
+import { mergeProps, withoutHandlers, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { createRovingFocus, focusElement, focusListItem, clickElement } from "../internal/dom.js"
 import { createTypeahead, elementText, itemValue, createOnShow, createLabels, createItemObserver, hasFocus } from "../internal/listbox.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
@@ -117,8 +117,10 @@ export component SelectRoot(props: SelectRootProps) {
   state = createPopoverState(props.open, peek(props.defaultOpen ?? false), notifyOpen)
   // `items` and `loading` are often read from an answer that can fail: a failure there is the app's to show, in its
   // `errored` region around the items, not a reason for the root to fail.
-  givenLabels = (props.items ?? []) catch (e) => []
-  isLoading = (props.loading ?? false) catch (e) => false
+  safe: SelectRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["items", "loading"], [])
+  givenLabels = safe.items ?? []
+  isLoading = safe.loading ?? false
   labels = [...givenLabels, ...registered]
   inputName = latest props.name ?? f?.name
   [match, resetMatch] = createTypeahead()

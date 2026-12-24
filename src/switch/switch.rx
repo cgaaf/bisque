@@ -5,7 +5,7 @@
 //
 // An <input> can't have children, so SwitchRoot renders its children right after the input: SwitchThumb is the
 // input's next sibling, styled from it (`input:checked + span`), or the input draws its own thumb (`::before`).
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
@@ -47,8 +47,10 @@ export component SwitchRoot(props: SwitchRootProps) {
   source element: HTMLInputElement | undefined := undefined
   // `checked` and `disabled` are often read from an answer that can fail (`checked={setting}` with
   // `setting = await load()`): a failure there is the app's to show, in its `errored` region, not the switch's.
-  givenChecked = props.checked catch (e) => undefined
-  givenDisabled = (latest props.disabled ?? false) catch (e) => false
+  safe: SwitchRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["checked", "disabled"], ["disabled"])
+  givenChecked = safe.checked
+  givenDisabled = latest safe.disabled ?? false
   isChecked = givenChecked ?? uncontrolled
   isReadOnly = latest props.readOnly ?? false
   self = {
@@ -104,7 +106,7 @@ export component SwitchRoot(props: SwitchRootProps) {
 
   provide switchContext = self
 
-  { checked, defaultChecked, onCheckedChange, disabled, readOnly, required, name, value, children, ...rest } = props
+  { checked, defaultChecked, onCheckedChange, disabled, readOnly, required, name, value, children, ...rest } = safe
   inField = fieldInputProps(f)
   own = mergeProps(inField, {
     type: "checkbox",

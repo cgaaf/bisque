@@ -9,7 +9,7 @@ license: MIT
 Bisque is headless: each part renders one native element with the right ARIA, keyboard and focus behaviour, and
 no styles. It is platform first: whatever current Chrome, Firefox and Safari do natively is left to the browser.
 A dialog is a `<dialog>`, popups are `popover` elements placed with CSS anchor positioning, disclosures are
-`<details>`, checkboxes are checkboxes. It is experimental, like ReactiveScript 0.3: trust the copied source
+`<details>`, checkboxes are checkboxes. It is experimental, like ReactiveScript 0.4: trust the copied source
 over memory.
 
 ## Find the part before writing it
@@ -22,15 +22,17 @@ over memory.
 
 ## Setup
 
-ReactiveScript 0.3 resolves an `.rx` import only by relative path, so the library is copied into the app. It
+ReactiveScript 0.4 resolves an `.rx` import only by relative path, so the library is copied into the app. It
 isn't on npm: install it from GitHub, and never `pnpm dlx bisque-ui` (that would run whatever the registry
 serves under the name).
 
 ```bash
-pnpm add github:cgaaf/bisque @reactivescript/runtime solid-js @solidjs/web
+pnpm add github:cgaaf/bisque @reactivescript/runtime solid-js@2.0.4 @solidjs/web@2.0.4 @solidjs/signals@2.0.4
 pnpm exec bisque copy src/bisque
 ```
 
+- Keep all three Solid packages at 2.0.4. ReactiveScript 0.4.0 doesn't recognise the stores of 2.0.5 and later: an
+  `effect` over a list or an object stops running, with no error. Without `@solidjs/signals`, pnpm picks a newer one.
 - Import parts from the family file by a path relative to the importing file:
   `import { DialogRoot, DialogTrigger, DialogPopup } from "../bisque/dialog/dialog.rx"`.
 - The tsconfig that `rx-tsc` reads must exclude the copy's `.d.rx` files: `"exclude": ["**/*.d.rx"]`.

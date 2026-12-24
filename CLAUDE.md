@@ -2,7 +2,7 @@
 
 Headless, unstyled, accessible components written in ReactiveScript (`.rx`), which compiles to Solid 2.0.
 [Base UI](https://base-ui.com) is the feature goal: same parts, ARIA, keyboard behaviour and `data-*` state hooks.
-ReactiveScript is 0.3 and experimental: when the compiler and a doc disagree, the compiler wins, and the docs to
+ReactiveScript is 0.4 and experimental: when the compiler and a doc disagree, the compiler wins, and the docs to
 trust are the ones installed with it.
 
 ## Platform first
@@ -29,7 +29,7 @@ Read these before writing `.rx`; they ship with the installed compiler, so they 
 - `…/guide/diagnostics.md`: every error code, why, and the fix. Look a code up here before guessing.
 - `…/guide/async.md`: `await`, actions, guesses. Rarely needed in this library.
 
-`.claude/skills/bisque-components` covers writing a component here, including the 0.3 behaviour those guides
+`.claude/skills/bisque-components` covers writing a component here, including the 0.4 behaviour those guides
 don't mention. The `solid-2.0` skills (linked from `solid-js` by pnpm) cover the TypeScript in `src/internal/impl`.
 
 ## Things that will surprise you

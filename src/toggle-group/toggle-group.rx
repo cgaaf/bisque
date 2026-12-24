@@ -1,4 +1,4 @@
-import { mergeProps } from "../internal/props.js"
+import { mergeProps, createSafeProps, guardProps } from "../internal/props.js"
 import { createCompositeFocus } from "../internal/composite-focus.js"
 import { DivProps } from "../internal/types.rx"
 import { toolbar, toolbarGroup } from "../toolbar/toolbar.rx"
@@ -39,8 +39,10 @@ export component ToggleGroup(props: ToggleGroupProps) {
   source uncontrolled: string[] := peek(props.defaultValue ?? [])
   // `value` and `disabled` are often read from an answer that can fail (`value={setting}` with
   // `setting = await load()`): a failure there is the app's to show, in its `errored` region, not the group's.
-  givenValue = props.value catch (e) => undefined
-  givenDisabled = (latest props.disabled ?? false) catch (e) => false
+  safe: ToggleGroupProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], ["disabled"])
+  givenValue = safe.value
+  givenDisabled = latest safe.disabled ?? false
   current = givenValue ?? uncontrolled
   isDisabled = bar.disabled || barGroup.disabled || givenDisabled
   isMultiple = latest props.multiple ?? false
@@ -62,7 +64,7 @@ export component ToggleGroup(props: ToggleGroupProps) {
 
   provide toggleGroup = { present: true, disabled: isDisabled, value: current, setPressed: setPressed }
 
-  { value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus, children, ...rest } = props
+  { value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus, children, ...rest } = safe
   own = {
     role: "group",
     "data-orientation": dir,

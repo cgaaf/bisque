@@ -15,7 +15,7 @@
 // (`onValueComplete`, `autoSubmit`), and the Field wiring. Keeping a whole code in one native input was tried and
 // can't do this: `maxlength` cuts a pasted "12 34-56" to "12 34-" before anything can strip the spaces, and nothing
 // can style each character as a slot.
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { otpSlotPattern, otpRootPattern, otpInputMode, normalizeOtpValueWithDetails, normalizeOtpValue, replaceOtpValue, removeOtpCharacter, otpLength, otpCharAt, createSlotOrder, slotIndex, createSlotText, restoreSlot, selectSlot, focusSlot, isFullySelected, containsNode, clipboardText, isAndroid, createComposition, isRtl, createOTPWatch, createLabelFallback, joinIds } from "../internal/otp-field.js"
@@ -143,9 +143,11 @@ export component OTPFieldRoot(props: OTPFieldRootProps) {
   // `value` is read through `latest`: an owner whose write is held (a loading question reads the code it wrote)
   // still sees each key fill its slot and focus move on, while an owner that doesn't take a change is still told
   // apart, as its value doesn't move.
-  givenValue = (latest props.value) catch (e) => undefined
-  givenDisabled = (props.disabled ?? false) catch (e) => false
-  givenReadOnly = (props.readOnly ?? false) catch (e) => false
+  safe: OTPFieldRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled", "readOnly"], ["value"])
+  givenValue = latest safe.value
+  givenDisabled = safe.disabled ?? false
+  givenReadOnly = safe.readOnly ?? false
   validation = props.validationType ?? "numeric"
   slotCount = props.length
   current = normalizeOtpValue(givenValue ?? uncontrolled, slotCount, validation, props.normalizeValue)
@@ -314,7 +316,7 @@ export component OTPFieldRoot(props: OTPFieldRootProps) {
 
   provide otpField = self
 
-  { value, defaultValue, onValueChange, onValueComplete, onValueInvalid, validationType, normalizeValue, length, autoComplete, inputMode, mask, autoSubmit, disabled, readOnly, required, name, form, id, children, ...rest } = props
+  { value, defaultValue, onValueChange, onValueComplete, onValueInvalid, validationType, normalizeValue, length, autoComplete, inputMode, mask, autoSubmit, disabled, readOnly, required, name, form, id, children, ...rest } = safe
   inputName = (latest name) ?? f?.name
   state = rootState(self)
   own = {

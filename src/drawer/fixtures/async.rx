@@ -21,7 +21,7 @@ export default component Fixture() {
       <DrawerTrigger>Cart</DrawerTrigger>
       <DrawerPopup aria-label="Cart" data-testid="cart">
         {loading on(wanted) fallback { <p data-testid="loading">Loading…</p> } {
-          <p data-testid="details">{details catch (e) => e.message}</p>
+          <p data-testid="details">{errored fallback(e) { {e.message} } { {details} }}</p>
         }}
         <DrawerClose>Close cart</DrawerClose>
       </DrawerPopup>

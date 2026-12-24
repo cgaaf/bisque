@@ -1,4 +1,4 @@
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset, sameValue } from "../internal/field.js"
 import { field, fieldGroupProps } from "../field/field.rx"
 import { DivProps } from "../internal/types.rx"
@@ -37,8 +37,10 @@ export component CheckboxGroup(props: CheckboxGroupProps) {
   source uncontrolled: string[] := peek([...(props.defaultValue ?? [])])
   // `value` and `disabled` are often read from an answer that can fail (`value={saved}` with
   // `saved = await load()`): a failure there is the app's to show, in its `errored` region, not the group's.
-  givenValue = props.value catch (e) => undefined
-  givenDisabled = (latest props.disabled ?? false) catch (e) => false
+  safe: CheckboxGroupProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], ["disabled"])
+  givenValue = safe.value
+  givenDisabled = latest safe.disabled ?? false
   current = givenValue ?? uncontrolled
   // The selection the parent box returns to after all and none, and where it is in that cycle.
   source saved: string[] := peek([...(givenValue ?? props.defaultValue ?? [])])
@@ -108,7 +110,7 @@ export component CheckboxGroup(props: CheckboxGroupProps) {
 
   provide checkboxGroup = { value: current, allValues: all, disabled: isDisabled, revision: revision, setChecked: setChecked, pressParent: pressParent }
 
-  { value, defaultValue, onValueChange, allValues, disabled, children, ...rest } = props
+  { value, defaultValue, onValueChange, allValues, disabled, children, ...rest } = safe
   group = fieldGroupProps(f)
   own = mergeProps(group, { role: "group", "data-disabled": isDisabled ? "" : undefined, ref: setElement })
   merged = latest mergeProps(own, rest)

@@ -1,4 +1,4 @@
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { formatNumberValue, parseNumberText, isNumberText, validateNumber, isFocused, focusInputEnd, restoreInputText, createPressAndHold, createScrub } from "../internal/number-field.js"
 import { field, FieldContext, fieldControlProps, fieldStateAttributes } from "../field/field.rx"
@@ -107,9 +107,11 @@ export component NumberFieldRoot(props: NumberFieldRootProps) {
   // Controlled whenever `value` is given, null (empty) included.
   // `value`, `disabled` and `readOnly` are often read from an answer that can fail (`value={setting}` with
   // `setting = await load()`): a failure there is the app's to show, in its `errored` region, not the field's.
-  givenValue = props.value catch (e) => undefined
-  givenDisabled = (props.disabled ?? false) catch (e) => false
-  givenReadOnly = (props.readOnly ?? false) catch (e) => false
+  safe: NumberFieldRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled", "readOnly"], [])
+  givenValue = safe.value
+  givenDisabled = safe.disabled ?? false
+  givenReadOnly = safe.readOnly ?? false
   owned = givenValue != undefined ? givenValue : uncontrolled
   current = local != undefined ? local.value : owned
   isDisabled = givenDisabled || (f?.disabled ?? false)
@@ -237,7 +239,7 @@ export component NumberFieldRoot(props: NumberFieldRootProps) {
 
   provide numberField = self
 
-  { value, defaultValue, onValueChange, onValueCommitted, min, max, step, smallStep, largeStep, snapOnStep, allowOutOfRange, allowWheelScrub, disabled, readOnly, required, name, form, format, locale, children, ...rest } = props
+  { value, defaultValue, onValueChange, onValueCommitted, min, max, step, smallStep, largeStep, snapOnStep, allowOutOfRange, allowWheelScrub, disabled, readOnly, required, name, form, format, locale, children, ...rest } = safe
   inputName = (latest name) ?? f?.name
   state = numberFieldState(self)
   merged = latest mergeProps(state, rest)

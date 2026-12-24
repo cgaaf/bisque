@@ -1,4 +1,4 @@
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { isRangeValue, sliderValues, formatSliderValue, valueToPercent, sameValues, hasMinDistance, moveThumb, thumbKeyValue, createSliderPointer } from "../internal/slider.js"
 import { field, FieldContext, fieldControlProps, fieldStateAttributes } from "../field/field.rx"
@@ -105,8 +105,10 @@ export component SliderRoot(props: SliderRootProps) {
   minSteps = props.minStepsBetweenValues ?? 0
   // `value` and `disabled` are often read from an answer that can fail (`value={setting}` with
   // `setting = await load()`): a failure there is the app's to show, in its `errored` region, not the slider's.
-  givenValue = props.value catch (e) => undefined
-  givenDisabled = (props.disabled ?? false) catch (e) => false
+  safe: SliderRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], [])
+  givenValue = safe.value
+  givenDisabled = safe.disabled ?? false
   current = givenValue ?? uncontrolled
   range = isRangeValue(current)
   values = draft ?? sliderValues(current, low, high)
@@ -114,7 +116,7 @@ export component SliderRoot(props: SliderRootProps) {
   axis = props.orientation ?? "horizontal"
   formatted = values.map((v) => formatSliderValue(v, props.locale, props.format))
   inputIdPrefix = createId("slider-input")
-  ownLabelledBy = props["aria-labelledby"]
+  ownLabelledBy = safe["aria-labelledby"]
   labelledBy = ownLabelledBy ? `${ownLabelledBy}` : f?.labelId
   fieldValue = range ? values : values[0]
 
@@ -196,7 +198,7 @@ export component SliderRoot(props: SliderRootProps) {
 
   provide slider = self
 
-  { value, defaultValue, onValueChange, onValueCommitted, min, max, step, largeStep, minStepsBetweenValues, orientation, disabled, name, form, format, locale, children, ...rest } = props
+  { value, defaultValue, onValueChange, onValueCommitted, min, max, step, largeStep, minStepsBetweenValues, orientation, disabled, name, form, format, locale, children, ...rest } = safe
   state = sliderState(self)
   own = {
     role: "group",

@@ -10,7 +10,7 @@
 // and no ARIA. The sizes are applied as each panel's flex grow factor on a zero basis, so they are percentages
 // of the space the panels share and handles of any thickness need no subtracting. The maths and the pointer drag
 // are in ../internal/impl/splitter.ts.
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { encodePanel, isCollapsed, resolveLayout, initialLayout, sameSizes, handleLimit, keyLayout, collapseTarget, toggleCollapse, restoreSizeFor, rememberCollapsed, panelIds, panelIndex, handleBefore, roundSize, panelGrow, isRightToLeft, createSplitterRegistry, createSplitterDrag } from "../internal/splitter.js"
 import { DivProps, PartProps } from "../internal/types.rx"
 
@@ -82,8 +82,10 @@ export component SplitterRoot(props: SplitterRootProps) {
   items = createSplitterRegistry(root)
   panels = items.panels
   // `sizes` and `disabled` are often read from an answer that can fail: that failure is the app's to show.
-  givenSizes = props.sizes catch (e) => undefined
-  givenDisabled = latest (props.disabled ?? false) catch (e) => false
+  safe: SplitterRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["sizes", "disabled"], ["disabled"])
+  givenSizes = safe.sizes
+  givenDisabled = latest (safe.disabled ?? false)
   current = givenSizes != undefined ? resolveLayout(givenSizes, [], panels) : resolveLayout(ownSizes, ownIds, panels)
   layout = draft != undefined ? resolveLayout(draft, draftIds, panels) : current
   axis = latest props.orientation ?? "horizontal"
@@ -156,7 +158,7 @@ export component SplitterRoot(props: SplitterRootProps) {
 
   provide splitter = self
 
-  { orientation, sizes, defaultSizes, onSizesChange, onSizesCommit, keyboardStep, disabled, children, ...rest } = props
+  { orientation, sizes, defaultSizes, onSizesChange, onSizesCommit, keyboardStep, disabled, children, ...rest } = safe
   own = splitterRoot(self)
   merged = latest mergeProps(own, rest)
   <div {...merged}>{children}</div>

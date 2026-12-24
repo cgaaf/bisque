@@ -17,7 +17,7 @@
 // on Next's last step, removed).
 //
 // No List part: a `<ul>` around the items carries no behaviour, so the app writes its own.
-import { mergeProps } from "../internal/props.js"
+import { mergeProps, createSafeProps, guardProps } from "../internal/props.js"
 import { paginate } from "../internal/pagination.js"
 import { ButtonProps, NavProps, SpanProps, PartProps } from "../internal/types.rx"
 import { button, gateButtonHandlers } from "../button/button.rx"
@@ -59,7 +59,9 @@ export type PaginationRootProps = {
 export component PaginationRoot(props: PaginationRootProps) {
   source uncontrolled: number := peek(props.defaultPage ?? 1)
   // `page` is often read from an answer that can fail (`page={data.page}`): a failure is the app's to show.
-  givenPage = (latest props.page) catch (e) => undefined
+  safe: PaginationRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["page"], ["page"])
+  givenPage = latest safe.page
   wanted = givenPage ?? uncontrolled
   result = paginate({
     count: latest props.count,
@@ -87,7 +89,7 @@ export component PaginationRoot(props: PaginationRootProps) {
 
   provide pagination = { page: current, pageCount: total, items: items, setPage: setPage }
 
-  { page, defaultPage, onPageChange, count, pageSize, pageCount, siblingCount, boundaryCount, children, ...rest } = props
+  { page, defaultPage, onPageChange, count, pageSize, pageCount, siblingCount, boundaryCount, children, ...rest } = safe
   own = { "aria-label": "Pagination" }
   merged = latest mergeProps(own, rest)
   <nav {...merged}>{children}</nav>

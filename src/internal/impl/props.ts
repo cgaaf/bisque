@@ -1,6 +1,8 @@
 // Prop helpers for parts. `.rx` spreads are last-wins, so a consumer's `onClick` or `ref` would replace a part's
 // own: `mergeProps` is what lets both run.
 
+import { $PROXY, latest, untrack, type Accessor } from "solid-js";
+import { createErrorBoundary } from "solid-js/internal";
 import type { PartProps } from "./types.ts";
 
 type Props = Record<string, unknown>;
@@ -114,4 +116,76 @@ let nextId = 0;
 export function createId(prefix: string): string {
   nextId += 1;
   return `bisque-${prefix}-${nextId}`;
+}
+
+const BIND = Symbol("bisque.bind");
+
+/**
+ * Stands in for a part's props, reading as `undefined` each prop named to `guardProps` while it has failed:
+ *
+ *   safe: SwitchRootProps = createSafeProps()
+ *   _safe = guardProps(safe, props, ["checked", "disabled"], ["disabled"])
+ *   givenDisabled = latest safe.disabled ?? false
+ *
+ * An app often passes a prop from an answer that can fail (`checked={saved}` with `saved = await load()`). That
+ * failure is the app's to show, in its `errored` region; it must not take down the part, or an action of the part
+ * that reads the prop. Every other prop still fails where it is read, and one that is loading still waits.
+ *
+ * Each guarded prop is read through an error boundary, the mechanism behind `<Errored>`. A `try` around the read
+ * looks the same and isn't: Solid marks a reader failed along with what it read, whatever the reader caught.
+ *
+ * A guarded prop the part reads with `latest` is also named in `ahead`: `latest` has to look past the boundary, to
+ * what the app wrote. Around the boundary alone it shows an app's older guess when two overlap
+ * (`guess code := next` on every keystroke, and the first save ends).
+ *
+ * ReactiveScript 0.4 catches only on an `await`, so this can't be written in `.rx`. It also takes the result of a
+ * call to fail when an argument can, and `...rest` to fail when any prop can: hence two calls, and a part takes its
+ * `rest` from `safe` too. The compiler therefore doesn't see that one of those other attributes can fail.
+ */
+export function createSafeProps(): any {
+  let props: Accessor<Props> | undefined;
+  const guarded = new Map<PropertyKey, Accessor<unknown>>();
+  const read = (key: PropertyKey) => {
+    if (!props) throw new Error("Bisque: createSafeProps() is read before guardProps(…).");
+    const guard = guarded.get(key);
+    return guard ? guard() : Reflect.get(props(), key);
+  };
+  return new Proxy<Record<PropertyKey, unknown>>(
+    {},
+    {
+      get(_, key, proxy) {
+        if (key === BIND) {
+          return (next: Accessor<Props>, keys: string[], ahead: string[]) => {
+            props = next;
+            for (const name of keys) {
+              const value = () => Reflect.get(next(), name);
+              guarded.set(
+                name,
+                createErrorBoundary(ahead.includes(name) ? () => latest(value) : value, () => undefined),
+              );
+            }
+          };
+        }
+        // Solid asks a value whether it is one of its own proxies, and reads those by their insides.
+        if (typeof key === "symbol") return key === $PROXY ? proxy : undefined;
+        return read(key);
+      },
+      has: (_, key) => key === $PROXY || (props !== undefined && Reflect.has(props(), key)),
+      ownKeys: () => (props ? Reflect.ownKeys(props()) : []),
+      getOwnPropertyDescriptor(_, key) {
+        const own = props && Reflect.getOwnPropertyDescriptor(props(), key);
+        return own && { configurable: true, enumerable: own.enumerable, get: () => read(key) };
+      },
+    },
+  );
+}
+
+/** Gives `safe`, from `createSafeProps`, the props it stands for. Call it right after. */
+export function guardProps(
+  safe: Accessor<any>,
+  props: Accessor<any>,
+  guarded: string[],
+  ahead: string[],
+): void {
+  untrack(safe)[BIND](props, guarded, ahead);
 }

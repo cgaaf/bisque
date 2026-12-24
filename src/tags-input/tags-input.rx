@@ -26,7 +26,7 @@
 //
 // Not here: editing a tag in place (Ark's double-click edit), and right-to-left arrow keys (ArrowLeft always
 // moves toward the first tag).
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { focusElement } from "../internal/dom.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { createInputValue } from "../internal/listbox.js"
@@ -145,9 +145,11 @@ export component TagsInputRoot(props: TagsInputRootProps) {
   source element: HTMLElement | undefined := undefined
   // `value`, `disabled` and `readOnly` are often read from an answer that can fail (`value={saved}` with
   // `saved = await load()`): a failure there is the app's to show, in its `errored` region, not the root's.
-  givenValue = props.value catch (e) => undefined
-  givenDisabled = (latest props.disabled ?? false) catch (e) => false
-  givenReadOnly = (latest props.readOnly ?? false) catch (e) => false
+  safe: TagsInputRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled", "readOnly"], ["disabled", "readOnly"])
+  givenValue = safe.value
+  givenDisabled = latest safe.disabled ?? false
+  givenReadOnly = latest safe.readOnly ?? false
   current = givenValue ?? uncontrolled
   // What a form reset puts back.
   initialValue = peek([...current])
@@ -312,7 +314,7 @@ export component TagsInputRoot(props: TagsInputRootProps) {
 
   provide tagsInput = self
 
-  { value, defaultValue, onValueChange, inputValue, onInputValueChange, max, allowDuplicates, delimiter: _delimiter, addOnBlur, addOnPaste, validate, onValueInvalid, disabled, readOnly, required, name, messages, children, ...rest } = props
+  { value, defaultValue, onValueChange, inputValue, onInputValueChange, max, allowDuplicates, delimiter: _delimiter, addOnBlur, addOnPaste, validate, onValueInvalid, disabled, readOnly, required, name, messages, children, ...rest } = safe
   attrs = fieldStateAttributes(f?.state)
   state = tagsInputState(self)
   merged = latest mergeProps({ ...attrs, ...state, ref: setElement }, rest)
