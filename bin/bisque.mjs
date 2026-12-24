@@ -76,7 +76,7 @@ const files = readdirSync(destination, { recursive: true, withFileTypes: true })
 writeFileSync(path.join(destination, MANIFEST), JSON.stringify(files, null, 1) + "\n");
 
 const families = readdirSync(destination, { withFileTypes: true }).filter(
-  (entry) => entry.isDirectory() && entry.name !== "internal",
+  (entry) => entry.isDirectory() && entry.name !== "internal" && entry.name !== "primitives",
 );
 console.log(`Copied ${families.length} component families to ${target}.`);
 console.log(`Import them by relative path, e.g. import { DialogRoot } from "./bisque/dialog/dialog.rx"`);

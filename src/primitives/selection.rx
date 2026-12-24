@@ -1,0 +1,144 @@
+// Selection over a list held as data: which keys are selected, and the ways to change that. For a widget that isn't
+// in the catalogue. Where a Listbox fits, use it: it is this and more, with a form value.
+//
+// It works on the items, not on their elements, so it holds for rows that aren't rendered (./virtual-rows.rx) and for
+// any element. A key that is selected stays selected when it leaves the list: a filter doesn't lose a selection.
+import { enabledKeys, rangeBetween, withKeys, withoutKeys, keyTest } from "../internal/primitives.js"
+import { ListItem, PartProps } from "../internal/types.rx"
+
+export type SelectionOptions = {
+  // Whether more than one item can be selected. Default: false.
+  multiple?: boolean
+  // The selected keys, when the caller holds them.
+  value?: string[]
+  defaultValue?: string[]
+  onValueChange?: (value: string[]) => void
+}
+
+export type Selection = {
+  value: string[]
+  multiple: boolean
+  has: (key: string) => boolean
+  // Selects `key` alone.
+  select: (key: string) => void
+  // Adds or removes `key`; with single selection, selects it.
+  toggle: (key: string) => void
+  // Adds every enabled item from the last one selected or toggled to `key`.
+  extendTo: (key: string) => void
+  // Selects every enabled item, or clears them when all are selected.
+  toggleAll: () => void
+  clear: () => void
+  // A press on the row of `key`: selects it, toggles it with multiple selection, extends with Shift.
+  press: (event: MouseEvent, key: string) => void
+  // The selection's keys, for a row's `onKeyDown`: Space, Enter, Shift+Space and Ctrl+A or Cmd+A.
+  keyDown: (event: KeyboardEvent, key: string) => void
+  // For `onMove` of ./list-focus.rx: Shift with a key that moves focus selects on the way.
+  follow: (event: KeyboardEvent, key: string, from: string | undefined) => void
+}
+
+export fn createSelection(ref items: ListItem[], ref options: SelectionOptions): Selection {
+  initial = peek([...(options.defaultValue ?? [])])
+  // Held as it is given, not seeded with a list: a list would be a store, which compares item by item.
+  source uncontrolled: string[] | undefined := undefined
+  // Where a range starts.
+  source anchor: string | undefined := undefined
+  isMultiple = options.multiple ?? false
+  selected = options.value ?? uncontrolled ?? initial
+  isSelected = keyTest(selected)
+
+  // The owner's handler is called in a change of its own (`onFlush`): one that saves holds its change until the
+  // answer lands, and the selection would be held with it.
+  action commit(next: string[]) {
+    uncontrolled := next
+    if (options.onValueChange) {
+      let report = options.onValueChange
+      onFlush(() => { report(next) })
+    }
+  }
+  action add(keys: string[]) {
+    let next = withKeys(selected, keys)
+    if (next.length != selected.length) { commit(next) }
+  }
+  action select(key: string) {
+    anchor := key
+    if (selected.length != 1 || selected[0] != key) { commit([key]) }
+  }
+  action toggle(key: string) {
+    if (!isMultiple) {
+      select(key)
+      return
+    }
+    anchor := key
+    commit(isSelected(key) ? withoutKeys(selected, [key]) : [...selected, key])
+  }
+  action extendTo(key: string) {
+    if (!isMultiple) {
+      select(key)
+      return
+    }
+    let from = anchor ?? key
+    // Tested through a local: narrowing `anchor` itself would type the write as `undefined` (rx-tsc).
+    let unset = anchor == undefined
+    if (unset) { anchor := key }
+    add(rangeBetween(enabledKeys(items), from, key))
+  }
+  action toggleAll() {
+    if (!isMultiple) { return }
+    let all = enabledKeys(items)
+    if (all.every(isSelected)) {
+      commit(withoutKeys(selected, all))
+    } else {
+      add(all)
+    }
+  }
+  action clear() { if (selected.length > 0) { commit([]) } }
+  action press(event: MouseEvent, key: string) {
+    if (event.shiftKey) { extendTo(key) } else { toggle(key) }
+  }
+  action keyDown(event: KeyboardEvent, key: string) {
+    if (event.target != event.currentTarget || event.altKey) { return }
+    let command = event.ctrlKey || event.metaKey
+    if (command && isMultiple && (event.key == "a" || event.key == "A")) {
+      event.preventDefault()
+      toggleAll()
+    } else if (!command && (event.key == " " || event.key == "Enter")) {
+      event.preventDefault()
+      if (event.shiftKey && event.key == " ") { extendTo(key) } else { toggle(key) }
+    }
+  }
+  action follow(event: KeyboardEvent, key: string, from: string | undefined) {
+    if (!isMultiple || !event.shiftKey || event.key.length == 1) { return }
+    if (event.key.startsWith("Arrow")) {
+      toggle(key)
+    } else {
+      add(rangeBetween(enabledKeys(items), from ?? key, key))
+    }
+  }
+
+  {
+    value: selected,
+    multiple: isMultiple,
+    has: isSelected,
+    select: select,
+    toggle: toggle,
+    extendTo: extendTo,
+    toggleAll: toggleAll,
+    clear: clear,
+    press: press,
+    keyDown: keyDown,
+    follow: follow,
+  }
+}
+
+// What says a row's selection to assistive technology and to styles, spread on the row.
+export fn selectionItem(ref selection: Selection, ref item: ListItem): PartProps {
+  isSelected = selection.has(item.key)
+  action click(event: MouseEvent) { selection.press(event, item.key) }
+  action keyDown(event: KeyboardEvent) { selection.keyDown(event, item.key) }
+  {
+    "aria-selected": isSelected ? "true" : "false",
+    "data-selected": isSelected ? "" : undefined,
+    onClick: item.disabled ? undefined : click,
+    onKeyDown: item.disabled ? undefined : keyDown,
+  }
+}

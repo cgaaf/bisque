@@ -1,0 +1,40 @@
+import { createSelection, selectionItem, Selection } from "../selection.rx"
+import { createListFocus, listFocusItem, ListFocus } from "../list-focus.rx"
+import { createVirtualRows, virtualRow, VirtualRows, VirtualRow } from "../virtual-rows.rx"
+import { makeItems } from "./items.js"
+
+component Row(props: { selection: Selection, focus: ListFocus, virtual: VirtualRows, row: VirtualRow }) {
+  place = virtualRow(props.virtual, props.row)
+  focusable = listFocusItem(props.focus, props.row.item)
+  selectable = selectionItem(props.selection, props.row.item)
+  <div role="option" data-testid={props.row.key} {...place} {...focusable} {...selectable}>{props.row.item.label}</div>
+}
+
+// The three primitives together: a list of 10,000 rows with multiple selection.
+export default component Fixture() {
+  source count := 10000
+  source gone: string | undefined := undefined
+  source reversed := false
+  source locked: string | undefined := undefined
+  all = makeItems(count)
+  kept = all.filter((item) => item.key != gone).map((item) => item.key == locked ? { ...item, disabled: true } : item)
+  items = reversed ? kept.toReversed() : kept
+  selection = createSelection(items, { multiple: true })
+  focus = createListFocus(items, { onMove: selection.follow })
+  virtual = createVirtualRows(items, { rowHeight: 20, keep: focus.index })
+  rows key key = virtual.rows
+  <button type="button">Before</button>
+  <div role="listbox" aria-label="Rows" aria-multiselectable="true" data-testid="list" style="height: 200px; width: 200px; overflow-y: auto" {...virtual.scroller} {...focus.list}>
+    <div role="presentation" {...virtual.content}>
+      {for row in rows { <Row selection={selection} focus={focus} virtual={virtual} row={row} /> }}
+    </div>
+  </div>
+  <button type="button" onClick={() => { count := 5 }}>Shrink</button>
+  <button type="button" onClick={() => { gone := focus.active }}>Remove active</button>
+  <button type="button" onClick={() => { gone := undefined }}>Put back</button>
+  <button type="button" onClick={() => { locked := focus.active }}>Disable active</button>
+  <button type="button" onClick={() => { reversed := !reversed }}>Reverse</button>
+  <button type="button" onClick={() => { virtual.scrollTo(5000) }}>Scroll</button>
+  <output data-testid="value">{selection.value.length <= 20 ? selection.value.join(" ") : `${selection.value.length} selected`}</output>
+  <output data-testid="active">{focus.active}</output>
+}

@@ -1,0 +1,46 @@
+.HandbookLongList {
+  width: 17rem;
+
+  .List {
+    /* What makes it scroll is yours to set: without a height, every row would be in view. */
+    height: 16rem;
+    overflow-y: auto;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #1c1c21);
+  }
+
+  .Row {
+    display: flex;
+    align-items: center;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+    /* A press with Shift selects a range; keep it from selecting the page's text too. */
+    user-select: none;
+  }
+
+  .Row:hover:not([data-disabled], [data-selected]) {
+    background: light-dark(#f2f2f5, #24242a);
+  }
+
+  .Row[data-selected] {
+    background: light-dark(#e8edfd, #22294a);
+  }
+
+  .Row[data-disabled] {
+    opacity: 0.45;
+  }
+
+  .Row:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: -2px;
+  }
+
+  .Status {
+    margin: 0.5rem 0 0;
+    color: light-dark(#63636e, #9a9aa6);
+    font-size: 0.8125rem;
+  }
+}

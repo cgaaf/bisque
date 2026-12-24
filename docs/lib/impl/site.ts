@@ -97,6 +97,7 @@ const GROUPS: { title: string; pages: [title: string, path: string][] }[] = [
       ["Styling", "handbook/styling"],
       ["Animation", "handbook/animation"],
       ["Composition", "handbook/composition"],
+      ["Primitives", "handbook/primitives"],
       ["Forms", "handbook/forms"],
       ["Working with a server", "handbook/server-data"],
     ],

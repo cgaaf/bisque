@@ -23,6 +23,9 @@ Menu, Dialog, Drawer, Field, Fieldset, Form, Input, Menu, Menubar, Meter, Naviga
 Popover, Preview Card, Progress, Radio, Scroll Area, Select, Separator, Slider, Switch, Tabs, Toast, Toggle,
 Toggle Group, Toolbar, Tooltip.
 
+For a widget that isn't one of these, `src/primitives/` has selection, list focus and long lists (rendering only the
+rows in view) as separate functions that work on your data.
+
 ## Use
 
 ReactiveScript 0.4 resolves an `.rx` import only by relative path, so the library is distributed as source that

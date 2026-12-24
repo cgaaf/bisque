@@ -143,6 +143,36 @@ component CloseLink({ children, ...rest }: AnchorProps) {
   `<button>`, a disclosure trigger must be the `<summary>` of its `<details>`. The reference says which element
   each part renders.
 
+## A widget that isn't a component here
+
+Three functions in `primitives/` supply the hard parts of a custom list: `createSelection` (`selection.rx`),
+`createListFocus` (`list-focus.rx`) and `createVirtualRows` (`virtual-rows.rx`). Use Listbox where it fits; use these
+for thousands of rows, or a widget the library doesn't have. Read the file for its options.
+
+- They take data, `{ key, label, disabled }[]`, so rows that aren't rendered can be reached and selected. Each has a
+  function for a row's props: `selectionItem`, `listFocusItem`, `virtualRow`. Bind every call to a name.
+- The scroller needs a height and `overflow-y: auto`, and all rows the same `rowHeight`. Pass `keep: focus.index`.
+- The roles are yours to write.
+
+```rx
+component Row(props: { selection: Selection, focus: ListFocus, virtual: VirtualRows, row: VirtualRow }) {
+  place = virtualRow(props.virtual, props.row)
+  focusable = listFocusItem(props.focus, props.row.item)
+  selectable = selectionItem(props.selection, props.row.item)
+  <div role="option" {...place} {...focusable} {...selectable}>{props.row.item.label}</div>
+}
+
+selection = createSelection(orders, { multiple: true })
+focus = createListFocus(orders, { onMove: selection.follow })
+virtual = createVirtualRows(orders, { rowHeight: 32, keep: focus.index })
+rows key key = virtual.rows
+<div class="List" role="listbox" aria-label="Orders" aria-multiselectable="true" {...virtual.scroller} {...focus.list}>
+  <div role="presentation" {...virtual.content}>
+    {for row in rows { <Row selection={selection} focus={focus} virtual={virtual} row={row} /> }}
+  </div>
+</div>
+```
+
 ## Forms
 
 - Checkbox, Switch, Radio and Input render real inputs: give one a `name` and it submits with its form, the

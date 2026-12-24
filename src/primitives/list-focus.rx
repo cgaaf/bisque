@@ -1,0 +1,75 @@
+// Keyboard focus in a vertical list held as data: one Tab stop, the arrow keys, Home, End, PageUp, PageDown and
+// typeahead. For a widget that isn't in the catalogue.
+//
+// Real focus moves from row to row. It works on the items, so a key reaches a row that isn't rendered yet
+// (./virtual-rows.rx, given `keep: focus.index`), and disabled items are skipped. When the active item goes away,
+// the one nearest to where it was takes over, and focus with it.
+import { createActiveItem, createListKeys, createRowFocus, rowKey } from "../internal/primitives.js"
+import { ListItem, PartProps } from "../internal/types.rx"
+
+export type ListFocusOptions = {
+  // The item that is the Tab stop at first, such as the selected one. Default: the first enabled item.
+  defaultActive?: string
+  // Whether the arrow keys go round the ends. Default: false.
+  loop?: boolean
+  // Called when a key moved focus, with the item it moved to and the one it left. `selection.follow` fits here.
+  onMove?: (event: KeyboardEvent, key: string, from: string | undefined) => void
+}
+
+export type ListFocus = {
+  // The item that is the list's Tab stop, and has focus while focus is in the list.
+  active: string | undefined
+  // Its place in the list; -1 when no item is enabled.
+  index: number
+  // Makes an item the active one. Focus goes to it when focus is in the list.
+  setActive: (key: string) => void
+  // Spread on the element that holds the rows.
+  list: PartProps
+}
+
+export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions): ListFocus {
+  source element: HTMLElement | undefined := undefined
+  [active, activate] = createActiveItem(items, peek(options.defaultActive))
+  move = createListKeys()
+  _focus = createRowFocus(element, active)
+
+  action setActive(key: string) { activate(key) }
+  action focusIn(event: FocusEvent & { currentTarget: HTMLElement }) {
+    element := event.currentTarget
+    let key = rowKey(event.target, false)
+    if (key != undefined && key != active.key) { activate(key) }
+  }
+  action keyDown(event: KeyboardEvent) {
+    // A key pressed in a control inside a row (an input, a button) is that control's.
+    let from = rowKey(event.target, true)
+    if (from == undefined) { return }
+    let index = move(event, items, active.index, options.loop ?? false, element)
+    if (index == undefined || index == active.index) { return }
+    let key = items[index].key
+    activate(key)
+    if (options.onMove) {
+      let report = options.onMove
+      onFlush(() => { report(event, key, from) })
+    }
+  }
+
+  {
+    active: active.key,
+    index: active.index,
+    setActive: setActive,
+    list: { onFocusIn: focusIn, onKeyDown: keyDown },
+  }
+}
+
+// Spread on a row: its Tab stop, and what the list finds it by.
+export fn listFocusItem(ref focus: ListFocus, ref item: ListItem): PartProps {
+  isActive = focus.active == item.key
+  {
+    "data-bisque-item": "",
+    "data-key": item.key,
+    // None for a disabled one, so a press doesn't focus it.
+    tabindex: item.disabled ? undefined : isActive ? "0" : "-1",
+    "aria-disabled": item.disabled ? "true" : undefined,
+    "data-disabled": item.disabled ? "" : undefined,
+  }
+}

@@ -1,0 +1,18 @@
+import { createListFocus, listFocusItem, ListFocus } from "../list-focus.rx"
+import { ListItem } from "../../internal/types.rx"
+
+component Row(props: { focus: ListFocus, item: ListItem }) {
+  focusable = listFocusItem(props.focus, props.item)
+  <li data-testid={props.item.key} {...focusable}>{props.item.key}</li>
+}
+
+// A list whose items and their order are what is typed.
+export default component Fixture() {
+  source order := "abcdef"
+  rows key key = order.split("").map((key) => ({ key: key }))
+  focus = createListFocus(rows, {})
+  <input aria-label="Order" onInput={(event) => { order := event.currentTarget.value }} />
+  <ul {...focus.list}>
+    {for row in rows { <Row focus={focus} item={row} /> }}
+  </ul>
+}

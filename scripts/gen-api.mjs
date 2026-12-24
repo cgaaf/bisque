@@ -23,7 +23,7 @@ const out = join(root, "docs/generated/api");
 const notesDir = join(root, "docs/api-notes");
 const check = process.argv.includes("--check");
 
-const SKIP = new Set(["internal", "test", "platform"]);
+const SKIP = new Set(["internal", "test", "platform", "primitives"]);
 const families = readdirSync(src, { withFileTypes: true })
   .filter(
     (entry) =>
