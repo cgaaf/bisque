@@ -5,6 +5,7 @@ import {
   enabledKeys,
   endRow,
   firstRow,
+  keptRows,
   movedIndex,
   rangeBetween,
   renderedRows,
@@ -194,6 +195,27 @@ describe("selection", () => {
     });
     expect(broken).toBeUndefined();
   });
+});
+
+test("a row that didn't change stays the same object, and any other is the new one", () => {
+  const before = [
+    { key: "a", index: 0 },
+    { key: "b", index: 1 },
+  ];
+  const next = [
+    { key: "b", index: 1 },
+    { key: "a", index: 5 },
+    { key: "c", index: 6 },
+  ];
+  const rows = keptRows(next, before);
+  expect(rows).toEqual(next);
+  expect(rows.map((row) => before.includes(row))).toEqual([true, false, false]);
+  expect(
+    keptRows(
+      before.map(({ key, index }) => ({ key, index })),
+      before,
+    ),
+  ).toBe(before);
 });
 
 describe("label search", () => {

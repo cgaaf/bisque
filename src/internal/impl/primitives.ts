@@ -5,6 +5,7 @@ import { createEffect, createMemo, createSignal, untrack, type Accessor } from "
 import {
   activeItem,
   createLabelSearch,
+  keptRows,
   movedIndex,
   type ActiveItem,
   type ListItem,
@@ -49,6 +50,11 @@ export function createViewport(scroller: Accessor<MaybeElement>): [Accessor<numb
   return [top, height];
 }
 
+/** `rows`, in which a row that didn't change stays the same object: see `keptRows`. */
+export function createKeptRows<T extends { key: string }>(rows: Accessor<T[]>): Accessor<T[]> {
+  return createMemo((before: T[] | undefined) => keptRows(rows(), before));
+}
+
 /** Scrolls `scroller` just enough to show the row at `index` whole. */
 export function scrollRowIntoView(scroller: MaybeElement, index: number, rowHeight: number): void {
   if (!scroller) return;
@@ -66,6 +72,7 @@ export function scrollRowIntoView(scroller: MaybeElement, index: number, rowHeig
 export function createActiveItem(
   items: Accessor<ListItem[]>,
   first: string | undefined,
+  successors: Accessor<((key: string) => string[]) | undefined>,
 ): [Accessor<ActiveItem>, (key: string) => void] {
   // An object, so that asking for the same item twice is two requests.
   const [wanted, setWanted] = createSignal({ key: first });
@@ -75,7 +82,7 @@ export function createActiveItem(
     const isNew = request !== before?.request;
     const isThere = isNew && list.some((item) => item.key === request.key && !item.disabled);
     const from = isThere ? { key: request.key, index: 0 } : before?.active;
-    return { active: activeItem(list, from), request };
+    return { active: activeItem(list, from, successors()), request };
   });
   const active = createMemo(() => state().active, {
     equals: (a, b) => a.key === b.key && a.index === b.index,

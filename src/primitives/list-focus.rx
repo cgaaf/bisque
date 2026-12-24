@@ -12,6 +12,8 @@ export type ListFocusOptions = {
   defaultActive?: string
   // Whether the arrow keys go round the ends. Default: false.
   loop?: boolean
+  // Which items take over from the active one when it goes away, best first. Default: the nearest to where it was.
+  successors?: (key: string) => string[]
   // Called when a key moved focus, with the item it moved to and the one it left. `selection.follow` fits here.
   onMove?: (event: KeyboardEvent, key: string, from: string | undefined) => void
 }
@@ -29,7 +31,7 @@ export type ListFocus = {
 
 export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions): ListFocus {
   source element: HTMLElement | undefined := undefined
-  [active, activate] = createActiveItem(items, peek(options.defaultActive))
+  [active, activate] = createActiveItem(items, peek(options.defaultActive), options.successors)
   move = createListKeys()
   _focus = createRowFocus(element, active)
 
@@ -53,11 +55,13 @@ export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions):
     }
   }
 
+  // Named, so that it stays the same object while focus moves.
+  list = { onFocusIn: focusIn, onKeyDown: keyDown }
   {
     active: active.key,
     index: active.index,
     setActive: setActive,
-    list: { onFocusIn: focusIn, onKeyDown: keyDown },
+    list: list,
   }
 }
 

@@ -1,0 +1,83 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { TreeHero } from "../../demos/tree/hero.rx"
+import { TreeLong } from "../../demos/tree/long.rx"
+
+export default component Page() {
+  <DocsPage title="Tree" subtitle="Items inside items, opened and closed in place, to browse and select from.">
+    <Demo source="tree/hero"><TreeHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Give your data to <code>createTree</code>, and loop over the rows it returns:</p>
+    <Code file="tree/anatomy.rx.txt" />
+    <p>
+      The items are nested data: <code>{"{ key, label, disabled, children }"}</code>, with keys that are unique in
+      the whole tree. An item with <code>children</code> is a branch, even when the list is empty. The rows are
+      the visible items as one flat list. Loop over a keyed equation of them, so that a row keeps its element when
+      branches open and close.
+    </p>
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      Base UI has no tree, so this family follows the WAI-ARIA Authoring Practices tree view pattern. The browser
+      has no tree either. Nested <code>{"<details>"}</code> open and close by themselves, and are the better choice
+      for a page's own navigation or a few levels of text, but every one is its own Tab stop, and they have no
+      selection. The browser still gives the items real focus: the focused one matches{" "}
+      <code>:focus-visible</code> and is scrolled into view. The library adds:
+    </p>
+    <ul>
+      <li>
+        The roles, and each item's level and place among its siblings, which assistive technology can't work out
+        from a flat list.
+      </li>
+      <li>
+        One Tab stop. <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>PageUp</kbd> and{" "}
+        <kbd>PageDown</kbd> go through the visible items, and typing goes to the next one whose{" "}
+        <code>label</code> starts with what was typed. Disabled items are skipped.
+      </li>
+      <li>
+        <kbd>Right</kbd> opens a branch, then goes to the first item in it. <kbd>Left</kbd> closes it, or goes to
+        the item around it. They change places in a right-to-left page. <kbd>*</kbd> opens every branch beside the
+        focused one.
+      </li>
+      <li>
+        When a branch closes over the item that has focus, the branch gets focus. An item that is removed passes
+        it on to the nearest one.
+      </li>
+      <li>Selection, with a press, <kbd>Space</kbd> or <kbd>Enter</kbd>.</li>
+    </ul>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="expanded">Opening branches</h3>
+    <p>
+      <code>defaultExpanded</code> is the list of keys that are open at first. To hold it yourself, pass{" "}
+      <code>expanded</code> and <code>onExpandedChange</code>. Outside the parts, <code>tree.toggle(key)</code>{" "}
+      opens or closes one branch, and <code>tree.setExpanded(keys)</code> opens exactly those:{" "}
+      <code>tree.setExpanded([])</code> closes the tree.
+    </p>
+    <p>
+      To load a branch when it is opened, give it an empty <code>children</code> list, and put the answer there
+      when its key turns up in <code>onExpandedChange</code>.
+    </p>
+
+    <h3 id="selection">Selection</h3>
+    <p>
+      The options are those of <code>createSelection</code>: <code>value</code> or <code>defaultValue</code>,{" "}
+      <code>onValueChange</code> and <code>multiple</code>. The value is a list of keys, also when only one can be
+      selected. With <code>multiple</code>, a press toggles an item, <kbd>Shift</kbd> with a press or an arrow key
+      selects a range, and <kbd>Ctrl</kbd>+<kbd>A</kbd> takes every visible item. A selected item stays selected
+      when the branch around it closes. Selecting a branch doesn't select what is in it.
+    </p>
+
+    <h3 id="long">A long tree</h3>
+    <p>
+      <code>tree.rows</code> is a list like any other, so <code>createVirtualRows</code> can render only the rows
+      in view. See <a href="../../handbook/primitives/">Primitives</a> for what that costs. Take only the{" "}
+      <code>style</code> from <code>virtualRow</code>.
+    </p>
+    <Demo source="tree/long"><TreeLong /></Demo>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="tree" />
+  </DocsPage>
+}

@@ -1,0 +1,32 @@
+import { createTree, TreeRoot, TreeItem, TreeItemToggle } from "../tree.rx"
+
+export default component Fixture() {
+  source lost := false
+  source reported := ""
+  files = [
+    { key: "docs", label: "Docs", children: [
+      { key: "guide", label: "Guide", children: [{ key: "intro", label: "Intro" }, { key: "setup", label: "Setup" }] },
+      { key: "locked", label: "Locked", disabled: true, children: [{ key: "inner", label: "Inner" }] },
+      { key: "notes", label: "Notes" },
+    ] },
+    { key: "empty", label: "Empty", children: [] },
+    { key: "photos", label: "Photos", children: [{ key: "sea", label: "Sea" }] },
+    { key: "readme", label: "Readme" },
+  ]
+  items = lost ? files.slice(1) : files
+  action report(keys: string[]) { reported := keys.join(" ") }
+  tree = createTree(items, { multiple: true, defaultExpanded: ["docs", "locked"], onExpandedChange: report })
+  rows key key = tree.rows
+  <TreeRoot tree={tree} aria-label="Files" data-testid="tree">
+    {for row in rows {
+      <TreeItem row={row} data-testid={row.key}>
+        <TreeItemToggle data-testid={`toggle-${row.key}`}>{">"}</TreeItemToggle>
+        {row.label}
+      </TreeItem>
+    }}
+  </TreeRoot>
+  <button type="button" onClick={() => { tree.setExpanded([]) }}>Collapse all</button>
+  <button type="button" onClick={() => { lost := true }}>Remove docs</button>
+  <output data-testid="value">{tree.selection.value.join(" ")}</output>
+  <output data-testid="reported">{reported}</output>
+}

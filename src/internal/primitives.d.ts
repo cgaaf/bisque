@@ -8,8 +8,9 @@ export declare function createViewport(scroller: HTMLElement | undefined): [numb
 export declare function firstRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number;
 export declare function endRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number;
 export declare function renderedRows(start: number, end: number, keep: number | undefined, count: number): number[];
+export declare function createKeptRows(rows: any[]): any[];
 export declare function scrollRowIntoView(scroller: HTMLElement | undefined, index: number, rowHeight: number): void;
-export declare function createActiveItem(items: import("./impl/list-data.ts").ListItem[], first: string | undefined): [import("./impl/list-data.ts").ActiveItem, (key: string) => void];
+export declare function createActiveItem(items: import("./impl/list-data.ts").ListItem[], first: string | undefined, successors: ((key: string) => string[]) | undefined): [import("./impl/list-data.ts").ActiveItem, (key: string) => void];
 export declare function createListKeys(): (event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, loop: boolean, list: HTMLElement | undefined) => number | undefined;
 export declare function createRowFocus(list: HTMLElement | undefined, active: import("./impl/list-data.ts").ActiveItem): void;
 export declare function rowKey(target: EventTarget | null, itself: boolean): string | undefined;

@@ -5,7 +5,7 @@ export default component Page() {
   <DocsPage title="Primitives" subtitle="Selection, keyboard focus and long lists as separate functions, for a widget that isn't in the catalogue.">
     <p>
       Where a component fits, use it: <code>Listbox</code> is this and more, with a form value and groups. The
-      primitives are for what no component covers. They render nothing. Each takes your items as data, a list of{" "}
+      primitives are for what no component covers, and what <code>Tree</code> is made of. They render nothing. Each takes your items as data, a list of{" "}
       <code>{"{ key, label, disabled }"}</code>, and returns state, functions and props to spread on elements of
       your own. Working from data is what lets a key reach, and a range select, a row that isn't rendered.
     </p>
@@ -41,7 +41,8 @@ export default component Page() {
     </p>
     <p>
       When the row with focus is removed or disabled, the nearest one takes focus over, so a keyboard user isn't
-      sent back to the top of the page.
+      sent back to the top of the page. <code>successors</code> says who comes first instead: it is
+      called with the key that went, and returns the keys to try in order.
     </p>
 
     <h2 id="virtual-rows">createVirtualRows</h2>

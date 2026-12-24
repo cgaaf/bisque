@@ -21,7 +21,7 @@ Experimental, like ReactiveScript 0.4 itself: expect the API to change.
 Accordion, Alert Dialog, Autocomplete, Avatar, Button, Checkbox, Checkbox Group, Collapsible, Combobox, Context
 Menu, Dialog, Drawer, Field, Fieldset, Form, Input, Menu, Menubar, Meter, Navigation Menu, Number Field,
 Popover, Preview Card, Progress, Radio, Scroll Area, Select, Separator, Slider, Switch, Tabs, Toast, Toggle,
-Toggle Group, Toolbar, Tooltip.
+Toggle Group, Toolbar, Tooltip, Tree.
 
 For a widget that isn't one of these, `src/primitives/` has selection, list focus and long lists (rendering only the
 rows in view) as separate functions that work on your data.

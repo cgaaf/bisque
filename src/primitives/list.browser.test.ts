@@ -194,3 +194,15 @@ test("scrollTo shows a row without moving focus or the Tab stop", async () => {
   expect(document.activeElement).toBe(getByText("Before"));
   expect(getByTestId("r1").tabIndex).toBe(0);
 });
+
+test("scrolling keeps the rows that stay, elements and all", async () => {
+  const { box, getByTestId } = await open();
+  const row = getByTestId("r8");
+  for (let step = 1; step <= 7; step += 1) {
+    box.scrollTop = step * 20;
+    // oxlint-disable-next-line no-await-in-loop
+    await frame();
+  }
+  await expect.poll(() => document.querySelector("[data-testid=r20]")).not.toBeNull();
+  expect(getByTestId("r8")).toBe(row);
+});

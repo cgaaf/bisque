@@ -70,6 +70,7 @@ const COMPONENTS = [
   "toggle-group",
   "toolbar",
   "tooltip",
+  "tree",
 ];
 
 // Words that aren't written with only their first letter capital.

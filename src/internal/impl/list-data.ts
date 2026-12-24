@@ -97,12 +97,25 @@ export interface ActiveItem {
 
 /**
  * Which item is active once the list has changed. It is still the same one, wherever it moved to. If it is gone or
- * disabled, the nearest enabled item to where it was takes over; with none before it, the first enabled one is.
+ * disabled, the first of its `successors` that is in the list and enabled takes over, else the nearest enabled item
+ * to where it was; with none before it, the first enabled one is.
  */
-export function activeItem(items: ListItem[], before: ActiveItem | undefined): ActiveItem {
-  const kept = before?.key === undefined ? -1 : items.findIndex((item) => item.key === before.key);
-  const index =
-    kept !== -1 && !items[kept].disabled ? kept : nearestEnabled(items, before ? before.index : 0);
+export function activeItem(
+  items: ListItem[],
+  before: ActiveItem | undefined,
+  successors?: (key: string) => string[],
+): ActiveItem {
+  const placeOf = (key: string) => items.findIndex((item) => item.key === key && !item.disabled);
+  let index = -1;
+  if (before?.key !== undefined) {
+    index = placeOf(before.key);
+    if (index === -1)
+      index =
+        successors?.(before.key)
+          .map(placeOf)
+          .find((place) => place !== -1) ?? -1;
+  }
+  if (index === -1) index = nearestEnabled(items, before ? before.index : 0);
   return { key: items[index]?.key, index };
 }
 
@@ -140,6 +153,21 @@ export function renderedRows(start: number, end: number, keep: number | undefine
   const rows = Array.from({ length: end - start }, (_, offset) => start + offset);
   if (keep === undefined || keep < 0 || keep >= count || (keep >= start && keep < end)) return rows;
   return keep < start ? [keep, ...rows] : [...rows, keep];
+}
+
+/**
+ * `rows`, with each row that is as it was in `before` replaced by that same object, and `before` itself when every
+ * one is: what is computed from them isn't computed again.
+ */
+export function keptRows<T extends { key: string }>(rows: T[], before: T[] | undefined): T[] {
+  if (!before) return rows;
+  const old = new Map(before.map((row) => [row.key, row]));
+  const kept = rows.map((row) => {
+    const was = old.get(row.key);
+    const names = Object.keys(row) as (keyof T)[];
+    return was && names.every((name) => was[name] === row[name]) ? was : row;
+  });
+  return kept.length === before.length && kept.every((row, at) => row === before[at]) ? before : kept;
 }
 
 /**

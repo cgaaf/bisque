@@ -65,7 +65,9 @@ const COMMON = {
 
 const read = (file) => readFileSync(file, "utf8");
 const sources = new Map(families.map((family) => [family, read(join(src, family, `${family}.rx`))]));
-const shared = ["popover.rx"].map((name) => read(join(src, "internal", name))).join("\n");
+const shared = ["internal/popover.rx", "primitives/selection.rx", "primitives/list-focus.rx"]
+  .map((name) => read(join(src, name)))
+  .join("\n");
 
 /** The text between the brace at `open` and its match. */
 function braced(text, open) {

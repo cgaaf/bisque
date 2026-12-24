@@ -10,8 +10,9 @@ export pure fn createViewport(ref scroller: HTMLElement | undefined): [ref numbe
 export pure fn firstRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number
 export pure fn endRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number
 export pure fn renderedRows(start: number, end: number, keep: number | undefined, count: number): number[]
+export pure fn createKeptRows(ref rows: any[]): ref any[] instantiates
 export fn scrollRowIntoView(scroller: HTMLElement | undefined, index: number, rowHeight: number): void
-export pure fn createActiveItem(ref items: import("./impl/list-data.ts").ListItem[], first: string | undefined): [ref import("./impl/list-data.ts").ActiveItem, (key: string) => void] instantiates
+export pure fn createActiveItem(ref items: import("./impl/list-data.ts").ListItem[], first: string | undefined, ref successors: ((key: string) => string[]) | undefined): [ref import("./impl/list-data.ts").ActiveItem, (key: string) => void] instantiates
 export pure fn createListKeys(): (event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, loop: boolean, list: HTMLElement | undefined) => number | undefined instantiates
 export pure fn createRowFocus(ref list: HTMLElement | undefined, ref active: import("./impl/list-data.ts").ActiveItem) instantiates
 export fn rowKey(target: EventTarget | null, itself: boolean): string | undefined

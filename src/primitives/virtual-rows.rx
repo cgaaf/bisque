@@ -4,7 +4,7 @@
 // browser's find works) and is enough for hundreds of rows. This is for thousands, where creating the rows is what
 // takes the time and the memory. What it costs: find-in-page and select-all see only the rows in view, and browsers
 // stop at an element height of some 17 to 33 million pixels, about 500,000 rows of 32px.
-import { createViewport, firstRow, endRow, renderedRows, scrollRowIntoView } from "../internal/primitives.js"
+import { createViewport, createKeptRows, firstRow, endRow, renderedRows, scrollRowIntoView } from "../internal/primitives.js"
 import { createRef } from "../internal/props.js"
 import { ListItem, PartProps } from "../internal/types.rx"
 
@@ -47,26 +47,33 @@ export fn createVirtualRows(ref items: ListItem[], ref options: VirtualRowsOptio
   start = firstRow(top, height, rowHeight, count, overscan)
   end = endRow(top, height, rowHeight, count, overscan)
   keep = options.keep
-  rows = renderedRows(start, end, keep, count).map((index) => ({ key: items[index].key, index: index, item: items[index] }))
+  current = renderedRows(start, end, keep, count).map((index) => ({ key: items[index].key, index: index, item: items[index] }))
+  rows: VirtualRow[] = createKeptRows(current)
 
   action scrollTo(index: number) { scrollRowIntoView(element, index, rowHeight) }
   action writeElement(next: HTMLElement) { element := next }
   setElement = createRef(writeElement)
+  // Named, so that each stays the same object while the list scrolls.
+  scroller = { ref: setElement }
+  content = { style: { position: "relative", height: `${count * rowHeight}px` } }
   {
     rows: rows,
     count: count,
     rowHeight: rowHeight,
     scrollTo: scrollTo,
-    scroller: { ref: setElement },
-    content: { style: { position: "relative", height: `${count * rowHeight}px` } },
+    scroller: scroller,
+    content: content,
   }
 }
 
 // Spread on a row: where it goes, and its place in the whole list, which assistive technology can't count.
 export fn virtualRow(ref virtual: VirtualRows, ref row: VirtualRow): PartProps {
+  // Named, so that a scroll, which gives a new `virtual`, changes nothing for a row that stays.
+  rowHeight = virtual.rowHeight
+  count = virtual.count
   {
-    style: { position: "absolute", left: "0", right: "0", top: `${row.index * virtual.rowHeight}px`, height: `${virtual.rowHeight}px`, "box-sizing": "border-box" },
+    style: { position: "absolute", left: "0", right: "0", top: `${row.index * rowHeight}px`, height: `${rowHeight}px`, "box-sizing": "border-box" },
     "aria-posinset": row.index + 1,
-    "aria-setsize": virtual.count,
+    "aria-setsize": count,
   }
 }

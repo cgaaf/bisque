@@ -1,0 +1,25 @@
+import { createTree, TreeRoot, TreeItem } from "../tree.rx"
+import { createVirtualRows, virtualRow, VirtualRows, VirtualRow } from "../../primitives/virtual-rows.rx"
+
+component Row(props: { virtual: VirtualRows, row: VirtualRow }) {
+  place = virtualRow(props.virtual, props.row)
+  <TreeItem row={props.row.item} style={place.style} data-testid={props.row.key}>{props.row.item.label}</TreeItem>
+}
+
+// 100 branches of 100, all open.
+export default component Fixture() {
+  shelves = ",".repeat(99).split(",").map((_, shelf) => ({
+    key: `${shelf}`,
+    label: `Shelf ${shelf}`,
+    children: ",".repeat(99).split(",").map((_, book) => ({ key: `${shelf}.${book}`, label: `Book ${shelf}.${book}` })),
+  }))
+  tree = createTree(shelves, { defaultExpanded: shelves.map((shelf) => shelf.key) })
+  virtual = createVirtualRows(tree.rows, { rowHeight: 20, keep: tree.focus.index })
+  rows key key = virtual.rows
+  <TreeRoot tree={tree} aria-label="Library" data-testid="tree" style="height: 200px; width: 200px; overflow-y: auto" {...virtual.scroller}>
+    <div role="presentation" {...virtual.content}>
+      {for row in rows { <Row virtual={virtual} row={row} /> }}
+    </div>
+  </TreeRoot>
+  <button type="button" onClick={() => { tree.setExpanded([]) }}>Collapse all</button>
+}
