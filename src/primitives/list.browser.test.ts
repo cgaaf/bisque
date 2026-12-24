@@ -36,7 +36,7 @@ test("one Tab stop; keys reach rows that aren't rendered and skip disabled ones"
   expect(rows().filter((row) => row.tabIndex === 0)).toHaveLength(1);
   await user.keyboard("{End}");
   await expect.poll(focused).toBe("r9999");
-  expect(inView(document.activeElement as HTMLElement, box)).toBe(true);
+  await expect.poll(() => inView(document.activeElement as HTMLElement, box)).toBe(true);
   expect(rows().filter((row) => row.tabIndex === 0)).toHaveLength(1);
   await user.keyboard("{Home}");
   await expect.poll(focused).toBe("r1");
@@ -52,7 +52,7 @@ test("one Tab stop; keys reach rows that aren't rendered and skip disabled ones"
   await new Promise((resolve) => setTimeout(resolve, 600));
   await user.keyboard("Row-7777");
   await expect.poll(focused).toBe("r7777");
-  expect(inView(document.activeElement as HTMLElement, box)).toBe(true);
+  await expect.poll(() => inView(document.activeElement as HTMLElement, box)).toBe(true);
 });
 
 test("keys held down don't get ahead of the rows", async () => {
@@ -130,7 +130,7 @@ test("focus stays on its row when the list is put in another order", async () =>
   expect(focused()).toBe("r2");
   await user.keyboard("{ArrowUp}");
   await expect.poll(focused).toBe("r3");
-  expect(inView(document.activeElement as HTMLElement, box)).toBe(true);
+  await expect.poll(() => inView(document.activeElement as HTMLElement, box)).toBe(true);
 });
 
 test("focus stays on its row through any change of order, and goes to a neighbour when the row goes", async () => {
