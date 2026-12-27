@@ -36,6 +36,12 @@ export default component Fixture() {
         <ComboboxList><ComboboxItem value="y">Y</ComboboxItem><ComboboxItem value="z">Z</ComboboxItem></ComboboxList>
       </ComboboxPopup>
     </ComboboxRoot>
+    <ComboboxRoot value="">
+      <ComboboxInput aria-label="Nothing chosen" />
+      <ComboboxPopup data-testid="unbuilt">
+        <ComboboxList><ComboboxItem value="one">One</ComboboxItem></ComboboxList>
+      </ComboboxPopup>
+    </ComboboxRoot>
     <ComboboxRoot>
       <ComboboxInput aria-label="Low" style="position: fixed; bottom: 4px; left: 200px" />
       <ComboboxPopup data-testid="low-popup" style="height: 120px; padding: 0; border: 0">
