@@ -279,6 +279,13 @@ test("a day that opens pushes the others away: they are seen until they are gone
   await settled();
   hold(0);
   for (const [id, top] of still) expect(item(id)?.getBoundingClientRect().top).toBeCloseTo(top, 0);
+  // Opened again while it closes, each still has the height it is drawn with.
+  hold(30);
+  const heights = [...seen().keys()].map((id) => [id, looks(item(id)!)] as const);
+  press("Open");
+  await settled();
+  hold(0);
+  for (const [id, height] of heights) expect(looks(item(id)!)).toBeCloseTo(height, 0);
 });
 
 test("scrolling on the way brings in what moves with the rest", async () => {

@@ -126,6 +126,11 @@ export class Layout {
     });
     return (this.#tops = tops);
   }
+  /** Where a row is, and how high. */
+  row(row: number): { top: number; height: number } {
+    const { tops, sizes } = this;
+    return { top: tops[row], height: tops[row + 1] - tops[row] - sizes.rowGap };
+  }
   /** Where an item is in the rows, and how high. */
   place({ row, cell, index }: Spot): { top: number; height: number } {
     const { starts } = this.cell(cell);
@@ -226,7 +231,7 @@ function follow<T>(was: readonly T[], place: (one: T) => number): [number, numbe
 }
 
 /** The same of `window` in another grid: from the first row, and from the first item of each cell, as far as they still
- * follow each other. */
+ * follow each other. What comes after something new isn't in it: a filter that is taken off can put thousands between. */
 export function inGrid(window: Window, from: Grid, to: Grid): Window {
   if (from === to) return window;
   const [first, last] = follow(window.rows, ({ row }) => to.rows.indexOf(from.rows[row]));
@@ -275,6 +280,26 @@ export class Between extends Layout {
       this.#mixed.set(cell, found);
     }
     return found;
+  }
+  // What comes next may be another than it was, so a height isn't up to there.
+  override row(row: number): { top: number; height: number } {
+    const [to, was] = [this.#to.row(row), this.#from.grid.rows.indexOf(this.grid.rows[row])];
+    const height = was < 0 ? to.height : this.#mix(this.#from.row(was).height, to.height);
+    return { top: this.tops[row], height };
+  }
+  override place(spot: Spot): { top: number; height: number } {
+    const { row, cell, index } = spot;
+    const { grid } = this.#from;
+    const { height } = this.#to.place(spot);
+    const was = grid.items(cell).indexOf(this.grid.items(cell)[index]);
+    const old = grid.rows.indexOf(this.grid.rows[row]);
+    return {
+      top: super.place(spot).top,
+      height:
+        was < 0 || old < 0
+          ? height
+          : this.#mix(this.#from.place({ row: old, cell, index: was }).height, height),
+    };
   }
   override head(cell: string): number {
     return this.#mix(this.#from.head(cell), this.#to.head(cell));

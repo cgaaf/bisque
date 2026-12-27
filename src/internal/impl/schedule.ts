@@ -156,10 +156,6 @@ const makeRoom = () => {
     return last["padding-block"] === text ? last : (last = { "padding-block": text });
   };
 };
-const boxOfRow = ({ tops, sizes }: Layout, row: number): Box => ({
-  top: tops[row],
-  height: tops[row + 1] - tops[row] - sizes.rowGap,
-});
 
 export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
   const owner = getOwner();
@@ -649,7 +645,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       if (row === undefined) continue;
       const old = oldRow(row);
       if (old < 0) continue;
-      const taller = go(line as HTMLElement, `row ${ids[row]}`, boxOfRow(from, old), boxOfRow(to, row), 0);
+      const taller = go(line as HTMLElement, `row ${ids[row]}`, from.row(old), to.row(row), 0);
       if (taller)
         for (const cell of line.querySelectorAll<HTMLElement>("[data-cell]"))
           move(cell, [{ bottom: `${taller}px`, composite: "add", offset: 0 }], "::before");
