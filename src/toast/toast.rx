@@ -108,7 +108,7 @@ export component ToastProvider(props: ToastProviderProps) {
   action setHeight(id: string, height: number) {
     let i = records.findIndex(r => r.id == id)
     if (i < 0 || records[i].closing || records[i].height == height) { return }
-    records[i].height := height
+    records := rs => rs.map(r => r.id == id ? { ...r, height: height } : r)
   }
   action setViewport(element: HTMLElement) { viewport := element }
   action setHovering(next: boolean) { hovering := next }

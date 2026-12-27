@@ -13,6 +13,7 @@ import {
   createMemo,
   createSignal,
   flush,
+  createRoot,
   getOwner,
   latest,
   onCleanup,
@@ -161,7 +162,7 @@ const boxOfRow = ({ tops, sizes }: Layout, row: number): Box => ({
 });
 
 export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
-  const owner = getOwner();
+  const owner = createRoot(() => getOwner());
   // As a table's: under this owner, idle until read, and not held up by what the app is still saving.
   const memo = <T>(compute: () => T, equals?: (a: T, b: T) => boolean): Accessor<T> =>
     runWithOwner(owner, () =>

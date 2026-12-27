@@ -33,7 +33,7 @@ export type AvatarImageProps = {
   src?: string
   srcset?: string
   crossorigin?: "anonymous" | "use-credentials" | ""
-  referrerpolicy?: string
+  referrerpolicy?: Exclude<ImageProps["referrerpolicy"], false>
   onLoadingStatusChange?: (status: ImageLoadingStatus) => void
 } & Omit<ImageProps, "src" | "srcset" | "crossorigin" | "referrerpolicy">
 

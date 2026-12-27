@@ -14,6 +14,7 @@ import {
   createMemo,
   createSignal,
   deep,
+  createRoot,
   getOwner,
   isPending,
   latest,
@@ -343,7 +344,7 @@ const perColumn = <T>(make: (id: string) => Accessor<T>) => {
 
 /** Makes a table. `options` stays live: new rows, columns or state reach whatever was computed from them. */
 export function createTable(input: Accessor<TableOptions>): Table {
-  const owner = getOwner();
+  const owner = createRoot(() => getOwner());
   // Under the table's owner, not whichever computation first asked; idle until read, and again once nothing reads it.
   // `latest`: what the app computed from a write it is still saving is read as it will be. Read plainly it would hold
   // the table's own state with it, and the table would stop answering until the app's server did. In every one, and

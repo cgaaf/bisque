@@ -3,3 +3,6 @@ dist
 *.log
 .DS_Store
 .cloudflare
+
+# Made by `pnpm gen:solid` for the tests of the SolidJS version.
+solid/**/fixtures/

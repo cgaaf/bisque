@@ -1,7 +1,7 @@
 // Prop helpers for parts. `.rx` spreads are last-wins, so a consumer's `onClick` or `ref` would replace a part's
 // own: `mergeProps` is what lets both run.
 
-import { $PROXY, getOwner, latest, runWithOwner, untrack, type Accessor } from "solid-js";
+import { $PROXY, createRoot, getOwner, latest, runWithOwner, untrack, type Accessor } from "solid-js";
 import { createErrorBoundary } from "solid-js/internal";
 import type { PartProps } from "./types.ts";
 
@@ -178,7 +178,7 @@ export function createSafeProps(): any {
         if (key === BIND) {
           return (next: Accessor<Props>, keys: string[], ahead: string[]) => {
             props = next;
-            const owner = getOwner();
+            const owner = createRoot(() => getOwner());
             for (const name of keys) {
               const value = () => Reflect.get(next(), name);
               const guarded = ahead.includes(name) ? () => latest(value) : value;

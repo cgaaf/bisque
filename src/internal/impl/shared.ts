@@ -1,6 +1,6 @@
 // State that many parts read, so that a change runs only the parts it is for. `../shared.d.rx` declares how `.rx` may
 // call it.
-import { createMemo, getObserver, getOwner, runWithOwner, type Accessor } from "solid-js";
+import { createMemo, getObserver, createRoot, getOwner, runWithOwner, type Accessor } from "solid-js";
 
 /**
  * `whole`, an object rebuilt on every change of any of its fields, as one object that stays the same and whose fields
@@ -8,7 +8,7 @@ import { createMemo, getObserver, getOwner, runWithOwner, type Accessor } from "
  * field; given the rebuilt object, every part would run on every change.
  */
 export function createFields<T extends object>(whole: Accessor<T>): Accessor<T> {
-  const owner = getOwner();
+  const owner = createRoot(() => getOwner());
   const memos = new Map<PropertyKey, Accessor<unknown>>();
   const read = (key: PropertyKey) => {
     const now = () => whole()[key as keyof T];
@@ -51,7 +51,7 @@ const isSameSet = (a: Set<string> | undefined, b: Set<string> | undefined) =>
  * (select.async.browser.test.ts), and memos don't.
  */
 export function createKeyTest(keys: Accessor<readonly string[]>): (key: string) => boolean {
-  const owner = getOwner();
+  const owner = createRoot(() => getOwner());
   const groups = createMemo(() => {
     const all: (Set<string> | undefined)[] = [];
     for (const key of keys()) (all[groupOf(key)] ??= new Set()).add(key);

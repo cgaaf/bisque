@@ -229,6 +229,9 @@ importers:
       tsrs:
         specifier: 7.1.0
         version: 7.1.0
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
       vite:
         specifier: 8.4.5
         version: 8.4.5(@types/node@26.6.12)
