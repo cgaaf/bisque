@@ -102,7 +102,8 @@ lists, multi-thumb sliders, number parsing, toast queues and timers, and Field's
 - **Firefox doesn't animate from one anchor to another.** A transition on `anchor()` insets runs in Chrome and Safari;
   in Firefox the Segmented Control's indicator jumps (bugzilla 1924226).
 - **Marking matched text.** `CSS.highlights` and `::highlight(bisque-match)` colour ranges without an element around
-  them: `internal/option-list` does it for the options of a search.
+  them: `internal/option-list` does it for the options of a search. WebKit
+  paints none on text with `user-select: none`.
 - **Which modal is on top** can't be asked. `internal/shortcut` counts `toggle` events.
 - **Autofill sends key events that are plain `Event`s**, without `key` or `getModifierState`.
 - **Tests run in real browsers.** jsdom implements none of `showModal()`, `popover` or anchor positioning.

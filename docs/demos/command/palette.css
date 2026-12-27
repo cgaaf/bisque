@@ -52,7 +52,6 @@
     font-size: 0.875rem;
     line-height: 1.25rem;
     cursor: default;
-    user-select: none;
   }
 
   /* Focus stays in the field: this is the command that Enter runs. */

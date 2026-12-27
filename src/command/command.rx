@@ -309,9 +309,9 @@ export component CommandGroupLabel({ children, ...rest }: DivProps) {
   <div {...merged}>{children}</div>
 }
 
-// A line between groups. Hidden during a search.
+// A line between groups. Hidden during a search. A listbox may not hold a separator, so it is only a line.
 export component CommandSeparator(props: DivProps) {
-  merged = latest mergeProps({ role: "separator", "data-bisque-separator": "" }, props)
+  merged = latest mergeProps({ role: "presentation", "data-bisque-separator": "" }, props)
   <div {...merged} />
 }
 
