@@ -6,5 +6,5 @@ export declare function filesOf(input: HTMLInputElement): File[];
 export declare function handOffFocus(button: HTMLElement): void;
 export declare function createFileInput(element: HTMLInputElement | undefined, files: File[], revision: number): void;
 export declare function createDropZone(element: HTMLElement | undefined, options: import("./impl/file-upload.ts").DropZoneOptions, onDrop: (files: File[]) => void): import("./impl/file-upload.ts").DropZoneState;
-export declare function createObjectUrl(file: File | undefined): string | undefined;
+export declare function createObjectUrl(file: Blob | undefined): string | undefined;
 export declare function formatFileSize(bytes: number, locale: string | undefined): string;

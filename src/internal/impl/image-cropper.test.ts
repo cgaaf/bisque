@@ -23,6 +23,11 @@ const limits: CropLimits = {
   maxZoom: 10,
 };
 
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- it names which event this stands for
+const event = <T extends Event>(init: object) =>
+  ({ button: 0, preventDefault: () => undefined, ...init }) as unknown as T;
+const at = () => ({ clientX: random() * 200, clientY: random() * 100 });
+
 /** A cropper of a 400 by 200 image, as an owner sees it. */
 function cropper() {
   const first = firstCrop(limits, 0.8);
@@ -56,17 +61,15 @@ function cropper() {
     ),
   );
   const element = { setPointerCapture: () => undefined, releasePointerCapture: () => undefined };
-  const event = (init: object) => ({ button: 0, preventDefault: () => undefined, ...init });
-  const at = () => ({ clientX: random() * 200, clientY: random() * 100 });
   return {
     seen,
     changes,
     grab: (pointerId: number, drag: CropDrag) =>
-      changes.grab(event({ pointerId, ...at() }) as PointerEvent, element as unknown as HTMLElement, drag),
-    move: (pointerId: number) => changes.move(event({ pointerId, ...at() }) as PointerEvent),
-    release: (pointerId: number) => changes.release(event({ pointerId }) as PointerEvent),
-    wheel: () => changes.wheel(event({ deltaY: random() * 200 - 100, deltaMode: 0, ...at() }) as WheelEvent),
-    key: (key: string) => changes.key(event({ key }) as KeyboardEvent, undefined),
+      changes.grab(event<PointerEvent>({ pointerId, ...at() }), element as unknown as HTMLElement, drag),
+    move: (pointerId: number) => changes.move(event<PointerEvent>({ pointerId, ...at() })),
+    release: (pointerId: number) => changes.release(event<PointerEvent>({ pointerId })),
+    wheel: () => changes.wheel(event<WheelEvent>({ deltaY: random() * 200 - 100, deltaMode: 0, ...at() })),
+    key: (key: string) => changes.key(event<KeyboardEvent>({ key }), undefined),
   };
 }
 

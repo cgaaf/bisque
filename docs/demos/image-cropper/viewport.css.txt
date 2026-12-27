@@ -1,0 +1,15 @@
+.Viewport {
+  aspect-ratio: var(--image-cropper-aspect-ratio, 3 / 2);
+  padding: 0.5rem;
+}
+
+.Selection {
+  outline: 1px solid white;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.5);
+}
+
+.Handle {
+  translate: -50% -50%;
+  width: 0.75rem;
+  height: 0.75rem;
+}

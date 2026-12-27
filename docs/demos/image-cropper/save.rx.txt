@@ -1,0 +1,10 @@
+import { cropImage } from "./bisque/internal/image-cropper.js"
+
+action save() {
+  try {
+    let photo = await cropImage(src, crop, { width: 512, type: "image/webp" })
+    await upload(photo)
+  } catch (e) {
+    onFlush(() => { failed := true })
+  }
+}

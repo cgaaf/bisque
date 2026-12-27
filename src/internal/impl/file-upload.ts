@@ -356,7 +356,7 @@ export function createDropZone(
  * An object URL for `file` while it is an image (`image/*`), revoked when the file changes or the caller is
  * disposed; undefined otherwise.
  */
-export function createObjectUrl(file: Accessor<File | undefined>): Accessor<string | undefined> {
+export function createObjectUrl(file: Accessor<Blob | undefined>): Accessor<string | undefined> {
   const [url, setUrl] = createSignal<string | undefined>(undefined);
   createEffect(
     () => file(),

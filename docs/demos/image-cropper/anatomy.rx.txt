@@ -1,0 +1,13 @@
+import { ImageCropperRoot, ImageCropperViewport, ImageCropperImage, ImageCropperSelection, ImageCropperHandle, ImageCropperZoom, ImageCropperRotate, ImageCropperFlip } from "./bisque/image-cropper/image-cropper.rx"
+
+<ImageCropperRoot aria-label="Photo">
+  <ImageCropperViewport>
+    <ImageCropperImage src={src} alt="A lake" />
+    <ImageCropperSelection />
+    <ImageCropperHandle position="nw" />
+    <ImageCropperHandle position="se" />
+  </ImageCropperViewport>
+  <ImageCropperZoom />
+  <ImageCropperRotate>Rotate</ImageCropperRotate>
+  <ImageCropperFlip>Flip</ImageCropperFlip>
+</ImageCropperRoot>

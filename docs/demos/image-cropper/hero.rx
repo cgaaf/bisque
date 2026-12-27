@@ -1,0 +1,20 @@
+import { ImageCropperRoot, ImageCropperViewport, ImageCropperImage, ImageCropperSelection, ImageCropperHandle, ImageCropperZoom, ImageCropperRotate, ImageCropperFlip } from "../../../src/image-cropper/image-cropper.rx"
+import { CropHandlePosition } from "../../../src/internal/image-cropper.js"
+
+export component ImageCropperHero() {
+  positions: CropHandlePosition[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"]
+  <ImageCropperRoot class="ImageCropperHero" aria-label="Photo" defaultCrop={{ x: 300, y: 120, width: 720, height: 480 }}>
+    <ImageCropperViewport class="Viewport">
+      <ImageCropperImage alt="A lake under mountains at dusk" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' viewBox='0 0 1200 800'><defs><linearGradient id='s' x2='0' y2='1'><stop stop-color='%23274b8f'/><stop offset='.45' stop-color='%23c77f9b'/><stop offset='.7' stop-color='%23ffc48a'/></linearGradient><linearGradient id='w' x2='0' y2='1'><stop stop-color='%23e8a58c'/><stop offset='1' stop-color='%232a3f6e'/></linearGradient></defs><path fill='url(%23s)' d='M0 0h1200v800H0z'/><circle cx='760' cy='330' r='62' fill='%23fff0cf'/><path fill='%238a6f9c' d='M0 470 190 250l150 170 190-250 230 270 170-170 270 230v80H0z'/><path fill='%23554a7d' d='M0 520 260 360l220 140 210-150 260 160 250-120v160H0z'/><path fill='url(%23w)' d='M0 540h1200v260H0z'/><path stroke='%23ffe2b8' stroke-width='6' stroke-linecap='round' opacity='.7' d='M700 575h130M720 610h90M690 650h150M730 695h70'/><path fill='%231d2547' d='M0 800V600l40-90 36 90 44-150 50 170 34-80 60 160 70 100zM1200 800V560l-46-120-50 150-40-70-60 190-50 90z'/></svg>" />
+      <ImageCropperSelection class="Selection"><div class="Grid" /></ImageCropperSelection>
+      {for position in positions {
+        <ImageCropperHandle class="Handle" position={position} />
+      }}
+    </ImageCropperViewport>
+    <div class="Tools">
+      <ImageCropperZoom class="Zoom" />
+      <ImageCropperRotate class="Button">Rotate</ImageCropperRotate>
+      <ImageCropperFlip class="Button">Flip</ImageCropperFlip>
+    </div>
+  </ImageCropperRoot>
+}

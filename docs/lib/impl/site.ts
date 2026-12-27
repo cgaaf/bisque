@@ -42,6 +42,7 @@ const COMPONENTS = [
   "fieldset",
   "file-upload",
   "form",
+  "image-cropper",
   "input",
   "listbox",
   "menu",
