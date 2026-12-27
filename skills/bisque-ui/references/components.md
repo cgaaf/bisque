@@ -1,6 +1,6 @@
 # Components
 
-Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own reference before using it.
+Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's own reference before using it.
 
 | Family | What it is | Reference |
 | --- | --- | --- |
