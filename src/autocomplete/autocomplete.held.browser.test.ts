@@ -22,6 +22,9 @@ for (const [what, id] of cases) {
     const input = getByRole<HTMLInputElement>("combobox", { name: id });
     const popup = getByTestId(`${id}-popup`);
     const option = (value: string) => popup.querySelector<HTMLElement>(`[data-value="${value}"]`);
+    // The options are first rendered on focus: here before the write, as Menu's test opens its menu first.
+    input.focus();
+    await expect.poll(() => popup.childElementCount).toBeGreaterThan(0);
     await user.click(getByRole("button", { name: "Next" }));
     expect(waiting()).toEqual(["step"]);
     expect(getByTestId("step").textContent).toBe("1");
@@ -54,3 +57,11 @@ for (const [what, id] of cases) {
     expect(input.value).toMatch(/^fix/);
   });
 }
+
+test("options first rendered while an app action holds a prop of a suggestion show at once", async () => {
+  const { getByRole, getByTestId, user } = mount(held);
+  const input = getByRole<HTMLInputElement>("combobox", { name: "item-prop" });
+  await user.click(getByRole("button", { name: "Next" }));
+  await user.click(input);
+  await expect.poll(() => getByTestId("item-prop-popup").querySelectorAll("[data-value]").length).toBe(3);
+});

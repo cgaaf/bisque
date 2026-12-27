@@ -1,4 +1,4 @@
-import { mergeProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { createCompositeFocus } from "../internal/composite-focus.js"
 import { DivProps, ButtonProps, AnchorProps, InputProps, PartProps } from "../internal/types.rx"
 import { button, gateButtonHandlers } from "../button/button.rx"
@@ -41,7 +41,6 @@ export component ToolbarRoot(props: ToolbarRootProps) {
 
   provide toolbar = { present: true, disabled: isDisabled, orientation: dir }
 
-  { orientation, disabled, loopFocus, children, ...rest } = props
   own = {
     role: "toolbar",
     "aria-orientation": dir,
@@ -49,7 +48,8 @@ export component ToolbarRoot(props: ToolbarRootProps) {
     "data-disabled": isDisabled ? "" : undefined,
     ref: setElement,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["orientation", "disabled", "loopFocus"])
   <div {...merged}>{children}</div>
 }
 
@@ -94,10 +94,11 @@ export fn toolbarLink(ref c: ToolbarContext): PartProps {
   item
 }
 
-export component ToolbarLink({ children, ...rest }: AnchorProps) {
+export component ToolbarLink(props: AnchorProps) {
   c = use toolbar
   own = toolbarLink(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <a {...merged}>{children}</a>
 }
 
@@ -156,21 +157,22 @@ export component ToolbarGroup(props: ToolbarGroupProps) {
   isDisabled = c.disabled || (latest props.disabled ?? false)
   provide toolbarGroup = { disabled: isDisabled }
 
-  { disabled, children, ...rest } = props
   own = {
     role: "group",
     "data-orientation": c.orientation,
     "data-disabled": isDisabled ? "" : undefined,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["disabled"])
   <div {...merged}>{children}</div>
 }
 
 // A separator across the toolbar: vertical in a horizontal toolbar, unless `orientation` says otherwise.
-export component ToolbarSeparator({ orientation, ...rest }: { orientation?: SeparatorOrientation } & DivProps) {
+export component ToolbarSeparator(props: { orientation?: SeparatorOrientation } & DivProps) {
+  { orientation } = props
   c = use toolbar
   across: SeparatorOrientation = c.orientation == "vertical" ? "horizontal" : "vertical"
   own = separator((latest orientation) ?? across)
-  merged = latest mergeProps(own, rest)
-  <div {...merged} />
+  merged = latest mergePropsExcept(own, props, ["orientation"])
+  <div {...merged}>{props.children}</div>
 }

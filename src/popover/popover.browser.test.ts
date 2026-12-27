@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { frame, mount } from "../test/browser.ts";
+import { frame, mount, popupOf } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
 import controlled from "./fixtures/controlled.rx";
 import hover from "./fixtures/hover.rx";
@@ -17,7 +17,7 @@ async function startHover() {
 test("is closed until the trigger is pressed, then wires ARIA", async () => {
   const { getByRole, getByText, user } = mount(basic);
   const trigger = getByRole("button", { name: "Notifications" });
-  const popup = getByText("Inbox").parentElement!;
+  const popup = popupOf(trigger);
   expect(shown(popup)).toBe(false);
   expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -32,9 +32,9 @@ test("is closed until the trigger is pressed, then wires ARIA", async () => {
 });
 
 test("pressing the trigger again closes it", async () => {
-  const { getByRole, getByText, getByTestId, user } = mount(basic);
+  const { getByRole, getByTestId, user } = mount(basic);
   const trigger = getByRole("button", { name: "Notifications" });
-  const popup = getByText("Inbox").parentElement!;
+  const popup = popupOf(trigger);
   await user.click(trigger);
   await user.click(trigger);
   expect(shown(popup)).toBe(false);
@@ -64,9 +64,9 @@ test("the browser flips it above the trigger when it can't fit below", async () 
 });
 
 test("closes on Escape and on a press outside, and reports both", async () => {
-  const { getByRole, getByText, getByTestId, user } = mount(basic);
+  const { getByRole, getByTestId, user } = mount(basic);
   const trigger = getByRole("button", { name: "Notifications" });
-  const popup = getByText("Inbox").parentElement!;
+  const popup = popupOf(trigger);
   await user.click(trigger);
   await user.keyboard("{Escape}");
   expect(shown(popup)).toBe(false);
@@ -115,10 +115,11 @@ test("can be controlled from outside its parts", async () => {
 });
 
 test("without openOnHover, resting the pointer on the trigger does nothing", async () => {
-  const { getByRole, getByText, user } = mount(basic);
-  await user.hover(getByRole("button", { name: "Notifications" }));
+  const { getByRole, user } = mount(basic);
+  const trigger = getByRole("button", { name: "Notifications" });
+  await user.hover(trigger);
   await sleep(500);
-  expect(shown(getByText("Inbox").parentElement!)).toBe(false);
+  expect(shown(popupOf(trigger))).toBe(false);
 });
 
 test("openOnHover: opens after the default 300ms and closes when the pointer leaves", async () => {
@@ -205,4 +206,22 @@ test("openOnHover: Escape closes a popover hover opened", async () => {
   await user.keyboard("{Escape}");
   expect(shown(popup)).toBe(false);
   await expect.poll(() => trigger.getAttribute("aria-expanded")).toBe("false");
+});
+
+test("the content is rendered from the first opening on, in the frame the browser opens it", async () => {
+  const { getByRole, user } = mount(basic);
+  const trigger = getByRole("button", { name: "Notifications" });
+  const popup = popupOf(trigger);
+  expect(popup.childElementCount).toBe(0);
+  expect(popup.style.getPropertyValue("position-area")).toBe("");
+  // The browser opens it before the state follows, on the `toggle` event a task later. No frame shows it empty.
+  popup.showPopover();
+  await Promise.resolve();
+  expect(popup.childElementCount).toBeGreaterThan(0);
+  expect(popup.style.getPropertyValue("position-area")).not.toBe("");
+  const content = popup.firstElementChild;
+  await expect.poll(() => trigger.getAttribute("aria-expanded")).toBe("true");
+  await user.keyboard("{Escape}");
+  await expect.poll(() => shown(popup)).toBe(false);
+  expect(popup.firstElementChild).toBe(content);
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { frame, mount } from "../test/browser.ts";
+import { frame, mount, popupOf } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
 import controlled from "./fixtures/controlled.rx";
 import nativeClose from "./fixtures/native-close.rx";
@@ -7,9 +7,9 @@ import nativeClose from "./fixtures/native-close.rx";
 const closed = (dialog: HTMLElement) => expect.poll(() => (dialog as HTMLDialogElement).open).toBe(false);
 
 test("is closed until its trigger is pressed", async () => {
-  const { getByRole, getByText, user } = mount(basic);
+  const { getByRole, user } = mount(basic);
   const trigger = getByRole("button", { name: "Open dialog" });
-  const dialog = getByText("Delete project").closest("dialog")!;
+  const dialog = popupOf(trigger) as HTMLDialogElement;
   expect(dialog.open).toBe(false);
   expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -280,4 +280,17 @@ test("a close by script that the owner accepts stays closed, and a close with no
   await user.click(getByRole("button", { name: "Done" }));
   await closed(dialog);
   expect(dialog.returnValue).toBe("");
+});
+
+test("the content is rendered from the first opening on, and kept after a close", async () => {
+  const { getByRole, user } = mount(basic);
+  const trigger = getByRole("button", { name: "Open dialog" });
+  const dialog = popupOf(trigger) as HTMLDialogElement;
+  expect(dialog.childElementCount).toBe(0);
+  await user.click(trigger);
+  const content = dialog.firstElementChild;
+  expect(content).not.toBeNull();
+  await user.keyboard("{Escape}");
+  await expect.poll(() => dialog.open).toBe(false);
+  expect(dialog.firstElementChild).toBe(content);
 });

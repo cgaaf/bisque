@@ -1,4 +1,4 @@
-import { mergeProps, withoutHandlers, createId } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId } from "../internal/props.js"
 import { createPresence, createRovingFocus, createKeptFocus } from "../internal/dom.js"
 import { createSelectedTab } from "../internal/tab-indicator.js"
 import { DivProps, ButtonProps, SpanProps, PartProps } from "../internal/types.rx"
@@ -91,9 +91,9 @@ export component TabsRoot(props: TabsRootProps) {
     removeTab: removeTab,
   }
 
-  { value, defaultValue, onValueChange, orientation, children, ...rest } = props
+  { value, children } = props
   own = { "data-orientation": axis, "data-activation-direction": direction }
-  merged = mergeProps(own, rest)
+  merged = mergePropsExcept(own, props, ["value", "defaultValue", "onValueChange", "orientation"])
   <div {...merged}>{children}</div>
 }
 
@@ -129,9 +129,9 @@ export component TabsList(props: TabsListProps) {
   axis = c.orientation
   _roving = createRovingFocus(c.list, { orientation: axis, loop: latest props.loopFocus ?? true, typeahead: false, tabStop: false })
   provide tabsListOptions = { activateOnFocus: latest props.activateOnFocus ?? false }
-  { activateOnFocus, loopFocus, children, ...rest } = props
   own = tabsList(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["activateOnFocus", "loopFocus"])
   <div {...merged}>{children}</div>
 }
 
@@ -178,9 +178,9 @@ export component TabsTab(props: TabsTabProps) {
   c = use tabs
   l = use tabsListOptions
   isDisabled = latest props.disabled ?? false
-  { value, disabled, children, ...rest } = props
+  { value, children } = props
   own = tabsTab(c, l, latest value, isDisabled)
-  merged = latest mergeProps(own, withoutHandlers(rest, isDisabled))
+  merged = latest mergePropsExcept(own, withoutHandlers(props, isDisabled), ["value", "disabled"])
   <button {...merged}>{children}</button>
 }
 
@@ -190,7 +190,8 @@ export type TabsPanelProps = {
   keepMounted?: boolean
 } & DivProps
 
-export component TabsPanel({ value, keepMounted = false, children, ...rest }: TabsPanelProps) {
+export component TabsPanel(props: TabsPanelProps) {
+  { value, keepMounted = false, children } = props
   c = use tabs
   source element: HTMLElement | undefined := undefined
   isSelected = c.value == value
@@ -215,7 +216,7 @@ export component TabsPanel({ value, keepMounted = false, children, ...rest }: Ta
     "data-ending-style": status == "ending" ? "" : undefined,
     ref: setElement,
   }
-  merged = mergeProps(own, rest)
+  merged = mergePropsExcept(own, props, ["value", "keepMounted"])
   {if mounted || keepMounted {
     <div {...merged}>{children}</div>
   }}
@@ -247,6 +248,6 @@ export component TabsIndicator(props: SpanProps) {
   own = tabsIndicator(c)
   merged = latest mergeProps(own, props)
   {if c.value != undefined {
-    <span {...merged} />
+    <span {...merged}>{props.children}</span>
   }}
 }

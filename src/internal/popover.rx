@@ -2,11 +2,14 @@
 // trigger and popup elements, and a native `popover` element kept in step with that state. The browser provides
 // the top layer, light dismiss, Escape and the placement against the trigger (../internal/native.js).
 import { createId, createRef } from "./props.js"
-import { createNativePopover, createPlacement, anchoredStyle, arrowStyle } from "./native.js"
-import { PartProps, Placement } from "./types.rx"
+import { createNativePopover, createPlacement, createPopupProps, arrowStyle } from "./native.js"
+import { PartProps, Placement, PlacementProps } from "./types.rx"
 
 export type PopoverState = {
   open: boolean
+  // Whether it has ever been open: a popup renders its content from its first opening on. A function, so that this
+  // object isn't rebuilt when it changes.
+  mounted: () => boolean
   popupId: string
   trigger: HTMLElement | undefined
   popup: HTMLElement | undefined
@@ -30,6 +33,8 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
   action setOpen(next: boolean) {
     if (next == isOpen) { return }
     uncontrolled := next
+    // Ahead of the handler's own `onFlush`: it may reach for something in the popup.
+    if (next) { onFlush(() => { present() }) }
     if (onOpenChange) { onOpenChange(next) }
   }
   action writeTrigger(element: HTMLElement) { trigger := element }
@@ -37,11 +42,13 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
   setTrigger = createRef(writeTrigger)
   setPopup = createRef(writePopup)
 
-  _native = createNativePopover(popup, isOpen, trigger, setOpen)
+  [built, present] = createNativePopover(popup, isOpen, trigger, setOpen)
+  fn mounted(): boolean => built
   placed = createPlacement(popup, trigger, isOpen)
 
   {
     open: isOpen,
+    mounted: mounted,
     popupId: popupId,
     trigger: trigger,
     popup: popup,
@@ -55,34 +62,31 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
 // For the <button> that opens the popup. `popovertarget` makes the browser toggle it, anchor it to this button
 // and keep a press on the button from counting as a press outside. It only works on a button element.
 export fn popoverTriggerProps(ref p: PopoverState): PartProps {
-  {
-    type: "button",
-    popovertarget: p.popupId,
-    "aria-expanded": p.open ? "true" : "false",
-    "aria-controls": p.popupId,
-    "data-popup-open": p.open ? "" : undefined,
-    ref: p.setTrigger,
-  }
-}
-
-// For the popup element. `mode` is "auto" (light dismiss and Escape close it) or "manual" (only the part does).
-// Style it with `:popover-open`, `::backdrop` and `@starting-style`. `data-side` is the side it is on: the one
-// asked for until it first opens, then the one the browser placed it on, kept after it closes.
-export fn popoverPopupProps(ref p: PopoverState, ref mode: "auto" | "manual", ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
   // Each read of the state is an equation of its own: the state object is rebuilt whenever the popup opens or
   // closes, and a props object that read it directly was rebuilt with it, new but equal each time
   // (UNSTABLE_MEMO_OUTPUT). An equation whose value didn't change stops that here.
   popupId = p.popupId
-  setPopup = p.setPopup
-  placedSide = p.placement?.side ?? side
-  style = anchoredStyle(side, align, sideOffset, alignOffset)
+  isOpen = p.open
+  setTrigger = p.setTrigger
   {
-    id: popupId,
-    popover: mode,
-    "data-side": placedSide,
-    style: style,
-    ref: setPopup,
+    type: "button",
+    popovertarget: popupId,
+    "aria-expanded": isOpen ? "true" : "false",
+    "aria-controls": popupId,
+    "data-popup-open": isOpen ? "" : undefined,
+    ref: setTrigger,
   }
+}
+
+type DefaultSide = () => "top" | "bottom" | "left" | "right"
+
+// For the popup element. `mode` is "auto" (light dismiss and Escape close it) or "manual" (only the part does).
+// `place` is the part's props: where the consumer wants it, with `side` and `align` for what they leave out.
+// Style it with `:popover-open`, `::backdrop` and `@starting-style`. `data-side` is the side it is on: the one
+// asked for until it first opens, then the one the browser placed it on, kept after it closes.
+export fn popoverPopupProps(ref p: PopoverState, mode: "auto" | "manual", ref place: PlacementProps, side: DefaultSide, align: "start" | "center" | "end"): PartProps {
+  own: PartProps = createPopupProps(p, mode, place, side, align)
+  own
 }
 
 // For an arrow element inside the popup: it sits on the popup's edge that faces the trigger, centred on the

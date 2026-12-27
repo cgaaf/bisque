@@ -30,7 +30,7 @@ export default component Page() {
     </p>
     <div class="note">
       <p>
-        The popup stays in the document while it is closed, so there is no Portal part and no{" "}
+        The popup stays in the document while it is closed, with its content from the first opening on, so there is no Portal part and no{" "}
         <code>keepMounted</code> prop. There is no Positioner or Backdrop part either: the popup is the positioned
         element, and <code>::backdrop</code> styles what is behind it.
       </p>

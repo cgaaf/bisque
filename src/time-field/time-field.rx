@@ -23,7 +23,7 @@
 // range is two roots inside the picker's own `role="group"`, each with its own `aria-label` ("Start time", "End
 // time"); each root is a group of its own. The props functions (`timeFieldRoot`, `timeFieldInput`,
 // `timeFieldSegment`) put the behaviour on any element.
-import { mergeProps, createId, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { parseTime, timeToString } from "../internal/date.js"
 import { SegmentedFieldState, segmentedFieldState, segmentedFieldRoot, segmentedFieldInput, segmentedFieldSegment } from "../internal/segmented-field.rx"
 import { field } from "../field/field.rx"
@@ -117,11 +117,11 @@ export component TimeFieldRoot(props: TimeFieldRootProps) {
 
   provide timeField = self
 
-  { value, defaultValue, onValueChange, min, max, locale, invalid, describedBy, granularity: _granularity, hourCycle, placeholderValue, disabled, readOnly, required, name, form, emptyText, incompleteMessage, id, children, ...rest } = safe
+  { value, min, max, disabled, required, name, form, children } = safe
   inputName = (latest name) ?? f?.name
   own = timeFieldRoot(self)
   withId = { ...own, id: rootId }
-  merged = latest mergeProps(withId, rest)
+  merged = latest mergePropsExcept(withId, safe, ["value", "defaultValue", "onValueChange", "min", "max", "locale", "invalid", "describedBy", "granularity", "hourCycle", "placeholderValue", "disabled", "readOnly", "required", "name", "form", "emptyText", "incompleteMessage", "id"])
   <div {...merged}>{children}</div>
   {if inputName != undefined || f != undefined {
     <input type="time" hidden aria-hidden="true" tabindex="-1" name={inputName} form={form} min={minText == "" ? undefined : minText} max={maxText == "" ? undefined : maxText} step="any" value={self.text} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setHidden} />
@@ -140,10 +140,11 @@ export fn timeFieldInput(ref c: TimeFieldContext): PartProps {
   own
 }
 
-export component TimeFieldInput({ children, ...rest }: DivProps) {
+export component TimeFieldInput(props: DivProps) {
   c = use timeField
   own = timeFieldInput(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -159,9 +160,10 @@ export type TimeFieldSegmentProps = {
   segment: KeyedSegment
 } & Omit<SpanProps, "children">
 
-export component TimeFieldSegment({ segment, ...rest }: TimeFieldSegmentProps) {
+export component TimeFieldSegment(props: TimeFieldSegmentProps) {
+  { segment } = props
   c = use timeField
   own = timeFieldSegment(c, segment)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["segment"])
   <span {...merged}>{segment.text}</span>
 }

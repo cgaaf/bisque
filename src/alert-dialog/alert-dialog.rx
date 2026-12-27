@@ -23,8 +23,8 @@ export component AlertDialogTrigger({ children, ...rest }: ButtonProps) {
   <DialogTrigger {...rest}>{children}</DialogTrigger>
 }
 
-export component AlertDialogPopup({ children, ...rest }: DialogElementProps) {
-  <DialogPopup {...rest}>{children}</DialogPopup>
+export component AlertDialogPopup(props: DialogElementProps) {
+  <DialogPopup {...props}>{props.children}</DialogPopup>
 }
 
 export component AlertDialogTitle({ children, ...rest }: HeadingProps) {

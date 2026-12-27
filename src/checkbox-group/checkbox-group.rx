@@ -1,4 +1,4 @@
-import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset, sameValue } from "../internal/field.js"
 import { field, fieldGroupProps } from "../field/field.rx"
 import { DivProps } from "../internal/types.rx"
@@ -110,9 +110,9 @@ export component CheckboxGroup(props: CheckboxGroupProps) {
 
   provide checkboxGroup = { value: current, allValues: all, disabled: isDisabled, revision: revision, setChecked: setChecked, pressParent: pressParent }
 
-  { value, defaultValue, onValueChange, allValues, disabled, children, ...rest } = safe
+  { value, children } = safe
   group = fieldGroupProps(f)
   own = mergeProps(group, { role: "group", "data-disabled": isDisabled ? "" : undefined, ref: setElement })
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "allValues", "disabled"])
   <div {...merged}>{children}</div>
 }

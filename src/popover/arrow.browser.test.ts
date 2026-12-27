@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { frame, mount } from "../test/browser.ts";
+import { frame, mount, popupOf } from "../test/browser.ts";
 import arrows from "./fixtures/arrow.rx";
 
 const centre = (element: Element) => {
@@ -10,13 +10,13 @@ const centre = (element: Element) => {
 async function openPopover(name: string, arrowId: string) {
   const mounted = mount(arrows);
   const trigger = mounted.getByRole("button", { name });
-  const arrow = mounted.getByTestId(arrowId);
-  const popup = arrow.parentElement!;
+  const popup = popupOf(trigger);
   expect(popup.getAttribute("data-side")).toBe(name === "Beside" ? "right" : "bottom");
   trigger.focus();
   await mounted.user.keyboard("{Enter}");
   await frame();
   await frame();
+  const arrow = mounted.getByTestId(arrowId);
   return { ...mounted, trigger, arrow, popup };
 }
 
@@ -64,14 +64,14 @@ test("closing keeps data-side and the arrow's place, so nothing moves while the 
 test("data-side and the arrow follow a flip that scrolling causes while the popup is open", async () => {
   const mounted = mount(arrows);
   const trigger = mounted.getByRole("button", { name: "Scrolled" });
-  const arrow = mounted.getByTestId("scrolled-arrow");
-  const popup = arrow.parentElement!;
+  const popup = popupOf(trigger);
   const pageTop = trigger.getBoundingClientRect().top + window.scrollY;
   try {
     // The trigger at the top of the viewport: the popup fits below it.
     window.scrollTo(0, pageTop - 10);
     trigger.focus({ preventScroll: true });
     await mounted.user.keyboard("{Enter}");
+    const arrow = mounted.getByTestId("scrolled-arrow");
     await expect.poll(() => popup.getAttribute("data-side")).toBe("bottom");
     expect(Math.abs(centre(arrow).y - popup.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
 

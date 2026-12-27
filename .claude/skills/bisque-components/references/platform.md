@@ -81,7 +81,10 @@ lists, multi-thumb sliders, number parsing, toast queues and timers, and Field's
   `open` back from `toggle` / `beforetoggle`, call `onOpenChange` from there, and make a controlled `open` prop
   an effect that calls `showPopover()` / `hidePopover()` to match.
 - **Content stays in the document.** Closed means not displayed, not unmounted. There are no Portal parts and no
-  `keepMounted`.
+  `keepMounted`. A popup's content is first rendered when it opens (`createOpened`): read `props.children` only inside
+  `{if mounted { … }}`, since destructuring `children` builds it at once, and pass `{...props}` on in a wrapper. Until
+  then it has no `position-area` either, which costs a style pass per element even on a closed popup. Select is the
+  exception: its items name the value and answer typeahead on the closed trigger.
 - **Style hooks are native first**: `[open]`, `:popover-open`, `:checked`, `::backdrop`, `::details-content`.
   Add a `data-*` attribute only for state that has no selector (`data-highlighted`, `data-ending-style`).
 - **Fewer parts than Base UI.** A Positioner exists there because JavaScript positions a wrapper; here the popup

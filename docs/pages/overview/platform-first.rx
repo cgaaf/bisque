@@ -98,8 +98,9 @@ export default component Page() {
         <code>::backdrop</code> is its backdrop.
       </li>
       <li>
-        <strong>Content stays in the document.</strong> A closed dialog or popover is not displayed; it isn't
-        removed. There is no <code>keepMounted</code> prop.
+        <strong>Content stays in the document.</strong> A dialog's or popover's content is rendered when it first
+        opens. After that, closing it only stops it being displayed; nothing is removed. There is no{" "}
+        <code>keepMounted</code> prop. Put a field that a form needs before then outside the popup.
       </li>
       <li>
         <strong>Native selectors for state.</strong> <code>[open]</code>, <code>:popover-open</code> and{" "}

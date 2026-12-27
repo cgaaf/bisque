@@ -43,7 +43,7 @@
 // and popup spread its props. A controlled `open` goes straight to it: an owner that keeps `open` true through
 // Escape or a press outside has the popup shown again. Not a PopoverRoot: the picker's own context
 // carries the popup's state, so its parts need no second context.
-import { mergeProps, createId, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { focusElement, createKeptFocus } from "../internal/dom.js"
 import { parseDate, dateToString, isDateInRange } from "../internal/date.js"
 import { isVisible, pageFor } from "../internal/calendar.js"
@@ -54,7 +54,7 @@ import { DateFieldRoot, dateField } from "../date-field/date-field.rx"
 import { CalendarRoot, calendar } from "../calendar/calendar.rx"
 import { createPopoverState, popoverTriggerProps, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { field, FieldContext, fieldGroupProps } from "../field/field.rx"
-import { DivProps, ButtonProps, PartProps, PlainDate } from "../internal/types.rx"
+import { DivProps, ButtonProps, PartProps, PlacementProps, PlainDate } from "../internal/types.rx"
 
 // What the parts both pickers share read (DatePickerGroup's props, the trigger's and the popup's): the Date Range
 // Picker's context has these fields too.
@@ -353,12 +353,13 @@ export fn datePickerTrigger(ref p: DatePickerShared, ref id: string): PartProps 
 }
 
 // The button that opens the popup. Pass `aria-label` to translate "Calendar".
-export component DatePickerTrigger({ id, children, ...rest }: ButtonProps) {
+export component DatePickerTrigger(props: ButtonProps) {
+  { id, children } = props
   p = use datePicker
   generatedId = createId("date-picker-trigger")
   triggerId: string = idRef(id) ?? generatedId
   own = datePickerTrigger(p, triggerId)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["id"])
   <button {...merged}>{children}</button>
 }
 
@@ -374,9 +375,9 @@ export type DatePickerPopupProps = {
 
 // The popup's props: a `popover="auto"` element with `role="dialog"`, named by the picker's label, and placed
 // against the group (`position-anchor`), not the trigger.
-export fn datePickerPopup(ref p: DatePickerShared, ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
+export fn datePickerPopup(ref p: DatePickerShared, ref place: PlacementProps): PartProps {
   pop = p.popover
-  base = popoverPopupProps(pop, "auto", side, align, sideOffset, alignOffset)
+  base = popoverPopupProps(pop, "auto", place, () => "bottom", "start")
   name = p.labelledBy
   anchor = p.anchorName
   own = { role: "dialog", "aria-labelledby": name, style: { "position-anchor": anchor } }
@@ -385,13 +386,14 @@ export fn datePickerPopup(ref p: DatePickerShared, ref side: "top" | "bottom" | 
 }
 
 // The popover holding the calendar. Style it with `:popover-open` and `@starting-style`.
-export component DatePickerPopup({ side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, children, ...rest }: DatePickerPopupProps) {
+export component DatePickerPopup(props: DatePickerPopupProps) {
+  { children } = props
   p = use datePicker
   pop = p.popover
   // Focus left on the closed popup goes back to the trigger (WebKit, after a press opened it).
   _focus = createFocusReturn(pop.popup, pop.trigger, pop.open)
-  own = datePickerPopup(p, side, align, sideOffset, alignOffset)
-  merged = latest mergeProps(own, rest)
+  own = datePickerPopup(p, props)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   <div {...merged}>{children}</div>
 }
 

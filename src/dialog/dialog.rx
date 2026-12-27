@@ -9,6 +9,9 @@ import { ButtonProps, DialogElementProps, HeadingProps, ParagraphProps, PartProp
 
 export type DialogContext = {
   open: boolean
+  // Whether it has ever been open: a popup renders its content from its first opening on. A function, so that this
+  // object isn't rebuilt when it changes.
+  mounted: () => boolean
   modal: boolean
   // "alertdialog" under AlertDialogRoot.
   role: "dialog" | "alertdialog"
@@ -53,6 +56,8 @@ export component DialogRoot(props: DialogRootProps) {
   action setOpen(next: boolean) {
     if (next == isOpen) { return }
     uncontrolled := next
+    // Ahead of the handler: it may reach for something in the dialog.
+    if (next) { onFlush(() => { present() }) }
     if (props.onOpenChange) {
       let report = props.onOpenChange
       onFlush(() => { report(next) })
@@ -69,12 +74,14 @@ export component DialogRoot(props: DialogRootProps) {
   action setDescriptionId(id: string | undefined) { descriptionId := id }
 
   // A modal dialog also locks the page's scroll, until it has animated out.
-  _dialog = createNativeDialog(popup, isOpen, isModal, requestClose)
+  [built, present] = createNativeDialog(popup, isOpen, isModal, requestClose)
+  fn mounted(): boolean => built
   // Content that loads or fails inside the open dialog replaces what had focus: focus stays in the dialog.
   _focus = createKeptFocus(popup, isOpen)
 
   provide dialog = {
     open: isOpen,
+    mounted: mounted,
     modal: isModal,
     role: props.role ?? "dialog",
     popupId: popupId,
@@ -101,10 +108,11 @@ export fn dialogTrigger(ref c: DialogContext): PartProps {
   }
 }
 
-export component DialogTrigger({ children, ...rest }: ButtonProps) {
+export component DialogTrigger(props: ButtonProps) {
   c = use dialog
   own = dialogTrigger(c)
-  merged = mergeProps(own, rest)
+  { children } = props
+  merged = mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
@@ -119,32 +127,34 @@ export fn dialogPopup(ref c: DialogContext): PartProps {
   }
 }
 
-export component DialogPopup({ children, ...rest }: DialogElementProps) {
+export component DialogPopup(props: DialogElementProps) {
   c = use dialog
   own = dialogPopup(c)
-  merged = mergeProps(own, rest)
-  <dialog {...merged}>{children}</dialog>
+  merged = mergeProps(own, props)
+  <dialog {...merged}>{if c.mounted() { {loading fallback {} { {props.children} }} }}</dialog>
 }
 
-export component DialogTitle({ children, ...rest }: HeadingProps) {
+export component DialogTitle(props: HeadingProps) {
   c = use dialog
   id = createId("dialog-title")
   effect () {
     c.setTitleId(id)
     return () => { c.setTitleId(undefined) }
   }
-  merged = mergeProps({ id: id }, rest)
+  { children } = props
+  merged = mergeProps({ id: id }, props)
   <h2 {...merged}>{children}</h2>
 }
 
-export component DialogDescription({ children, ...rest }: ParagraphProps) {
+export component DialogDescription(props: ParagraphProps) {
   c = use dialog
   id = createId("dialog-description")
   effect () {
     c.setDescriptionId(id)
     return () => { c.setDescriptionId(undefined) }
   }
-  merged = mergeProps({ id: id }, rest)
+  { children } = props
+  merged = mergeProps({ id: id }, props)
   <p {...merged}>{children}</p>
 }
 
@@ -153,9 +163,10 @@ export fn dialogClose(ref c: DialogContext): PartProps {
   { type: "button", onClick: press }
 }
 
-export component DialogClose({ children, ...rest }: ButtonProps) {
+export component DialogClose(props: ButtonProps) {
   c = use dialog
   own = dialogClose(c)
-  merged = mergeProps(own, rest)
+  { children } = props
+  merged = mergeProps(own, props)
   <button {...merged}>{children}</button>
 }

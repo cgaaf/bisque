@@ -248,11 +248,11 @@ test("inside a popover, Escape closes the tooltip and leaves the popover open", 
   const mounted = mount(nested);
   const { getByRole, getByTestId, user } = mounted;
   const panel = getByTestId("panel");
-  const popup = getByTestId("popup");
   // Opened from the keyboard: in Firefox, focus moved by script after a click isn't keyboard focus.
   getByRole("button", { name: "Format" }).focus();
   await user.keyboard("{Enter}");
   expect(shown(panel)).toBe(true);
+  const popup = getByTestId("popup");
   await keyboardFocus(user, getByRole("button", { name: "Bold" }));
   await expect.poll(() => shown(popup), { timeout: 200 }).toBe(true);
   await user.keyboard("{Escape}");
@@ -320,9 +320,10 @@ test("the popup carries the side it is on, and its arrow sits on the edge facing
   const { getByRole, getByTestId, user } = await start(basic);
   const trigger = getByRole("button", { name: "Bold" });
   const popup = getByTestId("popup");
-  const arrow = getByTestId("arrow");
   expect(popup.getAttribute("data-side")).toBe("top");
   await keyboardFocus(user, trigger);
+  await expect.poll(() => shown(popup)).toBe(true);
+  const arrow = getByTestId("arrow");
   await expect.poll(() => arrow.getAttribute("data-side")).toBe("top");
   const box = arrow.getBoundingClientRect();
   const anchor = trigger.getBoundingClientRect();

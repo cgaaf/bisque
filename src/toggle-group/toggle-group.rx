@@ -1,4 +1,4 @@
-import { mergeProps, createSafeProps, guardProps } from "../internal/props.js"
+import { mergePropsExcept, createSafeProps, guardProps } from "../internal/props.js"
 import { createCompositeFocus } from "../internal/composite-focus.js"
 import { DivProps } from "../internal/types.rx"
 import { toolbar, toolbarGroup } from "../toolbar/toolbar.rx"
@@ -64,7 +64,7 @@ export component ToggleGroup(props: ToggleGroupProps) {
 
   provide toggleGroup = { present: true, disabled: isDisabled, value: current, setPressed: setPressed }
 
-  { value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus, children, ...rest } = safe
+  { value, children } = safe
   own = {
     role: "group",
     "data-orientation": dir,
@@ -72,6 +72,6 @@ export component ToggleGroup(props: ToggleGroupProps) {
     "data-multiple": isMultiple ? "" : undefined,
     ref: setElement,
   }
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "multiple", "disabled", "orientation", "loopFocus"])
   <div {...merged}>{children}</div>
 }

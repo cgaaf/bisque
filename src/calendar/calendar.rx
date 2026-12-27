@@ -56,7 +56,7 @@
 //   stays open; the next Escape closes the popup as usual.
 // - Otherwise the visible month doesn't follow a controlled `value`: pass `month` to choose it, or call
 //   `c.focusDate(value)`.
-import { mergeProps, withoutHandlers, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset, setInputValue, isEmptyView } from "../internal/field.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { isSameDay, isSameMonth, isDateInRange, isMonthInRange, isWeekend, today, monthGrid, weekdayNames, formatDayLabel, formatDayNumber, formatWeekNumber, monthOptions, yearOptions, dateMoveForKey, moveDate, normalizeRange, isInRange, isRangeStart, isRangeEnd, previewRange, rangeHasDisabledDate, dateToString } from "../internal/date.js"
@@ -501,10 +501,10 @@ export component CalendarRoot(props: CalendarRootProps) {
   provide calendar = self
   safe: CalendarRootProps = createSafeProps()
   _safe = guardProps(safe, props, ["value", "disabled"], [])
-  { value, defaultValue, onValueChange, onSelectionComplete, name, month, defaultMonth, onMonthChange, min, max, isDateUnavailable, disabled, readOnly, required, locale, firstDayOfWeek, fixedWeeks, numberOfMonths, timeZone, today: _today, autoFocus, showWeekNumbers, weekNumberLabel, children, ...rest } = safe
+  { value, name, disabled, required, children } = safe
   own = state.root
   inputs = state.inputs
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onSelectionComplete", "name", "month", "defaultMonth", "onMonthChange", "min", "max", "isDateUnavailable", "disabled", "readOnly", "required", "locale", "firstDayOfWeek", "fixedWeeks", "numberOfMonths", "timeZone", "today", "autoFocus", "showWeekNumbers", "weekNumberLabel"])
   // The input a form submits (the ISO date, "" for none). Not `type="hidden"`, so a FieldRoot can validate it
   // (`required`); without a name or a field it submits nothing and constrains nothing.
   <div {...merged}>
@@ -528,10 +528,10 @@ export component RangeCalendarRoot(props: RangeCalendarRootProps) {
   provide calendar = self
   safe: RangeCalendarRootProps = createSafeProps()
   _safe = guardProps(safe, props, ["value", "disabled"], [])
-  { value, defaultValue, onValueChange, onSelectionComplete, allowsNonContiguousRanges, name, startName, endName, month, defaultMonth, onMonthChange, min, max, isDateUnavailable, disabled, readOnly, required, locale, firstDayOfWeek, fixedWeeks, numberOfMonths, timeZone, today: _today, autoFocus, showWeekNumbers, weekNumberLabel, children, ...rest } = safe
+  { value, name, disabled, required, children } = safe
   own = state.root
   inputs = state.inputs
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onSelectionComplete", "allowsNonContiguousRanges", "name", "startName", "endName", "month", "defaultMonth", "onMonthChange", "min", "max", "isDateUnavailable", "disabled", "readOnly", "required", "locale", "firstDayOfWeek", "fixedWeeks", "numberOfMonths", "timeZone", "today", "autoFocus", "showWeekNumbers", "weekNumberLabel"])
   // The start and end a form submits, as CalendarRoot's input.
   <div {...merged}>
     {children}
@@ -555,12 +555,13 @@ export fn calendarMonthLabel(ref c: CalendarContext, ref o: CalendarMonthLabelOp
 
 export type CalendarMonthLabelProps = { offset?: number } & SpanProps
 
-export component CalendarMonthLabel({ offset, children, ...rest }: CalendarMonthLabelProps) {
+export component CalendarMonthLabel(props: CalendarMonthLabelProps) {
+  { offset, children } = props
   c = use calendar
   m = c.months[offset ?? 0] ?? c.months[0]
   label = m.label
   own = calendarMonthLabel(c, { offset: offset })
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["offset"])
   <span {...merged}>
     {if isEmptyView(children) {
       {label}
@@ -593,17 +594,19 @@ export fn calendarNextMonth(ref c: CalendarContext): PartProps {
   step
 }
 
-export component CalendarPreviousMonth({ children, ...rest }: ButtonProps) {
+export component CalendarPreviousMonth(props: ButtonProps) {
   c = use calendar
   own = calendarPreviousMonth(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
-export component CalendarNextMonth({ children, ...rest }: ButtonProps) {
+export component CalendarNextMonth(props: ButtonProps) {
   c = use calendar
   own = calendarNextMonth(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
@@ -630,7 +633,7 @@ export fn calendarYearSelect(ref c: CalendarContext): PartProps {
   { "aria-label": "Year", disabled: isDisabled ? true : undefined, onChange: change }
 }
 
-export component CalendarMonthSelect({ children, ...rest }: SelectElementProps) {
+export component CalendarMonthSelect(props: SelectElementProps) {
   c = use calendar
   shown = c.month
   loc = c.locale
@@ -639,7 +642,7 @@ export component CalendarMonthSelect({ children, ...rest }: SelectElementProps) 
   options key key = monthOptions(shown, loc, low, high)
   current = c.month.toString()
   own = calendarMonthSelect(c)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergeProps(own, props)
   <select {...merged}>
     {for option in options {
       <option value={option.key} disabled={option.disabled} selected={option.key == current}>{option.label}</option>
@@ -647,7 +650,7 @@ export component CalendarMonthSelect({ children, ...rest }: SelectElementProps) 
   </select>
 }
 
-export component CalendarYearSelect({ children, ...rest }: SelectElementProps) {
+export component CalendarYearSelect(props: SelectElementProps) {
   c = use calendar
   shown = c.month
   loc = c.locale
@@ -656,7 +659,7 @@ export component CalendarYearSelect({ children, ...rest }: SelectElementProps) {
   options key key = yearOptions(shown, loc, low, high)
   current = c.month.toString()
   own = calendarYearSelect(c)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergeProps(own, props)
   <select {...merged}>
     {for option in options {
       <option value={option.key} disabled={option.disabled} selected={option.key == current}>{option.label}</option>
@@ -714,9 +717,9 @@ export component CalendarGrid(props: CalendarGridProps) {
   // Keyed by month too: a week shared by two months (its days outside one of them) is a different row in each.
   weeks = monthGrid(shown, { locale: loc, firstDayOfWeek: first, fixedWeeks: fixed }).map((week) => ({ ...week, key: `${monthKey}/${week.key}` }))
   provide calendarGridState = { month: shown, offset: m.offset, weeks: weeks }
-  { offset, children, ...rest } = props
+  { offset, children } = props
   own = calendarGrid(c, { offset: offset })
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["offset"])
   <table {...merged}>{children}</table>
 }
 
@@ -726,14 +729,15 @@ export type CalendarGridHeaderProps = {
 } & TableSectionProps
 
 // The row of weekday names: a <thead> with a CalendarGridHeaderCell per day.
-export component CalendarGridHeader({ format, children, ...rest }: CalendarGridHeaderProps) {
+export component CalendarGridHeader(props: CalendarGridHeaderProps) {
+  { format } = props
   c = use calendar
   loc = c.locale
   first = c.firstDayOfWeek
   names key dayOfWeek = weekdayNames(loc, format ?? "short", first)
   showWeeks = c.showWeekNumbers
   weekLabel = c.weekNumberLabel
-  merged = latest mergeProps({}, rest)
+  merged = latest mergePropsExcept({}, props, ["format"])
   <thead {...merged}>
     <tr>
       {if showWeeks {
@@ -753,10 +757,11 @@ export fn calendarGridHeaderCell(ref weekday: WeekdayName): PartProps {
 
 export type CalendarGridHeaderCellProps = { weekday: WeekdayName } & TableHeaderCellProps
 
-export component CalendarGridHeaderCell({ weekday, children, ...rest }: CalendarGridHeaderCellProps) {
+export component CalendarGridHeaderCell(props: CalendarGridHeaderCellProps) {
+  { weekday, children } = props
   label = weekday.label
   own = calendarGridHeaderCell(weekday)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["weekday"])
   <th {...merged}>
     {if isEmptyView(children) {
       {label}
@@ -768,12 +773,12 @@ export component CalendarGridHeaderCell({ weekday, children, ...rest }: Calendar
 
 // The weeks of the month: a <tbody> with a row per week, a CalendarDayCell and CalendarDay per day, and a
 // CalendarWeekNumber first when the root has `showWeekNumbers`.
-export component CalendarGridBody({ children, ...rest }: TableSectionProps) {
+export component CalendarGridBody(props: TableSectionProps) {
   c = use calendar
   g = use calendarGridState
   weeks key key = g.weeks
   showWeeks = c.showWeekNumbers
-  merged = latest mergeProps({}, rest)
+  merged = latest mergeProps({}, props)
   <tbody {...merged}>
     {for week in weeks {
       days key key = week.days
@@ -797,11 +802,12 @@ export fn calendarWeekNumber(ref c: CalendarContext, ref week: CalendarWeek): Pa
 
 export type CalendarWeekNumberProps = { week: CalendarWeek } & TableHeaderCellProps
 
-export component CalendarWeekNumber({ week, children, ...rest }: CalendarWeekNumberProps) {
+export component CalendarWeekNumber(props: CalendarWeekNumberProps) {
+  { week, children } = props
   c = use calendar
   n = formatWeekNumber(week.weekNumber, c.locale)
   own = calendarWeekNumber(c, week)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["week"])
   <th {...merged}>
     {if isEmptyView(children) {
       {n}
@@ -919,9 +925,9 @@ export component CalendarDayCell(props: CalendarDayCellProps) {
   c = use calendar
   s = calendarDayState(c, props.day)
   provide calendarCell = s
-  { day, children, ...rest } = props
   own = calendarDayCell(s)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["day"])
   <td {...merged}>{children}</td>
 }
 
@@ -958,12 +964,13 @@ export fn calendarDay(ref c: CalendarContext, ref s: CalendarDayState): PartProp
 }
 
 // Shows the day of the month in the locale's digits, unless given children.
-export component CalendarDay({ children, ...rest }: ButtonProps) {
+export component CalendarDay(props: ButtonProps) {
+  { children } = props
   c = use calendar
   s = use calendarCell
   number = formatDayNumber(s.date, c.locale)
   own = calendarDay(c, s)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergeProps(own, props)
   <button {...merged}>
     {if isEmptyView(children) {
       {number}

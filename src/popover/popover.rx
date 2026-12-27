@@ -7,11 +7,11 @@
 // With `openOnHover` on the trigger it also opens when the pointer rests on the trigger, and closes when the
 // pointer leaves both trigger and popup. No engine-wide native hover trigger exists yet (`interestfor`), so that
 // part is the library's hover intent (../internal/overlay.js).
-import { mergeProps, createId } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId } from "../internal/props.js"
 import { createHoverIntent } from "../internal/overlay.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { createPopoverState, popoverTriggerProps, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
-import { DivProps, ButtonProps, HeadingProps, ParagraphProps, PartProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, HeadingProps, ParagraphProps, PartProps, PlacementProps } from "../internal/types.rx"
 
 export type PopoverContext = PopoverState & {
   titleId: string | undefined
@@ -66,26 +66,27 @@ export type PopoverTriggerProps = {
 // Spread on a <button>: the browser's `popovertarget` does the opening and closing on a press. With
 // `openOnHover`, hovering opens it too; leaving closes only what hover opened, and a press while hover has it
 // open keeps it open instead of toggling it shut.
-export fn popoverTrigger(ref c: PopoverContext, ref openOnHover: boolean, ref delay: number, ref closeDelay: number): PartProps {
+export fn popoverTrigger(ref c: PopoverContext, ref props: { openOnHover?: boolean; delay?: number; closeDelay?: number }): PartProps {
   action change(next: boolean, reason: "hover" | "focus" | "press" | "group") { c.setOpen(next) }
-  _hover = createHoverIntent(openOnHover, c.open, c.trigger, c.popup, {
-    openDelay: delay,
-    closeDelay: closeDelay,
+  _hover = createHoverIntent(c, () => latest props.openOnHover ?? false, () => ({
+    openDelay: props.delay ?? 300,
+    closeDelay: props.closeDelay ?? 0,
     hoverablePopup: true,
     focus: false,
     focusDelay: 0,
     closeOnPress: false,
     group: undefined,
     stickOnPress: true,
-  }, change)
+  }), change)
   base = popoverTriggerProps(c)
   { ...base, "aria-haspopup": "dialog" }
 }
 
-export component PopoverTrigger({ openOnHover = false, delay = 300, closeDelay = 0, children, ...rest }: PopoverTriggerProps) {
+export component PopoverTrigger(props: PopoverTriggerProps) {
+  { children } = props
   c = use popover
-  own = popoverTrigger(c, latest openOnHover, latest delay, latest closeDelay)
-  merged = latest mergeProps(own, rest)
+  own = popoverTrigger(c, props)
+  merged = latest mergePropsExcept(own, props, ["openOnHover", "delay", "closeDelay"])
   <button {...merged}>{children}</button>
 }
 
@@ -99,8 +100,8 @@ export type PopoverPopupProps = {
   alignOffset?: number
 } & DivProps
 
-export fn popoverPopup(ref c: PopoverContext, ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
-  base = popoverPopupProps(c, "auto", side, align, sideOffset, alignOffset)
+export fn popoverPopup(ref c: PopoverContext, ref place: PlacementProps): PartProps {
+  base = popoverPopupProps(c, "auto", place, () => "bottom", "center")
   // Each read of the context is an equation of its own: the context is rebuilt whenever the popup opens or closes,
   // and this object, reading it directly, was rebuilt with it, new but equal each time (UNSTABLE_MEMO_OUTPUT once a
   // controlled popover had opened and closed twice).
@@ -109,32 +110,34 @@ export fn popoverPopup(ref c: PopoverContext, ref side: "top" | "bottom" | "left
   { ...base, role: "dialog", "aria-labelledby": titleId, "aria-describedby": descriptionId }
 }
 
-export component PopoverPopup({ side = "bottom", align = "center", sideOffset = 0, alignOffset = 0, children, ...rest }: PopoverPopupProps) {
+export component PopoverPopup(props: PopoverPopupProps) {
   c = use popover
-  own = popoverPopup(c, side, align, sideOffset, alignOffset)
-  merged = latest mergeProps(own, rest)
-  <div {...merged}>{children}</div>
+  own = popoverPopup(c, props)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
+  <div {...merged}>{if c.mounted() { {loading fallback {} { {props.children} }} }}</div>
 }
 
-export component PopoverTitle({ children, ...rest }: HeadingProps) {
+export component PopoverTitle(props: HeadingProps) {
   c = use popover
   id = createId("popover-title")
   effect () {
     c.setTitleId(id)
     return () => { c.setTitleId(undefined) }
   }
-  merged = latest mergeProps({ id: id }, rest)
+  { children } = props
+  merged = latest mergeProps({ id: id }, props)
   <h2 {...merged}>{children}</h2>
 }
 
-export component PopoverDescription({ children, ...rest }: ParagraphProps) {
+export component PopoverDescription(props: ParagraphProps) {
   c = use popover
   id = createId("popover-description")
   effect () {
     c.setDescriptionId(id)
     return () => { c.setDescriptionId(undefined) }
   }
-  merged = latest mergeProps({ id: id }, rest)
+  { children } = props
+  merged = latest mergeProps({ id: id }, props)
   <p {...merged}>{children}</p>
 }
 
@@ -143,10 +146,11 @@ export fn popoverClose(ref c: PopoverContext): PartProps {
   { type: "button", onClick: press }
 }
 
-export component PopoverClose({ children, ...rest }: ButtonProps) {
+export component PopoverClose(props: ButtonProps) {
   c = use popover
   own = popoverClose(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
@@ -157,9 +161,10 @@ export fn popoverArrow(ref c: PopoverContext): PartProps {
   base
 }
 
-export component PopoverArrow({ children, ...rest }: DivProps) {
+export component PopoverArrow(props: DivProps) {
   c = use popover
   own = popoverArrow(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }

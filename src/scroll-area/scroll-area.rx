@@ -1,4 +1,4 @@
-import { mergeProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { createScrollMetrics, setScrollPosition, capturePointer, releasePointer } from "../internal/scroll-area.js"
 import { DivProps, PartProps } from "../internal/types.rx"
 
@@ -115,7 +115,6 @@ export component ScrollAreaRoot(props: ScrollAreaRootProps) {
   }
   provide scrollArea = self
 
-  { overflowEdgeThreshold, children, ...rest } = props
   state = overflowState(self)
   own = {
     role: "presentation",
@@ -129,7 +128,8 @@ export component ScrollAreaRoot(props: ScrollAreaRootProps) {
     onPointerLeave: leave,
     ...state,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["overflowEdgeThreshold"])
   <div {...merged}>{children}</div>
 }
 
@@ -155,19 +155,21 @@ export fn scrollAreaViewport(ref c: ScrollAreaContext): PartProps {
   }
 }
 
-export component ScrollAreaViewport({ children, ...rest }: DivProps) {
+export component ScrollAreaViewport(props: DivProps) {
   c = use scrollArea
   own = scrollAreaViewport(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
 // Wraps the content inside the viewport, at least as wide as the content (`min-width: fit-content`), so
 // horizontal overflow is measured.
-export component ScrollAreaContent({ children, ...rest }: DivProps) {
+export component ScrollAreaContent(props: DivProps) {
   c = use scrollArea
   state = overflowState(c)
-  merged = latest mergeProps({ role: "presentation", style: { "min-width": "fit-content" }, ...state }, rest)
+  { children } = props
+  merged = latest mergeProps({ role: "presentation", style: { "min-width": "fit-content" }, ...state }, props)
   <div {...merged}>{children}</div>
 }
 
@@ -226,9 +228,9 @@ export component ScrollAreaScrollbar(props: ScrollAreaScrollbarProps) {
   c = use scrollArea
   axis = latest props.orientation ?? "vertical"
   provide scrollAreaScrollbarOptions = { orientation: axis }
-  { orientation, keepMounted, children, ...rest } = props
+  { keepMounted, children } = props
   own = scrollAreaScrollbar(c, axis)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["orientation", "keepMounted"])
   {if (keepMounted ?? false) || (axis == "vertical" ? c.hasOverflowY : c.hasOverflowX) {
     <div {...merged}>{children}</div>
   }}
@@ -278,7 +280,7 @@ export component ScrollAreaThumb(props: DivProps) {
   s = use scrollAreaScrollbarOptions
   own = scrollAreaThumb(c, s.orientation)
   merged = latest mergeProps(own, props)
-  <div {...merged} />
+  <div {...merged}>{props.children}</div>
 }
 
 // Fills the gap where the two scrollbars meet. Rendered only while both are. Sized from the scrollbars'
@@ -287,6 +289,6 @@ export component ScrollAreaCorner(props: DivProps) {
   c = use scrollArea
   merged = latest mergeProps({ style: { width: `${c.cornerWidth}px`, height: `${c.cornerHeight}px` } }, props)
   {if c.hasOverflowX && c.hasOverflowY {
-    <div {...merged} />
+    <div {...merged}>{props.children}</div>
   }}
 }

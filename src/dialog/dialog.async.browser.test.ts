@@ -2,7 +2,7 @@
 // a save that closes it, an `onOpenChange` that is itself an action. The fake server holds every answer until the
 // test releases it.
 import { beforeEach, expect, test } from "vitest";
-import { mount } from "../test/browser.ts";
+import { mount, popupOf } from "../test/browser.ts";
 import { answered, held, release, resetServer, server, waiting } from "../test/slow-server.ts";
 import slow from "./fixtures/async.rx";
 
@@ -48,9 +48,9 @@ test("a dialog opened with nothing focusable yet moves focus into its content wh
 });
 
 test("an onOpenChange that awaits doesn't hold the dialog", async () => {
-  const { getByRole, getByTestId, getByText, user } = mount(slow);
+  const { getByRole, getByTestId, user } = mount(slow);
   const trigger = getByRole("button", { name: "Open logged" });
-  const dialog = getByText("Close logged").closest("dialog")!;
+  const dialog = popupOf(trigger) as HTMLDialogElement;
   await user.click(trigger);
   expect(waiting()).toEqual(["opened"]);
   expect(isOpen(dialog)).toBe(true);
@@ -122,8 +122,8 @@ test("a dialog whose content is loading closes at once, and a stale answer doesn
 });
 
 test("a controlled dialog whose owner agrees late follows the owner, both ways", async () => {
-  const { getByRole, getByText, user } = mount(slow);
-  const dialog = getByText("Close late").closest("dialog")!;
+  const { getByRole, user } = mount(slow);
+  const dialog = popupOf(getByRole("button", { name: "Open late" })) as HTMLDialogElement;
   await user.click(getByRole("button", { name: "Open late" }));
   expect(waiting()).toEqual(["open late"]);
   expect(isOpen(dialog)).toBe(false);
@@ -150,8 +150,8 @@ test("a controlled dialog whose owner agrees late follows the owner, both ways",
 });
 
 test("a controlled dialog whose owner guesses opens and closes at once, with one request each way", async () => {
-  const { getByRole, getByText, user } = mount(slow);
-  const dialog = getByText("Close pinned").closest("dialog")!;
+  const { getByRole, user } = mount(slow);
+  const dialog = popupOf(getByRole("button", { name: "Open pinned" })) as HTMLDialogElement;
   await user.click(getByRole("button", { name: "Open pinned" }));
   expect(isOpen(dialog)).toBe(true);
   release("pin");
@@ -167,8 +167,8 @@ test("a controlled dialog whose owner guesses opens and closes at once, with one
 });
 
 test("a controlled dialog whose owner guesses reopens when the guess reverts", async () => {
-  const { getByRole, getByText, user } = mount(slow);
-  const dialog = getByText("Close pinned").closest("dialog")!;
+  const { getByRole, user } = mount(slow);
+  const dialog = popupOf(getByRole("button", { name: "Open pinned" })) as HTMLDialogElement;
   await user.click(getByRole("button", { name: "Open pinned" }));
   expect(waiting()).toEqual(["pin"]);
   expect(isOpen(dialog)).toBe(true);

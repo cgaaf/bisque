@@ -110,7 +110,7 @@ Renders `<div>`. The list of options, with `role="listbox"`: an element with `po
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Which side of the trigger the popup sits on. The browser flips it to the other side when it doesn't fit. |
 | `align` | `"start" \| "center" \| "end"` | `"start"` | Which edge of the trigger the popup lines up with. |
 | `sideOffset` | `number` | `0` | The gap between the trigger and the popup, in pixels. |
-| `alignOffset` | `number` | `0` | How far the popup is moved along the trigger's edge from its `align` position, in pixels. |
+| `alignOffset` | `number` |  | How far the popup is moved along the trigger's edge from its `align` position, in pixels. |
 
 | Data attribute | Meaning |
 | --- | --- |

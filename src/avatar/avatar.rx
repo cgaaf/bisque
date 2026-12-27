@@ -22,8 +22,8 @@ export component AvatarRoot(props: SpanProps) {
   // action from its cleanup to say its image has gone.
   [status, slot] = createImageSlot()
   provide avatar = { imageLoadingStatus: status, slot: slot }
-  { children, ...rest } = props
-  merged = latest mergeProps({ ref: slot.setRoot }, rest)
+  { children } = props
+  merged = latest mergeProps({ ref: slot.setRoot }, props)
   <span {...merged}>{children}</span>
 }
 

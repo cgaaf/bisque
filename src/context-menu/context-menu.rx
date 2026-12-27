@@ -97,19 +97,19 @@ type TriggerActions = { openAt: (button: HTMLElement) => void }
 context triggerActions: lane TriggerActions
 
 // A single-press alternative inside the trigger area.
-export component ContextMenuButton({ children, ...rest }: ButtonProps) {
+export component ContextMenuButton(props: ButtonProps) {
   c = use menu
   trigger = use triggerActions
   action click(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
     if (!event.defaultPrevented && !c.disabled) { trigger.openAt(event.currentTarget) }
   }
-  merged = latest mergeProps({ type: "button", disabled: c.disabled, "aria-haspopup": "menu", "aria-expanded": c.open ? "true" : "false", "aria-controls": c.popupId, onClick: click }, rest)
+  { children } = props
+  merged = latest mergeProps({ type: "button", disabled: c.disabled, "aria-haspopup": "menu", "aria-expanded": c.open ? "true" : "false", "aria-controls": c.popupId, onClick: click }, props)
   <button {...merged}>{children}</button>
 }
 
 // The context-menu key works from the focusable area or any focused descendant.
 export component ContextMenuTrigger(props: DivProps) {
-  { children, ...rest } = props
   c = use menu
   source element: HTMLElement | undefined := undefined
   source point: ContextMenuPoint := { x: 0, y: 0, width: 0, height: 0 }
@@ -132,13 +132,13 @@ export component ContextMenuTrigger(props: DivProps) {
   _longPress = createLongPress(!c.disabled, element, 500, longPress)
   own = contextMenuTrigger(c, setElement, place)
   anchor = contextMenuAnchor(c, point)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergeProps(own, props)
   <div {...merged}><span {...anchor} />{props.children}</div>
 }
 
 // The menu. Default: below the point and starting at it (`side="bottom"`, `align="start"`).
-export component ContextMenuPopup({ children, ...rest }: MenuPopupProps) {
-  <MenuPopup {...rest}>{children}</MenuPopup>
+export component ContextMenuPopup(props: MenuPopupProps) {
+  <MenuPopup {...props}>{props.children}</MenuPopup>
 }
 
 export component ContextMenuItem({ disabled, closeOnClick, children, ...rest }: { disabled?: boolean; closeOnClick?: boolean } & DivProps) {

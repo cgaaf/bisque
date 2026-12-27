@@ -39,7 +39,7 @@ export default component Page() {
     </p>
     <div class="note">
       <p>
-        The popup stays in the document while it is closed, so there is no Portal part, and the popup is the
+        The popup stays in the document while it is closed, with its options from the first focus on, so there is no Portal part, and the popup is the
         positioned element, so there is no Positioner or Backdrop. There is no Label part: put the combobox in a
         {" "}<code>FieldRoot</code> with a <code>FieldLabel</code>, as the demo above does, or give the input an
         {" "}<code>aria-label</code>. There is no InputGroup or Icon either: wrap the input and its buttons in an

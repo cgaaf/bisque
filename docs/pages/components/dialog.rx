@@ -32,7 +32,7 @@ export default component Page() {
     </p>
     <div class="note">
       <p>
-        The popup stays in the document while it is closed, so there is no Portal part and no{" "}
+        The popup stays in the document while it is closed, with its content from the first opening on, so there is no Portal part and no{" "}
         <code>keepMounted</code> prop. There is no Backdrop part: style <code>::backdrop</code>. There is no
         Viewport part, and no <code>initialFocus</code> or <code>finalFocus</code> props: the browser moves focus.
       </p>

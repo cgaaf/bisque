@@ -1,4 +1,4 @@
-import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { formatNumberValue, parseNumberText, isNumberText, validateNumber, isFocused, focusInputEnd, restoreInputText, createPressAndHold, createScrub } from "../internal/number-field.js"
 import { field, FieldContext, fieldControlProps, fieldStateAttributes } from "../field/field.rx"
@@ -239,10 +239,10 @@ export component NumberFieldRoot(props: NumberFieldRootProps) {
 
   provide numberField = self
 
-  { value, defaultValue, onValueChange, onValueCommitted, min, max, step, smallStep, largeStep, snapOnStep, allowOutOfRange, allowWheelScrub, disabled, readOnly, required, name, form, format, locale, children, ...rest } = safe
+  { value, min, max, step, disabled, required, name, form, children } = safe
   inputName = (latest name) ?? f?.name
   state = numberFieldState(self)
-  merged = latest mergeProps(state, rest)
+  merged = latest mergePropsExcept(state, safe, ["value", "defaultValue", "onValueChange", "onValueCommitted", "min", "max", "step", "smallStep", "largeStep", "snapOnStep", "allowOutOfRange", "allowWheelScrub", "disabled", "readOnly", "required", "name", "form", "format", "locale"])
   <div {...merged}>{children}</div>
   {if inputName != undefined || f != undefined {
     <input type="number" hidden aria-hidden="true" tabindex="-1" name={inputName} form={form} min={min} max={max} step="any" value={current == null ? "" : `${current}`} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setHiddenInput} />
@@ -255,10 +255,11 @@ export fn numberFieldGroup(ref c: NumberFieldContext): PartProps {
   { ...state, role: "group" }
 }
 
-export component NumberFieldGroup({ children, ...rest }: DivProps) {
+export component NumberFieldGroup(props: DivProps) {
   c = use numberField
   own = numberFieldGroup(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -389,17 +390,19 @@ export fn numberFieldStepper(ref c: NumberFieldContext, ref direction: number, r
   }
 }
 
-export component NumberFieldIncrement({ disabled = false, children, ...rest }: ButtonProps) {
+export component NumberFieldIncrement(props: ButtonProps) {
+  { disabled = false, children } = props
   c = use numberField
   own = numberFieldStepper(c, 1, (latest disabled) == true)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["disabled"])
   <button {...merged}>{children}</button>
 }
 
-export component NumberFieldDecrement({ disabled = false, children, ...rest }: ButtonProps) {
+export component NumberFieldDecrement(props: ButtonProps) {
+  { disabled = false, children } = props
   c = use numberField
   own = numberFieldStepper(c, -1, (latest disabled) == true)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["disabled"])
   <button {...merged}>{children}</button>
 }
 
@@ -451,7 +454,6 @@ export component NumberFieldScrubArea(props: NumberFieldScrubAreaProps) {
     setCursor: setCursor,
   }
 
-  { direction, pixelSensitivity, teleportDistance, children, ...rest } = props
   state = numberFieldState(c)
   own = {
     ...state,
@@ -460,13 +462,14 @@ export component NumberFieldScrubArea(props: NumberFieldScrubAreaProps) {
     style: { "touch-action": "none", "user-select": "none", "-webkit-user-select": "none" },
     ref: setArea,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["direction", "pixelSensitivity", "teleportDistance"])
   <span {...merged}>{children}</span>
 }
 
 // The cursor shown while scrubbing with a mouse (the real one is locked and hidden), rendered into the body and
 // positioned where the virtual pointer is. Give it a size and an icon.
-export component NumberFieldScrubAreaCursor({ children, ...rest }: SpanProps) {
+export component NumberFieldScrubAreaCursor(props: SpanProps) {
   c = use numberField
   s = use numberFieldScrubArea
   state = numberFieldState(c)
@@ -477,7 +480,8 @@ export component NumberFieldScrubAreaCursor({ children, ...rest }: SpanProps) {
     style: { position: "fixed", top: "0", left: "0", "pointer-events": "none", transform: `translate3d(${s.x}px, ${s.y}px, 0)` },
     ref: s.setCursor,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   {if s.scrubbing && s.cursor {
     portal {
       <span {...merged}>{children}</span>

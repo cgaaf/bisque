@@ -1,5 +1,5 @@
 // Generated from menu.d.rx by scripts/gen-dts.mjs. Do not edit.
-export declare function createMenuFocus(active: boolean, popup: HTMLElement | undefined, initialFocus: "none" | "container" | "first-item" | "last-item", returnTo: HTMLElement | undefined, restore: boolean): void;
+export declare function createMenuFocus(popover: { open: boolean; trigger: HTMLElement | undefined; popup: HTMLElement | undefined }, initialFocus: "none" | "container" | "first-item" | "last-item", restore: () => boolean): void;
 export declare function afterRelease(open: () => void): void;
 export declare function afterPointerRelease(event: MouseEvent, open: () => void): void;
 export declare function createLongPress(enabled: boolean, element: HTMLElement | undefined, delay: number, onLongPress: (x: number, y: number) => void): void;

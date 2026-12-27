@@ -42,3 +42,8 @@ export function frame(): Promise<void> {
 }
 
 export { flush };
+
+/** The popup `trigger` opens (its `aria-controls`). The popup's content isn't rendered until it first opens. */
+export function popupOf(trigger: Element): HTMLElement {
+  return document.getElementById(trigger.getAttribute("aria-controls")!)!;
+}
