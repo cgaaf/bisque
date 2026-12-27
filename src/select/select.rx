@@ -509,7 +509,7 @@ export component SelectGroupLabel(props: DivProps) {
 
 export component SelectSeparator(props: DivProps) {
   merged = latest mergeProps({ role: "separator", "aria-orientation": "horizontal" }, props)
-  <div {...merged} />
+  <div {...merged}>{props.children}</div>
 }
 
 // Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the

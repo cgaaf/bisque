@@ -514,5 +514,5 @@ export component OTPFieldSeparator(props: { orientation?: SeparatorOrientation }
   { orientation } = props
   own = separator((latest orientation) ?? "horizontal")
   merged = mergePropsExcept(own, props, ["orientation"])
-  <div {...merged} />
+  <div {...merged}>{props.children}</div>
 }

@@ -327,7 +327,7 @@ test("opening resets the swipe without relaying the change through an effect", a
 test("swipeDirection and swipeThreshold: a controlled drawer swiped out to the right", async () => {
   const { getByTestId } = mount(right);
   const popup = getByTestId("popup") as HTMLDialogElement;
-  expect(popup.open).toBe(true);
+  await expect.poll(() => popup.open).toBe(true);
   expect(popup.getAttribute("data-swipe-direction")).toBe("right");
   let release = slowDrag(popup, [
     [10, 10],

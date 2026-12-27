@@ -248,6 +248,6 @@ export component TabsIndicator(props: SpanProps) {
   own = tabsIndicator(c)
   merged = latest mergeProps(own, props)
   {if c.value != undefined {
-    <span {...merged} />
+    <span {...merged}>{props.children}</span>
   }}
 }

@@ -1,0 +1,35 @@
+import { PopoverRoot, PopoverTrigger, PopoverPopup } from "../popover.rx"
+import { MenuRoot, MenuTrigger, MenuPopup, MenuItem } from "../../menu/menu.rx"
+import { DialogRoot, DialogTrigger, DialogPopup, DialogTitle } from "../../dialog/dialog.rx"
+import { fetchText } from "../../test/slow-server.js"
+
+// Popups first opened while something their content shows is loading again, and one whose content takes the focus.
+export default component Fixture() {
+  source version := 1
+  details = await fetchText(`v${version}`)
+
+  <main style="padding: 8px">
+    <button onClick={() => { version := version + 1 }}>Reload</button>
+    {loading fallback { <p>Loading page…</p> } {
+      {errored fallback(e) { <p>{e.message}</p> } {
+        <output data-testid="page">{pending? details ? "Reloading" : details}</output>
+        <PopoverRoot>
+          <PopoverTrigger>Popover</PopoverTrigger>
+          <PopoverPopup data-testid="popover">{details}</PopoverPopup>
+        </PopoverRoot>
+        <MenuRoot>
+          <MenuTrigger>Menu</MenuTrigger>
+          <MenuPopup data-testid="menu"><MenuItem>{details}</MenuItem></MenuPopup>
+        </MenuRoot>
+        <DialogRoot>
+          <DialogTrigger>Dialog</DialogTrigger>
+          <DialogPopup data-testid="dialog"><DialogTitle>{details}</DialogTitle></DialogPopup>
+        </DialogRoot>
+      }}
+    }}
+    <PopoverRoot>
+      <PopoverTrigger>Search</PopoverTrigger>
+      <PopoverPopup><input aria-label="Query" autofocus /></PopoverPopup>
+    </PopoverRoot>
+  </main>
+}

@@ -56,6 +56,11 @@ test("an input with role combobox controlling a listbox in a manual popover, clo
   expect(input.getAttribute("aria-controls")).toBe(getByRole("listbox", { hidden: true }).id);
 });
 
+test("a selected value that `items` has no label for is named by its option, before the list ever opens", async () => {
+  const { getByRole } = mount(controlled);
+  await expect.poll(() => getByRole<HTMLInputElement>("combobox", { name: "Read only" }).value).toBe("Y");
+});
+
 test("typing opens the list and filters it, case- and accent-insensitively", async () => {
   const { getByRole, getAllByRole, getByTestId, user } = mount(basic);
   const input = getByRole("combobox", { name: "Fruit" });

@@ -143,8 +143,7 @@ export component TooltipPopup(props: TooltipPopupProps) {
   c = use tooltip
   own = tooltipPopup(c, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
-  mounted = c.mounted
-  <div {...merged}>{if mounted { {props.children} }}</div>
+  <div {...merged}>{if c.mounted() { {loading fallback {} { {props.children} }} }}</div>
 }
 
 // Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the

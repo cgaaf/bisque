@@ -4,13 +4,14 @@
 // `::backdrop`, `@starting-style` and `[data-ending-style]`.
 import { mergeProps, createId, createRef } from "../internal/props.js"
 import { createKeptFocus } from "../internal/dom.js"
-import { createNativeDialog, createOpened } from "../internal/native.js"
+import { createNativeDialog } from "../internal/native.js"
 import { ButtonProps, DialogElementProps, HeadingProps, ParagraphProps, PartProps } from "../internal/types.rx"
 
 export type DialogContext = {
   open: boolean
-  // Whether it has ever been open: the popup renders its content from its first opening on.
-  mounted: boolean
+  // Whether it has ever been open: a popup renders its content from its first opening on. A function, so that this
+  // object isn't rebuilt when it changes.
+  mounted: () => boolean
   modal: boolean
   // "alertdialog" under AlertDialogRoot.
   role: "dialog" | "alertdialog"
@@ -48,7 +49,6 @@ export component DialogRoot(props: DialogRootProps) {
   isOpen = props.open ?? uncontrolled
   isModal = props.modal ?? true
   popupId = createId("dialog")
-  mounted = createOpened(isOpen, popup)
 
   // The app's handler is called in a change of its own (`onFlush`), not in the one that opens or closes the
   // dialog: a handler that writes what a loading question reads (`id := next` with `details = await load(id)`), or
@@ -72,7 +72,8 @@ export component DialogRoot(props: DialogRootProps) {
   action setDescriptionId(id: string | undefined) { descriptionId := id }
 
   // A modal dialog also locks the page's scroll, until it has animated out.
-  _dialog = createNativeDialog(popup, isOpen, isModal, requestClose)
+  built = createNativeDialog(popup, isOpen, isModal, requestClose)
+  fn mounted(): boolean => built
   // Content that loads or fails inside the open dialog replaces what had focus: focus stays in the dialog.
   _focus = createKeptFocus(popup, isOpen)
 
@@ -128,8 +129,7 @@ export component DialogPopup(props: DialogElementProps) {
   c = use dialog
   own = dialogPopup(c)
   merged = mergeProps(own, props)
-  mounted = c.mounted
-  <dialog {...merged}>{if mounted { {props.children} }}</dialog>
+  <dialog {...merged}>{if c.mounted() { {loading fallback {} { {props.children} }} }}</dialog>
 }
 
 export component DialogTitle(props: HeadingProps) {
