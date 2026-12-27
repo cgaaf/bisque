@@ -1,4 +1,4 @@
-// Invented people and shifts. Some names are long enough to take two lines in a narrow cell.
+// Invented people and what each is at. Some names are long enough to take two lines in a narrow cell.
 const people = [
   "Mira Bell",
   "Otto Lindqvist-Okafor",
@@ -17,9 +17,9 @@ export const weeksOf = (month) =>
     days: seven.map((column) => `${month}-${pad(week * 7 + column + 1)}`),
   }));
 export const cellId = (week, column) => week.days[column];
-export const cellOf = (shift) => shift.day;
-/** `per` shifts a day and up to three more, always the same for a month. */
-export const shiftsOf = (month, per) =>
+export const cellOf = (event) => event.day;
+/** `per` events a day and up to three more, always the same for a month. */
+export const eventsOf = (month, per) =>
   weeksOf(month).flatMap(({ days }, week) =>
     days.flatMap((day, column) =>
       Array.from({ length: per === 0 ? 0 : per + ((week * 3 + column) % 4) }, (_, n) => ({
@@ -30,19 +30,22 @@ export const shiftsOf = (month, per) =>
       })),
     ),
   );
-/** Shifts added to the first of December, before the others. */
-export const addedShifts = (count) =>
+/** Events added to the first of December, before the others. */
+export const addedEvents = (count) =>
   Array.from({ length: count }, (_, n) => ({
     id: `added${n}`,
     day: "2026-12-01",
     name: "Added",
     time: "00:00",
   }));
-/** A last shift on the 8th, when there is one. */
-export const newShifts = (count) =>
+/** A last event on the 8th, when there is one. */
+export const newEvents = (count) =>
   count > 0 ? [{ id: "new", day: "2026-12-08", name: "New", time: "09:00" }] : [];
-/** By one field of a shift: `other` is a week later. Each function it makes reads the same. */
+/** By one field of a event: `other` is a week later. Each function it makes reads the same. */
 export const keyBy = (field) => {
   const by = field === "day" ? 0 : 7;
   return ({ day }) => day.slice(0, 8) + pad(Number(day.slice(8)) + by);
 };
+/** The first three of each day, and all of one. */
+export const firstOf = (events, open) =>
+  events.filter(({ id, day }) => day === open || Number(id.split("#")[1]) < 3);

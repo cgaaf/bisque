@@ -104,7 +104,7 @@ export fn popoverTriggerGroup(ref c: PopoverContext, ref props: { onValueChange?
   { ref: setArea }
 }
 
-// One popup for any number of triggers, such as every shift of a month: this holds them, each a plain button with
+// One popup for any number of triggers, such as every event of a month: this holds them, each a plain button with
 // `{...popoverGroupTrigger(value)}`, in place of a PopoverRoot and a PopoverTrigger for each.
 export component PopoverTriggerGroup(props: PopoverTriggerGroupProps) {
   { children } = props

@@ -1,0 +1,11 @@
+export type Event = { id: string; day: string; name: string; time: string }
+export type Week = { id: string; days: string[] }
+export pure fn columns(): number[]
+export pure fn weeksOf(month: string): Week[]
+export pure fn cellId(week: Week, column: number): string
+export pure fn cellOf(event: Event): string
+export pure fn eventsOf(month: string, per: number): Event[]
+export pure fn addedEvents(count: number): Event[]
+export pure fn newEvents(count: number): Event[]
+export pure fn keyBy(field: string): (event: Event) => string
+export pure fn firstOf(events: Event[], open: string): Event[]

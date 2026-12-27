@@ -37,7 +37,7 @@ export { createTableWindow } from "./internal/table.js";
 // Keyboard focus and copying by cell.
 export { createTableCells } from "./internal/table.js";
 
-// A grid whose cells hold any number of items, such as a month of shifts: what of it is in view, for
+// A grid whose cells hold any number of items, such as a month of events: what of it is in view, for
 // `<ScheduleRoot schedule={schedule}>`.
 export { createSchedule } from "./internal/schedule.js";
 // The weeks of a month, each `{ key, weekNumber, days }`, and a day `{ date, key, outsideMonth, dayOfWeek }`: the rows of a

@@ -3,9 +3,9 @@ import { ScheduleRoot, ScheduleHeader, ScheduleBody, scheduleRow, scheduleCell, 
 
 weeks = monthGrid(month, { locale: "en-US" })
 weekdays = weekdayNames("en-US", "short", 7)
-schedule = createSchedule({ rows: weeks, columns: weekdays, items: shifts, cellId: dayOfWeek, cellOf: dayOfShift })
+schedule = createSchedule({ rows: weeks, columns: weekdays, items: events, cellId: dayOfWeek, cellOf: dayOfEvent })
 
-<ScheduleRoot schedule={schedule} aria-label="Shifts">
+<ScheduleRoot schedule={schedule} aria-label="Events">
   <ScheduleHeader>
     {for day in schedule.columns { <div role="columnheader">{day.label}</div> }}
   </ScheduleHeader>

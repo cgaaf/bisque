@@ -1,6 +1,6 @@
 # Schedule
 
-A grid whose cells each hold any number of items, such as a month of shifts. Only what is in view is rendered.
+A grid whose cells each hold any number of items, such as a month of events. Only what is in view is rendered.
 
 Source after `bisque copy`: `<copy>/schedule/schedule.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
@@ -12,9 +12,9 @@ import { ScheduleRoot, ScheduleHeader, ScheduleBody, scheduleRow, scheduleCell, 
 
 weeks = monthGrid(month, { locale: "en-US" })
 weekdays = weekdayNames("en-US", "short", 7)
-schedule = createSchedule({ rows: weeks, columns: weekdays, items: shifts, cellId: dayOfWeek, cellOf: dayOfShift })
+schedule = createSchedule({ rows: weeks, columns: weekdays, items: events, cellId: dayOfWeek, cellOf: dayOfEvent })
 
-<ScheduleRoot schedule={schedule} aria-label="Shifts">
+<ScheduleRoot schedule={schedule} aria-label="Events">
   <ScheduleHeader>
     {for day in schedule.columns { <div role="columnheader">{day.label}</div> }}
   </ScheduleHeader>
@@ -77,7 +77,7 @@ Functions that return what a part spreads on its element, and others the family 
 From `<copy>/functions.js`:
 
 ```ts
-// A grid whose cells hold any number of items, such as a month of shifts: what of it is in view, for
+// A grid whose cells hold any number of items, such as a month of events: what of it is in view, for
 // `<ScheduleRoot schedule={schedule}>`.
 createSchedule(options: ScheduleOptions): Schedule
 

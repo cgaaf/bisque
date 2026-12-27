@@ -2,7 +2,7 @@
 
 What makes such a screen slow is how much of it exists, not what it looks like. In this order:
 
-1. **Render what is in view.** A month, week or roster whose cells hold any number of items: `createSchedule`
+1. **Render what is in view.** A month, week or timetable whose cells hold any number of items: `createSchedule`
    ([schedule.md](../references/schedule.md)). Rows of a table: `createTableWindow` ([table.md](table.md)). Any other list:
    `createVirtualRows` in `bisque/primitives/virtual-rows.rx`. For a table whose rows are read page by page, pages.
 2. **One popup for all of them**, not a `PopoverRoot` in each cell: `PopoverTriggerGroup` with `{...popoverGroupTrigger(id)}`
@@ -12,14 +12,15 @@ What makes such a screen slow is how much of it exists, not what it looks like. 
    that. Each equation in a repeated component is work for every one of them.
 4. **Switch looks with CSS.** Compact and expanded is a class on the body and `display: none`, not an `{if compact …}` in each
    item, which runs hundreds of them. Tell the schedule with `layout`, and it moves everything into place.
+   A day that opens is the same: pass the items shown, and name the open days in `layout`.
 5. **Don't build hidden views ahead of time.** One that renders what is in view is quick enough to build when it is opened;
    kept in the page it costs memory all along.
 
 ```rx
 source picked := ""
 source compact := false
-shift = shifts.find((each) => each.id == picked)
-schedule = createSchedule({ rows: weeks, columns: weekdays, items: shifts, cellId: cellId, cellOf: cellOf, layout: compact ? "compact" : "expanded" })
+event = events.find((each) => each.id == picked)
+schedule = createSchedule({ rows: weeks, columns: weekdays, items: events, cellId: cellId, cellOf: cellOf, layout: compact ? "compact" : "expanded" })
 ```
 
 With a schedule:

@@ -1,9 +1,9 @@
 import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
 import { ScheduleHero } from "../../demos/schedule/hero.rx"
-import { SchedulePeople } from "../../demos/schedule/people.rx"
+import { ScheduleRooms } from "../../demos/schedule/rooms.rx"
 
 export default component Page() {
-  <DocsPage title="Schedule" subtitle="A grid whose cells each hold any number of items, such as a month of shifts. Only what is in view is rendered.">
+  <DocsPage title="Schedule" subtitle="A grid whose cells each hold any number of items, such as a month of events. Only what is in view is rendered.">
     <Demo source="schedule/hero"><ScheduleHero /></Demo>
 
     <h2 id="anatomy">Anatomy</h2>
@@ -26,7 +26,7 @@ export default component Page() {
     <p>
       The browser lays out every row and cell, with your CSS: a cell is as high as what it holds, and a row as high as its
       fullest cell. The library leaves out what is out of view, down to the items of a single day, and keeps its room, so
-      the page scrolls as if it were all there. What it costs goes by the size of the view: a month with 100 shifts a day
+      the page scrolls as if it were all there. What it costs goes by the size of the view: a month with 100 events a day
       takes as long to show as one with 10.
     </p>
 
@@ -48,6 +48,12 @@ export default component Page() {
       once, and so is everything when you scroll far or the width changes.
     </p>
     <Code file="schedule/moving.css.txt" />
+    <p>
+      The same goes for a day that shows its first few items and opens to show them all: pass the items that are shown, and
+      name the open days in <code>layout</code> too. Give a cell's <code>::before</code> a solid background, and the rows that
+      slide away uncover what is new. <a href="https://glaze-ui.dev/?page=calendar">Glaze's event calendar</a> does this, with
+      a search and up to 500 events a day.
+    </p>
 
     <h3 id="popups">One popup for all of them</h3>
     <p>
@@ -57,12 +63,12 @@ export default component Page() {
       wherever you scroll; a tooltip closes when its item goes.
     </p>
 
-    <h3 id="people">People by date</h3>
+    <h3 id="rooms">Rooms by date</h3>
     <p>
-      Rows and columns are whatever you pass: here 200 people and two weeks. An item that belongs to two people is shown in
+      Rows and columns are whatever you pass: here 200 rooms and two weeks. A booking of two rooms is shown in
       both rows when <code>cellOf</code> returns both keys.
     </p>
-    <Demo source="schedule/people"><SchedulePeople /></Demo>
+    <Demo source="schedule/rooms"><ScheduleRooms /></Demo>
 
     <h3 id="loading">Loading as you scroll</h3>
     <p>
