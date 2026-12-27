@@ -8,6 +8,15 @@ export { mergeProps } from "./internal/props.js";
 // An id for this instance of a component, such as one an `aria-labelledby` names.
 export { createId } from "./internal/props.js";
 
+// Whether a component was given no children, for a default in their place.
+export { isEmptyView } from "./internal/field.js";
+// For a component around a part that an app may give an answer that can fail (`checked={saved}`): the failure stays with
+// the app's `errored` region, and the part gets `undefined`. `safe: SwitchProps = createSafeProps()`, then `guardProps`,
+// then spread `safe` instead of the props.
+export { createSafeProps } from "./internal/props.js";
+// `_safe = guardProps(safe, props, ["checked"], [])`: the props to guard, and those of them you read with `latest`.
+export { guardProps } from "./internal/props.js";
+
 // The items that match a text, best first. Items are `{ key, label, keywords, disabled }`, and may have more. `filter` is
 // "fuzzy" (the letters in order), "contains", "startsWith" or a function of the label and the text.
 export { searchItems } from "./internal/search.js";
@@ -22,6 +31,9 @@ export { createTable } from "./internal/table.js";
 export { createTableWindow } from "./internal/table.js";
 // Keyboard focus and copying by cell.
 export { createTableCells } from "./internal/table.js";
+
+// A list of ids with one moved to an index, counted without it: for a Sortable's buttons that move an item.
+export { moveInOrder } from "./internal/sortable.js";
 
 // For `<ToastProvider toastManager={manager}>`, so that code outside of the components can show a toast.
 export { createToastManager } from "./internal/toast.js";

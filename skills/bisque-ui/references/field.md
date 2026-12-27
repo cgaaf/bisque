@@ -145,3 +145,12 @@ type FieldState = {
   focused: boolean
 }
 ```
+
+## Functions
+
+From `<copy>/functions.js`:
+
+```ts
+// Whether a component was given no children, for a default in their place.
+isEmptyView(view: unknown): boolean
+```

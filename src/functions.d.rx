@@ -7,12 +7,16 @@ export type Locale = string | string[] | undefined
 export type TimeGranularity = import("./internal/impl/date.ts").TimeGranularity
 export pure fn mergeProps(internal: any, external: any): any
 export pure fn createId(prefix: string): string instantiates
+export pure fn isEmptyView(view: unknown): boolean
+export pure fn createSafeProps(): any instantiates
+export pure fn guardProps(ref safe: any, ref props: any, guarded: string[], ahead: string[]) instantiates
 export pure fn searchItems(items: any[], query: string, filter: SearchFilter): any[]
 export pure fn matchParts(text: string, query: string, filter: SearchFilter): MatchPart[]
 export pure fn gridMove(event: KeyboardEvent, items: import("./internal/impl/list-data.ts").ListItem[], index: number, list: HTMLElement | undefined): number | undefined
 export pure fn createTable(ref options: import("./internal/impl/table.ts").TableOptions): import("./internal/impl/table.ts").Table instantiates
 export pure fn createTableWindow(ref table: import("./internal/impl/table.ts").Table, ref options: import("./internal/impl/table-view.ts").TableWindowOptions): import("./internal/impl/table-view.ts").TableWindow instantiates
 export pure fn createTableCells(ref table: import("./internal/impl/table.ts").Table, ref options: import("./internal/impl/table-cells.ts").TableCellsOptions): import("./internal/impl/table-cells.ts").TableCells instantiates
+export pure fn moveInOrder(order: string[], id: string, index: number): string[]
 export pure fn createToastManager(): import("./internal/impl/toast.ts").ToastManager
 export pure fn cropImage(source: string | HTMLImageElement, crop: ImageCrop, options: CropImageOptions): Promise<Blob>
 export pure fn createObjectUrl(ref file: Blob | undefined): ref string | undefined

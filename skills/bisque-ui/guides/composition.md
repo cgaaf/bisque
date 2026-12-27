@@ -14,7 +14,7 @@ export component Sheet({ children, ...rest }: DialogElementProps) {
 }
 ```
 
-The family's reference names each part's props type.
+The family's reference names each part's props type. For one it writes in place, use `Parameters<typeof SelectItemIndicator>[0]`.
 
 ## A part on an element of your own
 

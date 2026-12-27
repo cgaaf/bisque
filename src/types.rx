@@ -30,6 +30,10 @@ export type DialogElementProps = import("./internal/impl/types.ts").ElementProps
 export type DetailsProps = import("./internal/impl/types.ts").ElementProps<"details">
 export type SummaryProps = import("./internal/impl/types.ts").ElementProps<"summary">
 export type HrProps = import("./internal/impl/types.ts").ElementProps<"hr">
+export type SectionElementProps = import("./internal/impl/types.ts").ElementProps<"section">
+export type DlProps = import("./internal/impl/types.ts").ElementProps<"dl">
+export type DtProps = import("./internal/impl/types.ts").ElementProps<"dt">
+export type DdProps = import("./internal/impl/types.ts").ElementProps<"dd">
 export type Placement = import("./internal/impl/native.ts").Placement
 export type PlacementProps = import("./internal/impl/native.ts").PlacementProps
 

@@ -13,6 +13,14 @@ mergeProps(internal: any, external: any): any
 // An id for this instance of a component, such as one an `aria-labelledby` names.
 createId(prefix: string): string
 
+// For a component around a part that an app may give an answer that can fail (`checked={saved}`): the failure stays with
+// the app's `errored` region, and the part gets `undefined`. `safe: SwitchProps = createSafeProps()`, then `guardProps`,
+// then spread `safe` instead of the props.
+createSafeProps(): any
+
+// `_safe = guardProps(safe, props, ["checked"], [])`: the props to guard, and those of them you read with `latest`.
+guardProps(safe: any, props: any, guarded: string[], ahead: string[])
+
 // The items that match a text, best first. Items are `{ key, label, keywords, disabled }`, and may have more. `filter` is
 // "fuzzy" (the letters in order), "contains", "startsWith" or a function of the label and the text.
 searchItems(items: any[], query: string, filter: SearchFilter): any[]
@@ -77,7 +85,9 @@ type TimeGranularity = "hour" | "minute" | "second";
 
 In a component's own reference:
 
+- [field.md](field.md): `isEmptyView`
 - [table.md](table.md): `createTable`, `createTableWindow`, `createTableCells`
+- [sortable.md](sortable.md): `moveInOrder`
 - [toast.md](toast.md): `createToastManager`
 - [image-cropper.md](image-cropper.md): `cropImage`
 - [file-upload.md](file-upload.md): `createObjectUrl`, `formatFileSize`

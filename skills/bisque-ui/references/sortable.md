@@ -117,3 +117,12 @@ Functions that return what a part spreads on its element, and others the family 
 - `sortableRoot(c: SortableContext)`: The list's element. `data-dragging` (`pointer` or `keyboard`) while one of its items is dragged, `data-drop-target` while a dragged item would land in it.
 - `sortableItem(c: SortableContext, id: string, disabled: boolean, handled: boolean)`: An item. It follows the pointer while dragged and makes way for the dragged item: its offset is in `--sortable-x` and `--sortable-y` (`0px` at rest), for the consumer's `translate`. Without a SortableHandle inside it, the item is its own handle: it takes focus and the presses and keys that drag it.
 - `sortableHandle(c: SortableContext, item: SortableItemContext, setHandle: ((element: HTMLElement) => void))`: What drags its item: a `<button>` with `touch-action: none`, described by the keyboard instructions and announced with the messages' `roleDescription`. `aria-pressed` while its item is dragged. Disabled with its item or list.
+
+## Functions
+
+From `<copy>/functions.js`:
+
+```ts
+// A list of ids with one moved to an index, counted without it: for a Sortable's buttons that move an item.
+moveInOrder(order: string[], id: string, index: number): string[]
+```
