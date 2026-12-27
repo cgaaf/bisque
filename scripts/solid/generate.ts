@@ -60,7 +60,7 @@ const direct = (file: string): string => {
     : [];
   const targets = names.map((line) => /^export .+ from "(.+)";$/.exec(line)?.[1]);
   if (targets.length === 0 || targets.includes(undefined)) return file;
-  if (targets.length === 1) return path.resolve(path.dirname(file), targets[0]!);
+  if (targets.length === 1 && file !== functions) return path.resolve(path.dirname(file), targets[0]!);
   const target = output(file, ".ts");
   if (!written.has(target)) {
     const text = read(file)!.replaceAll(

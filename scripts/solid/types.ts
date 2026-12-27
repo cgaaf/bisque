@@ -34,7 +34,8 @@ function programOf(files: string[], solid: string): ts.Program {
   const cache = ts.createModuleResolutionCache(path.resolve(), (name) => name, options);
   host.resolveModuleNameLiterals = (names, file) =>
     names.map(({ text }) => {
-      const asSolid = /^(solid-js|@solidjs)\b/.test(text) && !file.includes("node_modules");
+      const asSolid =
+        /^(solid-js|@solidjs)\b/.test(text) && !/node_modules\/(solid-js|@solidjs)\//.test(file);
       return ts.resolveModuleName(
         text,
         asSolid ? path.resolve(solid, "index.ts") : file,
@@ -63,6 +64,7 @@ const nodeAt = (file: ts.SourceFile, start: number, length: number) => {
 const valueOf = (node: ts.Node | undefined): ts.Node | undefined => {
   const at = node?.parent;
   if (at && ts.isPropertyAssignment(at) && at.name === node) return at.initializer;
+  if (at && ts.isJsxOpeningLikeElement(at)) return undefined;
   if (at && ts.isJsxAttribute(at) && at.name === node)
     return at.initializer && ts.isJsxExpression(at.initializer) ? at.initializer.expression : undefined;
   return node;
