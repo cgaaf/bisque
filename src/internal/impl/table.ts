@@ -781,11 +781,14 @@ export function createTable(input: Accessor<TableOptions>): Table {
     get count() {
       return isManual("page") ? (options.rowCount() ?? raw().length) : body().length;
     },
-    get expandable() {
-      return groupColumns().length > 0 || Boolean(options.subRows() ?? options.canExpand());
+    get groupedBy() {
+      return groupColumns();
+    },
+    get nested() {
+      return Boolean(options.subRows() ?? options.canExpand());
     },
     get filteredCount() {
-      return isManual("filter") ? (options.rowCount() ?? raw().length) : kept().length;
+      return isManual("filter") || isManual("page") ? (options.rowCount() ?? raw().length) : kept().length;
     },
     get page() {
       return page();
@@ -1034,8 +1037,10 @@ export type Table = {
   /** The current page, from 1, held inside the pages there are. */
   readonly page: number;
   readonly pageCount: number;
-  /** Whether rows can have something under them: groups, a tree, or details. */
-  readonly expandable: boolean;
+  /** The columns the rows are grouped by here: none when a server groups them. */
+  readonly groupedBy: string[];
+  /** Whether your rows can have something under them: a tree, or details. */
+  readonly nested: boolean;
   /** The columns' widths added up, once every column has one. */
   readonly width: number | undefined;
   /** How many of the rows that pass the filters are selected, and of those on the page. */

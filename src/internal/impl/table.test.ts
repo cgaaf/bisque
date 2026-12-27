@@ -216,6 +216,11 @@ describe("pages", () => {
     expect(table.rows.map((row) => row.place)).toEqual([5, 6]);
   });
 
+  test("only the page made by a server: how many rows pass is still the server's to say", () => {
+    const { table } = setup({ rows: people.slice(0, 2), manual: ["sort", "page"], rowCount: 40 });
+    expect([table.filteredCount, table.count]).toEqual([40, 40]);
+  });
+
   test("of top-level rows, each with what is open under it", () => {
     const { ids, table } = setup({ ...tree, pageBy: "root", defaultState: { pageSize: 2, expanded: true } });
     flush();
@@ -287,6 +292,14 @@ describe("trees and groups", () => {
     const { table, ids } = setup({ ...tree, defaultState: { expanded: true } });
     change(() => table.row("src").toggleExpanded());
     expect(ids()).toBe("src docs x.md readme");
+  });
+
+  test("what the rows are grouped by here, and whether they can open", () => {
+    const { table } = setup({ defaultState: { group: ["team"] } });
+    expect([table.groupedBy, table.nested]).toEqual([["team"], false]);
+    dispose();
+    const served = setup({ ...tree, manual: ["group"], defaultState: { group: ["id"] } }).table;
+    expect([served.groupedBy, served.nested]).toEqual([[], true]);
   });
 
   test("groups, summed up, ordered by their sums", () => {
