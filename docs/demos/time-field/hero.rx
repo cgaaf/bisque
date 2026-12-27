@@ -1,5 +1,5 @@
 import { TimeFieldRoot, TimeFieldInput, TimeFieldSegment, timeField } from "../../../src/time-field/time-field.rx"
-import { parseTime } from "../../../src/internal/date.js"
+import { parseTime } from "../../../src/functions.js"
 
 component Segments() {
   c = use timeField

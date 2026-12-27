@@ -1,5 +1,5 @@
 import { FileUploadRoot, FileUploadInput, FileUploadTrigger, FileUploadDropZone, FileUploadItem, FileUploadItemRemove, FileUploadItemPreview, fileUpload, fileSize } from "../file-upload.rx"
-import { FileRejection } from "../../internal/types.rx"
+import { FileRejection } from "../../types.rx"
 import { makeFiles } from "./names.js"
 
 // The chosen files of the root above, with a remove button each.

@@ -54,7 +54,7 @@ import { DateFieldRoot, dateField } from "../date-field/date-field.rx"
 import { CalendarRoot, calendar } from "../calendar/calendar.rx"
 import { createPopoverState, popoverTriggerProps, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { field, FieldContext, fieldGroupProps } from "../field/context.rx"
-import { DivProps, ButtonProps, PartProps, PlacementProps, PlainDate } from "../internal/types.rx"
+import { DivProps, ButtonProps, PartProps, PlacementProps, PlainDate } from "../types.rx"
 
 // What the parts both pickers share read (DatePickerGroup's props, the trigger's and the popup's): the Date Range
 // Picker's context has these fields too.

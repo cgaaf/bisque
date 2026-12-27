@@ -5,7 +5,7 @@ import { createEffect, createMemo, createSignal, untrack, type Accessor } from "
 
 type MaybeElement = HTMLElement | undefined;
 
-const TABBABLE = [
+const TABBABLE = /* @__PURE__ */ [
   "a[href]",
   "button:not([disabled])",
   "input:not([disabled]):not([type=hidden])",

@@ -1,17 +1,24 @@
-// Keyboard focus in a vertical list held as data: one Tab stop, the arrow keys, Home, End, PageUp, PageDown and
+// Keyboard focus in a list or a grid held as data: one Tab stop, the arrow keys, Home, End, PageUp, PageDown and
 // typeahead. For a widget that isn't in the catalogue.
 //
 // Real focus moves from row to row. It works on the items, so a key reaches a row that isn't rendered yet
 // (./virtual-rows.rx, given `keep: focus.index`), and disabled items are skipped. When the active item goes away,
 // the one nearest to where it was takes over, and focus with it.
 import { createActiveItem, createListKeys, createRowFocus, rowKey } from "../internal/primitives.js"
-import { ListItem, PartProps } from "../internal/types.rx"
+import { ListItem, PartProps } from "../types.rx"
+
+export type ListMove = (event: KeyboardEvent, items: ListItem[], index: number, list: HTMLElement | undefined) => number | undefined
 
 export type ListFocusOptions = {
   // The item that is the Tab stop at first, such as the selected one. Default: the first enabled item.
   defaultActive?: string
   // Whether the arrow keys go round the ends. Default: false.
-  loop?: boolean
+  loopFocus?: boolean
+  // How the arrow keys, Home and End move. Default: up and down the list. `gridMove` of ../functions.js moves among
+  // items that wrap into rows, by where they are on the screen. One of your own returns the index to move to, or
+  // undefined for a key that isn't its own. `index` is -1 while focus is in a control beside the rows, such as a
+  // search field, from which `gridMove` takes ArrowDown to the first of them. It isn't called for a control inside a row.
+  move?: ListMove
   // Which items take over from the active one when it goes away, best first. Default: the nearest to where it was.
   successors?: (key: string) => string[]
   // Called when a key moved focus, with the item it moved to and the one it left. `selection.follow` fits here.
@@ -33,7 +40,7 @@ export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions):
   source element: HTMLElement | undefined := undefined
   [active, activate] = createActiveItem(items, peek(options.defaultActive), options.successors)
   move = createListKeys()
-  _focus = createRowFocus(element, active)
+  enter = createRowFocus(element, active)
 
   action setActive(key: string) { activate(key) }
   action focusIn(event: FocusEvent & { currentTarget: HTMLElement }) {
@@ -42,13 +49,17 @@ export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions):
     if (key != undefined && key != active.key) { activate(key) }
   }
   action keyDown(event: KeyboardEvent) {
-    // A key pressed in a control inside a row (an input, a button) is that control's.
+    if (event.defaultPrevented) { return }
     let from = rowKey(event.target, true)
-    if (from == undefined) { return }
-    let index = move(event, items, active.index, options.loop ?? false, element)
-    if (index == undefined || index == active.index) { return }
+    // A key pressed in a control inside a row (an input, a button) is that control's.
+    if (from == undefined && rowKey(event.target, false) != undefined) { return }
+    let at = from == undefined ? -1 : active.index
+    let own = options.move ? options.move(event, items, at, element) : undefined
+    let index = own ?? (from == undefined ? undefined : move(event, items, at, options.loopFocus ?? false, element))
+    if (index == undefined || index == at) { return }
     let key = items[index].key
     activate(key)
+    if (from == undefined) { enter(key) }
     if (options.onMove) {
       let report = options.onMove
       onFlush(() => { report(event, key, from) })

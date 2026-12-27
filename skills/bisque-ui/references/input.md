@@ -2,7 +2,7 @@
 
 A native text input that works with Field.
 
-Source after `bisque copy`: `<copy>/input/input.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/input/input.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -15,6 +15,8 @@ import { Input } from "./bisque/input/input.rx"
 ## Input
 
 Renders `<input>`. A native `<input>`; any `type` works and every attribute is passed through. Inside a FieldRoot it is the field's control: labelled and described by the field's parts, named and disabled with it, and validated by it.
+
+Props type: `InputComponentProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

@@ -1,7 +1,7 @@
 import { PaginationRoot, PaginationEllipsis, pagination, paginationItem, paginationPrevious, paginationNext } from "../../../src/pagination/pagination.rx"
 import { gateButtonHandlers } from "../../../src/button/button.rx"
-import { mergeProps } from "../../../src/internal/props.js"
-import { AnchorProps } from "../../../src/internal/types.rx"
+import { mergeProps } from "../../../src/functions.js"
+import { AnchorProps } from "../../../src/types.rx"
 
 // The same parts on links. A server-rendered app would let the browser follow them and render `page` from the URL;
 // this demo stands in for a client-side router, which cancels the navigation and sets the page itself.

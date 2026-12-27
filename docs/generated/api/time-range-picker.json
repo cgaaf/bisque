@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "TimeRangePickerRoot",
+      "type": "TimeRangePickerRootProps",
       "element": "div",
       "description": "Holds the range and shares it, with the bounds, locale and the rest, with the two sides. A `role=\"group\"`, named by its `aria-label`, `aria-labelledby` or an enclosing FieldLabel. With a name, or inside a FieldRoot, it renders the two hidden `<input type=\"time\">`s that submit the range and that Field validates.",
       "props": [
@@ -188,6 +189,7 @@
     },
     {
       "name": "TimeRangePickerStart",
+      "type": "TimeRangePickerSideProps",
       "element": null,
       "description": "The start: a TimePickerRoot for the range's start, bounded above by the end unless `allowOvernight`. Inside it go the Time Picker's parts (TimePickerField, TimePickerTrigger, TimePickerPopup and its columns). Its field submits `<name>-start`.",
       "props": [
@@ -218,6 +220,7 @@
     },
     {
       "name": "TimeRangePickerEnd",
+      "type": "TimeRangePickerSideProps",
       "element": null,
       "description": "The end: a TimePickerRoot for the range's end, bounded below by the start unless `allowOvernight`, so its popup disables what would put it earlier. Its field submits `<name>-end`.",
       "props": [
@@ -248,11 +251,13 @@
     },
     {
       "name": "TimeRangePickerSeparator",
+      "type": "SpanProps",
       "element": "span",
       "description": "A span between the two sides, hidden from assistive technology (each field has its own name). Its text is yours: \"–\", \"to\".",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

@@ -5,13 +5,19 @@
 // can't drift from the components:
 //   references/components.md   every family, one line each, from its docs page's subtitle
 //   references/<family>.md     anatomy, then each part's element, props, data attributes and CSS variables,
-//                              from docs/generated/api/<family>.json (pnpm gen:api) and docs/demos/<family>/anatomy.rx.txt
-// It also checks SKILL.md's frontmatter against the Agent Skills specification (https://agentskills.io/specification).
+//                              from docs/generated/api/<family>.json (pnpm gen:api) and docs/demos/<family>/anatomy.rx.txt,
+//                              the functions that give a part's props, and those of src/functions.js for the family
+//   references/functions.md    the rest of src/functions.js, and src/primitives/
+// The guides beside them, skills/bisque-ui/guides/, are written by hand like SKILL.md.
+// `--check` also compiles the programs in SKILL.md and the guides. SKILL.md's frontmatter is checked against the Agent
+// Skills specification (https://agentskills.io/specification).
 //
 //   node scripts/gen-skill.mjs           write the files
 //   node scripts/gen-skill.mjs --check   fail if a file is out of date or SKILL.md's frontmatter is invalid
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
+import { functionBlock, functions, primitives } from "./skill-functions.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const skillName = "bisque-ui";
@@ -54,13 +60,40 @@ function subtitle(family) {
   };
 }
 
+/** The functions a family's files export, with the contexts to read first. */
+function familyFunctions(family, { parts, functions: list }) {
+  const said = new Set(parts.map((part) => part.description));
+  if (list.length === 0) return [];
+  const where = (file) => (file === `${family}/${family}.rx` ? "" : `, from \`<copy>/${file}\``);
+  const contexts = new Map(list.flatMap((fn) => fn.contexts.map((context) => [context.name, context])));
+  const types = new Map(list.flatMap((fn) => fn.types.map((type) => [type.name, type.text])));
+  return [
+    "## On an element of your own",
+    "",
+    "Functions that return what a part spreads on its element, and others the family exports: see",
+    "[composition](../guides/composition.md). To change a part that has none here, wrap it.",
+    "",
+    ...[...contexts.values()].map(
+      ({ name: context, type, file }) => `- \`${type}\` is \`use ${context}\`${where(file)}.`,
+    ),
+    ...list.map(
+      (fn) =>
+        `- \`${fn.name}(${fn.params})\`${where(fn.file)}${fn.description && !said.has(fn.description) ? `: ${fn.description}` : ""}`,
+    ),
+    ...(types.size
+      ? ["", "```ts", ...[...types].map(([type, text]) => `type ${type} = ${text}`), "```"]
+      : []),
+    "",
+  ];
+}
+
 function familyPage(family) {
   const api = JSON.parse(readFileSync(join(apiDir, `${family}.json`), "utf8"));
   const { title, subtitle: summary } = subtitle(family);
   const anatomyFile = join(root, "docs/demos", family, "anatomy.rx.txt");
   const lines = [`# ${title}`, "", summary, ""];
   lines.push(
-    `Source after \`bisque copy\`: \`<copy>/${family}/${family}.rx\`. Parts are named exports of that file.`,
+    `Source after \`bisque copy\`: \`<copy>/${family}/${family}.rx\`. Parts, contexts, functions and props types are its named exports, other types those of \`<copy>/types.rx\`.`,
     "",
   );
   if (existsSync(anatomyFile)) {
@@ -70,6 +103,7 @@ function familyPage(family) {
     lines.push(`## ${part.name}`, "");
     const element = part.element ? `Renders \`<${part.element}>\`. ` : "Renders no element of its own. ";
     lines.push(`${element}${part.description ?? ""}`.trim(), "");
+    if (part.type) lines.push(`Props type: \`${part.type}\``, "");
     if (part.props.length > 0) {
       lines.push("| Prop | Type | Default | Description |", "| --- | --- | --- | --- |");
       for (const prop of part.props) {
@@ -91,6 +125,9 @@ function familyPage(family) {
       lines.push("");
     }
   }
+  lines.push(...familyFunctions(family, api));
+  const own = functions.filter((fn) => fn.module === family);
+  if (own.length > 0) lines.push("## Functions", "", "From `<copy>/functions.js`:", "", functionBlock(own));
   return (
     lines
       .join("\n")
@@ -115,10 +152,70 @@ function index() {
   return lines.join("\n") + "\n";
 }
 
-const files = new Map([["components.md", index()]]);
+function functionsPage() {
+  const elsewhere = Map.groupBy(
+    functions.filter((fn) => families.includes(fn.module)),
+    (fn) => fn.module,
+  );
+  return [
+    "# Functions and primitives",
+    "",
+    "They render nothing: see [custom widgets](../guides/custom-widgets.md). Bind every call that starts with `create` to a name in a component. Pass every argument: in `.rx`",
+    "none can be left out, so pass `undefined` or `{}` for what you don't need.",
+    "",
+    "## `<copy>/functions.js`",
+    "",
+    functionBlock(functions.filter((fn) => !families.includes(fn.module))),
+    "",
+    "In a component's own reference:",
+    "",
+    ...[...elsewhere].map(
+      ([family, list]) => `- [${family}.md](${family}.md): ${list.map((fn) => code(fn.name)).join(", ")}`,
+    ),
+    ...["icon-picker", "long-list"].flatMap((demo) => [
+      "",
+      `## Example: ${demo.replace("-", " ")}`,
+      "",
+      "```rx",
+      readFileSync(join(root, `docs/demos/handbook/${demo}.rx`), "utf8")
+        .replaceAll("../../../src/", "./bisque/")
+        .trimEnd(),
+      "```",
+    ]),
+    ...primitives.flatMap(({ file, intro, block }) => ["", `## \`<copy>/${file}\``, "", intro, "", block]),
+    "",
+  ].join("\n");
+}
+
+const files = new Map([
+  ["components.md", index()],
+  ["functions.md", functionsPage()],
+]);
 for (const family of families) files.set(`${family}.md`, familyPage(family));
 
+// The programs in what is written by hand compile. `./bisque/` is the copy, so they are tried from a folder in src/.
+function checkPrograms() {
+  const { app } = createRequire(import.meta.url)("@reactivescript/compiler");
+  const trial = join(root, "src/skill.tmp");
+  const guides = readdirSync(join(skillDir, "guides")).map((file) => `guides/${file}`);
+  mkdirSync(trial, { recursive: true });
+  try {
+    for (const file of ["SKILL.md", ...guides]) {
+      const text = readFileSync(join(skillDir, file), "utf8");
+      for (const [, program] of text.matchAll(/```rx\n(import [\s\S]*?)```/g)) {
+        const entry = join(trial, "program.rx");
+        writeFileSync(entry, program.replaceAll("./bisque/", "../"));
+        const found = JSON.parse(app(entry, "dom", "@solidjs/web", true)).diagnostics ?? [];
+        for (const { code: rule, msg } of found) problems.push(`${file}: ${rule} ${msg}`);
+      }
+    }
+  } finally {
+    rmSync(trial, { recursive: true });
+  }
+}
+
 if (check) {
+  checkPrograms();
   for (const [file, content] of files) {
     const path = join(out, file);
     if (!existsSync(path) || readFileSync(path, "utf8") !== content)

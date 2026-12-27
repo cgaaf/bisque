@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "SortableGroup",
+      "type": "SortableGroupProps",
       "element": "div",
       "description": "Lets items move between the SortableRoots inside it. It owns every list's order, by each root's `listId`, runs the drag across them, and holds the keyboard instructions and the live region for all of them. Renders a `<div>`.",
       "props": [
@@ -84,6 +85,7 @@
     },
     {
       "name": "SortableRoot",
+      "type": "SortableRootProps",
       "element": "ul",
       "description": "One list: a `<ul>` that owns the order of its items, or, in a SortableGroup, shows the group's order for its `listId`. Render the items from the order, in that order: the list never moves them itself. Beside it (or, in a group, inside the group) sits a visually hidden element with the keyboard instructions and an assertive live region.",
       "props": [
@@ -187,6 +189,7 @@
     },
     {
       "name": "SortableItem",
+      "type": "SortableItemProps",
       "element": "li",
       "description": "An item, a `<li>`, identified by its `id`. It is never moved in the DOM during a drag: the dragged item and the items making way for it get an offset in CSS variables, which your `translate` applies. Without a SortableHandle inside it, the item is its own handle: it takes focus (`tabindex=\"0\"`), is described by the instructions, and a press anywhere on it drags, except on a control inside it. A touch on such an item drags after a long press, so a swipe still scrolls.",
       "props": [
@@ -240,6 +243,7 @@
     },
     {
       "name": "SortableHandle",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A `<button>` that drags its item: Space or Enter picks the item up, and a press drags it once it moves a few pixels (a press that doesn't move is a click). It has `touch-action: none`, the messages' `roleDescription` as `aria-roledescription`, the instructions as its description, and `aria-pressed` while its item is dragged. Give it an `aria-label`. Disabled with its item or list.",
       "props": [],
@@ -254,6 +258,69 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "sortableGroup",
+      "params": "g: SortableGroupContext",
+      "file": "sortable/sortable.rx",
+      "description": "The element that holds a group's lists: the area a drag between them happens in.",
+      "contexts": [
+        {
+          "name": "sortableGroupScope",
+          "type": "SortableGroupContext",
+          "file": "sortable/sortable.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "sortableRoot",
+      "params": "c: SortableContext",
+      "file": "sortable/sortable.rx",
+      "description": "The list's element. `data-dragging` (`pointer` or `keyboard`) while one of its items is dragged, `data-drop-target` while a dragged item would land in it.",
+      "contexts": [
+        {
+          "name": "sortable",
+          "type": "SortableContext",
+          "file": "sortable/sortable.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "sortableItem",
+      "params": "c: SortableContext, id: string, disabled: boolean, handled: boolean",
+      "file": "sortable/sortable.rx",
+      "description": "An item. It follows the pointer while dragged and makes way for the dragged item: its offset is in `--sortable-x` and `--sortable-y` (`0px` at rest), for the consumer's `translate`. Without a SortableHandle inside it, the item is its own handle: it takes focus and the presses and keys that drag it.",
+      "contexts": [
+        {
+          "name": "sortable",
+          "type": "SortableContext",
+          "file": "sortable/sortable.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "sortableHandle",
+      "params": "c: SortableContext, item: SortableItemContext, setHandle: ((element: HTMLElement) => void)",
+      "file": "sortable/sortable.rx",
+      "description": "What drags its item: a `<button>` with `touch-action: none`, described by the keyboard instructions and announced with the messages' `roleDescription`. `aria-pressed` while its item is dragged. Disabled with its item or list.",
+      "contexts": [
+        {
+          "name": "sortable",
+          "type": "SortableContext",
+          "file": "sortable/sortable.rx"
+        },
+        {
+          "name": "sortableItemScope",
+          "type": "SortableItemContext",
+          "file": "sortable/sortable.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

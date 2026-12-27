@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "TokenInput",
+      "type": "TokenInputProps",
       "element": "div",
       "description": "The text and its tokens. Inside a FieldRoot it is the field's control. A hidden `<textarea>` beside it holds the value for the form.",
       "props": [
@@ -110,5 +111,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

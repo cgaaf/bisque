@@ -26,7 +26,7 @@ import { mergeProps, mergePropsExcept, createId, createSafeProps, guardProps } f
 import { parseDate, dateToString } from "../internal/date.js"
 import { SegmentedFieldState, segmentedFieldState, segmentedFieldRoot, segmentedFieldInput, segmentedFieldSegment } from "../internal/segmented-field.rx"
 import { field } from "../field/context.rx"
-import { DivProps, SpanProps, PartProps, PlainDate, FieldOptions, KeyedSegment } from "../internal/types.rx"
+import { DivProps, SpanProps, PartProps, PlainDate, FieldOptions, KeyedSegment } from "../types.rx"
 
 export type DateFieldContext = SegmentedFieldState & {
   // The date the segments make; undefined while any is empty or the day doesn't exist.

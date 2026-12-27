@@ -1,8 +1,8 @@
 import { DatePickerRoot, DatePickerGroup, DatePickerTrigger, DatePickerPopup, DatePickerCalendar } from "../../../src/date-picker/date-picker.rx"
 import { DateFieldInput, DateFieldSegment, dateField } from "../../../src/date-field/date-field.rx"
 import { CalendarPreviousMonth, CalendarMonthLabel, CalendarNextMonth, CalendarGrid, CalendarGridHeader, CalendarGridBody } from "../../../src/calendar/calendar.rx"
-import { today } from "../../../src/internal/date.js"
-import { PlainDate } from "../../../src/internal/types.rx"
+import { today } from "../../../src/functions.js"
+import { PlainDate } from "../../../src/types.rx"
 
 // The segments come from the field's context, so they are rendered by a component inside the field.
 component Segments() {

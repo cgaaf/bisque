@@ -1,5 +1,5 @@
 import { createListFocus, listFocusItem, ListFocus } from "../list-focus.rx"
-import { ListItem } from "../../internal/types.rx"
+import { ListItem } from "../../types.rx"
 
 component Row(props: { focus: ListFocus, item: ListItem }) {
   focusable = listFocusItem(props.focus, props.item)

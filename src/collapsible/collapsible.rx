@@ -5,7 +5,7 @@
 import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
 import { createDisclosure } from "../internal/disclosure.js"
 import { createKeptFocus } from "../internal/dom.js"
-import { DetailsProps, SummaryProps, DivProps, PartProps } from "../internal/types.rx"
+import { DetailsProps, SummaryProps, DivProps, PartProps } from "../types.rx"
 
 export type CollapsibleContext = {
   open: boolean

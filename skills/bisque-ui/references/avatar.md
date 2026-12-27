@@ -2,7 +2,7 @@
 
 A picture of a user, with a fallback while it loads or when it fails.
 
-Source after `bisque copy`: `<copy>/avatar/avatar.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/avatar/avatar.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -19,9 +19,13 @@ import { AvatarRoot, AvatarImage, AvatarFallback } from "./bisque/avatar/avatar.
 
 Renders `<span>`. Holds the picture's loading status and shares it with the image and fallback inside it. Size and shape the avatar on this element. Avatars in a list that comes from a server can be removed by a new answer at any time.
 
+Props type: `SpanProps`
+
 ## AvatarImage
 
 Renders `<img>`. The picture. Its source is loaded off-screen first, and the `<img>` is added only once it has loaded, so a broken image never shows. With `loading="lazy"`, the request starts when the avatar approaches the viewport.
+
+Props type: `AvatarImageProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -39,6 +43,8 @@ Renders `<img>`. The picture. Its source is loaded off-screen first, and the `<i
 ## AvatarFallback
 
 Renders `<span>`. Shown while the picture hasn't loaded: while it loads, when it fails, and when there is none. Usually initials or an icon.
+
+Props type: `AvatarFallbackProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

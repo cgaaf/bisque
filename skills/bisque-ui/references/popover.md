@@ -2,7 +2,7 @@
 
 An accessible popup anchored to a button.
 
-Source after `bisque copy`: `<copy>/popover/popover.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/popover/popover.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -24,6 +24,8 @@ import { PopoverRoot, PopoverTrigger, PopoverPopup, PopoverArrow, PopoverTitle, 
 
 Renders no element of its own. Holds the popover's open state and shares it with the parts inside it.
 
+Props type: `PopoverRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Whether the popover is open. Pass it with `onOpenChange` to control the popover. |
@@ -33,6 +35,8 @@ Renders no element of its own. Holds the popover's open state and shares it with
 ## PopoverTrigger
 
 Renders `<button>`. The button that opens and closes the popover. The browser's `popovertarget` does both on a press.
+
+Props type: `PopoverTriggerProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -48,6 +52,8 @@ Renders `<button>`. The button that opens and closes the popover. The browser's 
 
 Renders `<div>`. The popup: an element with `popover="auto"`, placed against the trigger with CSS anchor positioning. Style it with `:popover-open`, `::backdrop` and `@starting-style`.
 
+Props type: `PopoverPopupProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Which side of the trigger it sits on; the browser flips it when it doesn't fit. |
@@ -59,18 +65,37 @@ Renders `<div>`. The popup: an element with `popover="auto"`, placed against the
 
 Renders `<h2>`. A heading that names the popup. The popup's `aria-labelledby` points at it.
 
+Props type: `HeadingProps`
+
 ## PopoverDescription
 
 Renders `<p>`. A paragraph that describes the popup. The popup's `aria-describedby` points at it.
+
+Props type: `ParagraphProps`
 
 ## PopoverClose
 
 Renders `<button>`. A button that closes the popover.
 
+Props type: `ButtonProps`
+
 ## PopoverArrow
 
 Renders `<div>`. An element placed on the popup's edge that faces the trigger, centred on the trigger. It follows the popup when the browser flips it. Give it a shape in CSS and turn it per `data-side`.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-side` | Which side of the trigger the popup is on. Absent until the popup first opens; a close keeps the last side. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `PopoverContext` is `use popover`.
+- `popoverTrigger(c: PopoverContext, props: { openOnHover?: boolean; delay?: number; closeDelay?: number })`: Spread on a <button>: the browser's `popovertarget` does the opening and closing on a press. With `openOnHover`, hovering opens it too; leaving closes only what hover opened, and a press while hover has it open keeps it open instead of toggling it shut.
+- `popoverPopup(c: PopoverContext, place: PlacementProps)`
+- `popoverClose(c: PopoverContext)`
+- `popoverArrow(c: PopoverContext)`: Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.

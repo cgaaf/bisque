@@ -1,5 +1,5 @@
 import { ImageCropperRoot, ImageCropperViewport, ImageCropperImage, ImageCropperSelection, ImageCropperHandle, ImageCropperZoom, ImageCropperRotate, ImageCropperFlip } from "../../../src/image-cropper/image-cropper.rx"
-import { CropHandlePosition } from "../../../src/internal/image-cropper.js"
+import { CropHandlePosition } from "../../../src/types.rx"
 
 export component ImageCropperHero() {
   positions: CropHandlePosition[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"]

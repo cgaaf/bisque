@@ -62,7 +62,7 @@ import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { isSameDay, isSameMonth, isDateInRange, isMonthInRange, isWeekend, today, monthGrid, weekdayNames, formatDayLabel, formatDayNumber, formatWeekNumber, monthOptions, yearOptions, dateMoveForKey, moveDate, normalizeRange, isInRange, isRangeStart, isRangeEnd, previewRange, rangeHasDisabledDate, dateToString } from "../internal/date.js"
 import { visibleMonths, pageFor, tabStopDate, isRtl, createDayFocus } from "../internal/calendar.js"
 import { field, FieldContext, fieldGroupProps } from "../field/context.rx"
-import { DivProps, ButtonProps, SpanProps, TableProps, TableSectionProps, TableHeaderCellProps, TableCellProps, SelectElementProps, PartProps, PlainDate, PlainYearMonth, DateRange, CalendarDay, CalendarWeek, CalendarOption, WeekdayName } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, TableProps, TableSectionProps, TableHeaderCellProps, TableCellProps, SelectElementProps, PartProps, PlainDate, PlainYearMonth, DateRange, CalendarDay, CalendarWeek, CalendarOption, WeekdayName } from "../types.rx"
 
 export type CalendarMonth = import("../internal/impl/calendar.ts").CalendarMonth
 export type CalendarLocale = string | string[] | undefined

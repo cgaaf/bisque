@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "RatingRoot",
+      "type": "RatingRootProps",
       "element": "div",
       "description": "The rating: a [Radio Group](../radio/) with its props, whose value is a number. Name it with `aria-label`, `aria-labelledby` or a FieldLabel.",
       "props": [
@@ -61,6 +62,55 @@
           "default": "false",
           "required": false,
           "description": "Shows the score as one image, with any fraction. There are no radios then, so nothing is submitted."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The score, or `null` for none. Pass it with `onValueChange` to control the rating."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The score at first, and after a form reset."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new score, or `null` when it was cleared by a press or a form reset."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Disables every radio in the group natively. A radio disabled while it has focus (`disabled={pending? setting}`) takes focus back when it is enabled again, if focus hasn't moved elsewhere."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Shows the score as one image, with any fraction. There are no radios then, so nothing is submitted."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The radios' name: they submit the checked value under it with their form. Without one (and outside a named FieldRoot) a generated name groups them, and a form they are in submits the value under that name."
         }
       ],
       "dataAttributes": [
@@ -101,6 +151,7 @@
     },
     {
       "name": "RatingItem",
+      "type": "RatingItemProps",
       "element": "span",
       "description": "One star, a `<span>` around your icon. The radios that pick its scores lie over the icon.",
       "props": [
@@ -133,5 +184,6 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": []
 }

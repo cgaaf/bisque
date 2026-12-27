@@ -2,7 +2,7 @@
 
 Slides that show a page at a time, by scrolling.
 
-Source after `bisque copy`: `<copy>/carousel/carousel.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/carousel/carousel.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -26,6 +26,8 @@ import { CarouselRoot, CarouselViewport, CarouselItem, CarouselPrevious, Carouse
 ## CarouselRoot
 
 Renders `<div>`. Holds the page and whether the carousel goes on by itself. Name it with `aria-label`. `--carousel-interval` is how long each page shows then.
+
+Props type: `CarouselRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -52,9 +54,13 @@ Renders `<div>`. Holds the page and whether the carousel goes on by itself. Name
 
 Renders `<div>`. The part that scrolls: a flex row, or a column when vertical. Hide its scrollbar with `scrollbar-width: none`.
 
+Props type: `DivProps`
+
 ## CarouselItem
 
 Renders `<div>`. One slide. Give it a size in CSS.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -64,6 +70,8 @@ Renders `<div>`. One slide. Give it a size in CSS.
 
 Renders `<button>`. Goes to the page before.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present when there is no page that way. It stays focusable. |
@@ -72,6 +80,8 @@ Renders `<button>`. Goes to the page before.
 
 Renders `<button>`. Goes to the page after.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present when there is no page that way. It stays focusable. |
@@ -79,6 +89,8 @@ Renders `<button>`. Goes to the page after.
 ## CarouselIndicator
 
 Renders `<button>`. Goes to a page. `hidden` when there is no such page.
+
+Props type: `CarouselIndicatorProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -92,6 +104,8 @@ Renders `<button>`. Goes to a page. `hidden` when there is no such page.
 
 Renders `<div>`. Writes which page is showing, as `2 / 5`. Screen readers hear it change, but not while the carousel goes on by itself.
 
+Props type: `CarouselStatusProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `format` | `(page: number, pageCount: number) => string` | `"2 / 5"` | Writes it another way, from the page and how many there are. |
@@ -99,6 +113,8 @@ Renders `<div>`. Writes which page is showing, as `2 / 5`. Screen readers hear i
 ## CarouselPlayToggle
 
 Renders `<button>`. Starts and stops going on by itself. Named `Play` or `Stop`: pass an `aria-label` for another language.
+
+Props type: `ButtonProps`
 
 | Data attribute | Meaning |
 | --- | --- |

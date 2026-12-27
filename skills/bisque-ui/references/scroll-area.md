@@ -2,7 +2,7 @@
 
 A native scroll container with scrollbars you draw yourself.
 
-Source after `bisque copy`: `<copy>/scroll-area/scroll-area.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/scroll-area/scroll-area.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -23,6 +23,8 @@ import { ScrollAreaRoot, ScrollAreaViewport, ScrollAreaContent, ScrollAreaScroll
 ## ScrollAreaRoot
 
 Renders `<div>`. Holds the scroll state and shares it with the parts. Position the scrollbars against it (give it `position: relative`).
+
+Props type: `ScrollAreaRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -47,6 +49,8 @@ Renders `<div>`. Holds the scroll state and shares it with the parts. Position t
 
 Renders `<div>`. The element that scrolls: a native scroll container (`overflow: scroll`) whose own scrollbars are hidden with `scrollbar-width: none`. It takes focus (`tabindex="0"`) while its content overflows, so the keyboard can scroll it. Give it the root's size.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-has-overflow-x` | Present while the content is wider than the viewport. |
@@ -68,6 +72,8 @@ Renders `<div>`. The element that scrolls: a native scroll container (`overflow:
 
 Renders `<div>`. Wraps the content inside the viewport. It is at least as wide as what it holds (`min-width: fit-content`), which is how horizontal overflow is measured.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-has-overflow-x` | Present while the content is wider than the viewport. |
@@ -80,6 +86,8 @@ Renders `<div>`. Wraps the content inside the viewport. It is at least as wide a
 ## ScrollAreaScrollbar
 
 Renders `<div>`. A scrollbar, rendered while its axis overflows. Pressing its track scrolls so the thumb centres on the pointer, and the wheel over it scrolls the viewport. Hidden from assistive technology: the viewport is what scrolls.
+
+Props type: `ScrollAreaScrollbarProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -107,6 +115,8 @@ Renders `<div>`. A scrollbar, rendered while its axis overflows. Pressing its tr
 
 Renders `<div>`. The thumb. Its length comes from the scrollbar's `--scroll-area-thumb-height` or `--scroll-area-thumb-width` and its offset is an inline `transform`; drag it to scroll. Give it its thickness.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-orientation` | The scrollbar's axis: `vertical` or `horizontal`. |
@@ -115,3 +125,19 @@ Renders `<div>`. The thumb. Its length comes from the scrollbar's `--scroll-area
 ## ScrollAreaCorner
 
 Renders `<div>`. Fills the square where the two scrollbars meet, rendered only while both are. Its width and height are the scrollbars' thickness, set inline; position it in the root's bottom corner.
+
+Props type: `DivProps`
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `ScrollAreaContext` is `use scrollArea`.
+- `scrollAreaViewport(c: ScrollAreaContext)`: The element that scrolls. Its native scrollbars are hidden (`scrollbar-width: none`); it is focusable while it overflows, so the keyboard can scroll it. The distance to each edge is a CSS variable: `--scroll-area-overflow-x-start`, `-x-end`, `-y-start`, `-y-end`.
+- `scrollAreaScrollbar(c: ScrollAreaContext, orientation: ScrollAreaOrientation)`: Pressing the track scrolls so the thumb centres on the pointer; the wheel over it scrolls the viewport. Its thumb's size is `--scroll-area-thumb-height` (vertical) or `--scroll-area-thumb-width` (horizontal).
+- `scrollAreaThumb(c: ScrollAreaContext, orientation: ScrollAreaOrientation)`: Sized and moved along its scrollbar from the viewport's scroll position; drag it to scroll.
+
+```ts
+type ScrollAreaOrientation = "vertical" | "horizontal"
+```

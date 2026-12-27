@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "FieldRoot",
+      "type": "FieldRootProps",
       "element": "div",
       "description": "Groups a control with its label, description and error. It tracks the control’s state, validates it and writes that state as `data-*` attributes on every part.",
       "props": [
@@ -90,6 +91,7 @@
     },
     {
       "name": "FieldLabel",
+      "type": "LabelProps",
       "element": "label",
       "description": "A native `<label>` whose `for` names the field’s control, so a press on it focuses or toggles the control. A group control (radio or checkbox group) is labelled by it through `aria-labelledby`.",
       "props": [],
@@ -127,6 +129,7 @@
     },
     {
       "name": "FieldDescription",
+      "type": "ParagraphProps",
       "element": "p",
       "description": "A paragraph that describes the control. The control’s `aria-describedby` lists it.",
       "props": [],
@@ -164,6 +167,7 @@
     },
     {
       "name": "FieldError",
+      "type": "FieldErrorProps",
       "element": "div",
       "description": "Shown while the field is invalid. Without children it shows the error: the browser’s message for a native constraint, or what `validate` returned, several as a list. With children it shows them instead. While it shows, the control’s `aria-describedby` lists it.",
       "props": [
@@ -209,6 +213,7 @@
     },
     {
       "name": "FieldValidity",
+      "type": null,
       "element": null,
       "description": "Renders no element. Provides the field’s validity to its children as the `fieldValidity` context: the `ValidityState` flags with `valid` (null until validated), `errors`, `error`, `value` and `initialValue`.",
       "props": [],
@@ -217,6 +222,7 @@
     },
     {
       "name": "FieldControl",
+      "type": "FieldControlProps",
       "element": "input",
       "description": "A native `<input>` that is the field’s control. The same as Input; any `type` works.",
       "props": [
@@ -265,6 +271,77 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "fieldStateAttributes",
+      "params": "s: FieldState | undefined",
+      "file": "field/context.rx",
+      "description": "",
+      "contexts": [],
+      "types": [
+        {
+          "name": "FieldState",
+          "text": "{\n  disabled: boolean\n  // Focused and then left at least once.\n  touched: boolean\n  // The value differs from the one the control first reported.\n  dirty: boolean\n  // null until validated, and while disabled.\n  valid: boolean | null\n  filled: boolean\n  focused: boolean\n}"
+        }
+      ]
+    },
+    {
+      "name": "fieldControlProps",
+      "params": "f: FieldContext | undefined",
+      "file": "field/context.rx",
+      "description": "What a control's focusable element needs to take part in a field: its id (FieldLabel's `for`), `aria-describedby`, `aria-invalid`, the state attributes, and focus tracking. Nothing outside a field.",
+      "contexts": [
+        {
+          "name": "field",
+          "type": "FieldContext",
+          "file": "field/context.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "fieldInputProps",
+      "params": "f: FieldContext | undefined",
+      "file": "field/context.rx",
+      "description": "fieldControlProps for a native form control (an <input>, which Input, FieldControl, Checkbox and Switch are): without `data-disabled` and `data-focused`, which `:disabled` and `:focus` express on the element.",
+      "contexts": [
+        {
+          "name": "field",
+          "type": "FieldContext",
+          "file": "field/context.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "fieldGroupProps",
+      "params": "f: FieldContext | undefined",
+      "file": "field/context.rx",
+      "description": "The same for a group of controls (radio group, checkbox group): labelled by FieldLabel's id, focused while focus is anywhere inside it, blurred when focus leaves it.",
+      "contexts": [
+        {
+          "name": "field",
+          "type": "FieldContext",
+          "file": "field/context.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "fieldControl",
+      "params": "f: FieldContext | undefined, controlled: string | undefined, initial: string, onValueChange: ((value: string) => void) | undefined, disabled: boolean",
+      "file": "field/control.rx",
+      "description": "The behaviour of an <input> or a <textarea>, inside a field or not: value (controlled or not), reported to the field, which also validates the input's native constraints. The first value is the input's `defaultValue` (its `value` attribute), which is what a form reset puts back.",
+      "contexts": [
+        {
+          "name": "field",
+          "type": "FieldContext",
+          "file": "field/context.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

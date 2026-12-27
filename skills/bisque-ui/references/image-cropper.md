@@ -2,7 +2,7 @@
 
 Chooses the part of an image to keep.
 
-Source after `bisque copy`: `<copy>/image-cropper/image-cropper.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/image-cropper/image-cropper.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -25,6 +25,8 @@ import { ImageCropperRoot, ImageCropperViewport, ImageCropperImage, ImageCropper
 ## ImageCropperRoot
 
 Renders `<div>`. Groups the parts and holds the crop. Name it with `aria-label`.
+
+Props type: `ImageCropperRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -52,6 +54,8 @@ Renders `<div>`. Groups the parts and holds the crop. Name it with `aria-label`.
 
 Renders `<div>`. The area the image shows in. Give it a size. In a frame, a drag on it pans the image, and a pinch or the wheel zooms it.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dragging` | Present during a drag. |
@@ -65,9 +69,13 @@ Renders `<div>`. The area the image shows in. Give it a size. In a frame, a drag
 
 Renders `<img>`. The image: a native `<img>`. Give it `src` and `alt`.
 
+Props type: `ImageProps`
+
 ## ImageCropperSelection
 
 Renders `<div>`. The part to keep. A drag moves it, and so do the arrow keys. Hidden until an image has loaded.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -77,6 +85,8 @@ Renders `<div>`. The part to keep. A drag moves it, and so do the arrow keys. Hi
 ## ImageCropperHandle
 
 Renders `<div>`. Moves an edge or a corner of the selection, with a drag or the arrow keys. Place it after the selection, not inside it. Hidden in a frame.
+
+Props type: `ImageCropperHandleProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -92,6 +102,8 @@ Renders `<div>`. Moves an edge or a corner of the selection, with a drag or the 
 
 Renders `<input>`. Zooms about the middle of the crop: a native range input, which no form submits.
 
+Props type: `ImageCropperZoomProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present while nothing can change: it is disabled, or no image has loaded. |
@@ -99,6 +111,8 @@ Renders `<input>`. Zooms about the middle of the crop: a native range input, whi
 ## ImageCropperRotate
 
 Renders `<button>`. Turns the image, and the crop with it.
+
+Props type: `ImageCropperRotateProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -112,6 +126,8 @@ Renders `<button>`. Turns the image, and the crop with it.
 
 Renders `<button>`. Mirrors the image, and the crop with it.
 
+Props type: `ImageCropperFlipProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `direction` | `"horizontal" \| "vertical"` | `"horizontal"` | Left to right (`horizontal`) or top to bottom (`vertical`). |
@@ -120,3 +136,36 @@ Renders `<button>`. Mirrors the image, and the crop with it.
 | --- | --- |
 | `data-direction` | Its `direction`. |
 | `data-disabled` | Present while nothing can change: it is disabled, or no image has loaded. |
+
+## Functions
+
+From `<copy>/functions.js`:
+
+```ts
+// The part of an image that `onCropChange` gave, as a Blob. Call it in an action, inside `try`: an image from another
+// origin without CORS headers can't be read.
+cropImage(source: string | HTMLImageElement, crop: ImageCrop, options: CropImageOptions): Promise<Blob>
+
+/** The part of an image to keep, in its own pixels, from the top left of the image as it shows, turned and mirrored. */
+type ImageCrop = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** How far the image is turned clockwise. Default: 0. */
+  rotation?: 0 | 90 | 180 | 270;
+  /** Whether the image is mirrored left to right, after it is turned. Default: false. */
+  flipped?: boolean;
+};
+
+type CropImageOptions = {
+  /** How wide the new image is, in pixels. Default: as wide as the crop. */
+  width?: number;
+  /** Its format, such as "image/webp". Default: "image/png". */
+  type?: string;
+  /** From 0 to 1, for a format that loses detail. */
+  quality?: number;
+  /** Leaves the corners outside the largest ellipse clear. */
+  round?: boolean;
+};
+```

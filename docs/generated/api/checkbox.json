@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "CheckboxRoot",
+      "type": "CheckboxRootProps",
       "element": "input",
       "description": "The box: a native `<input type=\"checkbox\">`. Its children are rendered after it, as its siblings. Style it with `appearance: none`, `:checked`, `:indeterminate`, `:disabled`, `:focus-visible` and `:user-invalid`.",
       "props": [
@@ -111,11 +112,13 @@
     },
     {
       "name": "CheckboxIndicator",
+      "type": "SpanProps",
       "element": "span",
       "description": "A mark shown beside the box, always in the document. Place it in CheckboxRoot, where it is the box's next sibling, and show it with `.Checkbox:checked + .Indicator` and `.Checkbox:indeterminate + .Indicator`. It is `aria-hidden`: the box's own state is what assistive technology gets.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

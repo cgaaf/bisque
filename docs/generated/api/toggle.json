@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "Toggle",
+      "type": "ToggleProps",
       "element": "button",
       "description": "A `<button>` that is pressed or not, with `aria-pressed`. Inside a toggle group the group owns its state; inside a toolbar it is one of the toolbar's items.",
       "props": [
@@ -53,6 +54,32 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "toggle",
+      "params": "group: ToggleGroupContext, bar: ToolbarContext, o: ToggleOptions",
+      "file": "toggle/toggle.rx",
+      "description": "A two-state button. In a toggle group the group owns the pressed state, and the toggle is one of its items; in a toolbar it is one of the toolbar's items.",
+      "contexts": [
+        {
+          "name": "toggleGroup",
+          "type": "ToggleGroupContext",
+          "file": "toggle-group/context.rx"
+        },
+        {
+          "name": "toolbar",
+          "type": "ToolbarContext",
+          "file": "toolbar/context.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "ToggleOptions",
+          "text": "{\n  pressed?: boolean\n  defaultPressed?: boolean\n  onPressedChange?: (pressed: boolean) => void\n  disabled?: boolean\n  // What the toggle stands for in a toggle group's `value`. Give one to every toggle in a group.\n  value?: string\n  // Pass false when the element playing the toggle isn't a <button>. Default: true.\n  native?: boolean\n}"
+        }
+      ]
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 A range input with any number of thumbs that you can style.
 
-Source after `bisque copy`: `<copy>/slider/slider.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/slider/slider.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -23,6 +23,8 @@ import { SliderRoot, SliderValue, SliderControl, SliderTrack, SliderIndicator, S
 ## SliderRoot
 
 Renders `<div>`. Holds the slider's value and shares it with the parts inside it. Renders a `role="group"` element.
+
+Props type: `SliderRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -58,6 +60,8 @@ Renders `<div>`. Holds the slider's value and shares it with the parts inside it
 
 Renders `<div>`. The area that takes pointer presses: a press moves the nearest thumb there, and dragging moves it on. Put the track and thumbs inside it, and give it more height than the track for an easier target. It sets `touch-action: none`.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dirty` | Inside a FieldRoot: present once the value has changed. |
@@ -74,6 +78,8 @@ Renders `<div>`. The area that takes pointer presses: a press moves the nearest 
 
 Renders `<div>`. The rail the thumbs move along. It is `position: relative`, and the indicator and thumbs are placed within it, so give it its length and thickness.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dirty` | Inside a FieldRoot: present once the value has changed. |
@@ -89,6 +95,8 @@ Renders `<div>`. The rail the thumbs move along. It is `position: relative`, and
 ## SliderIndicator
 
 Renders `<div>`. The filled part of the track: from the start to the value, or between a range's first and last thumbs. Its offset and length are inline styles; it inherits the track's height (horizontal) or width (vertical).
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -122,6 +130,8 @@ Renders `<output>`. The values as text, formatted with `format` and `locale`, a 
 
 Renders `<div>`. A thumb: a `<div>` centred on its value with inline `position` and `translate`, around a visually hidden `<input type="range">` that takes focus, carries the slider's ARIA and submits the value. ARIA props given to the thumb (`aria-label`, `aria-labelledby`, `aria-describedby`, `aria-valuetext`) go to that input. Style focus with `:has(:focus-visible)`.
 
+Props type: `SliderThumbProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `index` | `number` | `0` | Which value this thumb shows: its position in the array for a range. Leave it at 0 for a single-value slider. |
@@ -141,3 +151,16 @@ Renders `<div>`. A thumb: a `<div>` centred on its value with inline `position` 
 | `data-orientation` | The slider's orientation: `horizontal` or `vertical`. |
 | `data-touched` | Inside a FieldRoot: present once the slider has been focused and left. |
 | `data-valid` | Inside a FieldRoot: present when the field has been validated and is valid. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `SliderContext` is `use slider`.
+- `sliderControl(c: SliderContext)`: The area that takes pointer presses: a press moves the nearest thumb there, then dragging moves it. Thumbs must be inside it.
+- `sliderTrack(c: SliderContext)`: The rail the thumbs move along: they and the indicator are positioned within it (`position: relative`).
+- `sliderIndicator(c: SliderContext)`: The filled part of the track: from the start to the value, or between a range's first and last thumbs.
+- `sliderValue(c: SliderContext)`: The values, formatted (a range's joined with " – "), as an <output> for the thumbs' inputs. Not announced while it changes (`aria-live="off"`): the focused thumb announces its own value.
+- `sliderThumb(c: SliderContext, index: number, disabled: boolean)`: The thumb is a positioned <div> around a visually hidden <input type="range">, which is what takes focus, carries the slider ARIA and submits the value. `index` picks the thumb's value.
+- `sliderThumbInput(c: SliderContext, index: number, disabled: boolean, label: string | undefined, valueText: string | undefined)`: The thumb's range input. Inside a field, thumb 0's input is the field's control (FieldLabel's `for`).

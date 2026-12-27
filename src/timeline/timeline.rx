@@ -3,7 +3,7 @@
 // and the line between events are CSS (`::before` and `::after` of an item).
 import { mergeProps, createId, createRef } from "../internal/props.js"
 import { createFeed } from "../internal/timeline.js"
-import { DivProps, TimeProps } from "../internal/types.rx"
+import { DivProps, TimeProps } from "../types.rx"
 
 export type TimelineStatus = "complete" | "current" | "upcoming"
 

@@ -1,7 +1,7 @@
 import { mergeProps } from "../internal/props.js"
 import { createPresence } from "../internal/dom.js"
 import { createImageSlot, createImageLoadingStatus, createDelayPassed } from "../internal/image-loading.js"
-import { SpanProps, ImageProps, PartProps } from "../internal/types.rx"
+import { SpanProps, ImageProps, PartProps } from "../types.rx"
 
 export type ImageLoadingStatus = "idle" | "loading" | "loaded" | "error"
 

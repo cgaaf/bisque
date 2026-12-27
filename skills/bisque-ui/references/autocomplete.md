@@ -2,7 +2,7 @@
 
 A text input that suggests what to type.
 
-Source after `bisque copy`: `<copy>/autocomplete/autocomplete.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/autocomplete/autocomplete.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -35,6 +35,8 @@ import { AutocompleteRoot, AutocompleteInput, AutocompleteTrigger, AutocompleteC
 
 Renders no element of its own. Holds the input's text and the open state, and shares them with the parts inside it through Combobox's `combobox` context.
 
+Props type: `AutocompleteRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` |  | The input's text. Pass it with `onValueChange` to control it. |
@@ -46,7 +48,7 @@ Renders no element of its own. Holds the input's text and the open state, and sh
 | `onOpenChange` | `(open: boolean) => void` |  | Called after the popup opened or closed, whatever closed it. |
 | `filter` | `(label: string, query: string) => boolean` | `case- and accent-insensitive "contains"` | Whether a suggestion labelled `label` matches what was typed. |
 | `autoHighlight` | `boolean` | `false` | Highlight the first matching suggestion as the user types. |
-| `loop` | `boolean` | `true` | Whether the arrow keys go from the last suggestion back to the input, and on to the first. |
+| `loopFocus` | `boolean` | `true` | Whether the arrow keys go from the last suggestion back to the input, and on to the first. |
 | `openOnInputClick` | `boolean` | `false` | Whether a click in the input opens the list. |
 | `disabled` | `boolean` | `false` | Whether the autocomplete is disabled. Also disabled inside a disabled `FieldRoot`. |
 | `readOnly` | `boolean` | `false` | Whether the text can't be changed. The popup doesn't open. |
@@ -56,6 +58,8 @@ Renders no element of its own. Holds the input's text and the open state, and sh
 ## AutocompleteInput
 
 Renders `<input>`. The text input, with `role="combobox"`. Its text is the value: give it a `name` to submit it with a form. Typing opens the popup; the arrow keys move the highlight while focus stays here; Enter chooses the highlighted suggestion.
+
+Props type: `InputProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -73,6 +77,8 @@ Renders `<input>`. The text input, with `role="combobox"`. Its text is the value
 ## AutocompleteTrigger
 
 Renders `<button>`. A primary mouse press opens the popup and focuses the input. Release outside the trigger to cancel the opening. A completed tap or virtual click toggles it. The trigger isn't a Tab stop. Give it an `aria-label`.
+
+Props type: `ButtonProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -133,6 +139,8 @@ Renders `<div>`. The popup: an element with `popover="manual"`, placed against t
 
 Renders `<div>`. The listbox that holds the suggestions. The input's `aria-controls` points at it.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-empty` | Present while no suggestion matches what was typed. |
@@ -160,25 +168,37 @@ Renders `<div>`. A suggestion. Choosing it fills the input with its label and cl
 
 Renders `<div>`. Groups related suggestions under an `AutocompleteGroupLabel`. It gets `hidden` while none of its suggestions match.
 
+Props type: `DivProps`
+
 ## AutocompleteGroupLabel
 
 Renders `<div>`. The heading of a group. The group's `aria-labelledby` points at it.
+
+Props type: `DivProps`
 
 ## AutocompleteEmpty
 
 Renders `<div>`. A `role="status"` element whose children show while no suggestion is rendered, except while the root is `loading`. The element stays in the document, empty, otherwise.
 
+Props type: `DivProps`
+
 ## AutocompleteStatus
 
 Renders `<div>`. A `role="status"` element with `aria-live="polite"`, for a message about the list, such as a result count.
+
+Props type: `DivProps`
 
 ## AutocompleteSeparator
 
 Renders `<div>`. A horizontal `role="separator"` between suggestions or groups.
 
+Props type: `DivProps`
+
 ## AutocompleteArrow
 
 Renders `<div>`. An element placed on the popup's edge that faces the input, centred on it. It follows the popup when the browser flips it. Give it a shape in CSS and turn it per `data-side`.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |

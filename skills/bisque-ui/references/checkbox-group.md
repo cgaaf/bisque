@@ -2,7 +2,7 @@
 
 A set of checkboxes that share one value: the list of the checked ones.
 
-Source after `bisque copy`: `<copy>/checkbox-group/checkbox-group.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/checkbox-group/checkbox-group.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -23,6 +23,8 @@ import { CheckboxRoot, CheckboxIndicator } from "./bisque/checkbox/checkbox.rx"
 ## CheckboxGroup
 
 Renders `<div>`. A `<div role="group">` around checkboxes that share one value: the list of the checked boxes' values. Inside a FieldRoot it is the field's control.
+
+Props type: `CheckboxGroupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

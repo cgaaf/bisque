@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "WaterfallRoot",
+      "type": "WaterfallRootProps",
       "element": "div",
       "description": "The grid, with `role=\"treegrid\"`: one Tab stop, the keyboard, and the waterfall its rows read. Name it with `aria-label`.",
       "props": [
@@ -24,6 +25,7 @@
     },
     {
       "name": "WaterfallHeader",
+      "type": "DivProps",
       "element": "div",
       "description": "The row of column headers.",
       "props": [],
@@ -32,6 +34,7 @@
     },
     {
       "name": "WaterfallColumnHeader",
+      "type": "DivProps",
       "element": "div",
       "description": "The header of a column.",
       "props": [],
@@ -40,6 +43,7 @@
     },
     {
       "name": "WaterfallAxis",
+      "type": "DivProps",
       "element": "div",
       "description": "Holds the ticks, in the header of the bars' column.",
       "props": [],
@@ -48,6 +52,7 @@
     },
     {
       "name": "WaterfallTick",
+      "type": "WaterfallTickProps",
       "element": "span",
       "description": "One time on the axis, placed there. `hidden` when it is outside the range.",
       "props": [
@@ -64,6 +69,7 @@
     },
     {
       "name": "WaterfallMark",
+      "type": "WaterfallTickProps",
       "element": "span",
       "description": "A moment across the rows. It is placed at its time in the positioned element around it, so give that the size of the bars' column. `hidden` when it is outside the range.",
       "props": [
@@ -80,6 +86,7 @@
     },
     {
       "name": "WaterfallRow",
+      "type": "WaterfallRowProps",
       "element": "div",
       "description": "One span. It takes real focus: style the focused one with `:focus-visible`. A press selects it.",
       "props": [
@@ -134,6 +141,7 @@
     },
     {
       "name": "WaterfallRowHeader",
+      "type": "DivProps",
       "element": "div",
       "description": "The cell that names the span.",
       "props": [],
@@ -142,6 +150,7 @@
     },
     {
       "name": "WaterfallToggle",
+      "type": "SpanProps",
       "element": "span",
       "description": "Opens and closes its span with a press, without selecting it. Render it in every row, so that names line up. It is hidden from the keyboard and screen readers, which have the row's own.",
       "props": [],
@@ -159,6 +168,7 @@
     },
     {
       "name": "WaterfallCell",
+      "type": "DivProps",
       "element": "div",
       "description": "Any other column.",
       "props": [],
@@ -167,11 +177,27 @@
     },
     {
       "name": "WaterfallBar",
+      "type": "DivProps",
       "element": "div",
       "description": "The cell on the axis, named by the span's times. Draw the bar in its `::before`.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "createWaterfall",
+      "params": "spans: WaterfallSpan[], options: WaterfallOptions",
+      "file": "waterfall/waterfall.rx",
+      "description": "The state of a waterfall, for WaterfallRoot. `spans` is nested data: `{ key, label, start, duration, children }`.",
+      "contexts": [],
+      "types": [
+        {
+          "name": "WaterfallOptions",
+          "text": "{\n  // The stretch of time the axis shows, in milliseconds. Default: from the earliest start to the latest end.\n  range?: [start: number, end: number]\n  // The most ticks there can be. They are at round times, so there may be fewer. Default: 6.\n  maxTicks?: number\n  // How a time reads, in milliseconds since the earliest start, or a duration. Default: \"340 ms\", \"1.2 sec\".\n  format?: (milliseconds: number) => string\n  // The locale of the default format. Default: the browser's.\n  locale?: string\n  // What screen readers hear for a bar. Default: \"Starts at 120 ms, lasts 340 ms\".\n  getBarLabel?: (span: WaterfallSpan, start: string, duration: string) => string\n} & TreeOptions"
+        }
+      ]
     }
   ]
 }

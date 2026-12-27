@@ -2,7 +2,7 @@
 
 Spans of time on a shared axis, such as a trace, a page's requests or the steps of a build.
 
-Source after `bisque copy`: `<copy>/waterfall/waterfall.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/waterfall/waterfall.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -35,6 +35,8 @@ rows key key = trace.rows
 
 Renders `<div>`. The grid, with `role="treegrid"`: one Tab stop, the keyboard, and the waterfall its rows read. Name it with `aria-label`.
 
+Props type: `WaterfallRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `waterfall` (required) | `Waterfall` |  | The waterfall, from `createWaterfall(spans, options)`. The options are `range`, `maxTicks`, `format`, `locale`, `getBarLabel`, and those of [createTree](../tree/). The waterfall has `rows`, `ticks`, `range` and `tree`. |
@@ -47,17 +49,25 @@ Renders `<div>`. The grid, with `role="treegrid"`: one Tab stop, the keyboard, a
 
 Renders `<div>`. The row of column headers.
 
+Props type: `DivProps`
+
 ## WaterfallColumnHeader
 
 Renders `<div>`. The header of a column.
+
+Props type: `DivProps`
 
 ## WaterfallAxis
 
 Renders `<div>`. Holds the ticks, in the header of the bars' column.
 
+Props type: `DivProps`
+
 ## WaterfallTick
 
 Renders `<span>`. One time on the axis, placed there. `hidden` when it is outside the range.
+
+Props type: `WaterfallTickProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -67,6 +77,8 @@ Renders `<span>`. One time on the axis, placed there. `hidden` when it is outsid
 
 Renders `<span>`. A moment across the rows. It is placed at its time in the positioned element around it, so give that the size of the bars' column. `hidden` when it is outside the range.
 
+Props type: `WaterfallTickProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `time` (required) | `number` |  | When it is, in milliseconds, on the spans' clock. |
@@ -74,6 +86,8 @@ Renders `<span>`. A moment across the rows. It is placed at its time in the posi
 ## WaterfallRow
 
 Renders `<div>`. One span. It takes real focus: style the focused one with `:focus-visible`. A press selects it.
+
+Props type: `WaterfallRowProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -98,9 +112,13 @@ Renders `<div>`. One span. It takes real focus: style the focused one with `:foc
 
 Renders `<div>`. The cell that names the span.
 
+Props type: `DivProps`
+
 ## WaterfallToggle
 
 Renders `<span>`. Opens and closes its span with a press, without selecting it. Render it in every row, so that names line up. It is hidden from the keyboard and screen readers, which have the row's own.
+
+Props type: `SpanProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -111,6 +129,32 @@ Renders `<span>`. Opens and closes its span with a press, without selecting it. 
 
 Renders `<div>`. Any other column.
 
+Props type: `DivProps`
+
 ## WaterfallBar
 
 Renders `<div>`. The cell on the axis, named by the span's times. Draw the bar in its `::before`.
+
+Props type: `DivProps`
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `createWaterfall(spans: WaterfallSpan[], options: WaterfallOptions)`: The state of a waterfall, for WaterfallRoot. `spans` is nested data: `{ key, label, start, duration, children }`.
+
+```ts
+type WaterfallOptions = {
+  // The stretch of time the axis shows, in milliseconds. Default: from the earliest start to the latest end.
+  range?: [start: number, end: number]
+  // The most ticks there can be. They are at round times, so there may be fewer. Default: 6.
+  maxTicks?: number
+  // How a time reads, in milliseconds since the earliest start, or a duration. Default: "340 ms", "1.2 sec".
+  format?: (milliseconds: number) => string
+  // The locale of the default format. Default: the browser's.
+  locale?: string
+  // What screen readers hear for a bar. Default: "Starts at 120 ms, lasts 340 ms".
+  getBarLabel?: (span: WaterfallSpan, start: string, duration: string) => string
+} & TreeOptions
+```

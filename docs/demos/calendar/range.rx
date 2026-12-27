@@ -1,5 +1,5 @@
 import { RangeCalendarRoot, CalendarPreviousMonth, CalendarMonthLabel, CalendarNextMonth, CalendarGrid, CalendarGridHeader, CalendarGridBody, calendar } from "../../../src/calendar/calendar.rx"
-import { DateRange } from "../../../src/internal/types.rx"
+import { DateRange } from "../../../src/types.rx"
 
 // Two months side by side, from the root's `months`.
 component Months() {

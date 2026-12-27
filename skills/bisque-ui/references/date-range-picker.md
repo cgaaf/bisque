@@ -2,7 +2,7 @@
 
 Two date fields with a range calendar in a popup, behind one range.
 
-Source after `bisque copy`: `<copy>/date-range-picker/date-range-picker.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/date-range-picker/date-range-picker.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -49,6 +49,8 @@ component Segments() {
 
 Renders no element of its own. Holds the picker's range and open state, and provides them, with the options given here once, to the two fields, the trigger, the popup and the calendar. It renders no element of its own, only the Popover underneath and, with a name or inside a FieldRoot, the two hidden date inputs that submit the range.
 
+Props type: `DateRangePickerRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `DateRange \| null` |  | The range, `{ start, end }` (`Temporal.PlainDate`s). Pass it with `onValueChange` to control the picker; `null` is a controlled picker with no range. A range that changes replaces both fields; while it stays the same, a side being typed is kept. |
@@ -79,6 +81,8 @@ Renders no element of its own. Holds the picker's range and open state, and prov
 
 Renders `<div>`. The start field, the separator, the end field and the trigger in one `role="group"`. Name it with a FieldLabel, `aria-label` or `aria-labelledby`; the trigger, the popup and the calendar are named by the same label. It is the anchor the popup is placed against (`anchor-name`).
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dirty` | Present once the field's value has changed. |
@@ -93,17 +97,25 @@ Renders `<div>`. The start field, the separator, the end field and the trigger i
 
 Renders `<div>`. The start date: the Date Field's root, given the range's start and the picker's options. Put a DateFieldInput with its DateFieldSegments inside. A group of its own, named "Start date" (pass `aria-label` to translate). It has `data-invalid` while the start is partly typed, unavailable or after the end.
 
+Props type: `DateRangePickerFieldProps`
+
 ## DateRangePickerEnd
 
 Renders `<div>`. The end date: the Date Field's root, given the range's end and the picker's options. A group of its own, named "End date" (pass `aria-label` to translate). It has `data-invalid` while the end is partly typed, unavailable or before the start.
+
+Props type: `DateRangePickerFieldProps`
 
 ## DateRangePickerSeparator
 
 Renders `<span>`. What sits between the two fields, hidden from assistive technology (which hears "Start date" and "End date"). It shows its children.
 
+Props type: `SpanProps`
+
 ## DateRangePickerTrigger
 
 Renders `<button>`. The button that opens and closes the popup: the native `popovertarget`. It is named "Calendar" and the picker's label, has `aria-haspopup="dialog"`, and is disabled while the picker is disabled or read-only. Completing a range puts focus back on it.
+
+Props type: `ButtonProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -112,6 +124,8 @@ Renders `<button>`. The button that opens and closes the popup: the native `popo
 ## DateRangePickerPopup
 
 Renders `<div>`. The native `popover` holding the calendar, with `role="dialog"`, named by the picker's label, placed under the group with CSS anchor positioning.
+
+Props type: `DateRangePickerPopupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -124,9 +138,17 @@ Renders `<div>`. The native `popover` holding the calendar, with `role="dialog"`
 
 Renders `<div>`. The range Calendar's root, given the picker's range and options. Put the Calendar's own parts inside. Opening the popup focuses the range's start, else today, and drops a range left half-chosen; completing a range closes the popup and focuses the trigger, unless the root's `closeOnSelect` is false. While a range is under way, the first Escape cancels it and the second closes the popup. A start after the end shows no range.
 
+Props type: `DateRangePickerCalendarProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `allowsNonContiguousRanges` | `boolean` | `false` | Lets a range include unavailable days. |
+| `numberOfMonths` | `number` | `1` | How many months are shown side by side, each in a CalendarGrid with its `offset`. |
+| `fixedWeeks` | `boolean` | `false` | Always six rows of days. |
+| `today` | `PlainDate` |  | The day marked as today. Default: today in `timeZone`. |
+| `timeZone` | `string` | `the system's` | The time zone in which "today" is read. |
+| `showWeekNumbers` | `boolean` | `false` | CalendarGridHeader and CalendarGridBody add a first column of ISO week numbers. |
+| `weekNumberLabel` | `string` | `"Week"` | The week number column's name, and the start of each week number's accessible name. |
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -134,3 +156,10 @@ Renders `<div>`. The range Calendar's root, given the picker's range and options
 | `data-pending` | Present while a range is under way: its first day has been pressed. |
 | `data-range` | Always present: the calendar picks a range. |
 | `data-readonly` | Present when the picker is read-only. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `dateRangePickerSeparator()`: Between the fields: hidden from assistive technology, which hears "Start date" and "End date". Shows "–" unless given children.

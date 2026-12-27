@@ -2,7 +2,7 @@ import { TimeRangePickerRoot, TimeRangePickerStart, TimeRangePickerEnd, TimeRang
 import { TimePickerField, TimePickerTrigger, TimePickerPopup, TimePickerHours, TimePickerMinutes, TimePickerDayPeriod } from "../../time-picker/time-picker.rx"
 import { TimeFieldInput, TimeFieldSegment, timeField } from "../../time-field/time-field.rx"
 import { parseTime } from "../../internal/date.js"
-import { PlainTime, TimeRange } from "../../internal/types.rx"
+import { PlainTime, TimeRange } from "../../types.rx"
 
 component Segments() {
   c = use timeField

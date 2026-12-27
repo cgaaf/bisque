@@ -2,7 +2,7 @@
 
 A button that is either pressed or not.
 
-Source after `bisque copy`: `<copy>/toggle/toggle.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/toggle/toggle.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -16,6 +16,8 @@ import { Toggle } from "./bisque/toggle/toggle.rx"
 
 Renders `<button>`. A `<button>` that is pressed or not, with `aria-pressed`. Inside a toggle group the group owns its state; inside a toolbar it is one of the toolbar's items.
 
+Props type: `ToggleProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `pressed` | `boolean` |  | Whether the toggle is pressed. Pass it with `onPressedChange` to control it. Ignored inside a toggle group. It may be read from an answer that is loading or guessed over (`pressed={setting}`); one that fails is left to the app's `errored` region. |
@@ -28,3 +30,25 @@ Renders `<button>`. A `<button>` that is pressed or not, with `aria-pressed`. In
 | --- | --- |
 | `data-disabled` | Present when the toggle is disabled. |
 | `data-pressed` | Present while the toggle is pressed. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `ToggleGroupContext` is `use toggleGroup`, from `<copy>/toggle-group/context.rx`.
+- `ToolbarContext` is `use toolbar`, from `<copy>/toolbar/context.rx`.
+- `toggle(group: ToggleGroupContext, bar: ToolbarContext, o: ToggleOptions)`: A two-state button. In a toggle group the group owns the pressed state, and the toggle is one of its items; in a toolbar it is one of the toolbar's items.
+
+```ts
+type ToggleOptions = {
+  pressed?: boolean
+  defaultPressed?: boolean
+  onPressedChange?: (pressed: boolean) => void
+  disabled?: boolean
+  // What the toggle stands for in a toggle group's `value`. Give one to every toggle in a group.
+  value?: string
+  // Pass false when the element playing the toggle isn't a <button>. Default: true.
+  native?: boolean
+}
+```

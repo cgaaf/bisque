@@ -8,7 +8,7 @@ import { createOptionList } from "../internal/option-list.js"
 import { createInputValue } from "../internal/listbox.js"
 import { focusElement } from "../internal/dom.js"
 import { createShortcut } from "../primitives/shortcut.rx"
-import { DivProps, InputProps, KbdProps } from "../internal/types.rx"
+import { DivProps, InputProps, KbdProps } from "../types.rx"
 
 // "fuzzy": the letters in order, not necessarily together. A function returns whether a label matches, or a score,
 // where 0 is no match and the highest is highlighted. `false`: all match, for results that a server has filtered.
@@ -57,7 +57,7 @@ export type CommandRootProps = {
   // Highlight the best match, so that Enter runs it. Default: true.
   autoHighlight?: boolean
   // Whether the arrow keys go from the last command to the first. Default: true.
-  loop?: boolean
+  loopFocus?: boolean
   // Commands are on their way: CommandEmpty stays empty and the list is `aria-busy`.
   loading?: boolean
 } & DivProps
@@ -84,7 +84,7 @@ export component CommandRoot(props: CommandRootProps) {
   options = {
     filter: latest props.filter ?? "fuzzy",
     autoHighlight: latest props.autoHighlight ?? true,
-    loop: latest props.loop ?? true,
+    loop: latest props.loopFocus ?? true,
     quiet: false,
   }
 
@@ -169,7 +169,7 @@ export component CommandRoot(props: CommandRootProps) {
     back: back,
   }
 
-  { onAction, query: _query, defaultQuery, onQueryChange, pages: _pages, defaultPages, onPagesChange, onHighlightChange, filter, autoHighlight, loop, loading, ...rest } = props
+  { onAction, query: _query, defaultQuery, onQueryChange, pages: _pages, defaultPages, onPagesChange, onHighlightChange, filter, autoHighlight, loopFocus, loading, ...rest } = props
   merged = latest mergeProps({ "data-loading": isLoading ? "" : undefined, ref: setRoot }, rest)
   <div {...merged}>{props.children}</div>
 }

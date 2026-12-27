@@ -4,8 +4,8 @@
 // neighbouring one, and while one is open, hovering another trigger opens that one instead.
 import { menubar } from "../menu/menu.rx"
 import { mergePropsExcept } from "../internal/props.js"
-import { createCompositeFocus } from "../internal/composite-focus.js"
-import { DivProps } from "../internal/types.rx"
+import { createRovingFocus } from "../internal/dom.js"
+import { DivProps } from "../types.rx"
 
 export type MenubarRootProps = {
   orientation?: "horizontal" | "vertical"
@@ -28,7 +28,7 @@ export component MenubarRoot(props: MenubarRootProps) {
   dir = props.orientation ?? "horizontal"
   loop = props.loopFocus ?? true
   isDisabled = props.disabled ?? false
-  _focus = createCompositeFocus(element, { orientation: dir, loop: loop, homeEnd: true })
+  _focus = createRovingFocus(element, { orientation: dir, loop: loop, tabStop: true })
 
   provide menubar = {
     present: true,

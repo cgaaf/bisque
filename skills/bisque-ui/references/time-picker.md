@@ -2,7 +2,7 @@
 
 A time field with a popup of hours, minutes and AM/PM to choose from.
 
-Source after `bisque copy`: `<copy>/time-picker/time-picker.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/time-picker/time-picker.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -41,6 +41,8 @@ component Segments() {
 
 Renders no element of its own. Holds the picker's time and open state and shares them, with `min`, `max`, `locale`, `granularity`, the steps and the rest, with the parts inside it. Renders no element.
 
+Props type: `TimePickerRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `PlainTime \| null` |  | The time, a `Temporal.PlainTime`. Pass it with `onValueChange` to control the picker; `null` is controlled and empty, and leaving it out (or `undefined`) lets the picker hold its own value. It may be read from an answer that is loading or guessed over; one that fails is left to the app's `errored` region. |
@@ -70,6 +72,8 @@ Renders no element of its own. Holds the picker's time and open state and shares
 
 Renders `<div>`. The field: a TimeFieldRoot given the picker's value, bounds, locale, name and state, so it is a `role="group"` named by its `aria-label`, `aria-labelledby` or an enclosing FieldLabel. Inside it go Time Field's own parts (TimeFieldInput and a TimeFieldSegment per entry of `use timeField`'s `segments`) and usually the trigger. Its hidden `<input type="time">` is the only one the picker submits.
 
+Props type: `TimePickerFieldProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `emptyText` | `string` | `"Empty"` | What an empty segment's `aria-valuetext` says, in the app's language. |
@@ -87,6 +91,8 @@ Renders `<div>`. The field: a TimeFieldRoot given the picker's value, bounds, lo
 
 Renders `<button>`. The button that opens and closes the popup, through the browser's `popovertarget`. `aria-haspopup="dialog"`; named "Choose time" unless given `aria-label`. Disabled while the picker is disabled or read-only.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present when the picker is disabled. |
@@ -96,6 +102,8 @@ Renders `<button>`. The button that opens and closes the popup, through the brow
 ## TimePickerPopup
 
 Renders `<div>`. The popup: a `popover="auto"` element placed against the trigger with CSS anchor positioning, `role="dialog"`, named "Choose time" unless given `aria-label` or `aria-labelledby`. It closes on Escape, a press outside, Enter on an option, and focus leaving it. Style it with `:popover-open` and `@starting-style`, not a `display` rule.
+
+Props type: `TimePickerPopupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -112,6 +120,8 @@ Renders `<div>`. The popup: a `popover="auto"` element placed against the trigge
 
 Renders no element of its own. The hours column, a listbox: 0–23, or in 12-hour time the 12 hours of the value's day period. Opening scrolls it to the selected hour and focuses it. Its options are `role="option"` elements with `data-selected` and `data-disabled`, styled through the column. Named "Hours" unless given `aria-label`.
 
+Props type: `TimePickerColumnProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `gridColumns` | `number` |  | Number of options per row in a CSS grid. Arrow keys move within the grid and Tab moves between units. |
@@ -124,6 +134,8 @@ Renders no element of its own. The hours column, a listbox: 0–23, or in 12-hou
 ## TimePickerMinutes
 
 Renders no element of its own. The minutes column, a listbox of the minutes every `minuteStep`. Renders nothing with `granularity="hour"`. Named "Minutes" unless given `aria-label`.
+
+Props type: `TimePickerColumnProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -138,6 +150,8 @@ Renders no element of its own. The minutes column, a listbox of the minutes ever
 
 Renders no element of its own. The seconds column, a listbox of the seconds every `secondStep`. Renders nothing unless `granularity="second"`. Named "Seconds" unless given `aria-label`.
 
+Props type: `TimePickerColumnProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `gridColumns` | `number` |  | Number of options per row in a CSS grid. Arrow keys move within the grid and Tab moves between units. |
@@ -150,6 +164,8 @@ Renders no element of its own. The seconds column, a listbox of the seconds ever
 ## TimePickerDayPeriod
 
 Renders no element of its own. The AM/PM column, in the locale's words. Renders nothing in 24-hour time. Choosing one keeps the hour on the clock face (9:30 AM becomes 9:30 PM). Named "AM/PM" unless given `aria-label`.
+
+Props type: `TimePickerColumnProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -164,6 +180,8 @@ Renders no element of its own. The AM/PM column, in the locale's words. Renders 
 
 Renders `<div>`. The other popup design: one listbox of whole times every `interval` minutes from midnight (09:00, 09:30 …), those outside `min` and `max` disabled. Any choice (a click, Enter or Space) sets the whole time and closes the popup. Long interval lists render nearby groups of options as you scroll. Home, End, arrow keys and typeahead still reach the whole list. Named "Times" unless given `aria-label`.
 
+Props type: `TimePickerOptionsProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `interval` | `number` | `30` | Minutes between the options. |
@@ -173,3 +191,18 @@ Renders `<div>`. The other popup design: one listbox of whole times every `inter
 | `data-disabled` | Present when the picker is disabled. |
 | `data-orientation` | `vertical`. |
 | `data-target` | The option it opens on when none is selected: the one nearest the time it starts from. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `TimePickerContext` is `use timePicker`.
+- `timePickerTrigger(c: TimePickerContext)`: Spread on a <button>: `popovertarget` opens and closes the popup (it only works on a button). It is disabled while the picker is disabled or read-only. Its default name is "Choose time"; an icon button keeps it, or pass `aria-label`.
+- `timePickerPopup(c: TimePickerContext, place: PlacementProps)`: The popup: a `popover="auto"` element placed against the trigger, `role="dialog"`, named "Choose time" unless it is given `aria-label` or `aria-labelledby`. The browser closes it on Escape and a press outside; focus leaving it closes it too. Style it with `:popover-open` and `@starting-style`.
+- `timePickerColumn(c: TimePickerContext, unit: TimePickerUnit)`: Spread on a ListboxRoot: one column. It selects the value's `unit` and applies a choice (a click, Space or Enter) to the picker; Left and Right move to the neighbouring column, Enter also closes the popup. Its options are ListboxItems, one per entry of `columnOptions` (../internal/time-picker.js), with `value` and `disabled` as given. Its default name is the unit's in English ("Hours", "Minutes", "Seconds", "AM/PM"): pass `aria-label` in the app's language.
+- `timePickerOptions(c: TimePickerContext, interval: number)`: Spread on a ListboxRoot: the one-list variant, whole times every `interval` minutes. It selects the value when it is one of them; any choice (a click, Enter or Space) sets the whole time and closes the popup. Its options are ListboxItems, one per entry of `intervalOptions` (../internal/time-picker.js). Default name: "Times".
+
+```ts
+type TimePickerUnit = "hour" | "minute" | "second" | "dayPeriod"
+```

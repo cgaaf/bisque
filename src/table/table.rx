@@ -23,7 +23,7 @@
 import { mergeProps, createRef } from "../internal/props.js"
 import { dragColumn, resizeKey, fitColumn, columnWidth, createCheckbox, filterText } from "../internal/table.js"
 import { createInputValue } from "../internal/listbox.js"
-import { ButtonProps, InputProps, SpanProps, TableProps, TableSectionProps, TableHeaderCellProps, TableRowProps, PartProps } from "../internal/types.rx"
+import { ButtonProps, InputProps, SpanProps, TableProps, TableSectionProps, TableHeaderCellProps, TableRowProps, PartProps } from "../types.rx"
 import { button, gateButtonHandlers } from "../button/button.rx"
 
 // The row type is `any`: `.rx` has no generics, so `row.data` and a cell's value are not checked against your data.

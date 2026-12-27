@@ -3,7 +3,7 @@
 // the top layer, light dismiss, Escape and the placement against the trigger (../internal/native.js).
 import { createId, createRef } from "./props.js"
 import { createNativePopover, createPlacement, createPopupProps, arrowStyle } from "./native.js"
-import { PartProps, Placement, PlacementProps } from "./types.rx"
+import { PartProps, Placement, PlacementProps } from "../types.rx"
 
 export type PopoverState = {
   open: boolean

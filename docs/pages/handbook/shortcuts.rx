@@ -49,7 +49,7 @@ export default component Page() {
     <h2 id="list">A help screen</h2>
     <p>
       Give shortcuts a <code>description</code>. <code>activeShortcuts()</code>, from{" "}
-      <code>internal/shortcut.js</code>, returns the ones in the page that have one, with their <code>keys</code>{" "}
+      <code>functions.js</code>, returns the ones in the page that have one, with their <code>keys</code>{" "}
       and <code>text</code>. Call it when the help screen opens.
     </p>
   </DocsPage>

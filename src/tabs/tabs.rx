@@ -1,7 +1,7 @@
 import { mergeProps, mergePropsExcept, withoutHandlers, createId } from "../internal/props.js"
 import { createPresence, createRovingFocus, createKeptFocus } from "../internal/dom.js"
 import { createSelectedTab } from "../internal/tab-indicator.js"
-import { DivProps, ButtonProps, SpanProps, PartProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, PartProps } from "../types.rx"
 
 export type TabsOrientation = "horizontal" | "vertical"
 // Which way the selection last moved, from the old tab to the new one. "none" until it first moves.
@@ -127,7 +127,7 @@ export component TabsList(props: TabsListProps) {
   // Through an equation, so the options object is rebuilt when the orientation changes, not with every change
   // of the context (the indicator's rect moves on each selection).
   axis = c.orientation
-  _roving = createRovingFocus(c.list, { orientation: axis, loop: latest props.loopFocus ?? true, typeahead: false, tabStop: false })
+  _roving = createRovingFocus(c.list, { orientation: axis, loop: latest props.loopFocus ?? true, tabStop: false })
   provide tabsListOptions = { activateOnFocus: latest props.activateOnFocus ?? false }
   own = tabsList(c)
   { children } = props

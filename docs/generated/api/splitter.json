@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "SplitterRoot",
+      "type": "SplitterRootProps",
       "element": "div",
       "description": "Holds the panels' sizes and shares them with the panels and handles inside it. Renders a `<div>` that is a flex container in the orientation's direction: it sets `display: flex` and `flex-direction` inline, because the panels' sizes are flex grow factors.",
       "props": [
@@ -18,7 +19,7 @@
           "type": "number[]",
           "default": null,
           "required": false,
-          "description": "The panels' sizes in percent, one per panel in document order. Pass it with `onSizesChange` to control the layout. A list without one size per panel is ignored and the panels' defaults apply; one that doesn't sum to 100 or breaks a panel's bounds is corrected. Pass it with only `onSizesCommit` and the handles follow the pointer and keys by themselves, then show `sizes` again once the owner's `onSizesCommit` has run."
+          "description": "The panels' sizes in percent, one per panel in document order. Pass it with `onSizesChange` to control the layout. A list without one size per panel is ignored and the panels' defaults apply; one that doesn't sum to 100 or breaks a panel's bounds is corrected. Pass it with only `onSizesCommitted` and the handles follow the pointer and keys by themselves, then show `sizes` again once the owner's `onSizesCommitted` has run."
         },
         {
           "name": "defaultSizes",
@@ -35,7 +36,7 @@
           "description": "Called on every change, many times during a drag, with the new sizes and details whose `reason` is `drag`, `keyboard` or `reset`. It is called in a change of its own, after the one that resized the panels."
         },
         {
-          "name": "onSizesCommit",
+          "name": "onSizesCommitted",
           "type": "(sizes: number[], details: SplitterChangeDetails) => void",
           "default": null,
           "required": false,
@@ -74,6 +75,7 @@
     },
     {
       "name": "SplitterPanel",
+      "type": "SplitterPanelProps",
       "element": "div",
       "description": "A panel. Its size is written inline as its flex grow factor on a zero basis (`flex: <size> 1 0px`), so sizes are percentages of the space the panels share after the handles. It also sets `min-width: 0` (`min-height: 0` when stacked) so it can shrink below its content; what overflows is yours to decide with `overflow`.",
       "props": [
@@ -148,6 +150,7 @@
     },
     {
       "name": "SplitterHandle",
+      "type": "SplitterHandleProps",
       "element": "div",
       "description": "The bar between two panels: a focusable `role=\"separator\"` whose value (`aria-valuenow`, `aria-valuemin`, `aria-valuemax`) is the size of the panel before it, which it names in `aria-controls`. Its `aria-orientation` is the bar's own, so it is `vertical` between side-by-side panels. Drag it, or focus it and use the arrow keys along the group's axis (mirrored right to left), Home and End (the smallest and largest size that panel can reach, exactly `aria-valuemin` and `aria-valuemax`; a collapsible panel's smallest is its collapsed size, so Home collapses it), and Enter (collapse or restore a collapsible panel beside it). A double-click puts the default sizes back. It sets `touch-action: none` so a touch drag moves it instead of scrolling.",
       "props": [
@@ -174,6 +177,50 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "splitterRoot",
+      "params": "c: SplitterContext",
+      "file": "splitter/splitter.rx",
+      "description": "The group. It is a flex container in the orientation's direction (written inline: the panels' sizes are flex grow factors, which mean nothing without it, and a direction that disagreed with `orientation` would turn the keys and the drag the wrong way).",
+      "contexts": [
+        {
+          "name": "splitter",
+          "type": "SplitterContext",
+          "file": "splitter/splitter.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "splitterPanel",
+      "params": "c: SplitterContext, id: string, defaultSize: number | undefined, minSize: number, maxSize: number, collapsible: boolean, collapsedSize: number",
+      "file": "splitter/splitter.rx",
+      "description": "A panel. Its size is its flex grow factor on a zero basis (`flex: <size> 1 0px`), so the sizes are percentages of the space the panels share; `min-width: 0` (`min-height` stacked) lets it shrink below its content's width, which a flex item otherwise refuses. What overflows is the consumer's to decide (`overflow`).",
+      "contexts": [
+        {
+          "name": "splitter",
+          "type": "SplitterContext",
+          "file": "splitter/splitter.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "splitterHandle",
+      "params": "c: SplitterContext, handle: string, disabled: boolean",
+      "file": "splitter/splitter.rx",
+      "description": "A handle between two panels: a focusable `separator` whose value is the size of the panel before it, which it controls. Its `aria-orientation` is the bar's own: `vertical` between side-by-side panels. `handle` is an id unique to the handle, which the root finds it by.",
+      "contexts": [
+        {
+          "name": "splitter",
+          "type": "SplitterContext",
+          "file": "splitter/splitter.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

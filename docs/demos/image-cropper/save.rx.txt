@@ -1,4 +1,4 @@
-import { cropImage } from "./bisque/internal/image-cropper.js"
+import { cropImage } from "./bisque/functions.js"
 
 action save() {
   try {

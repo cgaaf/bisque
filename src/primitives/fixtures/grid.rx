@@ -1,0 +1,30 @@
+import { createListFocus, listFocusItem } from "../list-focus.rx"
+import { searchItems, gridMove } from "../../functions.js"
+
+type Cell = { key: string; label: string; disabled: boolean }
+
+// Seven boxes that wrap three to a row, with a field that searches them, in either direction of text. The last one
+// has its own use for ArrowUp.
+export default component Fixture() {
+  source query := ""
+  source rtl := false
+  source moved := ""
+  cells: Cell[] = ["ant", "bee", "cat", "dog", "eel", "fox", "gnu"].map((name) => ({ key: name, label: name, disabled: name == "eel" }))
+  shown: Cell[] = searchItems(cells, query, "contains")
+  action report(event: KeyboardEvent, key: string, from: string | undefined) { moved := `${from ?? "field"} ${key}` }
+  focus = createListFocus(shown, { move: gridMove, onMove: report })
+  <div dir={rtl ? "rtl" : "ltr"} {...focus.list}>
+    <input aria-label="Search" value={query} onInput={(event) => { query := event.target.value }} />
+    <input type="range" aria-label="Size" min="0" max="10" defaultValue="5" />
+    <div role="group" aria-label="Animals" style="display: flex; flex-wrap: wrap; width: 150px">
+      {for cell in shown {
+        item = listFocusItem(focus, cell)
+        <button type="button" data-testid={cell.key} style="width: 50px; height: 30px; padding: 0" {...item}
+          onKeyDown={(event) => { if (cell.key == "gnu" && event.key == "ArrowUp") { event.preventDefault() } }}>{cell.label}</button>
+      }}
+    </div>
+  </div>
+  <button type="button" onClick={() => { rtl := !rtl }}>Turn round</button>
+  <output data-testid="active">{focus.active}</output>
+  <output data-testid="moved">{moved}</output>
+}

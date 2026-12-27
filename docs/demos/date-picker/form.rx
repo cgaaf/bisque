@@ -3,7 +3,7 @@ import { DateFieldInput, DateFieldSegment, dateField } from "../../../src/date-f
 import { CalendarPreviousMonth, CalendarMonthLabel, CalendarNextMonth, CalendarGrid, CalendarGridHeader, CalendarGridBody } from "../../../src/calendar/calendar.rx"
 import { FieldRoot, FieldLabel, FieldDescription, FieldError } from "../../../src/field/field.rx"
 import { Form } from "../../../src/form/form.rx"
-import { today } from "../../../src/internal/date.js"
+import { today } from "../../../src/functions.js"
 
 // The segments come from the field's context, so they are rendered by a component inside the field.
 component Segments() {

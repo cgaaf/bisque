@@ -16,7 +16,7 @@ export function isEmpty(value: unknown): boolean {
   return value === undefined || value === "" || Number.isNaN(value);
 }
 
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+const collator = /* @__PURE__ */ new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 /** The order two values have by default: numbers and dates by size, text as a person would sort it. */
 export function compareValues(a: Any, b: Any): number {

@@ -2,7 +2,7 @@
 
 A text input that turns what is typed into a list of removable tags.
 
-Source after `bisque copy`: `<copy>/tags-input/tags-input.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/tags-input/tags-input.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -32,6 +32,8 @@ component Tags() {
 ## TagsInputRoot
 
 Renders `<div>`. Holds the tags and the input's text and shares them with the parts inside it. It also renders a visually hidden polite live region that announces a highlighted or removed tag, and, with a `name` (or inside a named FieldRoot), one hidden `<input>` per tag for the form.
+
+Props type: `TagsInputRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -69,6 +71,8 @@ Renders `<div>`. Holds the tags and the input's text and shares them with the pa
 
 Renders `<div>`. The box that holds the tags and the input. A press on its empty space puts the caret in the input.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present when the tags input is disabled. |
@@ -78,6 +82,8 @@ Renders `<div>`. The box that holds the tags and the input. A press on its empty
 ## TagsInputTag
 
 Renders `<div>`. One tag. Render one per entry of the `tagsInput` context's `tags`. A press on it highlights it and keeps the caret in the input. It is never focused itself: focus stays in the input.
+
+Props type: `TagsInputTagProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -93,6 +99,8 @@ Renders `<div>`. One tag. Render one per entry of the `tagsInput` context's `tag
 
 Renders `<span>`. The tag's text: its value, unless given children.
 
+Props type: `SpanProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-highlighted` | Present while its tag is highlighted. |
@@ -100,6 +108,8 @@ Renders `<span>`. The tag's text: its value, unless given children.
 ## TagsInputTagRemove
 
 Renders `<button>`. A button that removes its tag. Named "Remove <value>" unless given an `aria-label`. It is not in the tab order (Backspace and Delete remove a highlighted tag), and pressing it leaves focus in the input. Disabled while the tags input is disabled or read-only.
+
+Props type: `ButtonProps`
 
 ## TagsInputInput
 
@@ -130,3 +140,15 @@ Renders `<button>`. A button that removes every tag and the typed text, then put
 | `data-disabled` | Present when the tags input is disabled. |
 | `data-readonly` | Present when the tags input is read-only. |
 | `data-required` | Present when the tags input is required. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `TagsInputContext` is `use tagsInput`.
+- `tagsInputControl(c: TagsInputContext)`: The box that holds the tags and the input. A press on the box itself (not on a tag or the input) puts the caret in the input.
+- `tagsInputTag(c: TagsInputContext, index: number)`: One tag. A press on it highlights it and keeps the caret in the input.
+- `tagsInputTagRemove(c: TagsInputContext, index: number, value: string)`: Removes its tag. Named "Remove <value>" unless given an `aria-label`. Not in the tab order (Backspace and Delete remove a highlighted tag), and a press on it doesn't take focus from the input.
+- `tagsInputInput(c: TagsInputContext)`: Spread on an <input>. There is no `value` among these props: the root writes the input's text itself, to the element the `ref` registers, and only when the text changes (createInputValue in ../internal/impl/listbox.ts).
+- `tagsInputClear(c: TagsInputContext)`: Removes every tag and the typed text, and puts the caret back in the input.

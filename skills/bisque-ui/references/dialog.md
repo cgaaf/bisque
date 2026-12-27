@@ -2,7 +2,7 @@
 
 A popup that opens on top of the entire page.
 
-Source after `bisque copy`: `<copy>/dialog/dialog.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/dialog/dialog.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -23,6 +23,8 @@ import { DialogRoot, DialogTrigger, DialogPopup, DialogTitle, DialogDescription,
 
 Renders no element of its own. Holds the dialog's open state and shares it with the parts inside it.
 
+Props type: `DialogRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Whether the dialog is open. Pass it with `onOpenChange` to control the dialog. |
@@ -37,6 +39,8 @@ Renders no element of its own. Holds the dialog's open state and shares it with 
 
 Renders `<button>`. The button that opens the dialog. It carries `aria-haspopup`, `aria-expanded` and `aria-controls`.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-popup-open` | Present while the dialog is open. |
@@ -44,6 +48,8 @@ Renders `<button>`. The button that opens the dialog. It carries `aria-haspopup`
 ## DialogPopup
 
 Renders `<dialog>`. The `<dialog>` element. Style it with `[open]`, `::backdrop`, `@starting-style` and `[data-ending-style]`. Its `aria-labelledby` and `aria-describedby` point at the title and description.
+
+Props type: `DialogElementProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -53,10 +59,26 @@ Renders `<dialog>`. The `<dialog>` element. Style it with `[open]`, `::backdrop`
 
 Renders `<h2>`. A heading that names the dialog. The popup's `aria-labelledby` points at it.
 
+Props type: `HeadingProps`
+
 ## DialogDescription
 
 Renders `<p>`. A paragraph that describes the dialog. The popup's `aria-describedby` points at it.
 
+Props type: `ParagraphProps`
+
 ## DialogClose
 
 Renders `<button>`. A button that closes the dialog. In a controlled dialog it asks through `onOpenChange`.
+
+Props type: `ButtonProps`
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `DialogContext` is `use dialog`.
+- `dialogTrigger(c: DialogContext)`
+- `dialogPopup(c: DialogContext)`: Spread on a <dialog>. A <dialog> already has the dialog role; only "alertdialog" is written.
+- `dialogClose(c: DialogContext)`

@@ -20,7 +20,7 @@ import { clickElement } from "../internal/dom.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { checkFiles, fileLimit, withoutFile, filesOf, handOffFocus, createFileInput, createDropZone, createObjectUrl, formatFileSize } from "../internal/file-upload.js"
 import { field, fieldInputProps, FieldContext } from "../field/context.rx"
-import { DivProps, InputProps, ButtonProps, ListItemProps, ImageProps, PartProps, FileRejection, FileValidateResult } from "../internal/types.rx"
+import { DivProps, InputProps, ButtonProps, ListItemProps, ImageProps, PartProps, FileRejection, FileValidateResult } from "../types.rx"
 
 export type FileUploadContext = {
   // The chosen files, in the order they were added.

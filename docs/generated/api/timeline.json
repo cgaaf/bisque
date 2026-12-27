@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "TimelineRoot",
+      "type": "TimelineRootProps",
       "element": "div",
       "description": "The events: an element with the `list` role, or `feed`. Name it with `aria-label`.",
       "props": [
@@ -31,6 +32,7 @@
     },
     {
       "name": "TimelineItem",
+      "type": "TimelineItemProps",
       "element": "div",
       "description": "One event: a list item, or an article named by its title in a feed.",
       "props": [
@@ -60,6 +62,7 @@
     },
     {
       "name": "TimelineTitle",
+      "type": "DivProps",
       "element": "div",
       "description": "Names the event.",
       "props": [],
@@ -68,6 +71,7 @@
     },
     {
       "name": "TimelineTime",
+      "type": "TimeProps",
       "element": "time",
       "description": "When it happened. Pass `datetime` when the text isn't itself a date a machine can read, such as \"Yesterday\".",
       "props": [],
@@ -76,11 +80,13 @@
     },
     {
       "name": "TimelineDescription",
+      "type": "DivProps",
       "element": "div",
       "description": "More about the event, read after its title and time in a feed.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

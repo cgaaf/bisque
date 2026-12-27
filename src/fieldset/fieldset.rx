@@ -3,7 +3,7 @@
 // `:disabled` matches the fieldset and those controls. This family tells the Fields inside that they are disabled.
 import { mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
-import { FieldsetProps, LegendProps } from "../internal/types.rx"
+import { FieldsetProps, LegendProps } from "../types.rx"
 
 // Read optionally: a Field inside a disabled fieldset is disabled.
 export type FieldsetContext = {

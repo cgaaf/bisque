@@ -4,7 +4,7 @@ import { save } from "../../test/slow-server.js"
 // Splitters beside app actions that are waiting for their server. The splitter's own state (its sizes, from the
 // keys and from a drag, and `data-dragging`) must not wait for the app's request.
 export default component Fixture() {
-  // 1. `onSizesCommit` saves the layout: an action that writes the app's state and awaits.
+  // 1. `onSizesCommitted` saves the layout: an action that writes the app's state and awaits.
   source saved := ""
   action saveLayout(sizes: number[]) {
     saved := sizes.join(",")
@@ -24,7 +24,7 @@ export default component Fixture() {
   }
 
   <main style="width: 400px">
-    <SplitterRoot data-testid="commit" onSizesCommit={saveLayout} style="width: 400px; height: 30px">
+    <SplitterRoot data-testid="commit" onSizesCommitted={saveLayout} style="width: 400px; height: 30px">
       <SplitterPanel id="a">A</SplitterPanel>
       <SplitterHandle aria-label="Commit" />
       <SplitterPanel id="b">B</SplitterPanel>
@@ -32,7 +32,7 @@ export default component Fixture() {
     <output data-testid="saved">{saved}</output>
     <output data-testid="saving">{pending? saved ? "saving" : ""}</output>
 
-    <SplitterRoot data-testid="controlled" sizes={layout} onSizesChange={(sizes) => { layout := sizes }} onSizesCommit={saveControlled} style="width: 400px; height: 30px">
+    <SplitterRoot data-testid="controlled" sizes={layout} onSizesChange={(sizes) => { layout := sizes }} onSizesCommitted={saveControlled} style="width: 400px; height: 30px">
       <SplitterPanel id="a">A</SplitterPanel>
       <SplitterHandle aria-label="Controlled" />
       <SplitterPanel id="b">B</SplitterPanel>

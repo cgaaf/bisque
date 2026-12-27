@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "ScrollAreaRoot",
+      "type": "ScrollAreaRootProps",
       "element": "div",
       "description": "Holds the scroll state and shares it with the parts. Position the scrollbars against it (give it `position: relative`).",
       "props": [
@@ -57,6 +58,7 @@
     },
     {
       "name": "ScrollAreaViewport",
+      "type": "DivProps",
       "element": "div",
       "description": "The element that scrolls: a native scroll container (`overflow: scroll`) whose own scrollbars are hidden with `scrollbar-width: none`. It takes focus (`tabindex=\"0\"`) while its content overflows, so the keyboard can scroll it. Give it the root's size.",
       "props": [],
@@ -111,6 +113,7 @@
     },
     {
       "name": "ScrollAreaContent",
+      "type": "DivProps",
       "element": "div",
       "description": "Wraps the content inside the viewport. It is at least as wide as what it holds (`min-width: fit-content`), which is how horizontal overflow is measured.",
       "props": [],
@@ -144,6 +147,7 @@
     },
     {
       "name": "ScrollAreaScrollbar",
+      "type": "ScrollAreaScrollbarProps",
       "element": "div",
       "description": "A scrollbar, rendered while its axis overflows. Pressing its track scrolls so the thumb centres on the pointer, and the wheel over it scrolls the viewport. Hidden from assistive technology: the viewport is what scrolls.",
       "props": [
@@ -213,6 +217,7 @@
     },
     {
       "name": "ScrollAreaThumb",
+      "type": "DivProps",
       "element": "div",
       "description": "The thumb. Its length comes from the scrollbar's `--scroll-area-thumb-height` or `--scroll-area-thumb-width` and its offset is an inline `transform`; drag it to scroll. Give it its thickness.",
       "props": [],
@@ -230,11 +235,66 @@
     },
     {
       "name": "ScrollAreaCorner",
+      "type": "DivProps",
       "element": "div",
       "description": "Fills the square where the two scrollbars meet, rendered only while both are. Its width and height are the scrollbars' thickness, set inline; position it in the root's bottom corner.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "scrollAreaViewport",
+      "params": "c: ScrollAreaContext",
+      "file": "scroll-area/scroll-area.rx",
+      "description": "The element that scrolls. Its native scrollbars are hidden (`scrollbar-width: none`); it is focusable while it overflows, so the keyboard can scroll it. The distance to each edge is a CSS variable: `--scroll-area-overflow-x-start`, `-x-end`, `-y-start`, `-y-end`.",
+      "contexts": [
+        {
+          "name": "scrollArea",
+          "type": "ScrollAreaContext",
+          "file": "scroll-area/scroll-area.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "scrollAreaScrollbar",
+      "params": "c: ScrollAreaContext, orientation: ScrollAreaOrientation",
+      "file": "scroll-area/scroll-area.rx",
+      "description": "Pressing the track scrolls so the thumb centres on the pointer; the wheel over it scrolls the viewport. Its thumb's size is `--scroll-area-thumb-height` (vertical) or `--scroll-area-thumb-width` (horizontal).",
+      "contexts": [
+        {
+          "name": "scrollArea",
+          "type": "ScrollAreaContext",
+          "file": "scroll-area/scroll-area.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "ScrollAreaOrientation",
+          "text": "\"vertical\" | \"horizontal\""
+        }
+      ]
+    },
+    {
+      "name": "scrollAreaThumb",
+      "params": "c: ScrollAreaContext, orientation: ScrollAreaOrientation",
+      "file": "scroll-area/scroll-area.rx",
+      "description": "Sized and moved along its scrollbar from the viewport's scroll position; drag it to scroll.",
+      "contexts": [
+        {
+          "name": "scrollArea",
+          "type": "ScrollAreaContext",
+          "file": "scroll-area/scroll-area.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "ScrollAreaOrientation",
+          "text": "\"vertical\" | \"horizontal\""
+        }
+      ]
     }
   ]
 }

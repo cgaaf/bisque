@@ -1,6 +1,6 @@
 import { CalendarRoot, RangeCalendarRoot, CalendarMonthLabel, CalendarPreviousMonth, CalendarNextMonth, CalendarGrid, CalendarGridBody } from "../calendar.rx"
 import { parseDate, today } from "../../internal/date.js"
-import { PlainDate, PlainYearMonth, DateRange } from "../../internal/types.rx"
+import { PlainDate, PlainYearMonth, DateRange } from "../../types.rx"
 
 // A calendar whose value and visible month are the owner's; and disabled and read-only ones.
 export default component Fixture() {

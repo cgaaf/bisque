@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "DatePickerRoot",
+      "type": "DatePickerRootProps",
       "element": null,
       "description": "Holds the picker's value and open state, and provides them, with the options given here once, to the field, the trigger, the popup and the calendar. It renders no element of its own, only the Popover underneath and, with a name or inside a FieldRoot, the hidden date input that submits the value and that a Field validates.",
       "props": [
@@ -152,6 +153,7 @@
     },
     {
       "name": "DatePickerGroup",
+      "type": "DivProps",
       "element": "div",
       "description": "The date field and the trigger in one `role=\"group\"`: the Date Field's root, given the picker's value and options. Put a DateFieldInput with its DateFieldSegments and a DatePickerTrigger inside. Name it with a FieldLabel, `aria-label` or `aria-labelledby`; the segments, the trigger, the popup and the calendar are named by the same label. It is the anchor the popup is placed against (`anchor-name`).",
       "props": [],
@@ -189,6 +191,7 @@
     },
     {
       "name": "DatePickerTrigger",
+      "type": "ButtonProps",
       "element": "button",
       "description": "The button that opens and closes the popup: the native `popovertarget`. It is named \"Calendar\" and the picker's label (pass `aria-label` to translate \"Calendar\"), has `aria-haspopup=\"dialog\"`, and is disabled while the picker is disabled or read-only. Picking a day puts focus back on it.",
       "props": [],
@@ -202,6 +205,7 @@
     },
     {
       "name": "DatePickerPopup",
+      "type": "DatePickerPopupProps",
       "element": "div",
       "description": "The native `popover` holding the calendar, with `role=\"dialog\"`, named by the picker's label. It is placed under the group with CSS anchor positioning, and the browser flips it when it doesn't fit. Style it with `:popover-open` and `@starting-style`.",
       "props": [
@@ -239,6 +243,7 @@
     },
     {
       "name": "DatePickerCalendar",
+      "type": "DatePickerCalendarProps",
       "element": "div",
       "description": "The Calendar's root, given the picker's value and options. Put the Calendar's own parts inside (CalendarGrid, CalendarGridBody, CalendarPreviousMonth…). Opening the popup focuses the chosen day, else today; picking a day closes the popup and focuses the trigger, unless the root's `closeOnSelect` is false. The calendar submits nothing and isn't a Field's control: the picker is. It takes the Calendar's display props.",
       "props": [
@@ -296,6 +301,50 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "datePickerGroup",
+      "params": "p: DatePickerShared, id: string",
+      "file": "date-picker/date-picker.rx",
+      "description": "The group's own props: the field's `role=\"group\"` is Date Field's; these add the Field's labelling and state, the picker's invalid state and the anchor the popup is placed against.",
+      "contexts": [
+        {
+          "name": "datePicker",
+          "type": "DatePickerShared",
+          "file": "date-picker/date-picker.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "datePickerTrigger",
+      "params": "p: DatePickerShared, id: string",
+      "file": "date-picker/date-picker.rx",
+      "description": "Spread on a <button>: `popovertarget` opens and closes the popup (it only works on a button). Named \"Calendar\" and by the picker's label, disabled with the picker or while it is read-only.",
+      "contexts": [
+        {
+          "name": "datePicker",
+          "type": "DatePickerShared",
+          "file": "date-picker/date-picker.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "datePickerPopup",
+      "params": "p: DatePickerShared, place: PlacementProps",
+      "file": "date-picker/date-picker.rx",
+      "description": "The popup's props: a `popover=\"auto\"` element with `role=\"dialog\"`, named by the picker's label, and placed against the group (`position-anchor`), not the trigger.",
+      "contexts": [
+        {
+          "name": "datePicker",
+          "type": "DatePickerShared",
+          "file": "date-picker/date-picker.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

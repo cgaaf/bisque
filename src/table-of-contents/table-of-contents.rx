@@ -12,7 +12,7 @@
 // would be a `<ul>` and an `<li>` with nothing to add, and nesting is just a list inside an item.
 import { mergeProps, mergePropsExcept, createRef } from "../internal/props.js"
 import { targetId, createTableOfContents, createActiveLinkRect } from "../internal/table-of-contents.js"
-import { NavProps, AnchorProps, SpanProps, PartProps } from "../internal/types.rx"
+import { NavProps, AnchorProps, SpanProps, PartProps } from "../types.rx"
 
 // The active link's box inside the root, in px (see TableOfContentsIndicator).
 export type TableOfContentsRect = { top: number; left: number; width: number; height: number }

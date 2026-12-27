@@ -7,7 +7,7 @@
 import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { createHoverGroup, createHoverIntent, createManualDismiss } from "../internal/overlay.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
-import { DivProps, ButtonProps, PartProps, PlacementProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, PartProps, PlacementProps } from "../types.rx"
 
 type HoverGroup = import("../internal/impl/overlay.ts").HoverGroup
 

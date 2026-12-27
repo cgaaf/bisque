@@ -34,7 +34,7 @@ import { RangeCalendarRoot } from "../calendar/calendar.rx"
 import { createPopoverState } from "../internal/popover.rx"
 import { field } from "../field/context.rx"
 import { DatePickerShared, DatePickerFieldState, DatePickerMonthFollower, datePickerGroup, datePickerTrigger, datePickerPopup, DatePickerPopupProps, DatePickerCalendarProps } from "../date-picker/date-picker.rx"
-import { DivProps, SpanProps, ButtonProps, PartProps, PlainDate, DateRange } from "../internal/types.rx"
+import { DivProps, SpanProps, ButtonProps, PartProps, PlainDate, DateRange } from "../types.rx"
 
 export type DateRangePickerContext = DatePickerShared & {
   // The range, when both fields are complete (its start may be after its end: then it is invalid).

@@ -2,7 +2,7 @@
 
 Previous and next, numbered pages and ellipses, for moving through a long list.
 
-Source after `bisque copy`: `<copy>/pagination/pagination.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/pagination/pagination.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -36,6 +36,8 @@ component Pages() {
 
 Renders `<nav>`. A `<nav>` labelled "Pagination" that holds the current page and works out which pages and ellipses to show. Its context gives `page`, `pageCount`, `items` (the entries to render, each with a stable `key`) and `setPage`; render the items from a component inside it.
 
+Props type: `PaginationRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `page` | `number` |  | The current page, from 1. Pass it with `onPageChange` to control the page, or read it from the URL for link-based pagination. It is clamped to the pages there are. |
@@ -51,6 +53,8 @@ Renders `<nav>`. A `<nav>` labelled "Pagination" that holds the current page and
 
 Renders `<button>`. A button that goes to one page. It is labelled "Page N" for assistive technology; pass your own `aria-label` to translate it. For a link, spread `paginationItem(use pagination, { value, href })` on an `<a>`.
 
+Props type: `PaginationItemProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` (required) | `number` |  | The page it goes to: an entry's `value` from the root's `items`. |
@@ -63,9 +67,13 @@ Renders `<button>`. A button that goes to one page. It is labelled "Page N" for 
 
 Renders `<span>`. A `<span>` that stands for the pages an ellipsis entry skips. It is `aria-hidden`: the page numbers on either side already say that pages are skipped.
 
+Props type: `PaginationEllipsisProps`
+
 ## PaginationPrevious
 
 Renders `<button>`. A button that goes to the previous page, disabled on the first. For a link, spread `paginationPrevious(use pagination, { href })` on an `<a>`: disabled, it has no `href`, `role="link"` and `aria-disabled="true"`.
+
+Props type: `PaginationStepProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -75,6 +83,34 @@ Renders `<button>`. A button that goes to the previous page, disabled on the fir
 
 Renders `<button>`. A button that goes to the next page, disabled on the last. For a link, spread `paginationNext(use pagination, { href })` on an `<a>`: disabled, it has no `href`, `role="link"` and `aria-disabled="true"`.
 
+Props type: `PaginationStepProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present on the last page, or when there are no pages. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `PaginationContext` is `use pagination`.
+- `paginationItem(c: PaginationContext, o: PaginationItemOptions)`: A page. The current one has `aria-current="page"` and `data-current`. It is labelled "Page N" for assistive technology; pass your own `aria-label` to translate it.
+- `paginationEllipsis()`: Hidden from assistive technology: the page numbers either side already say pages are skipped.
+- `paginationPrevious(c: PaginationContext, o: PaginationStepOptions)`: Goes to the previous page; disabled on the first. Drop the consumer's handlers while disabled with `gateButtonHandlers(rest, disabled)` from ../button/button.rx, as the components below do.
+- `paginationNext(c: PaginationContext, o: PaginationStepOptions)`: Goes to the next page; disabled on the last.
+
+```ts
+type PaginationItemOptions = {
+  // The page this item goes to.
+  value: number
+  // Where the page is, for a link: spread the props on an `<a>`. Without it they are for a `<button>`. A link
+  // doesn't change the page itself: pass the root a `page` read from the URL.
+  href?: string
+}
+type PaginationStepOptions = {
+  // Where the previous or next page is, for a link: spread the props on an `<a>`. Without it they are for a
+  // `<button>`. A link doesn't change the page itself: pass the root a `page` read from the URL.
+  href?: string
+}
+```

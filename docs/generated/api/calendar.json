@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "CalendarRoot",
+      "type": "CalendarRootProps",
       "element": "div",
       "description": "A calendar for choosing one day: a `<div role=\"group\">` that holds the value and the visible month and provides them to the other parts. Label it with `aria-label` or `aria-labelledby`, or put it in a FieldRoot. Inside a FieldRoot it is the field's control.",
       "props": [
@@ -206,6 +207,7 @@
     },
     {
       "name": "RangeCalendarRoot",
+      "type": "RangeCalendarRootProps",
       "element": "div",
       "description": "A calendar for choosing a range of days. The first press sets the range's start; moving the pointer or focus previews it; a second press, before or after the first, completes it. Escape cancels a range under way. It takes the same parts as CalendarRoot.",
       "props": [
@@ -438,6 +440,7 @@
     },
     {
       "name": "CalendarMonthLabel",
+      "type": "CalendarMonthLabelProps",
       "element": "span",
       "description": "The name of a visible month, \"November 2026\", as a polite live region, so turning the page announces the new month. Children replace the text.",
       "props": [
@@ -459,6 +462,7 @@
     },
     {
       "name": "CalendarPreviousMonth",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button that turns back a page (`numberOfMonths` months). Disabled when that page holds no day after `min`, or the calendar is disabled. Named \"Previous month\"; pass `aria-label` to translate it.",
       "props": [],
@@ -467,6 +471,7 @@
     },
     {
       "name": "CalendarNextMonth",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button that turns forward a page (`numberOfMonths` months). Disabled when that page holds no day before `max`, or the calendar is disabled. Named \"Next month\"; pass `aria-label` to translate it.",
       "props": [],
@@ -475,6 +480,7 @@
     },
     {
       "name": "CalendarMonthSelect",
+      "type": "SelectElementProps",
       "element": "select",
       "description": "A native `<select>` of the months of the visible year, which sets the first visible month. A month with no day between `min` and `max` is a disabled option. Named \"Month\"; pass `aria-label` to translate it.",
       "props": [],
@@ -483,6 +489,7 @@
     },
     {
       "name": "CalendarYearSelect",
+      "type": "SelectElementProps",
       "element": "select",
       "description": "A native `<select>` of years, from `min`'s year to `max`'s (ten years either side where a limit is missing), which sets the first visible month's year. Named \"Year\"; pass `aria-label` to translate it.",
       "props": [],
@@ -491,6 +498,7 @@
     },
     {
       "name": "CalendarGrid",
+      "type": "CalendarGridProps",
       "element": "table",
       "description": "A visible month: a `<table role=\"grid\">` named by the month. It provides the month's weeks to the parts inside it (`use calendarGridState`). In a RangeCalendarRoot it is `aria-multiselectable`.",
       "props": [
@@ -516,6 +524,7 @@
     },
     {
       "name": "CalendarGridHeader",
+      "type": "CalendarGridHeaderProps",
       "element": "thead",
       "description": "A `<thead>` with a row of weekday names (a CalendarGridHeaderCell each), in the locale's order, after a week-number header when the root has `showWeekNumbers`.",
       "props": [
@@ -537,6 +546,7 @@
     },
     {
       "name": "CalendarGridHeaderCell",
+      "type": "CalendarGridHeaderCellProps",
       "element": "th",
       "description": "A weekday's column header, `<th scope=\"col\">`, named with the day's long name (`abbr` and `aria-label`). Children replace the name it shows.",
       "props": [
@@ -558,6 +568,7 @@
     },
     {
       "name": "CalendarGridBody",
+      "type": "TableSectionProps",
       "element": "tbody",
       "description": "A `<tbody>` with a row per week and, in each, a CalendarDayCell holding a CalendarDay per day, after a CalendarWeekNumber when the root has `showWeekNumbers`.",
       "props": [],
@@ -566,6 +577,7 @@
     },
     {
       "name": "CalendarWeekNumber",
+      "type": "CalendarWeekNumberProps",
       "element": "th",
       "description": "A row header, `<th scope=\"row\">`, showing the week's ISO number and named with the root's `weekNumberLabel` and the number (\"Week 47\"). Children replace the number.",
       "props": [
@@ -587,6 +599,7 @@
     },
     {
       "name": "CalendarDayCell",
+      "type": "CalendarDayCellProps",
       "element": "td",
       "description": "A day's grid cell, a `<td>` with `aria-selected` (for a day of the grid's month). It provides the day's state to the CalendarDay inside it, and to a custom part (`use calendarCell`).",
       "props": [
@@ -644,6 +657,7 @@
     },
     {
       "name": "CalendarDay",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A day's `<button>`: a press, Enter or Space chooses it, and the arrow keys, Home, End, PageUp and PageDown move focus. Only one day of the calendar is in the Tab order. Named with the full date (\"Tuesday, November 17, 2026\"); today has `aria-current=\"date\"`; an unavailable day `aria-disabled=\"true\"`. Shows the day of the month in the locale's digits, unless given children.",
       "props": [],
@@ -694,6 +708,171 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "calendarMonthLabel",
+      "params": "c: CalendarContext, o: CalendarMonthLabelOptions",
+      "file": "calendar/calendar.rx",
+      "description": "The visible month's name, \"November 2026\", as a polite live region: turning the page announces the new month.",
+      "contexts": [
+        {
+          "name": "calendar",
+          "type": "CalendarContext",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "CalendarMonthLabelOptions",
+          "text": "{\n  // Which visible month: 0 for the first. Default: 0.\n  offset?: number\n}"
+        }
+      ]
+    },
+    {
+      "name": "calendarPreviousMonth",
+      "params": "c: CalendarContext",
+      "file": "calendar/calendar.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "calendar",
+          "type": "CalendarContext",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "calendarNextMonth",
+      "params": "c: CalendarContext",
+      "file": "calendar/calendar.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "calendar",
+          "type": "CalendarContext",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "calendarMonthSelect",
+      "params": "c: CalendarContext",
+      "file": "calendar/calendar.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "calendar",
+          "type": "CalendarContext",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "calendarYearSelect",
+      "params": "c: CalendarContext",
+      "file": "calendar/calendar.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "calendar",
+          "type": "CalendarContext",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "calendarGrid",
+      "params": "c: CalendarContext, o: CalendarGridOptions",
+      "file": "calendar/calendar.rx",
+      "description": "The month's grid. Named by the month (\"November 2026\"); `aria-multiselectable` for a range.",
+      "contexts": [
+        {
+          "name": "calendar",
+          "type": "CalendarContext",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "CalendarGridOptions",
+          "text": "{\n  // Which visible month: 0 for the first. Default: 0.\n  offset?: number\n}"
+        }
+      ]
+    },
+    {
+      "name": "calendarGridHeaderCell",
+      "params": "weekday: WeekdayName",
+      "file": "calendar/calendar.rx",
+      "description": "A weekday's column header: shows the name it is given, named with the long one (`abbr` and `aria-label`).",
+      "contexts": [],
+      "types": []
+    },
+    {
+      "name": "calendarWeekNumber",
+      "params": "c: CalendarContext, week: CalendarWeek",
+      "file": "calendar/calendar.rx",
+      "description": "A row header with the week's ISO number, named \"Week 47\" (the root's `weekNumberLabel` and the number).",
+      "contexts": [
+        {
+          "name": "calendar",
+          "type": "CalendarContext",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "calendarDayState",
+      "params": "c: CalendarContext, day: CalendarDay",
+      "file": "calendar/calendar.rx",
+      "description": "One day's state. Each value is an equation of its own, so a focus move changes only the days it concerns.",
+      "contexts": [
+        {
+          "name": "calendar",
+          "type": "CalendarContext",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "calendarDayCell",
+      "params": "s: CalendarDayState",
+      "file": "calendar/calendar.rx",
+      "description": "A day's grid cell: `aria-selected` (for a day of this month) and the day's state hooks.",
+      "contexts": [
+        {
+          "name": "calendarCell",
+          "type": "CalendarDayState",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "calendarDay",
+      "params": "c: CalendarContext, s: CalendarDayState",
+      "file": "calendar/calendar.rx",
+      "description": "A day's button: presses select it, the arrow keys and the rest move focus (handled on the button, so keys typed elsewhere are left alone). Named with the full date; `aria-current=\"date\"` for today; `data-date` is its ISO key.",
+      "contexts": [
+        {
+          "name": "calendar",
+          "type": "CalendarContext",
+          "file": "calendar/calendar.rx"
+        },
+        {
+          "name": "calendarCell",
+          "type": "CalendarDayState",
+          "file": "calendar/calendar.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

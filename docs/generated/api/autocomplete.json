@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "AutocompleteRoot",
+      "type": "AutocompleteRootProps",
       "element": null,
       "description": "Holds the input's text and the open state, and shares them with the parts inside it through Combobox's `combobox` context.",
       "props": [
@@ -70,7 +71,7 @@
           "description": "Highlight the first matching suggestion as the user types."
         },
         {
-          "name": "loop",
+          "name": "loopFocus",
           "type": "boolean",
           "default": "true",
           "required": false,
@@ -117,6 +118,7 @@
     },
     {
       "name": "AutocompleteInput",
+      "type": "InputProps",
       "element": "input",
       "description": "The text input, with `role=\"combobox\"`. Its text is the value: give it a `name` to submit it with a form. Typing opens the popup; the arrow keys move the highlight while focus stays here; Enter chooses the highlighted suggestion.",
       "props": [],
@@ -166,6 +168,7 @@
     },
     {
       "name": "AutocompleteTrigger",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A primary mouse press opens the popup and focuses the input. Release outside the trigger to cancel the opening. A completed tap or virtual click toggles it. The trigger isn't a Tab stop. Give it an `aria-label`.",
       "props": [],
@@ -191,6 +194,7 @@
     },
     {
       "name": "AutocompleteClear",
+      "type": null,
       "element": "button",
       "description": "A button that empties the input and focuses it. It is rendered only while the input has text, and isn't a Tab stop. Give it an `aria-label`.",
       "props": [
@@ -224,6 +228,7 @@
     },
     {
       "name": "AutocompleteValue",
+      "type": null,
       "element": "span",
       "description": "The input's text, shown somewhere else, or the placeholder while it is empty.",
       "props": [
@@ -261,6 +266,7 @@
     },
     {
       "name": "AutocompletePopup",
+      "type": null,
       "element": "div",
       "description": "The popup: an element with `popover=\"manual\"`, placed against the input with CSS anchor positioning and at least as wide as it. Style it with `:popover-open` and `@starting-style`. A press inside it keeps focus in the input.",
       "props": [
@@ -311,6 +317,7 @@
     },
     {
       "name": "AutocompleteList",
+      "type": "DivProps",
       "element": "div",
       "description": "The listbox that holds the suggestions. The input's `aria-controls` points at it.",
       "props": [],
@@ -328,6 +335,7 @@
     },
     {
       "name": "AutocompleteItem",
+      "type": null,
       "element": "div",
       "description": "A suggestion. Choosing it fills the input with its label and closes the popup. It isn't rendered while it doesn't match what was typed (modes `\"list\"` and `\"both\"`).",
       "props": [
@@ -379,6 +387,7 @@
     },
     {
       "name": "AutocompleteGroup",
+      "type": "DivProps",
       "element": "div",
       "description": "Groups related suggestions under an `AutocompleteGroupLabel`. It gets `hidden` while none of its suggestions match.",
       "props": [],
@@ -387,6 +396,7 @@
     },
     {
       "name": "AutocompleteGroupLabel",
+      "type": "DivProps",
       "element": "div",
       "description": "The heading of a group. The group's `aria-labelledby` points at it.",
       "props": [],
@@ -395,6 +405,7 @@
     },
     {
       "name": "AutocompleteEmpty",
+      "type": "DivProps",
       "element": "div",
       "description": "A `role=\"status\"` element whose children show while no suggestion is rendered, except while the root is `loading`. The element stays in the document, empty, otherwise.",
       "props": [],
@@ -403,6 +414,7 @@
     },
     {
       "name": "AutocompleteStatus",
+      "type": "DivProps",
       "element": "div",
       "description": "A `role=\"status\"` element with `aria-live=\"polite\"`, for a message about the list, such as a result count.",
       "props": [],
@@ -411,6 +423,7 @@
     },
     {
       "name": "AutocompleteSeparator",
+      "type": "DivProps",
       "element": "div",
       "description": "A horizontal `role=\"separator\"` between suggestions or groups.",
       "props": [],
@@ -419,6 +432,7 @@
     },
     {
       "name": "AutocompleteArrow",
+      "type": "DivProps",
       "element": "div",
       "description": "An element placed on the popup's edge that faces the input, centred on it. It follows the popup when the browser flips it. Give it a shape in CSS and turn it per `data-side`.",
       "props": [],
@@ -430,5 +444,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

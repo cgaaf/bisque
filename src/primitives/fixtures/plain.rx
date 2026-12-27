@@ -1,6 +1,6 @@
 import { createSelection, selectionItem, Selection } from "../selection.rx"
 import { createListFocus, listFocusItem, ListFocus } from "../list-focus.rx"
-import { ListItem } from "../../internal/types.rx"
+import { ListItem } from "../../types.rx"
 
 component Row(props: { selection: Selection, focus: ListFocus, item: ListItem }) {
   focusable = listFocusItem(props.focus, props.item)
@@ -19,7 +19,7 @@ export default component Fixture() {
   action changed(next: string[]) { changes := [...changes, next.join(" ")] }
   action ask(next: string[]) { asked := next }
   selection = createSelection(items, { defaultValue: ["c"], onValueChange: changed })
-  focus = createListFocus(items, { defaultActive: "c", loop: true, onMove: selection.follow })
+  focus = createListFocus(items, { defaultActive: "c", loopFocus: true, onMove: selection.follow })
   held = createSelection(items, { multiple: true, value: ["x", "y"], onValueChange: ask })
   <div role="listbox" aria-label="People" {...focus.list}>
     {for item in items { <Row selection={selection} focus={focus} item={item} /> }}

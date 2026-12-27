@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "CollapsibleRoot",
+      "type": "CollapsibleRootProps",
       "element": "details",
       "description": "The `<details>` element. It holds the open state and shares it with the parts inside it. Style it with `[open]`.",
       "props": [
@@ -45,6 +46,7 @@
     },
     {
       "name": "CollapsibleTrigger",
+      "type": "SummaryProps",
       "element": "summary",
       "description": "The `<summary>` that opens and closes the panel. It must be the first child of the root. A press asks the root rather than toggling the element, so a controlled `open` decides.",
       "props": [],
@@ -58,6 +60,7 @@
     },
     {
       "name": "CollapsiblePanel",
+      "type": "DivProps",
       "element": "div",
       "description": "The content after the summary, hidden by the browser while the collapsible is closed. Its measured size is written to CSS variables for animating its height.",
       "props": [],
@@ -77,6 +80,36 @@
           "description": "The panel's content width: in px while it opens and closes, `auto` once it is open."
         }
       ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "collapsibleTrigger",
+      "params": "c: CollapsibleContext",
+      "file": "collapsible/collapsible.rx",
+      "description": "Spread on a <summary> that is the first child of the root's <details>: the toggling, focusability and the expanded state come from that element, and it works on no other. A press asks the root instead of toggling, so a controlled `open` decides and the close can animate.",
+      "contexts": [
+        {
+          "name": "collapsible",
+          "type": "CollapsibleContext",
+          "file": "collapsible/collapsible.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "collapsiblePanel",
+      "params": "c: CollapsibleContext",
+      "file": "collapsible/collapsible.rx",
+      "description": "The content after the summary. Its size is written to `--collapsible-panel-height` and `--collapsible-panel-width`: px while it opens and closes, `auto` once open. Animate `height` from 0 with both `details:not([open]) > .panel` and `@starting-style` (Chrome needs the second, Safari the first), and to 0 under `[data-ending-style]`.",
+      "contexts": [
+        {
+          "name": "collapsible",
+          "type": "CollapsibleContext",
+          "file": "collapsible/collapsible.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

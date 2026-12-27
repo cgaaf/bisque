@@ -37,7 +37,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:browser && pnpm build:docs",
     "gen:dts": "node scripts/gen-dts.mjs",
     "size": "node scripts/size.mjs",
-    "rx-check": "node scripts/rx-check.mjs",
+    "rx-check": "node bin/bisque.mjs check",
     "baseline": "node scripts/baseline.mjs",
     "test:browser": "vitest run --config vitest.browser.config.ts",
     "docs": "vite --config vite.docs.config.ts",

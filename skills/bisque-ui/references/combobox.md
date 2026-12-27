@@ -2,7 +2,7 @@
 
 An input that filters a list of options to choose from.
 
-Source after `bisque copy`: `<copy>/combobox/combobox.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/combobox/combobox.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -44,6 +44,8 @@ import { ComboboxRoot, ComboboxInput, ComboboxTrigger, ComboboxClear, ComboboxVa
 
 Renders no element of its own. Holds the selection, the input's text and the open state, and shares them with the parts inside it through the `combobox` context.
 
+Props type: `ComboboxRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string \| null` |  | Single selection: the selected value, null for none. |
@@ -61,7 +63,7 @@ Renders no element of its own. Holds the selection, the input's text and the ope
 | `onOpenChange` | `(open: boolean) => void` |  | Called after the popup opened or closed, whatever closed it. |
 | `filter` | `(label: string, query: string) => boolean` | `case- and accent-insensitive "contains"` | Whether an option labelled `label` matches what was typed. |
 | `autoHighlight` | `boolean` | `false` | Highlight the first matching option as the user types. |
-| `loop` | `boolean` | `true` | Whether the arrow keys go from the last option back to the input, and on to the first. |
+| `loopFocus` | `boolean` | `true` | Whether the arrow keys go from the last option back to the input, and on to the first. |
 | `openOnInputClick` | `boolean` | `true` | Whether a click in the input opens the list. |
 | `disabled` | `boolean` | `false` | Whether the combobox is disabled. Also disabled inside a disabled `FieldRoot`. |
 | `readOnly` | `boolean` | `false` | Whether the selection can't be changed. The popup doesn't open. |
@@ -73,6 +75,8 @@ Renders no element of its own. Holds the selection, the input's text and the ope
 ## ComboboxInput
 
 Renders `<input>`. The text input, with `role="combobox"`. Typing filters the options and opens the popup; the arrow keys move the highlight while focus stays here; Enter chooses the highlighted option.
+
+Props type: `InputProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -90,6 +94,8 @@ Renders `<input>`. The text input, with `role="combobox"`. Typing filters the op
 ## ComboboxTrigger
 
 Renders `<button>`. A primary mouse press opens the popup and focuses the input. Release outside the trigger to cancel the opening. A completed tap or virtual click toggles it. The trigger isn't a Tab stop. Give it an `aria-label`.
+
+Props type: `ButtonProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -117,6 +123,8 @@ Renders `<button>`. A button that clears the selection and the input's text, the
 
 Renders `<span>`. The selected option's label, or the labels joined by ", " with `multiple`. Use it to show the selection somewhere other than the input.
 
+Props type: `ComboboxValueProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `placeholder` | `string` |  | Shown while nothing is selected (the value then carries `data-placeholder`). |
@@ -132,6 +140,8 @@ Renders `<span>`. The selected option's label, or the labels joined by ", " with
 ## ComboboxPopup
 
 Renders `<div>`. The popup: an element with `popover="manual"`, placed against the input (or `ComboboxChips`) with CSS anchor positioning and at least as wide as it. Style it with `:popover-open` and `@starting-style`. A press inside it keeps focus in the input.
+
+Props type: `ComboboxPopupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -150,6 +160,8 @@ Renders `<div>`. The popup: an element with `popover="manual"`, placed against t
 
 Renders `<div>`. The listbox that holds the options. The input's `aria-controls` points at it.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-empty` | Present while no option is rendered (none matches what was typed, or the answer had none). |
@@ -158,6 +170,8 @@ Renders `<div>`. The listbox that holds the options. The input's `aria-controls`
 ## ComboboxItem
 
 Renders `<div>`. An option. It isn't rendered while it doesn't match what was typed. A press or Enter while it is highlighted chooses it.
+
+Props type: `ComboboxItemProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -189,25 +203,37 @@ Renders `<span>`. A mark (a check) shown while its option is selected. Hidden fr
 
 Renders `<div>`. Groups related options under a `ComboboxGroupLabel`. It gets `hidden` while none of its options match.
 
+Props type: `DivProps`
+
 ## ComboboxGroupLabel
 
 Renders `<div>`. The heading of a group. The group's `aria-labelledby` points at it.
+
+Props type: `DivProps`
 
 ## ComboboxEmpty
 
 Renders `<div>`. A `role="status"` element whose children show while no option is rendered, except while the root is `loading`: "no results" isn't shown for an answer that hasn't come. The element stays in the document, empty, otherwise.
 
+Props type: `DivProps`
+
 ## ComboboxStatus
 
 Renders `<div>`. A `role="status"` element with `aria-live="polite"`, for a message about the list, such as a result count.
+
+Props type: `DivProps`
 
 ## ComboboxSeparator
 
 Renders `<div>`. A horizontal `role="separator"` between options or groups.
 
+Props type: `DivProps`
+
 ## ComboboxChips
 
 Renders `<div>`. With `multiple`: the container of the chips and the input. When it is there, the popup is anchored to it rather than to the input.
+
+Props type: `DivProps`
 
 ## ComboboxChip
 
@@ -226,10 +252,29 @@ Renders `<div>`. One selected value. Render one per value in the `combobox` cont
 
 Renders `<button>`. A button inside a chip that removes its value from the selection. It isn't a Tab stop. Give it an `aria-label`.
 
+Props type: `ButtonProps`
+
 ## ComboboxArrow
 
 Renders `<div>`. An element placed on the popup's edge that faces the input, centred on it. It follows the popup when the browser flips it. Give it a shape in CSS and turn it per `data-side`.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-side` | Which side of the input the popup is on. Absent until the popup first opens; a close keeps the last side. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `ComboboxContext` is `use combobox`.
+- `comboboxInput(c: ComboboxContext)`: Spread on an <input>. There is no `value` among these props: the root writes the input's text itself, to the element the `ref` registers, and only when the text changes (createInputValue in ../internal/impl/listbox.ts).
+- `comboboxTrigger(c: ComboboxContext)`: A <button> beside the input that toggles the list. Not a `popovertarget` button: that would make it the popup's anchor, and the popup belongs under the input.
+- `comboboxClear(c: ComboboxContext)`
+- `comboboxPopup(c: ComboboxContext, place: PlacementProps)`: The popup: a `popover="manual"` element anchored to the input (or ComboboxChips) and at least as wide as it (`min-width: anchor-size(width)`). Style it with `:popover-open` and `@starting-style`. A press inside it keeps focus in the input.
+- `comboboxList(c: ComboboxContext)`
+- `comboboxItem(c: ComboboxContext, id: string, value: string, label: string, disabled: boolean)`
+- `comboboxChipRemove(c: ComboboxContext, value: string)`
+- `comboboxArrow(c: ComboboxContext)`: Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.

@@ -3,7 +3,7 @@
 // the buttons, the indicators, the arrow keys, rotation and the owner.
 import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { CarouselAlign, CarouselLayout, createCarousel, createRotation, prefersReducedMotion, isFocusVisible } from "../internal/carousel.js"
-import { ButtonProps, DivProps, PartProps } from "../internal/types.rx"
+import { ButtonProps, DivProps, PartProps } from "../types.rx"
 
 export type CarouselOrientation = "horizontal" | "vertical"
 

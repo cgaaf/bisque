@@ -4,7 +4,7 @@ import { form, FormValidationMode, FormValues } from "../form/form.rx"
 import { field, fieldStateAttributes, NativeControl } from "./context.rx"
 import { fieldControl, FieldControlProps } from "./control.rx"
 import { fieldset } from "../fieldset/fieldset.rx"
-import { DivProps, LabelProps, ParagraphProps } from "../internal/types.rx"
+import { DivProps, LabelProps, ParagraphProps } from "../types.rx"
 
 export type ValidityKey = "badInput" | "customError" | "patternMismatch" | "rangeOverflow" | "rangeUnderflow" | "stepMismatch" | "tooLong" | "tooShort" | "typeMismatch" | "valueMissing"
 // What `validate` returns: a message or messages when the value is invalid; nothing, "" or [] when it is valid.

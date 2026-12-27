@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "ImageCropperRoot",
+      "type": "ImageCropperRootProps",
       "element": "div",
       "description": "Groups the parts and holds the crop. Name it with `aria-label`.",
       "props": [
@@ -110,6 +111,7 @@
     },
     {
       "name": "ImageCropperViewport",
+      "type": "DivProps",
       "element": "div",
       "description": "The area the image shows in. Give it a size. In a frame, a drag on it pans the image, and a pinch or the wheel zooms it.",
       "props": [],
@@ -132,6 +134,7 @@
     },
     {
       "name": "ImageCropperImage",
+      "type": "ImageProps",
       "element": "img",
       "description": "The image: a native `<img>`. Give it `src` and `alt`.",
       "props": [],
@@ -140,6 +143,7 @@
     },
     {
       "name": "ImageCropperSelection",
+      "type": "DivProps",
       "element": "div",
       "description": "The part to keep. A drag moves it, and so do the arrow keys. Hidden until an image has loaded.",
       "props": [],
@@ -157,6 +161,7 @@
     },
     {
       "name": "ImageCropperHandle",
+      "type": "ImageCropperHandleProps",
       "element": "div",
       "description": "Moves an edge or a corner of the selection, with a drag or the arrow keys. Place it after the selection, not inside it. Hidden in a frame.",
       "props": [
@@ -186,6 +191,7 @@
     },
     {
       "name": "ImageCropperZoom",
+      "type": "ImageCropperZoomProps",
       "element": "input",
       "description": "Zooms about the middle of the crop: a native range input, which no form submits.",
       "props": [],
@@ -199,6 +205,7 @@
     },
     {
       "name": "ImageCropperRotate",
+      "type": "ImageCropperRotateProps",
       "element": "button",
       "description": "Turns the image, and the crop with it.",
       "props": [
@@ -220,6 +227,7 @@
     },
     {
       "name": "ImageCropperFlip",
+      "type": "ImageCropperFlipProps",
       "element": "button",
       "description": "Mirrors the image, and the crop with it.",
       "props": [
@@ -243,5 +251,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

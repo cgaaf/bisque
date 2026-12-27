@@ -58,6 +58,9 @@ Conventions the existing families follow, and consumers will rely on:
 - **The browser's state is the truth.** Where a native element holds the state (`<dialog>`, `popover`,
   `<details>`, an `<input>`), the component mirrors it from the element's events and pushes a controlled prop
   back onto it. `src/internal/impl/native.ts` has the drivers.
+- **One name for one thing.** The same prop has the same name in every family: `loopFocus`, `orientation`,
+  `closeOnClick`, `keepMounted`, `on…Change` for each change and `on…Committed` for the end of a drag or an edit. Look
+  for the name in `docs/generated/api` before choosing one.
 - **Style hooks are native first**: `[open]`, `:popover-open`, `:checked`, `::backdrop`. A `data-*` attribute
   (present or absent: `""` or `undefined`) is for state with no selector: `data-highlighted`,
   `data-ending-style`, `data-disabled` on a non-native control. ARIA states are the strings `"true"`/`"false"`.
@@ -74,7 +77,7 @@ Conventions the existing families follow, and consumers will rely on:
 - **What another family reads goes in the family's `context.rx`** (`src/field/context.rx`): its context, and the `fn`s
   that turn it into props. The compiler keeps an `.rx` module whole, so one name imported from `field.rx` brought all
   of Field, Form and validation into a page with a checkbox. `pnpm size checkbox` prints what a family costs.
-- A part accepts every attribute of its element (`DivProps`, `ButtonProps` from `src/internal/types.rx`) and
+- A part accepts every attribute of its element (`DivProps`, `ButtonProps` from `src/types.rx`) and
   merges them with `mergePropsExcept(own, props, ["value", …])`, so the consumer's `class`, `style`, handlers and
   `ref` are kept. The list names the props the part gives a meaning of its own.
 - **A list of a few hundred parts must stay quick to build.** Each equation, each destructured name and each
@@ -105,7 +108,7 @@ Conventions the existing families follow, and consumers will rely on:
 5. **Spreads are last-wins.** Never `{...own} {...rest}`: the consumer's `onClick` would replace the part's.
    `mergeProps` and `mergePropsExcept` run both, consumer first. For a disabled part that isn't a native control,
    wrap the consumer's props in `withoutHandlers(props, disabled)`.
-6. **Types come through `src/internal/types.rx`.** Importing a type from a `.ts` or `.js` module leaves a value
+6. **Types come through `src/types.rx`.** Importing a type from a `.ts` or `.js` module leaves a value
    import in the output, which Vitest tolerates and the bundler rejects. Add an alias there instead. `.rx` also
    has no `as`, no generic type aliases and no `import type`: type an event parameter to narrow it
    (`event: KeyboardEvent & { currentTarget: HTMLElement }`).

@@ -9,7 +9,7 @@
 import { DialogRoot, DialogTrigger, DialogTitle, DialogDescription, DialogClose, dialog, dialogPopup, DialogContext } from "../dialog/dialog.rx"
 import { mergeProps, createRef } from "../internal/props.js"
 import { createSwipe } from "../internal/swipe.js"
-import { ButtonProps, DialogElementProps, DivProps, HeadingProps, ParagraphProps, PartProps } from "../internal/types.rx"
+import { ButtonProps, DialogElementProps, DivProps, HeadingProps, ParagraphProps, PartProps } from "../types.rx"
 
 export type DrawerSwipeDirection = "up" | "down" | "left" | "right"
 

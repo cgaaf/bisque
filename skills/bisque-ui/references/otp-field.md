@@ -2,7 +2,7 @@
 
 A one-time code entered one character per slot.
 
-Source after `bisque copy`: `<copy>/otp-field/otp-field.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/otp-field/otp-field.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -23,6 +23,8 @@ import { OTPFieldRoot, OTPFieldInput, OTPFieldSeparator } from "./bisque/otp-fie
 ## OTPFieldRoot
 
 Renders `<div>`. Holds the code and shares it with the slots inside it, as a group (`role="group"`). It also renders a visually hidden text input that holds the whole code for the form, with the code's `name`, `pattern` and `required`.
+
+Props type: `OTPFieldRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -83,3 +85,11 @@ Renders `<div>`. A separator between groups of slots (`role="separator"`). It ca
 | Data attribute | Meaning |
 | --- | --- |
 | `data-orientation` | The orientation: `horizontal` or `vertical`. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `OTPFieldContext` is `use otpField`.
+- `otpFieldInput(c: OTPFieldContext, ariaLabel: string | undefined)`: One character's slot: a native text input. Typing moves on to the next slot; Backspace empties this slot (or the one before, when this one is empty) and moves back; Delete takes this slot's character out and keeps focus; the arrow keys, Home and End move between slots, and Ctrl or Cmd with an arrow goes to the first slot or the first empty one. A paste, a fill or several typed characters are spread from this slot on. Only the first slot takes an `aria-label`'s place from the field's label; the others keep one they are given ("Character 2 of 6").

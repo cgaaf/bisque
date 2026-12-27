@@ -1,5 +1,5 @@
 import { FileUploadRoot, FileUploadInput, FileUploadDropZone, FileUploadItem, fileUpload } from "../file-upload.rx"
-import { FileRejection } from "../../internal/types.rx"
+import { FileRejection } from "../../types.rx"
 
 component Files() {
   c = use fileUpload

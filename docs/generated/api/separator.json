@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "Separator",
+      "type": "SeparatorProps",
       "element": "hr",
       "description": "A line between pieces of content: an `<hr>`, which has the separator role and is horizontal by default. Style a vertical one with `[aria-orientation=\"vertical\"]`.",
       "props": [
@@ -16,6 +17,21 @@
       ],
       "dataAttributes": [],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "separator",
+      "params": "orientation: SeparatorOrientation",
+      "file": "separator/separator.rx",
+      "description": "What a separator is on an element that doesn't have the role itself (a <div> in a toolbar): the role, and both orientations spelled out. Separator's own <hr> needs none of it.",
+      "contexts": [],
+      "types": [
+        {
+          "name": "SeparatorOrientation",
+          "text": "\"horizontal\" | \"vertical\""
+        }
+      ]
     }
   ]
 }

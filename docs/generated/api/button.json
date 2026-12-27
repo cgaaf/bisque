@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "Button",
+      "type": "ButtonRootProps",
       "element": "button",
       "description": "A native `<button>` with `type=\"button\"` by default. While disabled your own click, pointer-down, mouse-down and key handlers don't run. For another element, spread the `button` props function on it.",
       "props": [
@@ -28,6 +29,29 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "button",
+      "params": "o: ButtonOptions",
+      "file": "button/button.rx",
+      "description": "Button behaviour for the element that plays one. The consumer's activation handlers must be dropped while it is disabled: `mergeProps(button(o), gateButtonHandlers(rest, disabled))`.",
+      "contexts": [],
+      "types": [
+        {
+          "name": "ButtonOptions",
+          "text": "{\n  disabled?: boolean\n  // Keep the button in the Tab order while disabled, so it can still be found and announced. Default: false.\n  focusableWhenDisabled?: boolean\n  // Whether the element is a native <button>. Pass false to make a <span>, <div> or <a> act as one: it gets\n  // `role=\"button\"`, a tab stop, and Enter and Space activation. Default: true.\n  native?: boolean\n  // Whether the element is an item of a roving-focus list (toolbar, toggle group), whose `tabindex` the list\n  // manages. Default: false.\n  composite?: boolean\n}"
+        }
+      ]
+    },
+    {
+      "name": "gateButtonHandlers",
+      "params": "external: any, disabled: boolean",
+      "file": "button/button.rx",
+      "description": "The consumer's props without the handlers that activate a button (click, mouse and pointer down, key down and up) while `disabled`. Others, such as `onFocus` and `onMouseEnter`, still run: a disabled button that stays focusable can still show a tooltip.",
+      "contexts": [],
+      "types": []
     }
   ]
 }

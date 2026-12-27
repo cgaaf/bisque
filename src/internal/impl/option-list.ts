@@ -11,7 +11,7 @@
 // of its options match; a separator has `data-bisque-separator` and shows while nothing is searched. Options inside
 // `data-bisque-closed`, a page of a command menu that isn't the current one, don't count.
 import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
-import { foldText, matchText, type FoldedText, type TextFilter } from "./text-match.ts";
+import { foldText, matchLabel, type FoldedText, type TextFilter } from "./text-match.ts";
 
 type MaybeElement = HTMLElement | undefined;
 
@@ -163,15 +163,13 @@ export function createOptionList(
     for (const item of items()) {
       let label = labels.get(item);
       if (!label) labels.set(item, (label = readLabel(item)));
-      const match = matchText(label.text, text, how);
-      // A keyword counts for less than the same match in the label.
-      const other = label.keywords.map((keyword) => (matchText(keyword, text, how)?.score ?? -1) * 0.9);
-      const score = Math.max(match?.score ?? -1, ...other);
-      item.hidden = score < 0;
-      if (score < 0) continue;
+      const match = matchLabel(label.text, label.keywords, text, how);
+      item.hidden = !match;
+      if (!match) continue;
       matches++;
-      if (match) for (const range of match.ranges) ranges.push(...rangesIn(label.nodes, range));
-      if ((!best || score > best.score) && !item.hasAttribute("data-disabled")) best = { item, score };
+      for (const range of match.ranges) ranges.push(...rangesIn(label.nodes, range));
+      if ((!best || match.score > best.score) && !item.hasAttribute("data-disabled"))
+        best = { item, score: match.score };
     }
     for (const group of root.querySelectorAll<HTMLElement>("[data-bisque-group]"))
       group.hidden = group.querySelector(`${ITEM}:not([hidden])`) === null;

@@ -1,5 +1,5 @@
 import { CalendarRoot, CalendarMonthSelect, CalendarYearSelect, CalendarGrid, CalendarGridHeader, CalendarGridBody } from "../../../src/calendar/calendar.rx"
-import { parseDate } from "../../../src/internal/date.js"
+import { parseDate } from "../../../src/functions.js"
 
 export component CalendarSelects() {
   <div class="CalendarSelects">

@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "PreviewCardRoot",
+      "type": "PreviewCardRootProps",
       "element": null,
       "description": "Holds the card's open state and shares it with the link and the card. Renders no element, so it can wrap the paragraph the link is in.",
       "props": [
@@ -33,6 +34,7 @@
     },
     {
       "name": "PreviewCardTrigger",
+      "type": "PreviewCardTriggerProps",
       "element": "a",
       "description": "The link the card previews. It opens the card on hover and on keyboard focus, after the delay.",
       "props": [
@@ -61,6 +63,7 @@
     },
     {
       "name": "PreviewCardPopup",
+      "type": "PreviewCardPopupProps",
       "element": "div",
       "description": "The card: an element with `popover=\"manual\"`, placed against the link with CSS anchor positioning. It takes no role. Style it with `:popover-open` and `@starting-style`.",
       "props": [
@@ -103,6 +106,7 @@
     },
     {
       "name": "PreviewCardArrow",
+      "type": "DivProps",
       "element": "div",
       "description": "An element placed on the card's edge that faces the link, centred on the link. It follows the card when the browser flips it. Give it a shape in CSS and turn it per `data-side`.",
       "props": [],
@@ -113,6 +117,50 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "previewCardTrigger",
+      "params": "c: PreviewCardContext, props: { delay?: number; closeDelay?: number }",
+      "file": "preview-card/preview-card.rx",
+      "description": "Spread on the link the card previews. It opens the card on hover and keyboard focus, after the delay.",
+      "contexts": [
+        {
+          "name": "previewCard",
+          "type": "PreviewCardContext",
+          "file": "preview-card/preview-card.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "previewCardPopup",
+      "params": "c: PreviewCardContext, place: PlacementProps",
+      "file": "preview-card/preview-card.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "previewCard",
+          "type": "PreviewCardContext",
+          "file": "preview-card/preview-card.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "previewCardArrow",
+      "params": "c: PreviewCardContext",
+      "file": "preview-card/preview-card.rx",
+      "description": "Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.",
+      "contexts": [
+        {
+          "name": "previewCard",
+          "type": "PreviewCardContext",
+          "file": "preview-card/preview-card.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "SegmentedControlRoot",
+      "type": "SegmentedControlRootProps",
       "element": "div",
       "description": "The row: a RadioGroup, whose props it takes. Inside a FieldRoot it is the field's control.",
       "props": [
@@ -19,6 +20,55 @@
           "default": "false",
           "required": false,
           "description": "The indicator goes to the segment under the pointer, and back to the chosen one when the pointer leaves."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The value of the checked radio. Pass it with `onValueChange` to control the group. It may be read from an answer that is loading or guessed over (`value={setting}`); one that fails is left to the app's `errored` region."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The value checked at first, when the group isn't controlled. Without one, no radio is checked. The radio holding it carries the `checked` attribute, so a form reset checks it again."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new value. Not called when a form reset clears a group that has no default."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Disables every radio in the group natively. A radio disabled while it has focus (`disabled={pending? setting}`) takes focus back when it is enabled again, if focus hasn't moved elsewhere."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "The radios are focusable and the arrow keys move between them, but nothing is checked."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Sets the native `required` attribute on each radio: one must be checked for the form, or the Field, to be valid. Also sets `aria-required` on the group."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The radios' name: they submit the checked value under it with their form. Without one (and outside a named FieldRoot) a generated name groups them, and a form they are in submits the value under that name."
         }
       ],
       "dataAttributes": [
@@ -63,6 +113,7 @@
     },
     {
       "name": "SegmentedControlItem",
+      "type": "SegmentedControlItemProps",
       "element": "label",
       "description": "One segment: a `<label>` around a native radio, named by its children. Draw its focus ring with `:has(:focus-visible)`.",
       "props": [
@@ -95,11 +146,13 @@
     },
     {
       "name": "SegmentedControlIndicator",
+      "type": "SpanProps",
       "element": "span",
       "description": "A box the browser keeps on the chosen segment. Give it a background and a `transition` of `inset`, and place it before the segments. Hidden while nothing is chosen.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

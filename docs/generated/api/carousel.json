@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "CarouselRoot",
+      "type": "CarouselRootProps",
       "element": "div",
       "description": "Holds the page and whether the carousel goes on by itself. Name it with `aria-label`. `--carousel-interval` is how long each page shows then.",
       "props": [
@@ -109,6 +110,7 @@
     },
     {
       "name": "CarouselViewport",
+      "type": "DivProps",
       "element": "div",
       "description": "The part that scrolls: a flex row, or a column when vertical. Hide its scrollbar with `scrollbar-width: none`.",
       "props": [],
@@ -117,6 +119,7 @@
     },
     {
       "name": "CarouselItem",
+      "type": "DivProps",
       "element": "div",
       "description": "One slide. Give it a size in CSS.",
       "props": [],
@@ -130,6 +133,7 @@
     },
     {
       "name": "CarouselPrevious",
+      "type": "ButtonProps",
       "element": "button",
       "description": "Goes to the page before.",
       "props": [],
@@ -143,6 +147,7 @@
     },
     {
       "name": "CarouselNext",
+      "type": "ButtonProps",
       "element": "button",
       "description": "Goes to the page after.",
       "props": [],
@@ -156,6 +161,7 @@
     },
     {
       "name": "CarouselIndicator",
+      "type": "CarouselIndicatorProps",
       "element": "button",
       "description": "Goes to a page. `hidden` when there is no such page.",
       "props": [
@@ -177,6 +183,7 @@
     },
     {
       "name": "CarouselStatus",
+      "type": "CarouselStatusProps",
       "element": "div",
       "description": "Writes which page is showing, as `2 / 5`. Screen readers hear it change, but not while the carousel goes on by itself.",
       "props": [
@@ -193,6 +200,7 @@
     },
     {
       "name": "CarouselPlayToggle",
+      "type": "ButtonProps",
       "element": "button",
       "description": "Starts and stops going on by itself. Named `Play` or `Stop`: pass an `aria-label` for another language.",
       "props": [],
@@ -208,5 +216,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

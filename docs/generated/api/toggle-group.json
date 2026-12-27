@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "ToggleGroup",
+      "type": "ToggleGroupProps",
       "element": "div",
       "description": "A `<div>` with the `group` role that holds which of its toggles are pressed. It is one Tab stop: the arrow keys, Home and End move between its toggles. Inside a toolbar the toolbar owns the keyboard instead.",
       "props": [
@@ -72,5 +73,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

@@ -15,7 +15,7 @@ import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { arrowStyle, createOnce } from "../internal/native.js"
 import { field, fieldControlProps } from "../field/context.rx"
-import { DivProps, ButtonProps, SpanProps, InputProps, PartProps, PlacementProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, InputProps, PartProps, PlacementProps } from "../types.rx"
 
 // A value and the text that names it: what the input and ComboboxValue show for a selected value.
 export type ComboboxItemLabel = { value: string; label: string }
@@ -97,7 +97,7 @@ export type InputListRootProps = {
   onOpenChange?: (open: boolean) => void
   filter?: (label: string, query: string) => boolean
   autoHighlight?: boolean
-  loop?: boolean
+  loopFocus?: boolean
   openOnInputClick?: boolean
   disabled?: boolean
   readOnly?: boolean
@@ -187,7 +187,7 @@ export component InputListRoot(props: InputListRootProps) {
   isDisabled = (props.disabled ?? false) || (f?.disabled ?? false)
   isReadOnly = props.readOnly ?? false
   isRequired = props.required ?? false
-  loop = latest props.loop ?? true
+  loop = latest props.loopFocus ?? true
   listId = createId("combobox-list")
   hiddenName = isAutocomplete ? undefined : latest props.name ?? f?.name
   // Where the options are found: the popup, which stays while an app's `errored` or `loading` region replaces the
@@ -457,7 +457,7 @@ export type ComboboxRootProps = {
   // Highlight the first matching option as the user types. Default: false.
   autoHighlight?: boolean
   // Whether the arrow keys go from the last option back to the input, and on to the first. Default: true.
-  loop?: boolean
+  loopFocus?: boolean
   // Whether a click in the input opens the list. Default: true.
   openOnInputClick?: boolean
   disabled?: boolean
@@ -475,7 +475,7 @@ export type ComboboxRootProps = {
 }
 
 export component ComboboxRoot(props: ComboboxRootProps) {
-  <InputListRoot kind="combobox" value={props.value} defaultValue={props.defaultValue} onValueChange={props.onValueChange} multiple={props.multiple} values={props.values} defaultValues={props.defaultValues} onValuesChange={props.onValuesChange} inputValue={props.inputValue} defaultInputValue={props.defaultInputValue} onInputValueChange={props.onInputValueChange} open={props.open} defaultOpen={props.defaultOpen} onOpenChange={props.onOpenChange} filter={props.filter} autoHighlight={props.autoHighlight} loop={props.loop} openOnInputClick={props.openOnInputClick} disabled={props.disabled} readOnly={props.readOnly} required={props.required} name={props.name} items={props.items} loading={props.loading}>
+  <InputListRoot kind="combobox" value={props.value} defaultValue={props.defaultValue} onValueChange={props.onValueChange} multiple={props.multiple} values={props.values} defaultValues={props.defaultValues} onValuesChange={props.onValuesChange} inputValue={props.inputValue} defaultInputValue={props.defaultInputValue} onInputValueChange={props.onInputValueChange} open={props.open} defaultOpen={props.defaultOpen} onOpenChange={props.onOpenChange} filter={props.filter} autoHighlight={props.autoHighlight} loopFocus={props.loopFocus} openOnInputClick={props.openOnInputClick} disabled={props.disabled} readOnly={props.readOnly} required={props.required} name={props.name} items={props.items} loading={props.loading}>
     {props.children}
   </InputListRoot>
 }

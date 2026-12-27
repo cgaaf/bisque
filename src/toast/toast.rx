@@ -13,7 +13,7 @@ import { mergeProps, mergePropsExcept, createId } from "../internal/props.js"
 import { isEmptyView } from "../internal/field.js"
 import { createToastManager, subscribeToastManager, newToastRecord, updatedToastRecord, placeToasts, toastCallbacks, callToasts, createPausableTimeout, createWindowFocus, createToastHotkey, handOffToastFocus, isFocusVisible, containsTarget, createElementHeight, swipeDirections, createToastLayer, createExitWait } from "../internal/toast.js"
 import { createSwipe } from "../internal/swipe.js"
-import { DivProps, ButtonProps, HeadingProps, ParagraphProps, PartProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, HeadingProps, ParagraphProps, PartProps } from "../types.rx"
 
 export type ToastManager = import("../internal/impl/toast.ts").ToastManager
 export type ToastOptions = import("../internal/impl/toast.ts").ToastOptions

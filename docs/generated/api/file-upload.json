@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "FileUploadRoot",
+      "type": "FileUploadRootProps",
       "element": "div",
       "description": "Holds the list of chosen files, applies the rules to every file however it arrives (picked or dropped), and keeps the native input holding exactly that list. Renders a `<div>`.",
       "props": [
@@ -101,6 +102,7 @@
     },
     {
       "name": "FileUploadInput",
+      "type": null,
       "element": "input",
       "description": "The native `<input type=\"file\">`: it opens the picker and is what a form submits. It takes `accept`, `multiple`, `name` and `required` from the root, and `capture` or `webkitdirectory` directly. Use it as the visible control, styled with `::file-selector-button`, or hide it visually beside a FileUploadTrigger with `tabindex=\"-1\"`. Don't hide it with `display: none` or `hidden`: a required input hidden that way stops the submit, but the browser can't focus it to say why. Inside a FieldRoot it is the field's control.",
       "props": [],
@@ -130,6 +132,7 @@
     },
     {
       "name": "FileUploadTrigger",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A `<button type=\"button\">` that opens the picker by clicking the input during its own press. Natively disabled with the root; disabled while it had focus, it takes focus back when enabled again.",
       "props": [],
@@ -138,6 +141,7 @@
     },
     {
       "name": "FileUploadDropZone",
+      "type": "DivProps",
       "element": "div",
       "description": "An area files can be dropped on, as a `<div>`. Only a drag that carries files is the zone's: text and links dragged over it are left to the page. It takes the drop itself, so the browser doesn't open the file, and the files go through the root's rules. It has no role and isn't focusable: put a FileUploadTrigger in it or beside it for everyone who doesn't drag.",
       "props": [],
@@ -159,6 +163,7 @@
     },
     {
       "name": "FileUploadItem",
+      "type": "FileUploadItemProps",
       "element": "li",
       "description": "One chosen file, as an `<li>`. Render one for each of the root's `files`, in a list of your own. It provides the file to the parts inside it as the `fileUploadItem` context (`file`, `name`, `size`, `type`).",
       "props": [
@@ -175,6 +180,7 @@
     },
     {
       "name": "FileUploadItemRemove",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A `<button type=\"button\">` that removes its item's file from the list and the input. Labelled \"Remove <file name>\" unless given an `aria-label`. If it had focus, focus moves to the next item's remove button, else the previous one's, else the trigger or the input.",
       "props": [],
@@ -183,11 +189,74 @@
     },
     {
       "name": "FileUploadItemPreview",
+      "type": null,
       "element": "img",
       "description": "An `<img>` of its item's file when the file is an image, from an object URL that is revoked when the item leaves. Renders nothing for other files. Its `alt` is `\"\"` unless given one, since the file's name is beside it.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "fileUploadInput",
+      "params": "c: FileUploadContext, f: FieldContext | undefined",
+      "file": "file-upload/file-upload.rx",
+      "description": "The native <input type=\"file\">: it opens the picker, carries `accept`, `multiple`, `name` and `required` from the root, and submits the list with its form. Inside a FieldRoot it is the field's control, so a FieldLabel names it and opens the picker. Pass `capture` or `webkitdirectory` here; the browser handles them.  It can be the visible control (style it with `::file-selector-button`), or be hidden beside a FileUploadTrigger. Hide it visually rather than with `display: none` or `hidden`, and take it out of the tab order with `tabindex=\"-1\"`: a required input hidden that way still blocks the submit, but the browser can't focus it to say why (file-upload.platform.browser.test.ts).",
+      "contexts": [
+        {
+          "name": "fileUpload",
+          "type": "FileUploadContext",
+          "file": "file-upload/file-upload.rx"
+        },
+        {
+          "name": "field",
+          "type": "FieldContext",
+          "file": "field/context.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "fileUploadTrigger",
+      "params": "c: FileUploadContext",
+      "file": "file-upload/file-upload.rx",
+      "description": "A button that opens the picker. It calls the input's `click()` during its own press, which opened the picker in all three engines; `showPicker()` opened none that a test could see in WebKit. Use it with a visually hidden FileUploadInput. It is natively disabled with the root.",
+      "contexts": [
+        {
+          "name": "fileUpload",
+          "type": "FileUploadContext",
+          "file": "file-upload/file-upload.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "fileUploadItemRemove",
+      "params": "c: FileUploadContext, item: FileUploadItemContext",
+      "file": "file-upload/file-upload.rx",
+      "description": "Removes its item's file from the list. Labelled \"Remove <file name>\" unless given an `aria-label`. When it had focus, focus moves to the next item's remove button (else the previous one's, else the trigger or input), so a keyboard user isn't dropped at the top of the page.",
+      "contexts": [
+        {
+          "name": "fileUpload",
+          "type": "FileUploadContext",
+          "file": "file-upload/file-upload.rx"
+        },
+        {
+          "name": "fileUploadItem",
+          "type": "FileUploadItemContext",
+          "file": "file-upload/file-upload.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "fileSize",
+      "params": "bytes: number",
+      "file": "file-upload/file-upload.rx",
+      "description": "A file size for people: \"512 bytes\", \"1.5 kB\", \"20 MB\", in the page's language (powers of 1000).",
+      "contexts": [],
+      "types": []
     }
   ]
 }

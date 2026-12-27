@@ -1,4 +1,4 @@
-import { createTable } from "./bisque/internal/table.js"
+import { createTable } from "./bisque/functions.js"
 import { TableColumnDef, tableCell, TableHeader, TableSortTrigger, TableRow } from "./bisque/table/table.rx"
 
 columns: TableColumnDef[] = [

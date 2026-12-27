@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "TreeRoot",
+      "type": "TreeRootProps",
       "element": "div",
       "description": "The tree itself, with `role=\"tree\"`: one Tab stop, the keyboard, and the tree its items read. Label it with `aria-label` or `aria-labelledby`. The state comes from `createTree`, so the component that loops over the rows holds it.",
       "props": [
@@ -24,6 +25,7 @@
     },
     {
       "name": "TreeItem",
+      "type": "TreeItemProps",
       "element": "div",
       "description": "One visible row, with `role=\"treeitem\"`, its level, its place among its siblings, and `aria-expanded` when it is a branch. It takes real focus: style the focused item with `:focus-visible`. A press selects it.",
       "props": [
@@ -66,6 +68,7 @@
     },
     {
       "name": "TreeItemToggle",
+      "type": "SpanProps",
       "element": "span",
       "description": "Opens and closes its branch with a press, without selecting it. It is for the pointer: the keyboard has the arrow keys, and assistive technology hears `aria-expanded` on the item, so it is hidden from both. Render it on every item, so that names line up.",
       "props": [],
@@ -80,6 +83,63 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "createTree",
+      "params": "items: TreeNode[], options: TreeOptions",
+      "file": "tree/tree.rx",
+      "description": "The state of a tree, for TreeRoot. `items` is the nested data: `{ key, label, disabled, children }`, with keys that are unique in the whole tree. An item with `children` is a branch, even an empty one.",
+      "contexts": [],
+      "types": [
+        {
+          "name": "TreeOptions",
+          "text": "{\n  // The keys of the open branches, when the caller holds them.\n  expanded?: string[]\n  defaultExpanded?: string[]\n  onExpandedChange?: (expanded: string[]) => void\n  // Whether more than one item can be selected. Default: false.\n  multiple?: boolean\n  // The selected keys, when the caller holds them.\n  value?: string[]\n  defaultValue?: string[]\n  onValueChange?: (value: string[]) => void\n}"
+        }
+      ]
+    },
+    {
+      "name": "treeRoot",
+      "params": "t: Tree",
+      "file": "tree/tree.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "tree",
+          "type": "Tree",
+          "file": "tree/tree.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "treeItem",
+      "params": "t: Tree, row: TreeRow",
+      "file": "tree/tree.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "tree",
+          "type": "Tree",
+          "file": "tree/tree.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "treeItemToggle",
+      "params": "c: TreeItemContext",
+      "file": "tree/tree.rx",
+      "description": "Opens and closes its branch with a press, without selecting it. It is for the pointer only: the keyboard has Left and Right, and assistive technology has `aria-expanded`. On an item that is no branch it is an empty space as wide.",
+      "contexts": [
+        {
+          "name": "treeItemState",
+          "type": "TreeItemContext",
+          "file": "tree/tree.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

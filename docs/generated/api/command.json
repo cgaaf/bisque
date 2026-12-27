@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "CommandRoot",
+      "type": "CommandRootProps",
       "element": "div",
       "description": "The command menu. It holds the search, the pages and which command is highlighted.",
       "props": [
@@ -77,7 +78,7 @@
           "description": "Whether the best match is highlighted, so that <kbd>Enter</kbd> runs it."
         },
         {
-          "name": "loop",
+          "name": "loopFocus",
           "type": "boolean",
           "default": "true",
           "required": false,
@@ -101,6 +102,7 @@
     },
     {
       "name": "CommandInput",
+      "type": "InputProps",
       "element": "input",
       "description": "The search field: an `<input>` that keeps focus. Name it with `aria-label`; the list is named by it too.",
       "props": [],
@@ -109,6 +111,7 @@
     },
     {
       "name": "CommandList",
+      "type": "DivProps",
       "element": "div",
       "description": "Holds the commands. Give it a `max-height` and `overflow-y: auto`: the highlighted command is scrolled into view.",
       "props": [],
@@ -122,6 +125,7 @@
     },
     {
       "name": "CommandPage",
+      "type": "CommandPageProps",
       "element": "div",
       "description": "The commands of one page, for a menu with more than one.",
       "props": [
@@ -138,6 +142,7 @@
     },
     {
       "name": "CommandItem",
+      "type": "CommandItemProps",
       "element": "div",
       "description": "One command. <kbd>Enter</kbd> and its shortcut press it, so its `onClick` runs for them too, before `onAction`.",
       "props": [
@@ -209,6 +214,7 @@
     },
     {
       "name": "CommandShortcut",
+      "type": "KbdProps",
       "element": "kbd",
       "description": "Shows the keys of its command's `shortcut` as this platform writes them.",
       "props": [],
@@ -217,6 +223,7 @@
     },
     {
       "name": "CommandGroup",
+      "type": "DivProps",
       "element": "div",
       "description": "Groups commands under a label. Hidden while none of them match.",
       "props": [],
@@ -225,6 +232,7 @@
     },
     {
       "name": "CommandGroupLabel",
+      "type": "DivProps",
       "element": "div",
       "description": "Names its group.",
       "props": [],
@@ -233,6 +241,7 @@
     },
     {
       "name": "CommandSeparator",
+      "type": "DivProps",
       "element": "div",
       "description": "A line between groups. Hidden during a search.",
       "props": [],
@@ -241,6 +250,7 @@
     },
     {
       "name": "CommandEmpty",
+      "type": "DivProps",
       "element": "div",
       "description": "Shows its content while no command matches, and has it announced. Place it beside the list, not in it.",
       "props": [],
@@ -254,11 +264,13 @@
     },
     {
       "name": "CommandStatus",
+      "type": "DivProps",
       "element": "div",
       "description": "A message about the list that screen readers announce, such as \"Loading…\".",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

@@ -2,7 +2,7 @@
 
 A button that opens a list of options to choose a value from.
 
-Source after `bisque copy`: `<copy>/select/select.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/select/select.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -33,6 +33,8 @@ import { SelectRoot, SelectTrigger, SelectValue, SelectIcon, SelectPopup, Select
 
 Renders no element of its own. Holds the selected value and the open state, and shares them with the parts inside it. With a `name`, or inside a FieldRoot, it renders a hidden input so the value is submitted with its form.
 
+Props type: `SelectRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string \| null` |  | The selected value, or `null` for none. Pass it with `onValueChange` to control the selection. |
@@ -56,6 +58,8 @@ Renders no element of its own. Holds the selected value and the open state, and 
 
 Renders `<button>`. The button that opens the popup, with `role="combobox"`. Its `popovertarget` makes the browser open and close the popup on a click, Enter and Space; ArrowDown and ArrowUp open it too, and typing on it while closed selects the matching item without opening.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dirty` | Present once the field's value has changed. |
@@ -75,6 +79,8 @@ Renders `<button>`. The button that opens the popup, with `role="combobox"`. Its
 
 Renders `<span>`. Shows the selected item's label, the labels joined by ", " with `multiple`, or the placeholder while nothing is selected.
 
+Props type: `SelectValueProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `placeholder` | `string` |  | The text shown while nothing is selected. |
@@ -92,6 +98,8 @@ Renders `<span>`. Shows the selected item's label, the labels joined by ", " wit
 
 Renders `<span>`. A decoration beside the value, such as a chevron. It is hidden from assistive technology.
 
+Props type: `SpanProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present when the select is disabled. |
@@ -104,6 +112,8 @@ Renders `<span>`. A decoration beside the value, such as a chevron. It is hidden
 ## SelectPopup
 
 Renders `<div>`. The list of options, with `role="listbox"`: an element with `popover="auto"`, placed against the trigger with CSS anchor positioning and at least as wide as it (`min-width: anchor-size(width)`). The browser closes it on Escape and on a press outside; Tab closes it too. Style it with `:popover-open` and `@starting-style`. It stays in the document while closed.
+
+Props type: `SelectPopupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -120,6 +130,8 @@ Renders `<div>`. The list of options, with `role="listbox"`: an element with `po
 ## SelectItem
 
 Renders `<div>`. An option in the list. A click, Enter or Space chooses it; the pointer and the arrow keys move focus to it, which highlights it.
+
+Props type: `SelectItemProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -139,6 +151,8 @@ Renders `<div>`. An option in the list. A click, Enter or Space chooses it; the 
 
 Renders `<span>`. The item's text. Use it when the item holds more than its label, such as an indicator, so SelectValue and typeahead read only the text.
 
+Props type: `SpanProps`
+
 ## SelectItemIndicator
 
 Renders `<span>`. Shown while its item is selected, such as a check mark. It is hidden from assistive technology.
@@ -155,18 +169,37 @@ Renders `<span>`. Shown while its item is selected, such as a check mark. It is 
 
 Renders `<div>`. Groups related items, with `role="group"`. The group is named by its SelectGroupLabel.
 
+Props type: `DivProps`
+
 ## SelectGroupLabel
 
 Renders `<div>`. The heading of a group. The group's `aria-labelledby` points at it.
+
+Props type: `DivProps`
 
 ## SelectSeparator
 
 Renders `<div>`. A line between items or groups, with `role="separator"`.
 
+Props type: `DivProps`
+
 ## SelectArrow
 
 Renders `<div>`. An element placed on the popup's edge that faces the trigger, centred on the trigger. It follows the popup when the browser flips it. Give it a shape in CSS and turn it per `data-side`.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-side` | Which side of the trigger the popup is on. Absent until the popup first opens; a close keeps the last side. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `SelectContext` is `use select`.
+- `selectTrigger(c: SelectContext)`: Spread on a <button>: `popovertarget` makes the browser open and close the popup on a click, Enter and Space, and anchor the popup to it. The arrow keys open it through the select, and typing on the closed trigger selects.
+- `selectPopup(c: SelectContext, place: PlacementProps)`: The listbox, on a `popover="auto"` element placed against the trigger with CSS anchor positioning and at least as wide as it (`min-width: anchor-size(width)`). The browser closes it on Escape and on a press outside; style it with `:popover-open` and `@starting-style`.
+- `selectItem(c: SelectContext, value: string, label: string | undefined, disabled: boolean, highlighted: boolean, onHighlight: ((highlighted: boolean) => void))`
+- `selectArrow(c: SelectContext)`: Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.

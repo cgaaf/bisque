@@ -3,7 +3,7 @@
 import { mergeProps, createRef } from "../internal/props.js"
 import { createFormReset, setInputValue } from "../internal/field.js"
 import { fieldInputProps, FieldContext } from "./context.rx"
-import { InputProps, PartProps } from "../internal/types.rx"
+import { InputProps, PartProps } from "../types.rx"
 
 export type FieldControlProps = {
   value?: string

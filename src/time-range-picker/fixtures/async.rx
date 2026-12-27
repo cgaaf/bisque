@@ -3,7 +3,7 @@ import { TimePickerField, TimePickerTrigger, TimePickerPopup, TimePickerHours, T
 import { TimeFieldInput, TimeFieldSegment, timeField } from "../../time-field/time-field.rx"
 import { parseTime } from "../../internal/date.js"
 import { save, load } from "../../test/settings-server.js"
-import { PlainTime, TimeRange } from "../../internal/types.rx"
+import { PlainTime, TimeRange } from "../../types.rx"
 
 component Segments() {
   c = use timeField

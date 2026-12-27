@@ -2,7 +2,7 @@
 
 A native multi-line text field that works with Field.
 
-Source after `bisque copy`: `<copy>/textarea/textarea.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/textarea/textarea.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -15,6 +15,8 @@ import { Textarea } from "./bisque/textarea/textarea.rx"
 ## Textarea
 
 Renders `<textarea>`. A native `<textarea>`; every attribute is passed through. Inside a FieldRoot it is the field's control: labelled and described by the field's parts, named and disabled with it, and validated by it.
+
+Props type: `TextareaComponentProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

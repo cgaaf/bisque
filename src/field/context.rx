@@ -1,6 +1,6 @@
 // What a control needs of the field it may sit in: the context and the props it gives. Apart from field.rx, so that a
 // checkbox on a page without fields doesn't load the field's own parts, validation and form.
-import { PartProps } from "../internal/types.rx"
+import { PartProps } from "../types.rx"
 
 // A field's validity as of its last validation (src/internal/impl/field.ts): flags as in the DOM's ValidityState,
 // `valid` null until first validated, and the messages to show.

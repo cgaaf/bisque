@@ -1,4 +1,4 @@
-import { createTable, createTableWindow, createTableCells } from "../../../src/internal/table.js"
+import { createTable, createTableWindow, createTableCells } from "../../../src/functions.js"
 import { TableColumnDef, tableCell, tableGrid, tableGridCell, TableRoot, TableColumnGroup, TableHeader, TableSortTrigger, TableBody, TableRow } from "../../../src/table/table.rx"
 import { makeReadings } from "./readings.js"
 

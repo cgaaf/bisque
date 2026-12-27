@@ -1,4 +1,4 @@
-import { createTable } from "../../../src/internal/table.js"
+import { createTable } from "../../../src/functions.js"
 import { TableColumnDef, tableCell, TableHeader, TableSortTrigger, TableRow, TableSelectRow, TableSelectAll, TableSearch, TableColumnToggle } from "../../../src/table/table.rx"
 import { PaginationRoot, PaginationPrevious, PaginationNext, PaginationItem, PaginationEllipsis, pagination } from "../../../src/pagination/pagination.rx"
 

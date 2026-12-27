@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "PaginationRoot",
+      "type": "PaginationRootProps",
       "element": "nav",
       "description": "A `<nav>` labelled \"Pagination\" that holds the current page and works out which pages and ellipses to show. Its context gives `page`, `pageCount`, `items` (the entries to render, each with a stable `key`) and `setPage`; render the items from a component inside it.",
       "props": [
@@ -68,6 +69,7 @@
     },
     {
       "name": "PaginationItem",
+      "type": "PaginationItemProps",
       "element": "button",
       "description": "A button that goes to one page. It is labelled \"Page N\" for assistive technology; pass your own `aria-label` to translate it. For a link, spread `paginationItem(use pagination, { value, href })` on an `<a>`.",
       "props": [
@@ -89,6 +91,7 @@
     },
     {
       "name": "PaginationEllipsis",
+      "type": "PaginationEllipsisProps",
       "element": "span",
       "description": "A `<span>` that stands for the pages an ellipsis entry skips. It is `aria-hidden`: the page numbers on either side already say that pages are skipped.",
       "props": [],
@@ -97,6 +100,7 @@
     },
     {
       "name": "PaginationPrevious",
+      "type": "PaginationStepProps",
       "element": "button",
       "description": "A button that goes to the previous page, disabled on the first. For a link, spread `paginationPrevious(use pagination, { href })` on an `<a>`: disabled, it has no `href`, `role=\"link\"` and `aria-disabled=\"true\"`.",
       "props": [],
@@ -110,6 +114,7 @@
     },
     {
       "name": "PaginationNext",
+      "type": "PaginationStepProps",
       "element": "button",
       "description": "A button that goes to the next page, disabled on the last. For a link, spread `paginationNext(use pagination, { href })` on an `<a>`: disabled, it has no `href`, `role=\"link\"` and `aria-disabled=\"true\"`.",
       "props": [],
@@ -120,6 +125,73 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "paginationItem",
+      "params": "c: PaginationContext, o: PaginationItemOptions",
+      "file": "pagination/pagination.rx",
+      "description": "A page. The current one has `aria-current=\"page\"` and `data-current`. It is labelled \"Page N\" for assistive technology; pass your own `aria-label` to translate it.",
+      "contexts": [
+        {
+          "name": "pagination",
+          "type": "PaginationContext",
+          "file": "pagination/pagination.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "PaginationItemOptions",
+          "text": "{\n  // The page this item goes to.\n  value: number\n  // Where the page is, for a link: spread the props on an `<a>`. Without it they are for a `<button>`. A link\n  // doesn't change the page itself: pass the root a `page` read from the URL.\n  href?: string\n}"
+        }
+      ]
+    },
+    {
+      "name": "paginationEllipsis",
+      "params": "",
+      "file": "pagination/pagination.rx",
+      "description": "Hidden from assistive technology: the page numbers either side already say pages are skipped.",
+      "contexts": [],
+      "types": []
+    },
+    {
+      "name": "paginationPrevious",
+      "params": "c: PaginationContext, o: PaginationStepOptions",
+      "file": "pagination/pagination.rx",
+      "description": "Goes to the previous page; disabled on the first. Drop the consumer's handlers while disabled with `gateButtonHandlers(rest, disabled)` from ../button/button.rx, as the components below do.",
+      "contexts": [
+        {
+          "name": "pagination",
+          "type": "PaginationContext",
+          "file": "pagination/pagination.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "PaginationStepOptions",
+          "text": "{\n  // Where the previous or next page is, for a link: spread the props on an `<a>`. Without it they are for a\n  // `<button>`. A link doesn't change the page itself: pass the root a `page` read from the URL.\n  href?: string\n}"
+        }
+      ]
+    },
+    {
+      "name": "paginationNext",
+      "params": "c: PaginationContext, o: PaginationStepOptions",
+      "file": "pagination/pagination.rx",
+      "description": "Goes to the next page; disabled on the last.",
+      "contexts": [
+        {
+          "name": "pagination",
+          "type": "PaginationContext",
+          "file": "pagination/pagination.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "PaginationStepOptions",
+          "text": "{\n  // Where the previous or next page is, for a link: spread the props on an `<a>`. Without it they are for a\n  // `<button>`. A link doesn't change the page itself: pass the root a `page` read from the URL.\n  href?: string\n}"
+        }
+      ]
     }
   ]
 }

@@ -3,7 +3,7 @@
 // ../dialog/dialog.rx, so a custom part imports `dialog` and the `dialog*` props functions from there. Like
 // Dialog, the popup is a native <dialog>: there is no Portal or Backdrop part (style `::backdrop`).
 import { DialogRoot, DialogTrigger, DialogPopup, DialogTitle, DialogDescription, DialogClose } from "../dialog/dialog.rx"
-import { ButtonProps, DialogElementProps, HeadingProps, ParagraphProps } from "../internal/types.rx"
+import { ButtonProps, DialogElementProps, HeadingProps, ParagraphProps } from "../types.rx"
 
 export type AlertDialogRootProps = {
   open?: boolean

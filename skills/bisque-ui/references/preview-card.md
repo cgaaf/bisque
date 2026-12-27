@@ -2,7 +2,7 @@
 
 A card that previews what a link points to while the link is hovered or focused.
 
-Source after `bisque copy`: `<copy>/preview-card/preview-card.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/preview-card/preview-card.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -21,6 +21,8 @@ import { PreviewCardRoot, PreviewCardTrigger, PreviewCardPopup, PreviewCardArrow
 
 Renders no element of its own. Holds the card's open state and shares it with the link and the card. Renders no element, so it can wrap the paragraph the link is in.
 
+Props type: `PreviewCardRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Whether the card is open. Pass it with `onOpenChange` to control it. |
@@ -30,6 +32,8 @@ Renders no element of its own. Holds the card's open state and shares it with th
 ## PreviewCardTrigger
 
 Renders `<a>`. The link the card previews. It opens the card on hover and on keyboard focus, after the delay.
+
+Props type: `PreviewCardTriggerProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -43,6 +47,8 @@ Renders `<a>`. The link the card previews. It opens the card on hover and on key
 ## PreviewCardPopup
 
 Renders `<div>`. The card: an element with `popover="manual"`, placed against the link with CSS anchor positioning. It takes no role. Style it with `:popover-open` and `@starting-style`.
+
+Props type: `PreviewCardPopupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -59,6 +65,18 @@ Renders `<div>`. The card: an element with `popover="manual"`, placed against th
 
 Renders `<div>`. An element placed on the card's edge that faces the link, centred on the link. It follows the card when the browser flips it. Give it a shape in CSS and turn it per `data-side`.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-side` | Which side of the link the card is on. Absent until the card first opens; a close keeps the last side. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `PreviewCardContext` is `use previewCard`.
+- `previewCardTrigger(c: PreviewCardContext, props: { delay?: number; closeDelay?: number })`: Spread on the link the card previews. It opens the card on hover and keyboard focus, after the delay.
+- `previewCardPopup(c: PreviewCardContext, place: PlacementProps)`
+- `previewCardArrow(c: PreviewCardContext)`: Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.

@@ -2,7 +2,7 @@
 
 A dialog that interrupts to ask for a decision.
 
-Source after `bisque copy`: `<copy>/alert-dialog/alert-dialog.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/alert-dialog/alert-dialog.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -23,6 +23,8 @@ import { AlertDialogRoot, AlertDialogTrigger, AlertDialogPopup, AlertDialogTitle
 
 Renders no element of its own. Holds the alert dialog's open state. It is a DialogRoot that is always modal, has `role="alertdialog"` and ignores a press outside.
 
+Props type: `AlertDialogRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Whether the alert dialog is open. Pass it with `onOpenChange` to control it. |
@@ -33,6 +35,8 @@ Renders no element of its own. Holds the alert dialog's open state. It is a Dial
 
 Renders `<button>`. The button that opens the alert dialog. Optional when the dialog is controlled.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-popup-open` | Present while the alert dialog is open. |
@@ -40,6 +44,8 @@ Renders `<button>`. The button that opens the alert dialog. Optional when the di
 ## AlertDialogPopup
 
 Renders `<dialog>`. The `<dialog>` element, with `role="alertdialog"`. Style it with `[open]`, `::backdrop`, `@starting-style` and `[data-ending-style]`.
+
+Props type: `DialogElementProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -49,10 +55,16 @@ Renders `<dialog>`. The `<dialog>` element, with `role="alertdialog"`. Style it 
 
 Renders `<h2>`. A heading that names the alert dialog. The popup's `aria-labelledby` points at it.
 
+Props type: `HeadingProps`
+
 ## AlertDialogDescription
 
 Renders `<p>`. A paragraph that describes the alert dialog. The popup's `aria-describedby` points at it.
 
+Props type: `ParagraphProps`
+
 ## AlertDialogClose
 
 Renders `<button>`. A button that closes the alert dialog, after running its own `onClick`. Use one for each answer.
+
+Props type: `ButtonProps`

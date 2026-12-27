@@ -2,7 +2,7 @@
 
 A short label that appears when a button is hovered or focused.
 
-Source after `bisque copy`: `<copy>/tooltip/tooltip.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/tooltip/tooltip.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -23,6 +23,8 @@ import { TooltipProvider, TooltipRoot, TooltipTrigger, TooltipPopup, TooltipArro
 
 Renders no element of its own. Groups the tooltips beneath it: once one has opened, moving to another trigger opens its tooltip at once and closes the first. Renders no element.
 
+Props type: `TooltipProviderProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `delay` | `number` |  | How long the pointer rests on a trigger before its tooltip opens, in milliseconds. A trigger's own `delay` wins. |
@@ -32,6 +34,8 @@ Renders no element of its own. Groups the tooltips beneath it: once one has open
 ## TooltipRoot
 
 Renders no element of its own. Holds one tooltip's open state and shares it with its trigger and popup. Renders no element.
+
+Props type: `TooltipRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -44,6 +48,8 @@ Renders no element of its own. Holds one tooltip's open state and shares it with
 ## TooltipTrigger
 
 Renders `<button>`. The button the tooltip describes. It opens the tooltip on hover after a delay and on keyboard focus at once, and closes it on leave, blur and press. While the tooltip is open its `aria-describedby` points at the popup.
+
+Props type: `TooltipTriggerProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -58,6 +64,8 @@ Renders `<button>`. The button the tooltip describes. It opens the tooltip on ho
 ## TooltipPopup
 
 Renders `<div>`. The popup: an element with `popover="manual"` and the `tooltip` role, placed against the trigger with CSS anchor positioning. Style it with `:popover-open` and `@starting-style`.
+
+Props type: `TooltipPopupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -74,6 +82,19 @@ Renders `<div>`. The popup: an element with `popover="manual"` and the `tooltip`
 
 Renders `<div>`. An element placed on the popup's edge that faces the trigger, centred on the trigger. It follows the popup when the browser flips it. Give it a shape in CSS and turn it per `data-side`.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-side` | Which side of the trigger the popup is on. Absent until the popup first opens; a close keeps the last side. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `TooltipContext` is `use tooltip`.
+- `TooltipProviderContext` is `use tooltipProvider`.
+- `tooltipTrigger(c: TooltipContext, provider: TooltipProviderContext, props: { delay?: number; closeDelay?: number; closeOnClick?: boolean })`: Opens the tooltip on hover (after the delay) and on keyboard focus; closes it on leave, blur and press. It has no `popovertarget`: a press must not open a tooltip. Spread on any focusable element.
+- `tooltipPopup(c: TooltipContext, place: PlacementProps)`
+- `tooltipArrow(c: TooltipContext)`: Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.

@@ -32,7 +32,7 @@
 // Not done: a wrapping grid (items are measured along one axis per list).
 import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createSortable, createOrderCache, cachedOrder, sortableMessages, moveInOrder, moveInLists, sameOrder, sameLists, copyLists } from "../internal/sortable.js"
-import { DivProps, ListProps, ListItemProps, ButtonProps, PartProps } from "../internal/types.rx"
+import { DivProps, ListProps, ListItemProps, ButtonProps, PartProps } from "../types.rx"
 
 export type SortableOrientation = "vertical" | "horizontal"
 // Where an item was and where it is going: `list` is the list's `listId` (`""` for a list in no group) and `index`

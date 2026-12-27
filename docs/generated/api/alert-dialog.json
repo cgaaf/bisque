@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "AlertDialogRoot",
+      "type": "AlertDialogRootProps",
       "element": null,
       "description": "Holds the alert dialog's open state. It is a DialogRoot that is always modal, has `role=\"alertdialog\"` and ignores a press outside.",
       "props": [
@@ -33,6 +34,7 @@
     },
     {
       "name": "AlertDialogTrigger",
+      "type": "ButtonProps",
       "element": "button",
       "description": "The button that opens the alert dialog. Optional when the dialog is controlled.",
       "props": [],
@@ -46,6 +48,7 @@
     },
     {
       "name": "AlertDialogPopup",
+      "type": "DialogElementProps",
       "element": "dialog",
       "description": "The `<dialog>` element, with `role=\"alertdialog\"`. Style it with `[open]`, `::backdrop`, `@starting-style` and `[data-ending-style]`.",
       "props": [],
@@ -59,6 +62,7 @@
     },
     {
       "name": "AlertDialogTitle",
+      "type": "HeadingProps",
       "element": "h2",
       "description": "A heading that names the alert dialog. The popup's `aria-labelledby` points at it.",
       "props": [],
@@ -67,6 +71,7 @@
     },
     {
       "name": "AlertDialogDescription",
+      "type": "ParagraphProps",
       "element": "p",
       "description": "A paragraph that describes the alert dialog. The popup's `aria-describedby` points at it.",
       "props": [],
@@ -75,11 +80,13 @@
     },
     {
       "name": "AlertDialogClose",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button that closes the alert dialog, after running its own `onClick`. Use one for each answer.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

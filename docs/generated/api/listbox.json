@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "ListboxRoot",
+      "type": "ListboxRootProps",
       "element": "div",
       "description": "The list itself, with `role=\"listbox\"`: it holds the selection, moves focus between the options and shares the state with the parts inside it. Label it with `aria-label` or `aria-labelledby`, or put it in a FieldRoot. With a `name`, or inside a FieldRoot, it renders hidden inputs beside the list so the value is submitted with its form.",
       "props": [
@@ -63,7 +64,7 @@
           "description": "Which arrow keys move focus: Up and Down, or Left and Right."
         },
         {
-          "name": "loop",
+          "name": "loopFocus",
           "type": "boolean",
           "default": "false",
           "required": false,
@@ -119,6 +120,7 @@
     },
     {
       "name": "ListboxItem",
+      "type": "ListboxItemProps",
       "element": "div",
       "description": "An option, with `role=\"option\"` and `aria-selected`. It takes real focus: style the focused option with `:focus-visible`. Its `tabindex` is written by the list, which keeps one option the Tab stop.",
       "props": [
@@ -166,6 +168,7 @@
     },
     {
       "name": "ListboxItemText",
+      "type": "SpanProps",
       "element": "span",
       "description": "The option's text, beside an indicator or other content. A plain `span`, for styling.",
       "props": [],
@@ -174,6 +177,7 @@
     },
     {
       "name": "ListboxItemIndicator",
+      "type": null,
       "element": "span",
       "description": "Rendered while its option is selected, or always with `keepMounted`. It is hidden from assistive technology, which hears `aria-selected` instead.",
       "props": [
@@ -195,6 +199,7 @@
     },
     {
       "name": "ListboxGroup",
+      "type": "DivProps",
       "element": "div",
       "description": "A set of related options, with `role=\"group\"`, named by the ListboxGroupLabel inside it. The arrow keys run through groups as one list.",
       "props": [],
@@ -203,11 +208,28 @@
     },
     {
       "name": "ListboxGroupLabel",
+      "type": "DivProps",
       "element": "div",
       "description": "The visible name of its group: the group's `aria-labelledby` points at it.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "listboxItem",
+      "params": "c: ListboxContext, value: string, label: string | undefined, disabled: boolean",
+      "file": "listbox/listbox.rx",
+      "description": "An option. Its `tabindex` is written by the list (one option is the Tab stop), so a custom option built on this must carry `data-bisque-item` inside a ListboxRoot, as this does, and not set its own.",
+      "contexts": [
+        {
+          "name": "listbox",
+          "type": "ListboxContext",
+          "file": "listbox/listbox.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

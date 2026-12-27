@@ -9,7 +9,7 @@ import { treeRows, ancestorKeys, treeKey } from "../internal/tree.js"
 import { createKeptRows, withKeys, withoutKeys, rowKey } from "../internal/primitives.js"
 import { createSelection, selectionItem, Selection } from "../primitives/selection.rx"
 import { createListFocus, listFocusItem, ListFocus } from "../primitives/list-focus.rx"
-import { DivProps, SpanProps, PartProps, TreeNode, TreeRow } from "../internal/types.rx"
+import { DivProps, SpanProps, PartProps, TreeNode, TreeRow } from "../types.rx"
 
 export type TreeOptions = {
   // The keys of the open branches, when the caller holds them.

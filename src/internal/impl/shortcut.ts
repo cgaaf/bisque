@@ -17,7 +17,7 @@ export type ShortcutOptions = {
 
 type Combination = { key: string; ctrl: boolean; alt: boolean; shift: boolean; meta: boolean };
 
-const isApple = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
+const isApple = () => typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
 
 const KEYS: Record<string, string> = {
   esc: "escape",
@@ -37,8 +37,8 @@ function readOne(text: string): Combination {
   const has = (...any: string[]) => names.some((name) => any.includes(name));
   return {
     key: KEYS[last] ?? last,
-    ctrl: has("ctrl", "control") || (!isApple && has("mod")),
-    meta: has("meta", "cmd", "command") || (isApple && has("mod")),
+    ctrl: has("ctrl", "control") || (!isApple() && has("mod")),
+    meta: has("meta", "cmd", "command") || (isApple() && has("mod")),
     alt: has("alt", "option"),
     shift: has("shift"),
   };
@@ -82,8 +82,8 @@ const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
 /** The keys as this platform writes them: `⇧⌘K` or `Ctrl+Shift+K`. The first way, if there are several. */
 export function shortcutText(keys: string): string {
   const { key, ctrl, alt, shift, meta } = read(keys)[0];
-  const name = (isApple && APPLE_NAMES[key]) || ARROWS[key] || NAMES[key] || capital(key);
-  const text = isApple
+  const name = (isApple() && APPLE_NAMES[key]) || ARROWS[key] || NAMES[key] || capital(key);
+  const text = isApple()
     ? `${ctrl ? "⌃" : ""}${alt ? "⌥" : ""}${shift ? "⇧" : ""}${meta ? "⌘" : ""}${name}`
     : [ctrl && "Ctrl", alt && "Alt", shift && "Shift", meta && "Meta", name].filter(Boolean).join("+");
   // An isolate that runs left to right, so that a right-to-left page doesn't turn the keys around.

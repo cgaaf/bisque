@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "NativeSelect",
+      "type": "NativeSelectProps",
       "element": "select",
       "description": "A native `<select>` for your own `<option>` elements; every attribute is passed through except `multiple`. Inside a FieldRoot it is the field's control: labelled and described by the field's parts, named and disabled with it, and validated by it.",
       "props": [
@@ -51,6 +52,22 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "nativeSelect",
+      "params": "f: FieldContext | undefined, controlled: string | undefined, initial: string | undefined, onValueChange: ((value: string) => void) | undefined, disabled: boolean",
+      "file": "native-select/native-select.rx",
+      "description": "A native <select>, for the app's own <option>s. Inside a FieldRoot it is the field's control: labelled and described by the field's parts, disabled with it, and validated by it. The list, its keyboard and its typeahead are the browser's.  What a <select> doesn't do is hold a value whose option isn't there: createSelectValue keeps it while options arrive or change. For several values, or options the browser can't show, there are Listbox and Select.",
+      "contexts": [
+        {
+          "name": "field",
+          "type": "FieldContext",
+          "file": "field/context.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

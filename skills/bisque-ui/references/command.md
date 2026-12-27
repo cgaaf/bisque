@@ -2,7 +2,7 @@
 
 A search field over a list of actions, on its own or as a command palette.
 
-Source after `bisque copy`: `<copy>/command/command.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/command/command.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -33,6 +33,8 @@ import { CommandRoot, CommandInput, CommandEmpty, CommandStatus, CommandList, Co
 
 Renders `<div>`. The command menu. It holds the search, the pages and which command is highlighted.
 
+Props type: `CommandRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `onAction` | `(value: string) => void` |  | Called with a command's value when it runs: by Enter, a press or its shortcut. A command that opens a page doesn't call it. |
@@ -45,7 +47,7 @@ Renders `<div>`. The command menu. It holds the search, the pages and which comm
 | `onHighlightChange` | `(value: string \| undefined) => void` |  | Called with the value of the highlighted command, or `undefined` for none. |
 | `filter` | `CommandFilter` | `"fuzzy"` | How the search narrows the commands. `"fuzzy"` finds the letters in order, `"contains"` and `"startsWith"` the text itself. A function returns whether a label matches, or a score, where 0 hides it and the highest is highlighted. `false` keeps all, for results a server has filtered. |
 | `autoHighlight` | `boolean` | `true` | Whether the best match is highlighted, so that <kbd>Enter</kbd> runs it. |
-| `loop` | `boolean` | `true` | Whether the arrow keys go from the last command to the first. |
+| `loopFocus` | `boolean` | `true` | Whether the arrow keys go from the last command to the first. |
 | `loading` | `boolean` | `false` | Commands are on their way: CommandEmpty stays empty and the list is `aria-busy`. |
 
 | Data attribute | Meaning |
@@ -56,9 +58,13 @@ Renders `<div>`. The command menu. It holds the search, the pages and which comm
 
 Renders `<input>`. The search field: an `<input>` that keeps focus. Name it with `aria-label`; the list is named by it too.
 
+Props type: `InputProps`
+
 ## CommandList
 
 Renders `<div>`. Holds the commands. Give it a `max-height` and `overflow-y: auto`: the highlighted command is scrolled into view.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -68,6 +74,8 @@ Renders `<div>`. Holds the commands. Give it a `max-height` and `overflow-y: aut
 
 Renders `<div>`. The commands of one page, for a menu with more than one.
 
+Props type: `CommandPageProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` |  | The page's name, which a command's `page` opens. Leave it out for the first page. |
@@ -75,6 +83,8 @@ Renders `<div>`. The commands of one page, for a menu with more than one.
 ## CommandItem
 
 Renders `<div>`. One command. <kbd>Enter</kbd> and its shortcut press it, so its `onClick` runs for them too, before `onAction`.
+
+Props type: `CommandItemProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -96,21 +106,31 @@ Renders `<div>`. One command. <kbd>Enter</kbd> and its shortcut press it, so its
 
 Renders `<kbd>`. Shows the keys of its command's `shortcut` as this platform writes them.
 
+Props type: `KbdProps`
+
 ## CommandGroup
 
 Renders `<div>`. Groups commands under a label. Hidden while none of them match.
+
+Props type: `DivProps`
 
 ## CommandGroupLabel
 
 Renders `<div>`. Names its group.
 
+Props type: `DivProps`
+
 ## CommandSeparator
 
 Renders `<div>`. A line between groups. Hidden during a search.
 
+Props type: `DivProps`
+
 ## CommandEmpty
 
 Renders `<div>`. Shows its content while no command matches, and has it announced. Place it beside the list, not in it.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -119,3 +139,5 @@ Renders `<div>`. Shows its content while no command matches, and has it announce
 ## CommandStatus
 
 Renders `<div>`. A message about the list that screen readers announce, such as "Loading…".
+
+Props type: `DivProps`

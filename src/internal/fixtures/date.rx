@@ -1,6 +1,6 @@
 // How .rx holds and compares Temporal values (see ../date.d.rx). Mounted by ../impl/date.test.ts.
 import { parseDate, monthGrid, isSameDay, moveDate, formatDayLabel, isWeekend } from "../date.js"
-import { PlainDate } from "../types.rx"
+import { PlainDate } from "../../types.rx"
 
 fn weekend(date: PlainDate): boolean => isWeekend(date, "en-US")
 

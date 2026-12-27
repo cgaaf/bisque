@@ -12,7 +12,7 @@
       "onHighlightChange": "Called with the value of the highlighted command, or `undefined` for none.",
       "filter": "How the search narrows the commands. `\"fuzzy\"` finds the letters in order, `\"contains\"` and `\"startsWith\"` the text itself. A function returns whether a label matches, or a score, where 0 hides it and the highest is highlighted. `false` keeps all, for results a server has filtered.",
       "autoHighlight": "Whether the best match is highlighted, so that <kbd>Enter</kbd> runs it.",
-      "loop": "Whether the arrow keys go from the last command to the first.",
+      "loopFocus": "Whether the arrow keys go from the last command to the first.",
       "loading": "Commands are on their way: CommandEmpty stays empty and the list is `aria-busy`."
     },
     "dataAttributes": {

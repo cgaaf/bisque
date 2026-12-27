@@ -3,7 +3,7 @@
 // `combobox` context, so a custom part imports `combobox` and the `combobox*` props functions from there. The
 // popup is the same native `popover="manual"` element, anchored to the input with CSS anchor positioning.
 import { InputListRoot, ComboboxInput, ComboboxTrigger, ComboboxClear, ComboboxValue, ComboboxPopup, ComboboxArrow, ComboboxList, ComboboxItem, ComboboxGroup, ComboboxGroupLabel, ComboboxEmpty, ComboboxStatus, ComboboxSeparator, AutocompleteMode } from "../combobox/combobox.rx"
-import { DivProps, ButtonProps, SpanProps, InputProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, InputProps } from "../types.rx"
 
 export type AutocompleteRootProps = {
   // The input's text.
@@ -21,7 +21,7 @@ export type AutocompleteRootProps = {
   // Highlight the first matching suggestion as the user types. Default: false.
   autoHighlight?: boolean
   // Whether the arrow keys go from the last suggestion back to the input, and on to the first. Default: true.
-  loop?: boolean
+  loopFocus?: boolean
   // Whether a click in the input opens the list. Default: false.
   openOnInputClick?: boolean
   disabled?: boolean
@@ -34,7 +34,7 @@ export type AutocompleteRootProps = {
 }
 
 export component AutocompleteRoot(props: AutocompleteRootProps) {
-  <InputListRoot kind="autocomplete" mode={props.mode} inputValue={props.value} defaultInputValue={props.defaultValue ?? ""} onInputValueChange={props.onValueChange} open={props.open} defaultOpen={props.defaultOpen} onOpenChange={props.onOpenChange} filter={props.filter} autoHighlight={props.autoHighlight} loop={props.loop} openOnInputClick={props.openOnInputClick ?? false} disabled={props.disabled} readOnly={props.readOnly} required={props.required} loading={props.loading}>
+  <InputListRoot kind="autocomplete" mode={props.mode} inputValue={props.value} defaultInputValue={props.defaultValue ?? ""} onInputValueChange={props.onValueChange} open={props.open} defaultOpen={props.defaultOpen} onOpenChange={props.onOpenChange} filter={props.filter} autoHighlight={props.autoHighlight} loopFocus={props.loopFocus} openOnInputClick={props.openOnInputClick ?? false} disabled={props.disabled} readOnly={props.readOnly} required={props.required} loading={props.loading}>
     {props.children}
   </InputListRoot>
 }

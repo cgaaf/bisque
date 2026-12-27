@@ -19,7 +19,7 @@
       "onOpenChange": "Called after the popup opened or closed.",
       "filter": "Whether an option labelled `label` matches the query. Default: case- and accent-insensitive \"contains\".",
       "autoHighlight": "Whether the first matching option is highlighted as the user types.",
-      "loop": "Whether the arrow keys go from the last option back to the input, and on to the first.",
+      "loopFocus": "Whether the arrow keys go from the last option back to the input, and on to the first.",
       "openOnInputClick": "Whether a click in the input opens the popup.",
       "disabled": "Whether the input and its buttons are disabled.",
       "readOnly": "Whether the value can't be changed. The popup doesn't open.",

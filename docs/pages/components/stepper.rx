@@ -44,7 +44,7 @@ export default component Page() {
     <p>
       Make each panel a form and Next its submit button. The browser and the panel's <a href="../field/">Fields</a>{" "}
       check it, and your submit handler sets the new <code>value</code>. To hold <code>StepperNext</code> itself, call{" "}
-      <code>preventDefaultBehavior(event)</code> in its <code>onClick</code>.
+      <code>preventDefaultBehavior(event)</code>, from <code>functions.js</code>, in its <code>onClick</code>.
     </p>
     <Demo source="stepper/validate"><StepperValidate /></Demo>
     <p>

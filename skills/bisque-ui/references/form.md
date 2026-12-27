@@ -2,7 +2,7 @@
 
 A native form that validates its fields, waits for the server and shows the errors it returns.
 
-Source after `bisque copy`: `<copy>/form/form.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/form/form.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -23,6 +23,8 @@ import { FieldRoot, FieldLabel, FieldControl, FieldError } from "./bisque/field/
 ## Form
 
 Renders `<form>`. A native `<form>` with `novalidate`. On submit it validates every enabled Field inside, prevents the submit and focuses the first invalid field when one fails, then hands the values to `onFormSubmit`, waits for it, and shows the errors it returns on their fields. A reset returns it to before its first submit.
+
+Props type: `FormRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

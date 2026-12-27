@@ -1,5 +1,5 @@
 // Types the `.rx` parts share. They live in TypeScript because `.rx` has no generic type aliases; `.rx` reads
-// them through the aliases in ../types.rx.
+// them through the aliases in ../../types.rx.
 import type { JSX } from "@solidjs/web";
 
 /** What a native element takes: `class`, `id`, `data-*`, `aria-*`, handlers, `ref`, `children`. */

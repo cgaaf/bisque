@@ -3,7 +3,7 @@ import { DateFieldInput, DateFieldSegment, dateField } from "../../date-field/da
 import { CalendarGrid, CalendarGridBody } from "../../calendar/calendar.rx"
 import { parseDate } from "../../internal/date.js"
 import { save, load } from "../../test/settings-server.js"
-import { PlainDate } from "../../internal/types.rx"
+import { PlainDate } from "../../types.rx"
 
 component Segments() {
   c = use dateField

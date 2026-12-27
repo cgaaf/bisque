@@ -1,7 +1,7 @@
 import { DateFieldRoot, DateFieldInput, DateFieldSegment, dateField } from "../../../src/date-field/date-field.rx"
 import { FieldRoot, FieldLabel, FieldDescription, FieldError } from "../../../src/field/field.rx"
 import { Form } from "../../../src/form/form.rx"
-import { parseDate } from "../../../src/internal/date.js"
+import { parseDate } from "../../../src/functions.js"
 
 component Segments() {
   c = use dateField

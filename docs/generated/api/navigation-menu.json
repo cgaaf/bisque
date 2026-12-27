@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "NavigationMenuRoot",
+      "type": "NavigationMenuRootProps",
       "element": "nav",
       "description": "The `<nav>` that holds which item is open and shares it with the parts inside.",
       "props": [
@@ -59,6 +60,7 @@
     },
     {
       "name": "NavigationMenuList",
+      "type": "ListProps",
       "element": "ul",
       "description": "The `<ul>` of items. It is one Tab stop: the arrow keys along the orientation, Home and End move between its triggers and links, without wrapping.",
       "props": [],
@@ -72,6 +74,7 @@
     },
     {
       "name": "NavigationMenuItem",
+      "type": "NavigationMenuItemProps",
       "element": "li",
       "description": "An `<li>` in the list: a link, or a trigger with its content.",
       "props": [
@@ -88,6 +91,7 @@
     },
     {
       "name": "NavigationMenuTrigger",
+      "type": "NavigationMenuTriggerProps",
       "element": "button",
       "description": "The button that opens its item's content: on hover after the root's delay, on a press, and with ArrowDown (ArrowRight in a vertical menu), which also moves focus into it. Its `popovertarget` keeps a press on it from counting as a press outside the content.",
       "props": [
@@ -117,6 +121,7 @@
     },
     {
       "name": "NavigationMenuIcon",
+      "type": "SpanProps",
       "element": "span",
       "description": "A `<span>` inside the trigger for a chevron or similar, hidden from assistive technology. It shows whether its item is open with `data-popup-open`.",
       "props": [],
@@ -130,6 +135,7 @@
     },
     {
       "name": "NavigationMenuContent",
+      "type": "NavigationMenuContentProps",
       "element": "div",
       "description": "The item's panel: an element with `popover=\"auto\"`, declared after the item's trigger and placed against it with CSS anchor positioning. Focus leaving it, other than to its trigger, closes it. Style it with `:popover-open` and `@starting-style`.",
       "props": [
@@ -176,6 +182,7 @@
     },
     {
       "name": "NavigationMenuLink",
+      "type": "NavigationMenuLinkProps",
       "element": "a",
       "description": "A link, in the list or in some content. In the list it is one of the arrow-key stops; in content it is an ordinary link.",
       "props": [
@@ -204,6 +211,7 @@
     },
     {
       "name": "NavigationMenuArrow",
+      "type": "DivProps",
       "element": "div",
       "description": "An element placed on the content's edge that faces the trigger, centred on the trigger. It follows the content when the browser flips it. Give it a shape in CSS and turn it per `data-side`.",
       "props": [],
@@ -214,6 +222,93 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "navigationMenuList",
+      "params": "nav: NavigationMenuContext, setElement: ElementRef",
+      "file": "navigation-menu/navigation-menu.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "navigationMenu",
+          "type": "NavigationMenuContext",
+          "file": "navigation-menu/navigation-menu.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "navigationMenuTrigger",
+      "params": "nav: NavigationMenuContext, item: NavigationMenuItemContext, disabled: boolean",
+      "file": "navigation-menu/navigation-menu.rx",
+      "description": "Opens its item's content: on hover after the root's delay (at once while another item is open), on click, and with ArrowDown (ArrowRight in a vertical menu), which also moves focus into it. Spread it on a <button>: its `popovertarget` keeps a press on it from counting as a press outside the content, and its click is prevented so the browser doesn't toggle the content itself.",
+      "contexts": [
+        {
+          "name": "navigationMenu",
+          "type": "NavigationMenuContext",
+          "file": "navigation-menu/navigation-menu.rx"
+        },
+        {
+          "name": "navigationMenuItem",
+          "type": "NavigationMenuItemContext",
+          "file": "navigation-menu/navigation-menu.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "navigationMenuContent",
+      "params": "nav: NavigationMenuContext, item: NavigationMenuItemContext, place: PlacementProps",
+      "file": "navigation-menu/navigation-menu.rx",
+      "description": "The item's panel: declare it after the item's trigger. `data-activation-direction` says where the previously open item was (\"left\" or \"right\"; \"up\" or \"down\" when vertical) while it is open.",
+      "contexts": [
+        {
+          "name": "navigationMenu",
+          "type": "NavigationMenuContext",
+          "file": "navigation-menu/navigation-menu.rx"
+        },
+        {
+          "name": "navigationMenuItem",
+          "type": "NavigationMenuItemContext",
+          "file": "navigation-menu/navigation-menu.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "navigationMenuLink",
+      "params": "nav: NavigationMenuContext, content: NavigationMenuContentContext, active: boolean, closeOnClick: boolean",
+      "file": "navigation-menu/navigation-menu.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "navigationMenu",
+          "type": "NavigationMenuContext",
+          "file": "navigation-menu/navigation-menu.rx"
+        },
+        {
+          "name": "navigationMenuContentScope",
+          "type": "NavigationMenuContentContext",
+          "file": "navigation-menu/navigation-menu.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "navigationMenuArrow",
+      "params": "c: NavigationMenuItemContext",
+      "file": "navigation-menu/navigation-menu.rx",
+      "description": "Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.",
+      "contexts": [
+        {
+          "name": "navigationMenuItem",
+          "type": "NavigationMenuItemContext",
+          "file": "navigation-menu/navigation-menu.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

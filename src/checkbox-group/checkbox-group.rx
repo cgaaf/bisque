@@ -1,7 +1,7 @@
 import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset, sameValue } from "../internal/field.js"
 import { field, fieldGroupProps } from "../field/context.rx"
-import { DivProps } from "../internal/types.rx"
+import { DivProps } from "../types.rx"
 import { checkboxGroup } from "./context.rx"
 
 export type CheckboxGroupProps = {

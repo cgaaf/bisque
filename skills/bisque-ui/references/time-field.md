@@ -2,7 +2,7 @@
 
 A time of day typed or stepped one segment at a time, in the locale's hour cycle.
 
-Source after `bisque copy`: `<copy>/time-field/time-field.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/time-field/time-field.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -27,6 +27,8 @@ component Segments() {
 ## TimeFieldRoot
 
 Renders `<div>`. Holds the field's time and shares it with the parts inside it: a `role="group"`, named by its `aria-label`, `aria-labelledby` or an enclosing FieldLabel. With a `name`, or inside a FieldRoot, it also renders a hidden `<input type="time">` that submits the value and whose native `min`, `max` and `required` checks Field reads.
+
+Props type: `TimeFieldRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -65,6 +67,8 @@ Renders `<div>`. Holds the field's time and shares it with the parts inside it: 
 
 Renders `<div>`. The box holding the segments. A press on its empty space, or on a separator, focuses the first empty segment, or the last when all are filled.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dirty` | Inside a FieldRoot: present once the value has changed. |
@@ -80,6 +84,8 @@ Renders `<div>`. The box holding the segments. A press on its empty space, or on
 ## TimeFieldSegment
 
 Renders `<span>`. One entry of the context's `segments`, rendered with `for segment in c.segments` in a component inside the root. An editable segment is a contenteditable `role="spinbutton"` with its value, range and name; a separator is an `aria-hidden` span. It renders `segment.text` as its content.
+
+Props type: `TimeFieldSegmentProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -98,3 +104,13 @@ Renders `<span>`. One entry of the context's `segments`, rendered with `for segm
 | `data-touched` | Inside a FieldRoot: present once a segment has been focused and the field left. |
 | `data-type` | The segment's kind: `hour`, `minute`, `second` or `dayPeriod`, or `literal` for a separator. |
 | `data-valid` | Inside a FieldRoot: present when the field has been validated and is valid. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `TimeFieldContext` is `use timeField`.
+- `timeFieldRoot(c: TimeFieldContext)`: The field's group: `role="group"`, named by FieldLabel or the root's `aria-label`.
+- `timeFieldInput(c: TimeFieldContext)`: The box holding the segments. A press on its empty space focuses the first empty segment, or the last.
+- `timeFieldSegment(c: TimeFieldContext, segment: KeyedSegment)`: One segment of `c.segments`: a spinbutton (contenteditable, for the phone keyboard) or an `aria-hidden` literal. A component that spreads this renders `segment.text` as the element's only content.

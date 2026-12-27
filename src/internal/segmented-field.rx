@@ -27,7 +27,7 @@ import { segmentList, segmentsOfText, textOfSegments, hasAnySegment, shownDigits
 import { createFormReset, setInputValue } from "./field.js"
 import { createFocusKeeper } from "./focus-keeper.js"
 import { FieldContext, fieldGroupProps, fieldStateAttributes } from "../field/context.rx"
-import { FieldOptions, SegmentValues, SegmentKind, KeyedSegment, PartProps } from "./types.rx"
+import { FieldOptions, SegmentValues, SegmentKind, KeyedSegment, PartProps } from "../types.rx"
 
 export type SegmentedFieldState = {
   // The value as its form string; "" while empty or incomplete.

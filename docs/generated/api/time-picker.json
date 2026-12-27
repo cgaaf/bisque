@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "TimePickerRoot",
+      "type": "TimePickerRootProps",
       "element": null,
       "description": "Holds the picker's time and open state and shares them, with `min`, `max`, `locale`, `granularity`, the steps and the rest, with the parts inside it. Renders no element.",
       "props": [
@@ -166,6 +167,7 @@
     },
     {
       "name": "TimePickerField",
+      "type": "TimePickerFieldProps",
       "element": "div",
       "description": "The field: a TimeFieldRoot given the picker's value, bounds, locale, name and state, so it is a `role=\"group\"` named by its `aria-label`, `aria-labelledby` or an enclosing FieldLabel. Inside it go Time Field's own parts (TimeFieldInput and a TimeFieldSegment per entry of `use timeField`'s `segments`) and usually the trigger. Its hidden `<input type=\"time\">` is the only one the picker submits.",
       "props": [
@@ -210,6 +212,7 @@
     },
     {
       "name": "TimePickerTrigger",
+      "type": "ButtonProps",
       "element": "button",
       "description": "The button that opens and closes the popup, through the browser's `popovertarget`. `aria-haspopup=\"dialog\"`; named \"Choose time\" unless given `aria-label`. Disabled while the picker is disabled or read-only.",
       "props": [],
@@ -231,6 +234,7 @@
     },
     {
       "name": "TimePickerPopup",
+      "type": "TimePickerPopupProps",
       "element": "div",
       "description": "The popup: a `popover=\"auto\"` element placed against the trigger with CSS anchor positioning, `role=\"dialog\"`, named \"Choose time\" unless given `aria-label` or `aria-labelledby`. It closes on Escape, a press outside, Enter on an option, and focus leaving it. Style it with `:popover-open` and `@starting-style`, not a `display` rule.",
       "props": [
@@ -273,6 +277,7 @@
     },
     {
       "name": "TimePickerHours",
+      "type": "TimePickerColumnProps",
       "element": null,
       "description": "The hours column, a listbox: 0–23, or in 12-hour time the 12 hours of the value's day period. Opening scrolls it to the selected hour and focuses it. Its options are `role=\"option\"` elements with `data-selected` and `data-disabled`, styled through the column. Named \"Hours\" unless given `aria-label`.",
       "props": [
@@ -298,6 +303,7 @@
     },
     {
       "name": "TimePickerMinutes",
+      "type": "TimePickerColumnProps",
       "element": null,
       "description": "The minutes column, a listbox of the minutes every `minuteStep`. Renders nothing with `granularity=\"hour\"`. Named \"Minutes\" unless given `aria-label`.",
       "props": [
@@ -323,6 +329,7 @@
     },
     {
       "name": "TimePickerSeconds",
+      "type": "TimePickerColumnProps",
       "element": null,
       "description": "The seconds column, a listbox of the seconds every `secondStep`. Renders nothing unless `granularity=\"second\"`. Named \"Seconds\" unless given `aria-label`.",
       "props": [
@@ -348,6 +355,7 @@
     },
     {
       "name": "TimePickerDayPeriod",
+      "type": "TimePickerColumnProps",
       "element": null,
       "description": "The AM/PM column, in the locale's words. Renders nothing in 24-hour time. Choosing one keeps the hour on the clock face (9:30 AM becomes 9:30 PM). Named \"AM/PM\" unless given `aria-label`.",
       "props": [
@@ -373,6 +381,7 @@
     },
     {
       "name": "TimePickerOptions",
+      "type": "TimePickerOptionsProps",
       "element": "div",
       "description": "The other popup design: one listbox of whole times every `interval` minutes from midnight (09:00, 09:30 …), those outside `min` and `max` disabled. Any choice (a click, Enter or Space) sets the whole time and closes the popup. Long interval lists render nearby groups of options as you scroll. Home, End, arrow keys and typeahead still reach the whole list. Named \"Times\" unless given `aria-label`.",
       "props": [
@@ -399,6 +408,69 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "timePickerTrigger",
+      "params": "c: TimePickerContext",
+      "file": "time-picker/time-picker.rx",
+      "description": "Spread on a <button>: `popovertarget` opens and closes the popup (it only works on a button). It is disabled while the picker is disabled or read-only. Its default name is \"Choose time\"; an icon button keeps it, or pass `aria-label`.",
+      "contexts": [
+        {
+          "name": "timePicker",
+          "type": "TimePickerContext",
+          "file": "time-picker/time-picker.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "timePickerPopup",
+      "params": "c: TimePickerContext, place: PlacementProps",
+      "file": "time-picker/time-picker.rx",
+      "description": "The popup: a `popover=\"auto\"` element placed against the trigger, `role=\"dialog\"`, named \"Choose time\" unless it is given `aria-label` or `aria-labelledby`. The browser closes it on Escape and a press outside; focus leaving it closes it too. Style it with `:popover-open` and `@starting-style`.",
+      "contexts": [
+        {
+          "name": "timePicker",
+          "type": "TimePickerContext",
+          "file": "time-picker/time-picker.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "timePickerColumn",
+      "params": "c: TimePickerContext, unit: TimePickerUnit",
+      "file": "time-picker/time-picker.rx",
+      "description": "Spread on a ListboxRoot: one column. It selects the value's `unit` and applies a choice (a click, Space or Enter) to the picker; Left and Right move to the neighbouring column, Enter also closes the popup. Its options are ListboxItems, one per entry of `columnOptions` (../internal/time-picker.js), with `value` and `disabled` as given. Its default name is the unit's in English (\"Hours\", \"Minutes\", \"Seconds\", \"AM/PM\"): pass `aria-label` in the app's language.",
+      "contexts": [
+        {
+          "name": "timePicker",
+          "type": "TimePickerContext",
+          "file": "time-picker/time-picker.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "TimePickerUnit",
+          "text": "\"hour\" | \"minute\" | \"second\" | \"dayPeriod\""
+        }
+      ]
+    },
+    {
+      "name": "timePickerOptions",
+      "params": "c: TimePickerContext, interval: number",
+      "file": "time-picker/time-picker.rx",
+      "description": "Spread on a ListboxRoot: the one-list variant, whole times every `interval` minutes. It selects the value when it is one of them; any choice (a click, Enter or Space) sets the whole time and closes the popup. Its options are ListboxItems, one per entry of `intervalOptions` (../internal/time-picker.js). Default name: \"Times\".",
+      "contexts": [
+        {
+          "name": "timePicker",
+          "type": "TimePickerContext",
+          "file": "time-picker/time-picker.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 A score picked from a row of stars, whole or half.
 
-Source after `bisque copy`: `<copy>/rating/rating.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/rating/rating.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -20,6 +20,8 @@ import { RatingRoot, RatingItem } from "./bisque/rating/rating.rx"
 
 Renders `<div>`. The rating: a [Radio Group](../radio/) with its props, whose value is a number. Name it with `aria-label`, `aria-labelledby` or a FieldLabel.
 
+Props type: `RatingRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `number \| null` |  | The score, or `null` for none. Pass it with `onValueChange` to control the rating. |
@@ -30,6 +32,13 @@ Renders `<div>`. The rating: a [Radio Group](../radio/) with its props, whose va
 | `previewOnHover` | `boolean` | `true` | Whether the stars show the score under a mouse or pen. |
 | `getValueLabel` | `(value: number) => string` |  | Names the radio of each score, and the whole rating when it is read-only. |
 | `readOnly` | `boolean` | `false` | Shows the score as one image, with any fraction. There are no radios then, so nothing is submitted. |
+| `value` | `string` |  | The score, or `null` for none. Pass it with `onValueChange` to control the rating. |
+| `defaultValue` | `string` |  | The score at first, and after a form reset. |
+| `onValueChange` | `(value: string) => void` |  | Called with the new score, or `null` when it was cleared by a press or a form reset. |
+| `disabled` | `boolean` | `false` | Disables every radio in the group natively. A radio disabled while it has focus (`disabled={pending? setting}`) takes focus back when it is enabled again, if focus hasn't moved elsewhere. |
+| `readOnly` | `boolean` | `false` | Shows the score as one image, with any fraction. There are no radios then, so nothing is submitted. |
+| `required` | `boolean` |  |  |
+| `name` | `string` |  | The radios' name: they submit the checked value under it with their form. Without one (and outside a named FieldRoot) a generated name groups them, and a form they are in submits the value under that name. |
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -45,6 +54,8 @@ Renders `<div>`. The rating: a [Radio Group](../radio/) with its props, whose va
 ## RatingItem
 
 Renders `<span>`. One star, a `<span>` around your icon. The radios that pick its scores lie over the icon.
+
+Props type: `RatingItemProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

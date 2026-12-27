@@ -2,7 +2,7 @@
 
 A task split into steps, each a button that goes back to it, with Back and Next.
 
-Source after `bisque copy`: `<copy>/stepper/stepper.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/stepper/stepper.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -28,6 +28,8 @@ import { StepperRoot, StepperList, StepperItem, StepperTrigger, StepperTitle, St
 
 Renders `<div>`. The stepper: a `<div role="group">` to name with `aria-label`. It holds which step is current.
 
+Props type: `StepperRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` |  | The current step's value. Pass it with `onValueChange` to control the stepper. |
@@ -44,6 +46,8 @@ Renders `<div>`. The stepper: a `<div role="group">` to name with `aria-label`. 
 
 Renders `<ol>`. The steps: an `<ol>` with one Tab stop, on the current step.
 
+Props type: `StepperListProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `loopFocus` | `boolean` | `true` | Whether the arrow keys wrap around at the ends. |
@@ -55,6 +59,8 @@ Renders `<ol>`. The steps: an `<ol>` with one Tab stop, on the current step.
 ## StepperItem
 
 Renders `<li>`. One step: an `<li>`. Its state is on it for its marker, title and line to follow.
+
+Props type: `StepperItemProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -74,17 +80,25 @@ Renders `<li>`. One step: an `<li>`. Its state is on it for its marker, title an
 
 Renders `<button>`. The step's button. It is named by the step's StepperTitle, or by its own content, and described by its StepperDescription.
 
+Props type: `ButtonProps`
+
 ## StepperTitle
 
 Renders `<span>`. Names the step's button, from inside it or beside it.
+
+Props type: `SpanProps`
 
 ## StepperDescription
 
 Renders `<span>`. Describes the step's button to screen readers.
 
+Props type: `SpanProps`
+
 ## StepperPanel
 
 Renders `<div>`. A step's content, in the page while the step is current and labelled by its button.
+
+Props type: `StepperPanelProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -99,6 +113,8 @@ Renders `<div>`. A step's content, in the page while the step is current and lab
 
 Renders `<button>`. Goes to the nearest step before the current one that isn't disabled.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present when there is no step to go to. The button has `aria-disabled` and keeps its focus. |
@@ -107,6 +123,19 @@ Renders `<button>`. Goes to the nearest step before the current one that isn't d
 
 Renders `<button>`. Goes to the nearest step after the current one that isn't disabled.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present when there is no step to go to. The button has `aria-disabled` and keeps its focus. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `StepperContext` is `use stepper`.
+- `StepperItemContext` is `use stepperItem`.
+- `stepperTrigger(c: StepperContext, s: StepperItemContext)`: The step's button. One out of reach keeps its place among the arrow keys, so people still hear what is ahead.
+- `stepperPrevious(c: StepperContext)`
+- `stepperNext(c: StepperContext)`

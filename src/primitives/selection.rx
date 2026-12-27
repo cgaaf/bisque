@@ -4,7 +4,7 @@
 // It works on the items, not on their elements, so it holds for rows that aren't rendered (./virtual-rows.rx) and for
 // any element. A key that is selected stays selected when it leaves the list: a filter doesn't lose a selection.
 import { enabledKeys, rangeBetween, withKeys, withoutKeys, keyTest } from "../internal/primitives.js"
-import { ListItem, PartProps } from "../internal/types.rx"
+import { ListItem, PartProps } from "../types.rx"
 
 export type SelectionOptions = {
   // Whether more than one item can be selected. Default: false.

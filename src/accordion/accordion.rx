@@ -15,7 +15,7 @@
 import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
 import { createDisclosure, focusAdjacentTrigger } from "../internal/disclosure.js"
 import { createKeptFocus } from "../internal/dom.js"
-import { DivProps, DetailsProps, SummaryProps, PartProps } from "../internal/types.rx"
+import { DivProps, DetailsProps, SummaryProps, PartProps } from "../types.rx"
 
 export type AccordionOrientation = "vertical" | "horizontal"
 

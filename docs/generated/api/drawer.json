@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "DrawerRoot",
+      "type": "DrawerRootProps",
       "element": null,
       "description": "Holds the drawer's open state and its swipe, and shares them with the parts inside it. It is a DialogRoot underneath.",
       "props": [
@@ -68,6 +69,7 @@
     },
     {
       "name": "DrawerTrigger",
+      "type": "ButtonProps",
       "element": "button",
       "description": "The button that opens the drawer.",
       "props": [],
@@ -81,6 +83,7 @@
     },
     {
       "name": "DrawerPopup",
+      "type": "DialogElementProps",
       "element": "dialog",
       "description": "The `<dialog>` element, which follows the swipe. Place it against its edge in CSS and translate it by the movement variables. Its `::backdrop` inherits the variables.",
       "props": [],
@@ -119,6 +122,7 @@
     },
     {
       "name": "DrawerContent",
+      "type": "DivProps",
       "element": "div",
       "description": "Holds the drawer's content. A mouse press inside it selects text instead of starting a swipe; a touch still swipes.",
       "props": [],
@@ -132,6 +136,7 @@
     },
     {
       "name": "DrawerTitle",
+      "type": "HeadingProps",
       "element": "h2",
       "description": "A heading that names the drawer. The popup's `aria-labelledby` points at it.",
       "props": [],
@@ -140,6 +145,7 @@
     },
     {
       "name": "DrawerDescription",
+      "type": "ParagraphProps",
       "element": "p",
       "description": "A paragraph that describes the drawer. The popup's `aria-describedby` points at it.",
       "props": [],
@@ -148,11 +154,33 @@
     },
     {
       "name": "DrawerClose",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button that closes the drawer.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "drawerPopup",
+      "params": "c: DialogContext, d: DrawerContext",
+      "file": "drawer/drawer.rx",
+      "description": "Spread on a <dialog>: Dialog's popup, plus `data-swipe-direction`, `data-swiping`, `data-swipe-dismiss` and the `--drawer-swipe-movement-x`/`-y` and `--drawer-swipe-progress` variables (which its ::backdrop inherits). A stylesheet translates it by the movement; below the threshold the movement returns to 0 and it snaps back. It closes after its exit animation, under `[data-ending-style]`, from wherever it was let go.",
+      "contexts": [
+        {
+          "name": "dialog",
+          "type": "DialogContext",
+          "file": "dialog/dialog.rx"
+        },
+        {
+          "name": "drawer",
+          "type": "DrawerContext",
+          "file": "drawer/drawer.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 A list of links to a document's sections that marks the one being read.
 
-Source after `bisque copy`: `<copy>/table-of-contents/table-of-contents.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/table-of-contents/table-of-contents.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -26,6 +26,8 @@ import { TableOfContentsRoot, TableOfContentsLink, TableOfContentsIndicator } fr
 
 Renders `<nav>`. A `<nav>` that follows which section of the document is being read and marks the link to it. The sections are the targets of the fragment links inside it. Label it with `aria-label`.
 
+Props type: `TableOfContentsRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `activeId` | `string` |  | The id of the section to mark. Pass it with `onActiveChange` to decide which link is marked yourself. |
@@ -36,6 +38,8 @@ Renders `<nav>`. A `<nav>` that follows which section of the document is being r
 ## TableOfContentsLink
 
 Renders `<a>`. A fragment link to one section. It carries `aria-current="location"` while its section is active; clicking it makes it active at once.
+
+Props type: `TableOfContentsLinkProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -49,9 +53,20 @@ Renders `<a>`. A fragment link to one section. It carries `aria-current="locatio
 
 Renders `<span>`. A decorative element that follows the active link, placed with CSS variables measured against the root. Place it inside the root and give the root `position: relative`. It is rendered only while a link is active.
 
+Props type: `SpanProps`
+
 | CSS variable | Meaning |
 | --- | --- |
 | `--active-link-top` | The active link's top edge, from the root's padding box. |
 | `--active-link-left` | The active link's left edge, from the root's padding box. |
 | `--active-link-width` | The active link's width. |
 | `--active-link-height` | The active link's height. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `TableOfContentsContext` is `use tableOfContents`.
+- `tableOfContentsLink(c: TableOfContentsContext, href: string | undefined)`: A link to one section, `href="#id"`. Clicking it (or Enter) makes it active at once, before and while the page scrolls; that is handled by the root, so any `<a href="#id">` inside the root behaves the same, and this function only marks the active one.
+- `tableOfContentsIndicator(c: TableOfContentsContext)`: Follows the active link. Its position and size are CSS variables relative to the root (give the root `position: relative`): `--active-link-top`, `--active-link-left`, `--active-link-width`, `--active-link-height`. Hidden until the active link has a size. Place it inside the root.

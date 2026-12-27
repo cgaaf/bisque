@@ -2,7 +2,7 @@ import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, gua
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { isRangeValue, sliderValues, formatSliderValue, valueToPercent, sameValues, hasMinDistance, moveThumb, thumbKeyValue, createSliderPointer } from "../internal/slider.js"
 import { field, FieldContext, fieldControlProps, fieldStateAttributes } from "../field/context.rx"
-import { DivProps, OutputProps, PartProps } from "../internal/types.rx"
+import { DivProps, OutputProps, PartProps } from "../types.rx"
 
 export type SliderOrientation = "horizontal" | "vertical"
 // What changed the value: a press on the track, a drag, a key on a thumb, or the thumb's native range input

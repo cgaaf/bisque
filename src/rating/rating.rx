@@ -5,7 +5,7 @@ import { mergeProps, createId } from "../internal/props.js"
 import { asScore, scoresPerStar, scoresOf, fillOf } from "../internal/rating.js"
 import { RadioGroup, RadioGroupProps, RadioRoot, radioGroup } from "../radio/radio.rx"
 import { field } from "../field/context.rx"
-import { SpanProps } from "../internal/types.rx"
+import { SpanProps } from "../types.rx"
 
 export type RatingContext = {
   // The score the stars show: the one under the pointer, else the value, else 0.

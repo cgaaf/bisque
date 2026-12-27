@@ -1,4 +1,4 @@
-// Splitters beside app actions still waiting for their server (fixtures/held.rx). `onSizesCommit` commonly saves a
+// Splitters beside app actions still waiting for their server (fixtures/held.rx). `onSizesCommitted` commonly saves a
 // layout: while that save is out, the keys and a drag must still resize. And where a prop or attribute of a
 // splitter is computed from a write an app action holds, the splitter's own state must still follow the user.
 // Drags are dispatched pointer events, as in splitter.browser.test.ts.
@@ -48,7 +48,7 @@ async function drag(handle: HTMLElement, root: HTMLElement, dx: number) {
   await expect.poll(() => root.hasAttribute("data-dragging")).toBe(false);
 }
 
-test("while onSizesCommit's save is out, the keys and a drag still resize, four times in a row", async () => {
+test("while onSizesCommitted's save is out, the keys and a drag still resize, four times in a row", async () => {
   const { getByRole, getByTestId, user } = mount(held);
   await frame();
   const handle = getByRole("separator", { name: "Commit" });

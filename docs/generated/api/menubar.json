@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "MenubarRoot",
+      "type": "MenubarRootProps",
       "element": "div",
       "description": "The bar, with the `menubar` role. The `MenuRoot`s inside it become one composite: their triggers are its items, one Tab stop moved through with the arrow keys, and at most one of their menus is open.",
       "props": [
@@ -44,5 +45,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

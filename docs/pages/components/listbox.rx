@@ -104,7 +104,7 @@ export default component Page() {
     <h3 id="orientation">Orientation and selection following focus</h3>
     <p>
       <code>orientation="horizontal"</code> moves focus with <kbd>Left</kbd> and <kbd>Right</kbd>, and lays nothing
-      out: the row is the stylesheet's. <code>loop</code> wraps the arrow keys around at the ends. With{" "}
+      out: the row is the stylesheet's. <code>loopFocus</code> wraps the arrow keys around at the ends. With{" "}
       <code>selectionFollowsFocus</code>, moving focus with the keyboard selects the option it reaches, as in a
       group of radios; <kbd>Tab</kbd> entering the list doesn't change it. It applies to single selection only.
     </p>

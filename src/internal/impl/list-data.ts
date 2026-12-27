@@ -192,8 +192,8 @@ export function createLabelSearch(): [
     const now = Date.now();
     typed = now - typedAt > 500 ? key : typed + key;
     typedAt = now;
-    const repeated = Array.from(typed).every((character) => character === typed[0]);
-    const query = (repeated ? typed[0] : typed).toLowerCase();
+    const repeated = typed === key.repeat(typed.length / key.length);
+    const query = (repeated ? key : typed).toLowerCase();
     const from = repeated ? index + 1 : Math.max(index, 0);
     for (let step = 0; step < count; step += 1) {
       const candidate = (from + step) % count;
@@ -201,9 +201,5 @@ export function createLabelSearch(): [
     }
     return -1;
   };
-  const reset = () => {
-    typed = "";
-    typedAt = 0;
-  };
-  return [find, reset];
+  return [find, () => void (typedAt = 0)];
 }

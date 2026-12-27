@@ -2,7 +2,7 @@
 
 A set of native radios of which one is checked.
 
-Source after `bisque copy`: `<copy>/radio/radio.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/radio/radio.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -22,6 +22,8 @@ import { RadioGroup, RadioRoot, RadioIndicator } from "./bisque/radio/radio.rx"
 ## RadioGroup
 
 Renders `<div>`. A `<div role="radiogroup">` that holds which radio is checked and gives its radios a shared name. Inside a FieldRoot it is the field's control.
+
+Props type: `RadioGroupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -48,6 +50,8 @@ Renders `<div>`. A `<div role="radiogroup">` that holds which radio is checked a
 
 Renders `<input>`. A radio: a native `<input type="radio">` that carries the group's name. Its children are rendered after it, as its siblings. Style it with `appearance: none`, `:checked`, `:disabled`, `:focus-visible` and `:user-invalid`.
 
+Props type: `RadioRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` (required) | `string` |  | The value the group holds, and the form submits, while this radio is checked. |
@@ -61,3 +65,5 @@ Renders `<input>`. A radio: a native `<input type="radio">` that carries the gro
 ## RadioIndicator
 
 Renders `<span>`. A mark shown beside the radio, always in the document. Place it in RadioRoot, where it is the radio's next sibling, and show it with `.Radio:checked + .Indicator`. It is `aria-hidden`.
+
+Props type: `SpanProps`

@@ -1,8 +1,9 @@
 import { DocsPage, Demo } from "../../shell.rx"
 import { HandbookLongList } from "../../demos/handbook/long-list.rx"
+import { HandbookIconPicker } from "../../demos/handbook/icon-picker.rx"
 
 export default component Page() {
-  <DocsPage title="Primitives" subtitle="Selection, keyboard focus and long lists as separate functions, for a widget that isn't in the catalogue.">
+  <DocsPage title="Primitives" subtitle="Selection, keyboard focus, search and long lists as separate functions, for a widget that isn't in the catalogue.">
     <p>
       Where a component fits, use it: <code>Listbox</code> is this and more, with a form value and groups. The
       primitives are for what no component covers, and what <code>Tree</code> is made of. They render nothing. Each takes your items as data, a list of{" "}
@@ -14,6 +15,12 @@ export default component Page() {
       Bind each call to a name in your component, as above. They don't depend on each other, so take the ones
       you need: a short list needs no <code>createVirtualRows</code>. The roles and names are yours to give.
     </p>
+
+    <p>
+      They go together with the parts too. This icon picker is a Popover, <code>createListFocus</code> with{" "}
+      <code>gridMove</code>, and <code>searchItems</code>:
+    </p>
+    <Demo source="handbook/icon-picker"><HandbookIconPicker /></Demo>
 
     <h2 id="selection">createSelection</h2>
     <p>
@@ -34,7 +41,7 @@ export default component Page() {
       <code>createListFocus(items, options)</code>, from <code>primitives/list-focus.rx</code>, makes a vertical
       list one Tab stop, with the arrow keys, Home, End, PageUp, PageDown and typeahead on the labels. Spread{" "}
       <code>focus.list</code> on the element that holds the rows and{" "}
-      <code>listFocusItem(focus, item)</code> on each row. The options are <code>loop</code>,{" "}
+      <code>listFocusItem(focus, item)</code> on each row. The options are <code>loopFocus</code>,{" "}
       <code>defaultActive</code>, the key of the first Tab stop, and <code>onMove</code>. Give{" "}
       <code>onMove</code> a selection's <code>follow</code> and Shift with a key that moves focus selects on the
       way.
@@ -43,6 +50,29 @@ export default component Page() {
       When the row with focus is removed or disabled, the nearest one takes focus over, so a keyboard user isn't
       sent back to the top of the page. <code>successors</code> says who comes first instead: it is
       called with the key that went, and returns the keys to try in order.
+    </p>
+
+    <h3 id="grid">Items in rows and columns</h3>
+    <p>
+      <code>move</code> says where a key goes. <code>gridMove</code>, from <code>functions.js</code>, goes by where the
+      items are on the screen, so it needs no number of columns and holds when they wrap. An arrow key goes to the
+      nearest item in its direction, Home and End to the ends of the row, and with Ctrl to the ends of the list. It works on the items that are rendered, so not with <code>createVirtualRows</code>. A
+      function of your own takes the same arguments and returns the index to go to, or <code>undefined</code> for a key
+      that isn't its own.
+    </p>
+    <p>
+      A search field may be inside the element with <code>focus.list</code>, as above. Its keys stay its own, but for
+      ArrowDown, which <code>gridMove</code> takes to the first item. A function of your own gets -1 as the index while
+      focus is there, and the index it returns gets focus.
+    </p>
+
+    <h2 id="search">searchItems</h2>
+    <p>
+      <code>searchItems(items, text, filter)</code>, from <code>functions.js</code>, returns the items that match, best
+      first, by their <code>label</code> and <code>keywords</code>. It is what Combobox and Command search with. The
+      filter is <code>"fuzzy"</code>, <code>"contains"</code>, <code>"startsWith"</code> or a function of your own.{" "}
+      <code>matchParts(label, text, filter)</code> cuts a label into pieces, to put the ones that matched in a{" "}
+      <code>{"<mark>"}</code>.
     </p>
 
     <h2 id="virtual-rows">createVirtualRows</h2>

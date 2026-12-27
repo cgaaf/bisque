@@ -120,3 +120,16 @@ test("a disabled group disables its toggles", async () => {
   expect(pressed(b)).toBe("false");
   expect(pressed(a)).toBe("true");
 });
+
+test("the item last focused is the Tab stop again after being disabled for a moment", async () => {
+  const { getByRole } = mount(basic);
+  const left = getByRole("button", { name: "Left" });
+  const right = getByRole("button", { name: "Right" });
+  right.focus();
+  right.setAttribute("data-disabled", "");
+  await Promise.resolve();
+  expect([left.tabIndex, right.tabIndex]).toEqual([0, -1]);
+  right.removeAttribute("data-disabled");
+  await Promise.resolve();
+  expect([left.tabIndex, right.tabIndex]).toEqual([-1, 0]);
+});

@@ -2,7 +2,7 @@
 
 A menu that opens at the pointer on a right-click or a long press.
 
-Source after `bisque copy`: `<copy>/context-menu/context-menu.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/context-menu/context-menu.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -34,6 +34,8 @@ import { ContextMenuRoot, ContextMenuTrigger, ContextMenuPopup, ContextMenuItem,
 
 Renders no element of its own. Holds the context menu's open state and shares it with the parts inside it. It is a `MenuRoot`. Renders no element.
 
+Props type: `ContextMenuRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Whether the menu is open. Pass it with `onOpenChange` to control the menu. |
@@ -45,9 +47,13 @@ Renders no element of its own. Holds the context menu's open state and shares it
 
 Renders `<button>`. A button inside ContextMenuTrigger that opens the same menu by click, tap or keyboard.
 
+Props type: `ButtonProps`
+
 ## ContextMenuTrigger
 
 Renders `<div>`. The area that opens the menu: on a right-click at the pointer, on a long press at the finger, and on the context-menu key or Shift+F10 below the focused element inside it. It holds the empty, fixed-position element the popup is anchored to. The area is keyboard focusable.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -57,6 +63,8 @@ Renders `<div>`. The area that opens the menu: on a right-click at the pointer, 
 ## ContextMenuPopup
 
 Renders `<div>`. The menu: a `MenuPopup`, an element with `popover="auto"` and the `menu` role, placed below and to the right of the point it opened at. A submenu's popup is also a `ContextMenuPopup`, declared inside its parent's.
+
+Props type: `MenuPopupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -145,13 +153,19 @@ Renders `<div>`. An item that chooses one value of its radio group: a `MenuRadio
 
 Renders `<div>`. Groups related items: a `MenuGroup`. A `ContextMenuGroupLabel` inside it names the group.
 
+Props type: `DivProps`
+
 ## ContextMenuGroupLabel
 
 Renders `<div>`. A label for its group: a `MenuGroupLabel`, which the group's `aria-labelledby` points at.
 
+Props type: `DivProps`
+
 ## ContextMenuSeparator
 
 Renders `<div>`. A line between items or groups, with the `separator` role: a `MenuSeparator`.
+
+Props type: `DivProps`
 
 ## ContextMenuSubmenuRoot
 
@@ -180,3 +194,16 @@ Renders `<button>`. The item that opens the submenu: a `MenuSubmenuTrigger`. It 
 | `data-disabled` | Present when the trigger is disabled. |
 | `data-highlighted` | Present while the trigger has the highlight. |
 | `data-popup-open` | Present while the submenu is open. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `MenuContext` is `use menu`, from `<copy>/menu/menu.rx`.
+- `contextMenuTrigger(c: MenuContext, setElement: ElementRef, place: PlacePoint)`: Spread on the area. `place` moves the anchor (contextMenuAnchor) to the point the menu opens at.
+- `contextMenuAnchor(c: MenuContext, point: ContextMenuPoint)`: Spread on an empty <span> inside the area: the element the popup is anchored to.
+
+```ts
+type ContextMenuPoint = { x: number; y: number; width: number; height: number }
+```

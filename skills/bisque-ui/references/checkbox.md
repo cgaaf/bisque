@@ -2,7 +2,7 @@
 
 A native checkbox that can be styled whole, with an optional indicator.
 
-Source after `bisque copy`: `<copy>/checkbox/checkbox.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/checkbox/checkbox.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -20,6 +20,8 @@ import { CheckboxRoot, CheckboxIndicator } from "./bisque/checkbox/checkbox.rx"
 ## CheckboxRoot
 
 Renders `<input>`. The box: a native `<input type="checkbox">`. Its children are rendered after it, as its siblings. Style it with `appearance: none`, `:checked`, `:indeterminate`, `:disabled`, `:focus-visible` and `:user-invalid`.
+
+Props type: `CheckboxRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -47,3 +49,5 @@ Renders `<input>`. The box: a native `<input type="checkbox">`. Its children are
 ## CheckboxIndicator
 
 Renders `<span>`. A mark shown beside the box, always in the document. Place it in CheckboxRoot, where it is the box's next sibling, and show it with `.Checkbox:checked + .Indicator` and `.Checkbox:indeterminate + .Indicator`. It is `aria-hidden`: the box's own state is what assistive technology gets.
+
+Props type: `SpanProps`
