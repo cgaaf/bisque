@@ -10,6 +10,9 @@ none can be left out, so pass `undefined` or `{}` for what you don't need.
 // handlers the caller's runs first.
 mergeProps(internal: any, external: any): any
 
+// In your handler for an event on a part, keeps the part's own handler from running, such as to hold a `StepperNext`.
+preventDefaultBehavior(event: Event): void
+
 // An id for this instance of a component, such as one an `aria-labelledby` names.
 createId(prefix: string): string
 
@@ -202,7 +205,7 @@ type ListFocusOptions = {
   // How the arrow keys, Home and End move. Default: up and down the list. `gridMove` of ../functions.js moves among
   // items that wrap into rows, by where they are on the screen. One of your own returns the index to move to, or
   // undefined for a key that isn't its own. `index` is -1 while focus is in a control beside the rows, such as a
-  // search field, from which `gridMove` takes ArrowDown to the first of them.
+  // search field, from which `gridMove` takes ArrowDown to the first of them. It isn't called for a control inside a row.
   move?: ListMove
   // Which items take over from the active one when it goes away, best first. Default: the nearest to where it was.
   successors?: (key: string) => string[]

@@ -63,7 +63,7 @@ export default component Page() {
     <p>
       A search field may be inside the element with <code>focus.list</code>, as above. Its keys stay its own, but for
       ArrowDown, which <code>gridMove</code> takes to the first item. A function of your own gets -1 as the index while
-      focus is there.
+      focus is there, and the index it returns gets focus.
     </p>
 
     <h2 id="search">searchItems</h2>

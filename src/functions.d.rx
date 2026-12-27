@@ -6,6 +6,7 @@ export type CropImageOptions = import("./internal/impl/crop.ts").CropImageOption
 export type Locale = string | string[] | undefined
 export type TimeGranularity = import("./internal/impl/date.ts").TimeGranularity
 export pure fn mergeProps(internal: any, external: any): any
+export fn preventDefaultBehavior(event: Event): void
 export pure fn createId(prefix: string): string instantiates
 export pure fn isEmptyView(view: unknown): boolean
 export fn setInputValue(input: HTMLInputElement | HTMLTextAreaElement | undefined, value: string): void

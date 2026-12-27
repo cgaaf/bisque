@@ -18,7 +18,7 @@ export type Checked = [
   Conforms<Implementation["scrollRowIntoView"], (scroller: HTMLElement | undefined, index: number, rowHeight: number) => void>,
   Conforms<Implementation["createActiveItem"], (items: Accessor<import("./impl/list-data.ts").ListItem[]>, first: string | undefined, successors: Accessor<((key: string) => string[]) | undefined>) => [Accessor<import("./impl/list-data.ts").ActiveItem>, (key: string) => void]>,
   Conforms<Implementation["createListKeys"], () => (event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, loop: boolean, list: HTMLElement | undefined) => number | undefined>,
-  Conforms<Implementation["createRowFocus"], (list: Accessor<HTMLElement | undefined>, active: Accessor<import("./impl/list-data.ts").ActiveItem>) => void>,
+  Conforms<Implementation["createRowFocus"], (list: Accessor<HTMLElement | undefined>, active: Accessor<import("./impl/list-data.ts").ActiveItem>) => (key: string) => void>,
   Conforms<Implementation["rowKey"], (target: EventTarget | null, itself: boolean) => string | undefined>,
   Conforms<Implementation["gridMove"], (event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, list: HTMLElement | undefined) => number | undefined>,
 ];

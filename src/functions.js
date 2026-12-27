@@ -5,6 +5,8 @@
 // Joins a part's props with the caller's, for an element of your own: classes and styles are joined, and of two
 // handlers the caller's runs first.
 export { mergeProps } from "./internal/props.js";
+// In your handler for an event on a part, keeps the part's own handler from running, such as to hold a `StepperNext`.
+export { preventDefaultBehavior } from "./internal/props.js";
 // An id for this instance of a component, such as one an `aria-labelledby` names.
 export { createId } from "./internal/props.js";
 

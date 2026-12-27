@@ -87,11 +87,15 @@ export function createRovingFocus(container: Accessor<MaybeElement>, options: Ac
       if (!el) return;
       el.setAttribute(LIST, "");
 
+      // Remembered while it is disabled, as a button is while it saves.
+      let lastFocused: HTMLElement | undefined;
       const syncTabStop = (focused?: HTMLElement) => {
+        lastFocused = focused ?? lastFocused;
         const items = listItems(el);
         const stop =
           focused ??
           items.find((item) => item.hasAttribute("data-bisque-current")) ??
+          items.find((item) => item === lastFocused) ??
           items.find((item) => item.getAttribute("tabindex") === "0") ??
           items[0];
         for (const item of el.querySelectorAll<HTMLElement>(ITEM)) {

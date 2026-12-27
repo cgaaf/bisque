@@ -68,6 +68,26 @@ test("a search field in the list keeps focus while the results change, and Arrow
   // The keys that move in the list are the field's own while it has focus.
   await app.user.keyboard("{Home}d");
   expect((field as HTMLInputElement).value).toBe("do");
+  await app.user.keyboard("{Shift>}{ArrowDown}{/Shift}");
+  expect(document.activeElement).toBe(field);
   await app.user.keyboard("{ArrowDown}");
   expect(focused()).toBe("dog");
+  await expect.poll(() => app.getByTestId("moved").textContent).toBe("field dog");
+});
+
+test("a key that something else has a use for moves nothing", async () => {
+  const app = mount(grid);
+  const range = app.getByLabelText("Size") as HTMLInputElement;
+  range.focus();
+  await app.user.keyboard("{ArrowDown}");
+  expect(document.activeElement).toBe(range);
+  expect(range.value).toBe("4");
+  // The item's own handler prevented it.
+  expect(await path(app, "gnu", "ArrowUp")).toBe("gnu");
+
+  const field = app.getByLabelText("Search");
+  field.focus();
+  const composing = { key: "ArrowDown", isComposing: true, bubbles: true, cancelable: true };
+  expect(field.dispatchEvent(new KeyboardEvent("keydown", composing))).toBe(true);
+  expect(document.activeElement).toBe(field);
 });

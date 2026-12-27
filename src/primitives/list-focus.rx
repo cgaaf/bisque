@@ -17,7 +17,7 @@ export type ListFocusOptions = {
   // How the arrow keys, Home and End move. Default: up and down the list. `gridMove` of ../functions.js moves among
   // items that wrap into rows, by where they are on the screen. One of your own returns the index to move to, or
   // undefined for a key that isn't its own. `index` is -1 while focus is in a control beside the rows, such as a
-  // search field, from which `gridMove` takes ArrowDown to the first of them.
+  // search field, from which `gridMove` takes ArrowDown to the first of them. It isn't called for a control inside a row.
   move?: ListMove
   // Which items take over from the active one when it goes away, best first. Default: the nearest to where it was.
   successors?: (key: string) => string[]
@@ -40,7 +40,7 @@ export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions):
   source element: HTMLElement | undefined := undefined
   [active, activate] = createActiveItem(items, peek(options.defaultActive), options.successors)
   move = createListKeys()
-  _focus = createRowFocus(element, active)
+  enter = createRowFocus(element, active)
 
   action setActive(key: string) { activate(key) }
   action focusIn(event: FocusEvent & { currentTarget: HTMLElement }) {
@@ -49,14 +49,17 @@ export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions):
     if (key != undefined && key != active.key) { activate(key) }
   }
   action keyDown(event: KeyboardEvent) {
-    // A key pressed in a control inside a row (an input, a button) is that control's.
+    if (event.defaultPrevented) { return }
     let from = rowKey(event.target, true)
-    let own = options.move ? options.move(event, items, from == undefined ? -1 : active.index, element) : undefined
-    if (from == undefined) { return }
-    let index = own ?? move(event, items, active.index, options.loopFocus ?? false, element)
-    if (index == undefined || index == active.index) { return }
+    // A key pressed in a control inside a row (an input, a button) is that control's.
+    if (from == undefined && rowKey(event.target, false) != undefined) { return }
+    let at = from == undefined ? -1 : active.index
+    let own = options.move ? options.move(event, items, at, element) : undefined
+    let index = own ?? (from == undefined ? undefined : move(event, items, at, options.loopFocus ?? false, element))
+    if (index == undefined || index == at) { return }
     let key = items[index].key
     activate(key)
+    if (from == undefined) { enter(key) }
     if (options.onMove) {
       let report = options.onMove
       onFlush(() => { report(event, key, from) })

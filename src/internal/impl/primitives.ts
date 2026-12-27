@@ -125,7 +125,7 @@ export function createListKeys(): (
 ) => number | undefined {
   const [find] = createLabelSearch();
   return (event, items, index, loop, list) => {
-    if (event.defaultPrevented || event.altKey || event.metaKey) return undefined;
+    if (event.altKey || event.metaKey) return undefined;
     const move = MOVES[event.key];
     if (move) {
       if (event.ctrlKey && move !== "first" && move !== "last") return undefined;
@@ -153,7 +153,8 @@ function nearest<T>(all: T[], far: (item: T) => number): T | undefined {
  * item in their direction on the screen, Home and End to the ends of the row, and with Control to those of the list.
  * It reads where the items are, so the number of columns may change, and right to left needs nothing more.
  *
- * With -1 for `index`, while focus is in a control beside the items, ArrowDown in a text field moves focus to the first.
+ * With -1 for `index`, while focus is in a control beside the items, ArrowDown in a text field moves to the first. Any
+ * other control has its own use for the key, and so has an input method that is composing.
  *
  * Returns the index it moves to, `index` for a key it uses that leads nowhere, or undefined for any other key.
  */
@@ -165,12 +166,14 @@ export function gridMove(
 ): number | undefined {
   const { key } = event;
   if (index < 0) {
-    const field = event.target instanceof HTMLInputElement && !inRow(event.target);
-    const first = items.find((item) => !item.disabled);
-    if (key !== "ArrowDown" || event.defaultPrevented || !field || !list || !first) return undefined;
+    const { target } = event;
+    // Null for an input without a caret, such as a range.
+    const inField = target instanceof HTMLInputElement && target.selectionStart !== null;
+    const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing;
+    const first = items.findIndex((item) => !item.disabled);
+    if (key !== "ArrowDown" || !inField || modified || first === -1) return undefined;
     event.preventDefault();
-    rowOf(list, first.key)?.focus();
-    return undefined;
+    return first;
   }
   const isArrow = key.startsWith("Arrow");
   const isEnd = key === "Home" || key === "End";
@@ -221,8 +224,13 @@ const isLost = () => document.activeElement === null || document.activeElement =
  * Keeps focus on the active row while focus is in `list`: it follows the active row, also when that changed because
  * the row that had focus was removed or disabled, or when the browser drops focus from a row that was only moved in
  * the document, as WebKit does. Focus that has left the list is let go.
+ *
+ * Returns what moves focus from a control beside the rows to a row, now or once it is active and rendered.
  */
-export function createRowFocus(list: Accessor<MaybeElement>, active: Accessor<ActiveItem>): void {
+export function createRowFocus(
+  list: Accessor<MaybeElement>,
+  active: Accessor<ActiveItem>,
+): (key: string) => void {
   // The row, or the control in it, that has focus. Not a field beside the rows: typing in one that searches them
   // changes which is active.
   let had: Element | undefined;
@@ -273,4 +281,10 @@ export function createRowFocus(list: Accessor<MaybeElement>, active: Accessor<Ac
       if (el && had) focusActive(el);
     },
   );
+  return (key) => {
+    const el = untrack(list);
+    if (!el) return;
+    had = el;
+    rowOf(el, key)?.focus();
+  };
 }
