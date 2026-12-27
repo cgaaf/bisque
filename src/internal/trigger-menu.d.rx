@@ -1,0 +1,4 @@
+// How .rx may use ./trigger-menu.js (implemented in ./impl/trigger-menu.ts): what is typed after a trigger such as `@`.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./trigger-menu.d.ts.
+export pure fn createTriggerMatch(ref field: HTMLElement | undefined, ref triggers: import("./impl/trigger-match.ts").Trigger[], onChange: (match: { char: string; query: string } | undefined) => void): [ref import("./impl/trigger-menu.ts").TriggerMatch, import("./impl/trigger-menu.ts").TriggerMenuActions] instantiates
+export fn spaceAfter(field: HTMLElement): string

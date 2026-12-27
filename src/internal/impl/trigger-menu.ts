@@ -1,0 +1,126 @@
+// The menu that a trigger such as `@` opens while someone writes. `../trigger-menu.d.rx` declares how `.rx` may call
+// it. It says what is being asked for and where; ./option-list.ts does the rest.
+import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
+import { editorOf, type Token } from "./text-editor.ts";
+import { findTrigger, type Trigger } from "./trigger-match.ts";
+
+type MaybeElement = HTMLElement | undefined;
+
+export type TriggerMatch = {
+  open: boolean;
+  /** The trigger, and what is typed after it. They stay when it closes, for the menu that animates out. */
+  char: string;
+  query: string;
+  /** The trigger's place, from the corner of the field's border box. */
+  x: number;
+  y: number;
+  height: number;
+};
+
+export type TriggerMenuActions = {
+  /** Closes the menu until another trigger is typed. */
+  dismiss: () => void;
+  /** Puts `text`, or a token where the field takes them, in the place of the trigger and what follows it. */
+  insert: (text: string, token: Token | undefined) => void;
+  /** Types the trigger at the caret. */
+  start: (char: string) => void;
+};
+
+/**
+ * The menu's state is in the field's attributes, and a field whose attributes are written gets its `value` written
+ * too. While the owner of that value hasn't answered yet, it is the text from before: what was typed would be lost, and
+ * undo with it. So the menu changes in one step and the text in another.
+ */
+const afterwards = queueMicrotask;
+
+const NONE: TriggerMatch = { open: false, char: "", query: "", x: 0, y: 0, height: 0 };
+
+/**
+ * Follows what is typed in `field`. Only typing opens the menu: a caret that comes back to a name chosen earlier
+ * doesn't. `onChange` is told the trigger and the query when they change, and undefined when the menu closes.
+ */
+export function createTriggerMatch(
+  field: Accessor<MaybeElement>,
+  triggers: Accessor<readonly Trigger[]>,
+  onChange: (match: { char: string; query: string } | undefined) => void,
+): [Accessor<TriggerMatch>, TriggerMenuActions] {
+  const [match, setMatch] = createSignal(NONE);
+  let current = NONE;
+  /** Where the open trigger is in the text, and the one that was dismissed or answered. */
+  let at = -1;
+  let done = -1;
+
+  const write = (next: TriggerMatch) => {
+    const before = current;
+    current = next;
+    setMatch(next);
+    if (next.open && (!before.open || next.char !== before.char || next.query !== before.query))
+      onChange({ char: next.char, query: next.query });
+    else if (!next.open && before.open) onChange(undefined);
+  };
+  const close = () => {
+    if (current.open) write({ ...current, open: false });
+  };
+  const update = (typed: boolean) => {
+    const editor = editorOf(untrack(field)!);
+    const text = editor.before();
+    const found = text === undefined ? undefined : findTrigger(text, untrack(triggers));
+    if (found?.start !== done) done = -1;
+    if (!found || found.start === done || !(typed || (current.open && found.start === at))) return close();
+    at = found.start;
+    const { char, query } = found;
+    write({ open: true, char, query, ...editor.boxAt(char.length + query.length) });
+  };
+
+  createEffect(
+    () => field(),
+    (el) => {
+      if (!el) return;
+      const listeners = new AbortController();
+      const { signal } = listeners;
+      const follow = () => {
+        if (current.open) update(false);
+      };
+      const input = (event: Event) => {
+        if (event.target === el) afterwards(() => update(true));
+      };
+      // On the document, after the field's own handler has kept its value.
+      document.addEventListener("input", input, { signal });
+      el.addEventListener("blur", close, { signal });
+      el.addEventListener("scroll", follow, { signal });
+      document.addEventListener("selectionchange", follow, { signal });
+      return () => {
+        listeners.abort();
+        close();
+      };
+    },
+  );
+
+  const dismiss = () => {
+    done = at;
+    close();
+  };
+  return [
+    match,
+    {
+      dismiss,
+      insert: (text, token) => {
+        const { char, query, open } = current;
+        if (!open) return;
+        dismiss();
+        afterwards(() => editorOf(untrack(field)!).replace(char.length + query.length, text, token));
+      },
+      start: (char) => {
+        const el = untrack(field);
+        if (!el) return;
+        el.focus();
+        const editor = editorOf(el);
+        const joined = !/(^|\s)$/.test(editor.before() ?? "");
+        editor.replace(0, joined ? ` ${char}` : char);
+      },
+    },
+  ];
+}
+
+/** The character after the caret is a space already, so what is inserted needs none of its own. */
+export const spaceAfter = (field: HTMLElement): string => (/^\s/.test(editorOf(field).after()) ? "" : " ");

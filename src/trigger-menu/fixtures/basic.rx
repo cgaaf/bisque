@@ -1,0 +1,55 @@
+import { TriggerMenuRoot, TriggerMenuTextarea, TriggerMenuInput, TriggerMenuPopup, TriggerMenuList, TriggerMenuItem, TriggerMenuGroup, TriggerMenuGroupLabel, TriggerMenuEmpty, TriggerMenuStatus, TriggerMenuButton, TriggerMenuMatch, triggerMenu } from "../trigger-menu.rx"
+
+component Count() {
+  c = use triggerMenu
+  <>{`${c.count} suggestions`}</>
+}
+
+export default component Fixture() {
+  source text := ""
+  source inserted: string[] := []
+  source matches: string[] := []
+  source sent := 0
+  source clicks := 0
+  action matched(match: TriggerMenuMatch | undefined) { matches := (before) => [...before, match == undefined ? "closed" : `${match.char}${match.query}`] }
+  <div style={{ padding: "40px" }}>
+    <form onSubmit={(event) => { event.preventDefault(); sent := old => old + 1 }}>
+      <TriggerMenuRoot triggers={[{ char: "@", spaces: true }, { char: "/", boundary: "start" }]} onInsert={(value, char) => { inserted := (before) => [...before, `${char}:${value}`] }} onMatchChange={matched}>
+        <TriggerMenuTextarea aria-label="Message" value={text} onValueChange={(next) => { text := next }} submitShortcut="enter" style={{ width: "300px", height: "80px", font: "16px/20px monospace" }} />
+        <TriggerMenuStatus data-testid="status"><Count /></TriggerMenuStatus>
+        <TriggerMenuButton trigger="@">Mention</TriggerMenuButton>
+        <TriggerMenuPopup data-testid="popup">
+          <TriggerMenuList trigger="@" aria-label="People">
+            <TriggerMenuGroup data-testid="team">
+              <TriggerMenuGroupLabel>Team</TriggerMenuGroupLabel>
+              <TriggerMenuItem value="ada">Ada Lovelace</TriggerMenuItem>
+              <TriggerMenuItem value="alan" disabled>Alan Turing</TriggerMenuItem>
+              <TriggerMenuItem value="grace" label="Grace Hopper" keywords={["navy"]}>Grace <b>H.</b></TriggerMenuItem>
+            </TriggerMenuGroup>
+            <TriggerMenuItem value="all" insert="everyone, " onClick={() => { clicks := old => old + 1 }}>Everyone</TriggerMenuItem>
+          </TriggerMenuList>
+          <TriggerMenuList trigger="/" aria-label="Commands">
+            <TriggerMenuItem value="date" insert="27 December">date</TriggerMenuItem>
+            <TriggerMenuItem value="away" insert="">away</TriggerMenuItem>
+          </TriggerMenuList>
+        </TriggerMenuPopup>
+      </TriggerMenuRoot>
+    </form>
+    <output data-testid="text">{text}</output>
+    <output data-testid="inserted">{inserted.join("|")}</output>
+    <output data-testid="matches">{matches.join("|")}</output>
+    <output data-testid="sent">{sent}</output>
+    <output data-testid="clicks">{clicks}</output>
+
+    <TriggerMenuRoot triggers={[{ char: "#" }]} autoHighlight={false}>
+      <TriggerMenuInput aria-label="Task" defaultValue="Fix " />
+      <TriggerMenuPopup data-testid="tags">
+        <TriggerMenuList aria-label="Tags">
+          <TriggerMenuItem value="bug">bug</TriggerMenuItem>
+          <TriggerMenuItem value="docs">docs</TriggerMenuItem>
+        </TriggerMenuList>
+        <TriggerMenuEmpty data-testid="empty">No tags</TriggerMenuEmpty>
+      </TriggerMenuPopup>
+    </TriggerMenuRoot>
+  </div>
+}

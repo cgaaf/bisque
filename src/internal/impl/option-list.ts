@@ -226,6 +226,7 @@ export function createOptionList(
     (root) => {
       if (!root) return;
       hideHidden();
+      labels = new WeakMap();
       let live = true;
       // Outside the flush that added the options: what reads the count then runs once.
       queueMicrotask(() => {
