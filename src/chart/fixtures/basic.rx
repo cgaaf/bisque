@@ -1,0 +1,39 @@
+import { ChartRoot, ChartPlot, ChartGrid, ChartYAxis, ChartXAxis, ChartLine, ChartArea, ChartDot, ChartColumns, ChartCursor, ChartTooltip, ChartSlider, ChartTable, chart } from "../chart.rx"
+
+component Reading() {
+  c = use chart
+  <b>{c.reading?.label}</b>
+  {for item in c.reading?.items ?? [] { <span>{item.label} {item.text}</span> }}
+}
+
+export default component Fixture() {
+  source more: boolean := false
+  source empty: boolean := false
+  labels = empty ? [] : more ? ["Mar", "Apr", "May", "Jun"] : ["Mar", "Apr", "May"]
+  visits = { key: "visits", label: "Visits", values: more ? [10, null, 30, 80] : [10, null, 30], color: "rgb(0, 0, 255)" }
+  loans = { key: "loans", label: "Loans", values: [5, 15, 10, 20] }
+  <div>
+    <ChartRoot aria-label="Library" data-testid="lines" labels={labels} series={[visits, loans]} locale="en-US">
+      <ChartPlot data-testid="plot" style={{ width: "300px", height: "200px" }}>
+        <ChartGrid data-testid="grid" />
+        <ChartYAxis data-testid="y" />
+        <ChartArea series="visits" data-testid="area" />
+        <ChartCursor data-testid="cursor" />
+        <ChartLine series="visits" data-testid="line" />
+        <ChartDot series="visits" data-testid="dot" style={{ width: "10px", height: "10px" }} />
+        <ChartTooltip data-testid="tooltip"><Reading /></ChartTooltip>
+        <ChartSlider />
+      </ChartPlot>
+      <ChartXAxis data-testid="x" every={2} />
+      <ChartTable data-testid="table" />
+    </ChartRoot>
+    <ChartRoot aria-label="Balance" labels={["A", "B"]} series={[{ key: "in", label: "In", values: [30, 10] }, { key: "out", label: "Out", values: [-10, -20] }, { key: "gift", label: "Gifts", values: [10, null] }]} stacked>
+      <ChartPlot style={{ width: "200px", height: "100px" }}><ChartColumns data-testid="stack" /></ChartPlot>
+    </ChartRoot>
+    <ChartRoot aria-label="Beside" labels={["A"]} series={[{ key: "one", label: "One", values: [20] }, { key: "two", label: "Two", values: [10] }, { key: "three", label: "Three", values: [5] }]} max={20}>
+      <ChartPlot style={{ width: "200px", height: "100px" }}><ChartColumns series={["one", "two"]} data-testid="beside" /></ChartPlot>
+    </ChartRoot>
+    <button onClick={() => { more := !more }}>More</button>
+    <button onClick={() => { empty := !empty }}>Empty</button>
+  </div>
+}

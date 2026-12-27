@@ -1,0 +1,33 @@
+import { DocsPage, Demo } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { RecipeReportAnswers } from "../../demos/recipes/report-answers.rx"
+import { RecipeReportShare } from "../../demos/recipes/report-share.rx"
+
+export default component Page() {
+  <DocsPage title="Reports" subtitle="What people answered: a list or a table with bars, and a chart where there is time along the bottom.">
+    <Demo source="recipes/report-answers"><RecipeReportAnswers /></Demo>
+
+    <h2 id="why">Why this isn't a component</h2>
+    <p>
+      A bar that lies flat is an element with a <code>width</code> in percent. It has no state and no keys, and the number is
+      written beside it, so a list or a table already says everything. <a href={href("components/chart")}>Chart</a> is for
+      values over time, which need an axis and a way to read them.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="share">How ratings are spread</h3>
+    <p>
+      An average hides whether people agreed. One bar in parts shows it, and the parts are a list with the numbers for a
+      screen reader. The steps have an order, so the colors are one hue from light to dark.
+    </p>
+    <Demo source="recipes/report-share"><RecipeReportShare /></Demo>
+
+    <h3 id="few">Few answers</h3>
+    <p>
+      Say how many people answered beside every figure. With a handful, a share or an average says little, and it can tell
+      who said what: leave the figures out below a number you choose, and say so. Do that on your server, so that they never
+      reach the page.
+    </p>
+  </DocsPage>
+}

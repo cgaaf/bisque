@@ -119,6 +119,7 @@ In a component's own reference:
 - [table.md](table.md): `createTable`, `createTableWindow`, `createTableCells`
 - [schedule.md](schedule.md): `createSchedule`
 - [sortable.md](sortable.md): `moveInOrder`
+- [question.md](question.md): `matchesAnswer`
 - [toast.md](toast.md): `createToastManager`
 - [image-cropper.md](image-cropper.md): `cropImage`
 - [file-upload.md](file-upload.md): `createObjectUrl`, `formatFileSize`

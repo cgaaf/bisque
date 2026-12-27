@@ -17,6 +17,7 @@ export { createSchedule } from "../src/internal/impl/schedule.ts";
 export { monthGrid } from "../src/internal/impl/date.ts";
 export { weekdayNames } from "../src/internal/impl/date.ts";
 export { moveInOrder } from "../src/internal/impl/sortable.ts";
+export { matchesAnswer } from "../src/internal/impl/question.ts";
 export { createToastManager } from "../src/internal/impl/toast.ts";
 export { cropImage } from "../src/internal/impl/image-cropper.ts";
 export { createObjectUrl } from "../src/internal/impl/file-upload.ts";

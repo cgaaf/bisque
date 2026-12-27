@@ -1,0 +1,72 @@
+import { Form } from "../../../src/form/form.rx"
+import { FieldRoot, FieldLabel, FieldDescription, FieldError } from "../../../src/field/field.rx"
+import { QuestionRoot, QuestionChoice, QuestionControl, QuestionLabel } from "../../../src/question/question.rx"
+import { RadioGroup, RadioRoot } from "../../../src/radio/radio.rx"
+import { Input } from "../../../src/input/input.rx"
+import { Textarea } from "../../../src/textarea/textarea.rx"
+
+component Choices(props: { options: string[] }) {
+  {for text in props.options {
+    <QuestionChoice class="Choice" value={text}>
+      <QuestionControl class="Control" />
+      <QuestionLabel class="ChoiceLabel">{text}</QuestionLabel>
+    </QuestionChoice>
+  }}
+}
+
+// Every question is a field, so the form finds the first one that is missing, says so beside it and moves focus there.
+// A question that depends on another is only rendered when it applies: it is then neither required nor sent.
+export component RecipeSurvey() {
+  source came: string[] := []
+  source heard: string[] := []
+  source sent: boolean := false
+  action send() { sent := true }
+  <div class="RecipeSurvey">
+    {if sent {
+      <p class="Thanks" role="status">Thank you. Your answers help us plan next year's lantern walk.</p>
+    } else {
+      <Form class="Form" aria-label="Lantern walk" onFormSubmit={send}>
+        <FieldRoot class="Field" name="came">
+          <FieldLabel class="Title">Did you come to the lantern walk?</FieldLabel>
+          <QuestionRoot class="Row" required value={came} onValueChange={(next) => { came := next }}><Choices options={["Yes", "No"]} /></QuestionRoot>
+          <FieldError class="Error">Choose an answer.</FieldError>
+        </FieldRoot>
+
+        {if came[0] == "Yes" {
+          <FieldRoot class="Field" name="route">
+            <FieldLabel class="Title">How was the route?</FieldLabel>
+            <FieldDescription class="Hint">1 is poor, 5 is excellent.</FieldDescription>
+            <RadioGroup class="Scale" required>
+              {for step in ["1", "2", "3", "4", "5"] {
+                <label class="Step"><RadioRoot class="StepRadio" value={step} />{step}</label>
+              }}
+            </RadioGroup>
+            <FieldError class="Error">Choose a number from 1 to 5.</FieldError>
+          </FieldRoot>
+        }}
+
+        <FieldRoot class="Field" name="heard">
+          <FieldLabel class="Title">How did you hear about it?</FieldLabel>
+          <FieldDescription class="Hint">Choose all that apply.</FieldDescription>
+          <QuestionRoot class="Column" multiple required value={heard} onValueChange={(next) => { heard := next }}>
+            <Choices options={["A poster", "A friend", "The newsletter", "Something else"]} />
+          </QuestionRoot>
+          <FieldError class="Error">Choose at least one answer.</FieldError>
+        </FieldRoot>
+        {if heard.includes("Something else") {
+          <FieldRoot class="Field" name="heard-else">
+            <FieldLabel class="Title">What else?</FieldLabel>
+            <Input class="Input" required />
+            <FieldError class="Error">Say where you heard about it.</FieldError>
+          </FieldRoot>
+        }}
+
+        <FieldRoot class="Field" name="more">
+          <FieldLabel class="Title">Is there anything else you'd like to say? <span class="Hint">(optional)</span></FieldLabel>
+          <Textarea class="Input" rows={2} />
+        </FieldRoot>
+        <button class="Send" type="submit">Send answers</button>
+      </Form>
+    }}
+  </div>
+}

@@ -11,6 +11,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Button | A button that can stay focusable while disabled, or be another element. | [button.md](button.md) |
 | Calendar | A month grid for choosing a day, or a range of days. | [calendar.md](calendar.md) |
 | Carousel | Slides that show a page at a time, by scrolling. | [carousel.md](carousel.md) |
+| Chart | Lines, areas and columns from plain numbers, readable with a pointer, the keyboard and a screen reader. | [chart.md](chart.md) |
 | Checkbox | A native checkbox that can be styled whole, with an optional indicator. | [checkbox.md](checkbox.md) |
 | Checkbox Group | A set of checkboxes that share one value: the list of the checked ones. | [checkbox-group.md](checkbox-group.md) |
 | Collapsible | A panel that its trigger shows and hides. | [collapsible.md](collapsible.md) |
@@ -42,6 +43,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Popover | An accessible popup anchored to a button. | [popover.md](popover.md) |
 | Preview Card | A card that previews what a link points to while the link is hovered or focused. | [preview-card.md](preview-card.md) |
 | Progress | Shows how far a task that takes a while has got. | [progress.md](progress.md) |
+| Question | A multiple-choice question with one answer or several, for a survey or a quiz. | [question.md](question.md) |
 | Radio | A set of native radios of which one is checked. | [radio.md](radio.md) |
 | Rating | A score picked from a row of stars, whole or half. | [rating.md](rating.md) |
 | Schedule | A grid whose cells each hold any number of items, such as a month of events. Only what is in view is rendered. | [schedule.md](schedule.md) |

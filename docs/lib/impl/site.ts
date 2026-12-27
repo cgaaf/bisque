@@ -26,6 +26,7 @@ const COMPONENTS = [
   "button",
   "calendar",
   "carousel",
+  "chart",
   "checkbox",
   "checkbox-group",
   "collapsible",
@@ -57,6 +58,7 @@ const COMPONENTS = [
   "popover",
   "preview-card",
   "progress",
+  "question",
   "radio",
   "rating",
   "schedule",
@@ -125,7 +127,11 @@ const GROUPS: { title: string; pages: [title: string, path: string][] }[] = [
     // Things that are not component families here, because the platform already supplies their behaviour: how to
     // compose them from what exists.
     title: "Recipes",
-    pages: [["Steps", "recipes/steps"]],
+    pages: [
+      ["Reports", "recipes/reports"],
+      ["Steps", "recipes/steps"],
+      ["Surveys", "recipes/surveys"],
+    ],
   },
   { title: "Components", pages: COMPONENTS.map((slug) => [titled(slug), `components/${slug}`]) },
 ];

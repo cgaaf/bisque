@@ -1,0 +1,59 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { QuestionHero } from "../../demos/question/hero.rx"
+import { QuestionSeveral } from "../../demos/question/several.rx"
+
+export default component Page() {
+  <DocsPage title="Question" subtitle="A multiple-choice question with one answer or several, for a survey or a quiz.">
+    <Demo source="question/hero"><QuestionHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>The question is the label of the <a href={href("components/field")}>Field</a> around its choices:</p>
+    <Code file="question/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      The choices are native radios, or native checkboxes with <code>multiple</code>, in a{" "}
+      <a href={href("components/radio")}>Radio Group</a> or a{" "}
+      <a href={href("components/checkbox-group")}>Checkbox Group</a>. The arrow keys, the form's values and what a screen
+      reader says of them are the browser's. The library adds what a question needs beyond that: an answer that stands
+      alone, a limit, ruling answers out, and marking them.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="several">Several answers</h3>
+    <p>
+      With <code>multiple</code>, <code>max</code> says how many may be chosen; the rest are disabled once that many are. An
+      answer named in <code>exclusive</code> stands alone: choosing it clears the others, and choosing another clears it.
+    </p>
+    <Demo source="question/several"><QuestionSeveral /></Demo>
+
+    <h3 id="answer">Showing the answer</h3>
+    <p>
+      Give the right answers as <code>answer</code> once they may be seen. The question can then no longer be changed, and
+      each choice has a <code>data-verdict</code>: <code>correct</code> and <code>incorrect</code> for those that were
+      chosen, <code>missed</code> for a right one that wasn't. <code>QuestionVerdict</code> says it in words, which also
+      describe the choice to a screen reader, so that it isn't told by color alone. Until then, keep the answers on your
+      server if it matters that nobody looks them up.
+    </p>
+    <p>To count what was right, there is a function:</p>
+    <Code file="question/score.rx.txt" />
+
+    <h3 id="rule-out">Ruling answers out</h3>
+    <p>
+      <code>QuestionRuleOut</code> strikes an answer out for someone who works by elimination. It is only a note: ruling out
+      the chosen answer takes it back, and choosing one that was ruled out rules it in again. Leave the button away in a
+      survey.
+    </p>
+
+    <h3 id="surveys">Whole surveys</h3>
+    <p>
+      The <a href={href("recipes/surveys")}>Surveys</a> recipe has the other kinds of question, a question that depends on
+      another, and a builder.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="question" />
+  </DocsPage>
+}

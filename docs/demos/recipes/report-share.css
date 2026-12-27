@@ -1,0 +1,102 @@
+.RecipeReportShare {
+  width: min(100%, 32rem);
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+
+  .Title {
+    padding-bottom: 0.5rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  :is(th, td) {
+    padding: 0.5rem 0;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  th {
+    width: 1%;
+    padding-right: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .Hint {
+    display: block;
+    font-size: 0.8125rem;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Parts {
+    display: flex;
+    gap: 2px;
+    height: 1rem;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 4px;
+    list-style: none;
+  }
+
+  .Part {
+    flex-basis: 0;
+    min-width: 0;
+  }
+
+  .Average {
+    width: 3rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .Legend {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.8125rem;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Key {
+    width: 1.25rem;
+    height: 0.5rem;
+  }
+
+  .Key:first-of-type {
+    margin-left: 0.25rem;
+  }
+
+  .Key:last-of-type {
+    margin-right: 0.25rem;
+  }
+
+  [data-step="1"] {
+    background: light-dark(#89b8f0, #27518a);
+  }
+
+  [data-step="2"] {
+    background: light-dark(#649fe8, #2f6db8);
+  }
+
+  [data-step="3"] {
+    background: light-dark(#3f85de, #4289de);
+  }
+
+  [data-step="4"] {
+    background: light-dark(#1f66bf, #74aaf0);
+  }
+
+  [data-step="5"] {
+    background: light-dark(#134a8f, #a9cdf9);
+  }
+
+  .VisuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

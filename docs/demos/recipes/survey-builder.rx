@@ -1,0 +1,54 @@
+import { SortableRoot, SortableItem, SortableHandle } from "../../../src/sortable/sortable.rx"
+import { Input } from "../../../src/input/input.rx"
+import { Textarea } from "../../../src/textarea/textarea.rx"
+import { NativeSelect } from "../../../src/native-select/native-select.rx"
+
+type Item = { id: string; text: string; kind: string; options: string; required: boolean }
+
+// One list holds the questions in their order. Sortable moves their ids, and the rows go by id too: a question that is
+// edited keeps its inputs, and so its caret.
+export component RecipeSurveyBuilder() {
+  source items: Item[] := [
+    { id: "q1", text: "Which day suits you best?", kind: "one", options: "Friday\nSaturday\nSunday", required: true },
+    { id: "q2", text: "What would you like to see?", kind: "text", options: "", required: false },
+  ]
+  source count := 2
+  order = items.map((item) => item.id)
+  action change(id: string, part: Partial<Item>) { items := items.map((item) => item.id == id ? { ...item, ...part } : item) }
+  action arrange(next: string[]) { items := next.flatMap((id) => items.filter((item) => item.id == id)) }
+  <div class="RecipeSurveyBuilder">
+    <SortableRoot class="List" aria-label="Questions" value={order} onValueChange={arrange}>
+      {for id in order {
+        item = items.find((each) => each.id == id)
+        <SortableItem class="Item" id={id}>
+          <div class="Line">
+            <SortableHandle class="Handle" aria-label={`Move “${item?.text}”`}>
+              <svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true">
+                <circle cx="3" cy="3" r="1.5" /><circle cx="9" cy="3" r="1.5" /><circle cx="3" cy="8" r="1.5" /><circle cx="9" cy="8" r="1.5" /><circle cx="3" cy="13" r="1.5" /><circle cx="9" cy="13" r="1.5" />
+              </svg>
+            </SortableHandle>
+            <Input class="Input" aria-label="Question" value={item?.text} onValueChange={(text) => { change(id, { text: text }) }} />
+          </div>
+          <div class="Line">
+            <NativeSelect class="Input Kind" aria-label="Kind of answer" value={item?.kind} onValueChange={(kind) => { change(id, { kind: kind }) }}>
+              <option value="one">One answer</option>
+              <option value="several">Several answers</option>
+              <option value="scale">1 to 5</option>
+              <option value="text">Text</option>
+            </NativeSelect>
+            <label class="Required"><input type="checkbox" checked={item?.required} onChange={(event) => { change(id, { required: event.currentTarget.checked }) }} /> Required</label>
+            <button class="Remove" type="button" aria-label={`Remove “${item?.text}”`} onClick={() => { items := items.filter((each) => each.id != id) }}>Remove</button>
+          </div>
+          {if item?.kind == "one" || item?.kind == "several" {
+            <Textarea class="Input" aria-label="Answers, one on each line" rows={3} value={item?.options} onValueChange={(options) => { change(id, { options: options }) }} />
+          }}
+        </SortableItem>
+      }}
+    </SortableRoot>
+    <button class="Add" type="button" onClick={() => {
+      let next = count + 1
+      count := next
+      items := [...items, { id: `q${next}`, text: "New question", kind: "one", options: "Yes\nNo", required: false }]
+    }}>Add a question</button>
+  </div>
+}

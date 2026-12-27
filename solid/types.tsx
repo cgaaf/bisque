@@ -145,3 +145,10 @@ export type TreeRow = import("../src/internal/impl/tree.ts").TreeRow;
 export type ImageCrop = import("../src/internal/impl/crop.ts").ImageCrop;
 
 export type CropHandlePosition = import("../src/internal/impl/image-cropper.ts").CropHandlePosition;
+
+// Chart (internal/chart.d.rx).
+export type ChartSeries = import("../src/internal/impl/chart.ts").ChartSeries;
+
+export type ChartScale = import("../src/internal/impl/chart.ts").ChartScale;
+
+export type ChartReading = import("../src/internal/impl/chart.ts").ChartReading;

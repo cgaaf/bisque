@@ -1,0 +1,56 @@
+import { QuestionRoot, QuestionChoice, QuestionControl, QuestionLabel, QuestionRuleOut, QuestionVerdict } from "../question.rx"
+import { FieldRoot, FieldLabel, FieldError } from "../../field/field.rx"
+import { Form } from "../../form/form.rx"
+
+component Choice(props: { value: string; disabled?: boolean }) {
+  <QuestionChoice value={props.value} disabled={props.disabled} data-testid={props.value}>
+    <QuestionControl />
+    <QuestionLabel>{props.value}</QuestionLabel>
+    <QuestionRuleOut>x</QuestionRuleOut>
+    <QuestionVerdict />
+  </QuestionChoice>
+}
+
+export default component Fixture() {
+  source changes: string[] := []
+  source struck: string[] := []
+  source sent := ""
+  source answer: string[] | undefined := undefined
+  source owned: string[] := ["Tea"]
+  <div>
+    <Form data-testid="form" onFormSubmit={(values) => { sent := `${values.river}/${values.places}` }}>
+      <FieldRoot name="river">
+        <FieldLabel>Which river?</FieldLabel>
+        <QuestionRoot data-testid="river" required answer={answer} onValueChange={(next) => { changes := [...changes, next.join("+")] }} onRuledOutChange={(next) => { struck := next }}>
+          <Choice value="Elder" />
+          <Choice value="Mallow" />
+          <Choice value="Tansy" />
+        </QuestionRoot>
+        <FieldError data-testid="river-error" />
+      </FieldRoot>
+      <FieldRoot name="places">
+        <FieldLabel>Which places?</FieldLabel>
+        <QuestionRoot data-testid="places" multiple required max={2} exclusive={["None"]} answer={answer == undefined ? undefined : ["Pier", "Mill"]}>
+          <Choice value="Pier" />
+          <Choice value="Mill" />
+          <Choice value="Green" />
+          <Choice value="None" />
+        </QuestionRoot>
+        <FieldError data-testid="places-error" />
+      </FieldRoot>
+      <button type="submit">Send</button>
+      <button type="reset">Reset</button>
+    </Form>
+    <button onClick={() => { answer := answer == undefined ? ["Mallow"] : undefined }}>Reveal</button>
+    <output data-testid="changes">{changes.join("|")}</output>
+    <output data-testid="struck">{struck.join("+")}</output>
+    <output data-testid="sent">{sent}</output>
+
+    <QuestionRoot aria-label="Drink" value={owned} onValueChange={(next) => { if (next[0] != "Milk") { owned := next } }}>
+      <Choice value="Tea" />
+      <Choice value="Coffee" />
+      <Choice value="Milk" />
+      <Choice value="Gone" disabled />
+    </QuestionRoot>
+  </div>
+}

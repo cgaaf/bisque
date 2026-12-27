@@ -1,0 +1,54 @@
+import { DocsPage, Demo } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { RecipeSurvey } from "../../demos/recipes/survey.rx"
+import { RecipeSurveyGrid } from "../../demos/recipes/survey-grid.rx"
+import { RecipeSurveyBuilder } from "../../demos/recipes/survey-builder.rx"
+
+export default component Page() {
+  <DocsPage title="Surveys" subtitle="A form of questions, each a field: choices, a scale, text, and questions that depend on others.">
+    <Demo source="recipes/survey"><RecipeSurvey /></Demo>
+
+    <h2 id="made-of">What it is made of</h2>
+    <ul>
+      <li>
+        A <a href={href("components/form")}>Form</a>, and a <a href={href("components/field")}>Field</a> for each question,
+        whose label is the question. On sending, the form moves focus to the first question without an answer it needs.
+      </li>
+      <li>
+        <a href={href("components/question")}>Question</a> for choices, one or several. Yes or no, true or false and
+        "something else" are its choices too.
+      </li>
+      <li>
+        A <a href={href("components/radio")}>Radio Group</a> for a scale from 1 to 5, drawn as boxes. The hint under the
+        question says what the ends mean, and describes the group to a screen reader. For stars, there is{" "}
+        <a href={href("components/rating")}>Rating</a>.
+      </li>
+      <li><a href={href("components/textarea")}>Textarea</a> and <a href={href("components/input")}>Input</a> for text.</li>
+    </ul>
+    <p>There is no part for the survey itself: the order of the questions and which of them apply are your data.</p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="depends">Questions that depend on others</h3>
+    <p>
+      Render a question only when it applies, as the route's in the survey above. While it isn't in the page it is neither
+      required nor sent.
+    </p>
+
+    <h3 id="grid">Several things on one scale</h3>
+    <p>
+      A row is a Radio Group, named by what it is about, so the arrow keys stay in the row and <kbd>Tab</kbd> goes to the
+      next. In a narrow place each has its scale below its name. The last column is for those who can't say, which is
+      better than a guess in the middle.
+    </p>
+    <Demo source="recipes/survey-grid"><RecipeSurveyGrid /></Demo>
+
+    <h3 id="builder">Building one</h3>
+    <p>
+      The questions are a list of objects, moved with <a href={href("components/sortable")}>Sortable</a>. Its handle works
+      with the keyboard too: <kbd>Space</kbd> picks a question up, the arrow keys move it, and <kbd>Space</kbd> puts it
+      down.
+    </p>
+    <Demo source="recipes/survey-builder"><RecipeSurveyBuilder /></Demo>
+  </DocsPage>
+}

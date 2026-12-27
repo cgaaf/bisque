@@ -1,0 +1,37 @@
+import { ChartRoot, ChartPlot, ChartGrid, ChartYAxis, ChartXAxis, ChartColumns, ChartCursor, ChartTooltip, ChartSlider, ChartTable, chart } from "../../../src/chart/chart.rx"
+
+component Reading() {
+  c = use chart
+  <p class="When">{c.reading?.label}</p>
+  {for item in c.reading?.items ?? [] {
+    <p class="Item"><span class="Key" style={{ "--chart-color": item.color }}></span><b>{item.text}</b> {item.label}</p>
+  }}
+}
+
+export component ChartStacked() {
+  source stacked: boolean := true
+  series = [
+    { key: "adults", label: "Adults", values: [48, 52, 61, 40, 66, 92], color: "light-dark(#257de0, #338ced)" },
+    { key: "children", label: "Children", values: [20, 18, 33, 24, 41, 78], color: "light-dark(#00b894, #00a888)" },
+  ]
+  <div class="ChartStacked">
+    <div class="Head">
+      <ul class="Legend">
+        {for each in series { <li><span class="Key" style={{ "--chart-color": each.color }}></span>{each.label}</li> }}
+      </ul>
+      <label class="Switch"><input type="checkbox" checked={stacked} onChange={(event) => { stacked := event.currentTarget.checked }} /> Stacked</label>
+    </div>
+    <ChartRoot class="Chart" aria-label="Swimmers by day" labels={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]} series={series} stacked={stacked}>
+      <ChartPlot class="Plot">
+        <ChartGrid class="Grid" />
+        <ChartYAxis class="YAxis" />
+        <ChartCursor class="Cursor" />
+        <ChartColumns class="Column" />
+        <ChartTooltip class="Tooltip"><Reading /></ChartTooltip>
+        <ChartSlider />
+      </ChartPlot>
+      <ChartXAxis class="XAxis" />
+      <ChartTable class="VisuallyHidden" />
+    </ChartRoot>
+  </div>
+}

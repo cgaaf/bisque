@@ -1,0 +1,15 @@
+import { FieldRoot, FieldLabel, FieldError } from "./bisque/field/field.rx"
+import { QuestionRoot, QuestionChoice, QuestionControl, QuestionLabel, QuestionRuleOut, QuestionVerdict } from "./bisque/question/question.rx"
+
+<FieldRoot name="metal">
+  <FieldLabel>Which metal is liquid at room temperature?</FieldLabel>
+  <QuestionRoot answer={shown ? ["mercury"] : undefined}>
+    <QuestionChoice value="mercury">
+      <QuestionControl />
+      <QuestionLabel>Mercury</QuestionLabel>
+      <QuestionRuleOut>×</QuestionRuleOut>   // optional
+      <QuestionVerdict />                    // optional
+    </QuestionChoice>
+  </QuestionRoot>
+  <FieldError />
+</FieldRoot>

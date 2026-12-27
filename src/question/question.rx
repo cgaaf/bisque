@@ -1,0 +1,254 @@
+// A multiple-choice question: one answer or several, in a survey or a quiz. It is a Radio Group or a Checkbox Group,
+// whose native inputs, keyboard, form and Field it keeps. This family adds what a question needs beyond a list of
+// inputs: an answer that stands alone ("None of these"), a limit, ruling answers out, and marking the answers against
+// the right ones.
+//
+// The question itself is the FieldLabel of a FieldRoot around it, so its description, error and validation are the
+// field's too.
+import { mergeProps, mergePropsExcept, createId, createSafeProps, guardProps } from "../internal/props.js"
+import { createFields, createKeyTest } from "../internal/shared.js"
+import { createFormReset } from "../internal/field.js"
+import { choose, toggleRuledOut, isFull, verdictOf, matchesAnswer } from "../internal/question.js"
+import { RadioGroup, RadioRoot } from "../radio/radio.rx"
+import { CheckboxGroup } from "../checkbox-group/checkbox-group.rx"
+import { CheckboxRoot } from "../checkbox/checkbox.rx"
+import { field } from "../field/context.rx"
+import { ButtonProps, DivProps, InputProps, LabelProps, SpanProps } from "../types.rx"
+
+export type QuestionVerdictKind = "correct" | "incorrect" | "missed"
+
+export type QuestionContext = {
+  multiple: boolean
+  // The answer is shown or `readOnly` is set: the choices can be read and focused, and not changed.
+  locked: boolean
+  // As many are chosen as may be.
+  full: boolean
+  // Whether the right answers are known, so that each choice has a verdict.
+  revealed: boolean
+  isChosen: (value: string) => boolean
+  isRight: (value: string) => boolean
+  isRuledOut: (value: string) => boolean
+  isExclusive: (value: string) => boolean
+  toggleRuledOut: (value: string) => void
+}
+
+export context question: lane QuestionContext
+
+export type QuestionRootProps = {
+  // Several answers may be chosen: the choices are checkboxes, and not radios. Default: false.
+  multiple?: boolean
+  // The chosen answers. Without `multiple` it holds one at most.
+  value?: string[]
+  defaultValue?: string[]
+  onValueChange?: (value: string[]) => void
+  // With `multiple`, how many may be chosen. The others are disabled once that many are.
+  max?: number
+  // With `multiple`, the answers that stand alone, such as "None of these": choosing one clears the others.
+  exclusive?: string[]
+  // The answers that were ruled out with QuestionRuleOut. Choosing one rules it in again.
+  ruledOut?: string[]
+  defaultRuledOut?: string[]
+  onRuledOutChange?: (ruledOut: string[]) => void
+  // The right answers. Once they are given each choice has its verdict and nothing can be changed.
+  answer?: string[]
+  disabled?: boolean
+  // The choices can be focused and read, but not changed.
+  readOnly?: boolean
+  required?: boolean
+  // The inputs' name in a form. A named FieldRoot gives its own.
+  name?: string
+} & DivProps
+
+// The choices of one question. Inside a FieldRoot it is the field's control: the FieldLabel is the question.
+export component QuestionRoot(props: QuestionRootProps) {
+  f = use field
+  // The answers and the right ones are often read from a request that can fail: a failure there is the app's to show.
+  safe: QuestionRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "answer", "disabled"], ["disabled"])
+  initial = peek([...(safe.value ?? props.defaultValue ?? [])])
+  initialRuledOut = peek([...(props.ruledOut ?? props.defaultRuledOut ?? [])])
+  source picked: string[] | undefined := undefined
+  source struck: string[] | undefined := undefined
+  source element: HTMLInputElement | undefined := undefined
+  chosen = safe.value ?? picked ?? initial
+  ruledOut = props.ruledOut ?? struck ?? initialRuledOut
+  answer = safe.answer
+  // Not `latest`: it decides which inputs are built (language-notes.md).
+  isMultiple = props.multiple ?? false
+  max = latest props.max
+  exclusive = latest props.exclusive ?? []
+  revealed = answer != undefined
+  locked = revealed || (latest props.readOnly ?? false)
+  full = isMultiple && isFull(chosen, { max: max, exclusive: exclusive })
+  verdict = answer == undefined ? undefined : matchesAnswer(chosen, answer) ? "correct" : "incorrect"
+  isChosen = createKeyTest(chosen)
+  isRight = createKeyTest(answer ?? [])
+  isRuledOut = createKeyTest(ruledOut)
+  isExclusive = createKeyTest(exclusive)
+  isRequired = latest props.required ?? false
+
+  // The owner's handlers are called in a change of their own (`onFlush`), as RadioGroup does and says why.
+  action take(next: { chosen: string[]; ruledOut: string[] }) {
+    let reportValue = props.onValueChange
+    let reportRuledOut = props.onRuledOutChange
+    if (next.chosen.join("\n") != chosen.join("\n")) {
+      picked := next.chosen
+      if (reportValue) { onFlush(() => { reportValue(next.chosen) }) }
+    }
+    if (next.ruledOut.length != ruledOut.length) {
+      struck := next.ruledOut
+      if (reportRuledOut) { onFlush(() => { reportRuledOut(next.ruledOut) }) }
+    }
+  }
+  action changeAll(next: string[]) { take(choose({ chosen: chosen, ruledOut: ruledOut }, next, { max: max, exclusive: exclusive })) }
+  action changeOne(next: string) { changeAll([next]) }
+  action rule(value: string) { if (!locked) { take(toggleRuledOut({ chosen: chosen, ruledOut: ruledOut }, value)) } }
+  // The groups below put their inputs back to the value they are given, which is this one.
+  action reset() { take({ chosen: safe.value ?? [...initial], ruledOut: props.ruledOut ?? [...initialRuledOut] }) }
+  _reset = createFormReset(element, reset)
+  action setElement(input: HTMLInputElement) {
+    element := input
+    // A set of checkboxes has no native `required`: this input has it for them, as a Listbox's does.
+    if (f && isMultiple) { f.setInput(input) }
+  }
+
+  {if true {
+    shared: QuestionContext = createFields({
+      multiple: isMultiple,
+      locked: locked,
+      full: full,
+      revealed: revealed,
+      isChosen: isChosen,
+      isRight: isRight,
+      isRuledOut: isRuledOut,
+      isExclusive: isExclusive,
+      toggleRuledOut: rule,
+    })
+    provide question = shared
+
+    own = { "data-verdict": verdict, "data-readonly": locked ? "" : undefined, disabled: safe.disabled }
+    merged = latest mergePropsExcept(own, safe, ["multiple", "value", "defaultValue", "onValueChange", "max", "exclusive", "ruledOut", "defaultRuledOut", "onRuledOutChange", "answer", "disabled", "readOnly", "required", "name"])
+    {if isMultiple {
+      <CheckboxGroup {...merged} value={chosen} onValueChange={changeAll} aria-required={isRequired ? "true" : undefined}>{props.children}</CheckboxGroup>
+    } else {
+      <RadioGroup {...merged} value={chosen[0] ?? ""} onValueChange={changeOne} readOnly={locked} required={isRequired} name={latest props.name}>{props.children}</RadioGroup>
+    }}
+    <input hidden aria-hidden="true" tabindex="-1" value={chosen.join(",")} required={isMultiple && isRequired} ref={setElement} />
+  }}
+}
+
+export type QuestionChoiceContext = {
+  value: string
+  // The input's id, which the label is for.
+  controlId: string
+  labelId: string
+  verdictId: string
+  disabled: boolean
+  verdict: QuestionVerdictKind | undefined
+}
+
+export context questionChoice: lane QuestionChoiceContext
+
+export type QuestionChoiceProps = {
+  value: string
+  disabled?: boolean
+} & Omit<DivProps, "value">
+
+// One answer: its QuestionControl, its QuestionLabel, and what else belongs to it.
+export component QuestionChoice(props: QuestionChoiceProps) {
+  q = use question
+  id = createId("question-choice")
+  value = latest props.value
+  isChosen = q.isChosen(value)
+  isRuledOut = q.isRuledOut(value)
+  isDisabled = (latest props.disabled ?? false) || (q.full && !isChosen && !q.isExclusive(value))
+  verdict = q.revealed ? verdictOf(isChosen, q.isRight(value)) : undefined
+
+  {if true {
+    provide questionChoice = {
+      value: value,
+      controlId: `${id}-control`,
+      labelId: `${id}-label`,
+      verdictId: `${id}-verdict`,
+      disabled: isDisabled,
+      verdict: verdict,
+    }
+
+    { children } = props
+    own = {
+      "data-checked": isChosen ? "" : undefined,
+      "data-disabled": isDisabled ? "" : undefined,
+      "data-ruled-out": isRuledOut ? "" : undefined,
+      "data-verdict": verdict,
+    }
+    merged = latest mergePropsExcept(own, props, ["value", "disabled"])
+    <div {...merged}>{children}</div>
+  }}
+}
+
+export type QuestionControlProps = {
+  // Rendered after the input, as its siblings: a RadioIndicator, a CheckboxIndicator or your own.
+  children?: View
+} & Omit<InputProps, "id" | "value" | "name" | "disabled" | "checked" | "defaultChecked" | "readOnly" | "readonly" | "required" | "type" | "children">
+
+// The choice's native radio, or its checkbox in a question with `multiple`. The kind is read once: the root builds its
+// choices anew when it changes, and an input inside an `{if}` that reads it keeps its field from updating
+// (language-notes.md).
+export component QuestionControl(props: QuestionControlProps) {
+  q = use question
+  c = use questionChoice
+  own = {
+    id: c.controlId,
+    "aria-describedby": c.verdict == undefined ? undefined : c.verdictId,
+  }
+  merged = latest mergeProps(own, props)
+  {if peek(q.multiple) {
+    <CheckboxRoot {...merged} value={c.value} disabled={c.disabled} readOnly={q.locked}>{props.children}</CheckboxRoot>
+  } else {
+    <RadioRoot {...merged} value={c.value} disabled={c.disabled}>{props.children}</RadioRoot>
+  }}
+}
+
+// The answer's text. A press on it chooses the answer.
+export component QuestionLabel(props: LabelProps) {
+  c = use questionChoice
+  { children } = props
+  merged = latest mergeProps({ id: c.labelId, for: c.controlId }, props)
+  <label {...merged}>{children}</label>
+}
+
+// Rules the answer out, or in again, for someone who works by elimination. Give it an `aria-label` such as "Rule out": the
+// answer's text is added to it. It is gone once the answer is shown.
+export component QuestionRuleOut(props: ButtonProps) {
+  q = use question
+  c = use questionChoice
+  id = createId("question-rule-out")
+  isPressed = q.isRuledOut(c.value)
+  action press() { q.toggleRuledOut(c.value) }
+  own = {
+    type: "button",
+    id: id,
+    "aria-label": "Rule out",
+    "aria-labelledby": `${id} ${c.labelId}`,
+    "aria-pressed": isPressed ? "true" : "false",
+    onClick: press,
+  }
+  merged = latest mergeProps(own, props)
+  {if !q.locked { <button {...merged}>{props.children}</button> }}
+}
+
+export type QuestionVerdictProps = {
+  // The words for each verdict. Default: "Your answer, correct", "Your answer, incorrect" and "Correct answer".
+  getVerdictLabel?: (verdict: QuestionVerdictKind) => string
+} & Omit<SpanProps, "children">
+
+fn defaultLabel(verdict: QuestionVerdictKind): string => verdict == "correct" ? "Your answer, correct" : verdict == "incorrect" ? "Your answer, incorrect" : "Correct answer"
+
+// Says how the choice was marked, once the answer is shown, and describes the choice's input. Nothing is rendered for a
+// wrong answer that was not chosen.
+export component QuestionVerdict(props: QuestionVerdictProps) {
+  c = use questionChoice
+  getLabel = latest props.getVerdictLabel ?? defaultLabel
+  merged = latest mergePropsExcept({ id: c.verdictId, "data-verdict": c.verdict }, props, ["getVerdictLabel"])
+  {if c.verdict != undefined { <span {...merged}>{getLabel(c.verdict)}</span> }}
+}

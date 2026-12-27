@@ -1,0 +1,7 @@
+// How .rx may use ./question.js (implemented in ./impl/question.ts): what a question's choices may be, and their marks.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./question.d.ts.
+export pure fn choose(state: { chosen: string[]; ruledOut: string[] }, next: string[], rules: { max: number | undefined; exclusive: string[] }): { chosen: string[]; ruledOut: string[] }
+export pure fn toggleRuledOut(state: { chosen: string[]; ruledOut: string[] }, value: string): { chosen: string[]; ruledOut: string[] }
+export pure fn isFull(chosen: string[], rules: { max: number | undefined; exclusive: string[] }): boolean
+export pure fn verdictOf(isChosen: boolean, isRight: boolean): "correct" | "incorrect" | "missed" | undefined
+export pure fn matchesAnswer(chosen: string[], answer: string[]): boolean

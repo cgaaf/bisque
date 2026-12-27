@@ -1,0 +1,4 @@
+import { matchesAnswer } from "./bisque/functions.js"
+
+right = questions.filter((question) => matchesAnswer(answers[question.id] ?? [], question.answer))
+score = `${right.length} of ${questions.length}`

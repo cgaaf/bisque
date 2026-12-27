@@ -1,0 +1,139 @@
+.ChartStacked {
+  width: min(100%, 36rem);
+
+  .Head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .Legend {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+  }
+
+  .Key {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.375rem;
+    border-radius: 0.1875rem;
+    vertical-align: -1px;
+    background: var(--chart-color);
+  }
+
+  .Chart {
+    padding-left: 2.75rem;
+  }
+
+  .Plot {
+    height: 13rem;
+  }
+
+  /* The slider in the plot is transparent, so the plot shows its focus. */
+  .Plot:has(:focus-visible) {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .Grid {
+    border-top: 1px solid light-dark(#ececf0, #26262c);
+  }
+
+  .Grid[data-zero] {
+    border-color: light-dark(#c4c4cc, #4a4a54);
+  }
+
+  .YAxis,
+  .XAxis {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .YAxis {
+    position: absolute;
+    inset-block: 0;
+    left: -2.75rem;
+    width: 2.25rem;
+  }
+
+  .YAxis span {
+    right: 0;
+    translate: 0 50%;
+  }
+
+  .XAxis {
+    margin-top: 0.5rem;
+    text-align: center;
+  }
+
+  .XAxis [data-active] {
+    color: light-dark(#17171a, #ededf0);
+  }
+
+  .Tooltip {
+    margin-inline: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #1c1c21);
+    box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.3);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .When,
+  .Item {
+    margin: 0;
+  }
+
+  .When {
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Switch {
+    font-size: 0.8125rem;
+  }
+
+  .Cursor {
+    background: light-dark(#f2f2f5, #1c1c21);
+  }
+
+  /* The room between two labels, and between the bars of one. Not in percent: that would be of the plot's width. */
+  .Column {
+    padding-inline: 0.5rem;
+    column-gap: 2px;
+    grid-auto-columns: minmax(0, 1.5rem);
+    justify-content: center;
+  }
+
+  .Column span {
+    background: var(--chart-color);
+  }
+
+  /* The end of a bar, or of a whole stack, is rounded. A stack's parts are told apart by a line of the page's color. */
+  .Column [data-outer] {
+    border-radius: 4px 4px 0 0;
+  }
+
+  .Column span:not([data-outer]) {
+    border-top: 2px solid light-dark(#fff, #101013);
+  }
+
+  .VisuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

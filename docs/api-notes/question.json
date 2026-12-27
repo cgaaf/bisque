@@ -1,0 +1,66 @@
+{
+  "QuestionRoot": {
+    "description": "Holds the choices of one question and which are chosen. A `<div role=\"radiogroup\">`, or a group of checkboxes with `multiple`. Inside a FieldRoot it is the field's control: the FieldLabel is the question, and the field's value is a string, or a list with `multiple`.",
+    "props": {
+      "multiple": "Several answers may be chosen: the choices are checkboxes, not radios.",
+      "value": "The chosen answers, always a list. Without `multiple` it holds one at most. Pass it with `onValueChange` to control the question.",
+      "defaultValue": "The answers chosen at first, when the question isn't controlled. A form reset goes back to them.",
+      "onValueChange": "Called with the chosen answers when they change.",
+      "max": "With `multiple`, how many may be chosen. The other choices are disabled once that many are.",
+      "exclusive": "With `multiple`, the answers that stand alone, such as \"None of these\". Choosing one clears the others, and choosing another clears it.",
+      "ruledOut": "The answers that were ruled out. Pass it with `onRuledOutChange` to control them.",
+      "defaultRuledOut": "The answers ruled out at first.",
+      "onRuledOutChange": "Called with the ruled-out answers when they change, also when choosing one rules it in again.",
+      "answer": "The right answers. Once they are given, each choice has its verdict and nothing can be changed.",
+      "disabled": "Disables every choice.",
+      "readOnly": "The choices can be focused and read, but not changed.",
+      "required": "An answer must be chosen for the form, or the Field, to be valid.",
+      "name": "The inputs' name in a form. A named FieldRoot gives its own."
+    },
+    "dataAttributes": {
+      "data-verdict": "Once `answer` is given: `correct` if exactly the right answers are chosen, else `incorrect`.",
+      "data-readonly": "Present when the answers can't be changed: with `readOnly`, or once `answer` is given."
+    }
+  },
+  "QuestionChoice": {
+    "description": "One answer: its control, its label and what else belongs to it. For a choice that is pressed anywhere, stretch the label's `::after` over it.",
+    "props": {
+      "value": "The answer's value.",
+      "disabled": "This answer can't be chosen."
+    },
+    "dataAttributes": {
+      "data-checked": "Present when the answer is chosen.",
+      "data-disabled": "Present when it can't be chosen: disabled itself, or `max` others are chosen.",
+      "data-ruled-out": "Present when it was ruled out.",
+      "data-verdict": "Once the question's `answer` is given: `correct` or `incorrect` for a chosen answer, `missed` for a right one that wasn't chosen. Absent for the others."
+    }
+  },
+  "QuestionControl": {
+    "description": "The choice's native radio, or its checkbox with `multiple`. It takes the attributes of an input. Its children are rendered after it, for a RadioIndicator or a CheckboxIndicator.",
+    "props": {
+      "children": "Rendered after the input, as its siblings."
+    },
+    "element": "input",
+    "dataAttributes": {
+      "data-parent": null
+    }
+  },
+  "QuestionLabel": {
+    "description": "The answer's text. A press on it chooses the answer."
+  },
+  "QuestionRuleOut": {
+    "description": "A button that rules the answer out, or in again. Its name is its `aria-label`, \"Rule out\" by default, followed by the answer's text. It is gone once the question can't be changed."
+  },
+  "QuestionVerdict": {
+    "description": "Says how the choice was marked, and describes its input. Nothing is rendered before `answer` is given, or for a wrong answer that wasn't chosen.",
+    "props": {
+      "getVerdictLabel": "The words for `correct`, `incorrect` and `missed`."
+    },
+    "defaults": {
+      "getVerdictLabel": "\"Your answer, correct\", \"Your answer, incorrect\" and \"Correct answer\""
+    },
+    "dataAttributes": {
+      "data-verdict": "`correct`, `incorrect` or `missed`."
+    }
+  }
+}
