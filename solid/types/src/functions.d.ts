@@ -1,0 +1,43 @@
+// Generated from src: change that.
+
+// Generated from functions.d.rx by scripts/gen-dts.mjs. Do not edit.
+export type SearchFilter = import("./internal/impl/text-match.ts").TextFilter;
+export type MatchPart = import("./internal/impl/search.ts").MatchPart;
+export type MonthGridOptions = import("./internal/impl/date.ts").MonthGridOptions;
+export type CalendarWeek = import("./internal/impl/date.ts").CalendarWeek;
+export type Locale = string | string[] | undefined;
+export type WeekdayName = import("./internal/impl/date.ts").WeekdayName;
+export type ImageCrop = import("./internal/impl/crop.ts").ImageCrop;
+export type CropImageOptions = import("./internal/impl/crop.ts").CropImageOptions;
+export type TimeGranularity = import("./internal/impl/date.ts").TimeGranularity;
+export declare function mergeProps(internal: any, external: any): any;
+export declare function preventDefaultBehavior(event: Event): void;
+export declare function createId(prefix: string): string;
+export declare function isEmptyView(view: unknown): boolean;
+export declare function setInputValue(input: HTMLInputElement | HTMLTextAreaElement | undefined, value: string): void;
+export declare function createSafeProps(): any;
+export declare function guardProps(safe: any, props: any, guarded: string[], ahead: string[]): void;
+export declare function searchItems(items: any[], query: string, filter: SearchFilter): any[];
+export declare function matchParts(text: string, query: string, filter: SearchFilter): MatchPart[];
+export declare function gridMove(event: KeyboardEvent, items: import("./internal/impl/list-data.ts").ListItem[], index: number, list: HTMLElement | undefined): number | undefined;
+export declare function createTable(options: import("./internal/impl/table.ts").TableOptions): import("./internal/impl/table.ts").Table;
+export declare function createTableWindow(table: import("./internal/impl/table.ts").Table, options: import("./internal/impl/table-view.ts").TableWindowOptions): import("./internal/impl/table-view.ts").TableWindow;
+export declare function createTableCells(table: import("./internal/impl/table.ts").Table, options: import("./internal/impl/table-cells.ts").TableCellsOptions): import("./internal/impl/table-cells.ts").TableCells;
+export declare function createSchedule(options: import("./internal/impl/schedule.ts").ScheduleOptions): import("./internal/impl/schedule.ts").Schedule;
+export declare function monthGrid(month: Temporal.PlainYearMonth, options: MonthGridOptions | undefined): CalendarWeek[];
+export declare function weekdayNames(locale: Locale, width: "narrow" | "short" | "long", firstDayOfWeek: number | undefined): WeekdayName[];
+export declare function moveInOrder(order: string[], id: string, index: number): string[];
+export declare function createToastManager(): import("./internal/impl/toast.ts").ToastManager;
+export declare function cropImage(source: string | HTMLImageElement, crop: ImageCrop, options: CropImageOptions): Promise<Blob>;
+export declare function createObjectUrl(file: Blob | undefined): string | undefined;
+export declare function formatFileSize(bytes: number, locale: string | undefined): string;
+export declare function today(timeZone: string | undefined, calendar: string | undefined): Temporal.PlainDate;
+export declare function parseDate(text: string | null | undefined, calendar: string | undefined): Temporal.PlainDate | undefined;
+export declare function parseTime(text: string | null | undefined): Temporal.PlainTime | undefined;
+export declare function formatDate(date: Temporal.PlainDate | undefined, locale: Locale, style: "full" | "long" | "medium" | "short" | undefined): string;
+export declare function formatTime(time: Temporal.PlainTime | undefined, locale: Locale, granularity: TimeGranularity | undefined, hourCycle: 12 | 24 | undefined): string;
+export declare function matchesShortcut(event: KeyboardEvent, keys: string): boolean;
+export declare function activeShortcuts(): { keys: string; text: string; description: string }[];
+export declare function insertToken(element: HTMLElement, token: import("./internal/impl/token-text.ts").Token): void;
+export declare function parseTokens(text: string): (string | import("./internal/impl/token-text.ts").Token)[];
+export declare function formatTokens(content: (string | import("./internal/impl/token-text.ts").Token)[]): string;

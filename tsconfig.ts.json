@@ -5,6 +5,7 @@
   "include": [
     "src/**/*.ts",
     "docs/**/*.ts",
+    "scripts/**/*.ts",
     "vite.config.ts",
     "vite.docs.config.ts",
     "vitest.browser.config.ts"

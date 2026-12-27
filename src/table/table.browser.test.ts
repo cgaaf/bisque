@@ -1,8 +1,8 @@
 // Table in Chromium, Firefox and WebKit. What the rows are is tested without a browser, in
 // ../internal/impl/table.test.ts; this is what a person does to them.
 import { expect, onTestFinished, test, vi } from "vitest";
-import { createApp } from "@reactivescript/runtime";
 import { mount } from "../test/browser.ts";
+import { render } from "../test/render.ts";
 import basic from "./fixtures/basic.rx";
 import tree from "./fixtures/features.rx";
 import pinned from "./fixtures/pinned.rx";
@@ -528,8 +528,7 @@ test("in a shadow root, the rows follow the box around them too", async () => {
   document.body.append(host);
   const root = document.createElement("div");
   host.attachShadow({ mode: "open" }).append(root);
-  const app = createApp({ root });
-  const dispose = app.mount(scrolling(app)) as () => void;
+  const dispose = render(scrolling, root);
   onTestFinished(() => {
     dispose();
     host.remove();

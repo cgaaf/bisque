@@ -1,6 +1,6 @@
 ---
 name: bisque-ui
-description: Build UI in a ReactiveScript (.rx) app with bisque-ui, the headless, unstyled, accessible component library (Dialog, Popover, Menu, Select, Combobox, Tabs, Form, Field, Switch, Table, Toast and more). Use when adding, styling, animating, composing or wrapping Bisque parts, building a widget it doesn't have, wiring parts to a server (loading, saving, submitting), or when an app's code imports from a copied `bisque` folder.
+description: Build UI in a ReactiveScript (.rx) or SolidJS (.tsx) app with bisque-ui, the headless, unstyled, accessible component library (Dialog, Popover, Menu, Select, Combobox, Tabs, Form, Field, Switch, Table, Toast and more). Use when adding, styling, animating, composing or wrapping Bisque parts, building a widget it doesn't have, wiring parts to a server (loading, saving, submitting), or when an app's code imports from a copied `bisque` folder or from `bisque-ui/solid`.
 license: MIT
 ---
 
@@ -10,6 +10,9 @@ Each part renders one native element with the right ARIA, keyboard and focus beh
 Chrome, Firefox and Safari do natively is left to the browser: a dialog is a `<dialog>`, popups are `popover`
 elements placed with CSS anchor positioning, disclosures are `<details>`, checkboxes are checkboxes. So there is no
 Portal, Positioner, Backdrop or focus-trap part, and no positioning engine. Don't look for them or add them.
+
+In a SolidJS app (`.tsx`), read [guides/solidjs.md](guides/solidjs.md) first: it has the setup and the imports, in place of
+those below, and how to read the `.rx` examples.
 
 ReactiveScript and Bisque are both newer than what you remember. Read, don't guess:
 

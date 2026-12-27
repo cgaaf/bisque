@@ -1,6 +1,15 @@
 // State that many parts read, so that a change runs only the parts it is for. `../shared.d.rx` declares how `.rx` may
 // call it.
-import { createMemo, getObserver, getOwner, runWithOwner, type Accessor } from "solid-js";
+import { createMemo, getObserver, createRoot, getOwner, runWithOwner, type Accessor } from "solid-js";
+
+/**
+ * Runs what makes a computation under an owner made here, whichever computation asks for it first. From no owner, as the
+ * one asking may have been made this way too, and Solid warns of a computation that adds to its own ancestor.
+ */
+export function createOwned(): <T>(make: () => T) => T {
+  const owner = createRoot(() => getOwner());
+  return (make) => runWithOwner(null, () => runWithOwner(owner, make));
+}
 
 /**
  * `whole`, an object rebuilt on every change of any of its fields, as one object that stays the same and whose fields
@@ -8,14 +17,14 @@ import { createMemo, getObserver, getOwner, runWithOwner, type Accessor } from "
  * field; given the rebuilt object, every part would run on every change.
  */
 export function createFields<T extends object>(whole: Accessor<T>): Accessor<T> {
-  const owner = getOwner();
+  const owned = createOwned();
   const memos = new Map<PropertyKey, Accessor<unknown>>();
   const read = (key: PropertyKey) => {
     const now = () => whole()[key as keyof T];
     // An event handler's read has nothing to subscribe.
     if (!getObserver()) return now();
     let memo = memos.get(key);
-    if (!memo) memos.set(key, (memo = runWithOwner(owner, () => createMemo(now))));
+    if (!memo) memos.set(key, (memo = owned(() => createMemo(now))));
     return memo();
   };
   // A proxy, so that `whole` isn't read here: it may be waiting for an answer.
@@ -51,7 +60,7 @@ const isSameSet = (a: Set<string> | undefined, b: Set<string> | undefined) =>
  * (select.async.browser.test.ts), and memos don't.
  */
 export function createKeyTest(keys: Accessor<readonly string[]>): (key: string) => boolean {
-  const owner = getOwner();
+  const owned = createOwned();
   const groups = createMemo(() => {
     const all: (Set<string> | undefined)[] = [];
     for (const key of keys()) (all[groupOf(key)] ??= new Set()).add(key);
@@ -63,7 +72,7 @@ export function createKeyTest(keys: Accessor<readonly string[]>): (key: string) 
     const group = () => groups()[at];
     // An event handler's read has nothing to subscribe.
     const read = getObserver()
-      ? (memos[at] ??= runWithOwner(owner, () => createMemo(group, { equals: isSameSet })))
+      ? (memos[at] ??= owned(() => createMemo(group, { equals: isSameSet })))
       : group;
     return read()?.has(key) ?? false;
   };

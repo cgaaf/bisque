@@ -1,0 +1,90 @@
+// Generated from src: change that.
+
+import { type Accessor } from "solid-js";
+import { type PopoverState } from "../internal/popover.tsx";
+import { type DivProps, type ButtonProps, type PartProps, type PlacementProps, type PlainTime, type TimeGranularity } from "../types.tsx";
+import type { JSX } from "@solidjs/web";
+export type TimePickerUnit = "hour" | "minute" | "second" | "dayPeriod";
+export type TimePickerContext = PopoverState & {
+    popover: PopoverState;
+    value: PlainTime | undefined;
+    basis: PlainTime;
+    locale: string | string[] | undefined;
+    granularity: TimeGranularity;
+    hourCycle: 12 | 24 | undefined;
+    twelveHour: boolean;
+    minuteStep: number;
+    secondStep: number;
+    min: PlainTime | undefined;
+    max: PlainTime | undefined;
+    disabled: boolean;
+    readOnly: boolean;
+    required: boolean;
+    name: string | undefined;
+    form: string | undefined;
+    invalid: boolean | undefined;
+    describedBy: string | undefined;
+    reportIncomplete: (incomplete: boolean) => void;
+    placeholderValue: PlainTime | undefined;
+    setValue: (value: PlainTime | undefined) => void;
+    choose: (unit: TimePickerUnit, value: string) => void;
+    chooseTime: (text: string) => void;
+    close: () => void;
+    focusTrigger: () => void;
+};
+export declare const timePicker: import("solid-js").Context<Accessor<TimePickerContext>>;
+export type TimePickerRootProps = {
+    value?: PlainTime | null;
+    defaultValue?: PlainTime;
+    onValueChange?: (value: PlainTime | undefined) => void;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    min?: PlainTime;
+    max?: PlainTime;
+    locale?: string | string[];
+    granularity?: TimeGranularity;
+    hourCycle?: 12 | 24;
+    minuteStep?: number;
+    secondStep?: number;
+    placeholderValue?: PlainTime;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    name?: string;
+    form?: string;
+    invalid?: boolean;
+    describedBy?: string;
+    onIncompleteChange?: (incomplete: boolean) => void;
+    children?: JSX.Element;
+};
+export declare function TimePickerRoot(props: TimePickerRootProps): JSX.Element;
+export type TimePickerFieldProps = {
+    emptyText?: string;
+    incompleteMessage?: string;
+    children?: JSX.Element;
+} & Omit<DivProps, "children" | "defaultValue" | "onChange">;
+export declare function TimePickerField(props: TimePickerFieldProps): JSX.Element;
+export declare function timePickerTrigger(c: Accessor<TimePickerContext>): Accessor<PartProps>;
+export declare function TimePickerTrigger(props: ButtonProps): JSX.Element;
+export type TimePickerPopupProps = {
+    side?: "top" | "bottom" | "left" | "right";
+    align?: "start" | "center" | "end";
+    sideOffset?: number;
+    alignOffset?: number;
+} & DivProps;
+export declare function timePickerPopup(c: Accessor<TimePickerContext>, place: Accessor<PlacementProps>): Accessor<PartProps>;
+export declare function TimePickerPopup(props: TimePickerPopupProps): JSX.Element;
+export declare function timePickerColumn(c: Accessor<TimePickerContext>, unit: Accessor<TimePickerUnit>): Accessor<PartProps>;
+export type TimePickerColumnProps = {
+    gridColumns?: number;
+} & Omit<DivProps, "children" | "defaultValue">;
+export declare function TimePickerHours(props: TimePickerColumnProps): JSX.Element;
+export declare function TimePickerMinutes(props: TimePickerColumnProps): JSX.Element;
+export declare function TimePickerSeconds(props: TimePickerColumnProps): JSX.Element;
+export declare function TimePickerDayPeriod(props: TimePickerColumnProps): JSX.Element;
+export declare function timePickerOptions(c: Accessor<TimePickerContext>, interval: Accessor<number>): Accessor<PartProps>;
+export type TimePickerOptionsProps = {
+    interval?: number;
+} & Omit<DivProps, "children" | "defaultValue">;
+export declare function TimePickerOptions(props: TimePickerOptionsProps): JSX.Element;

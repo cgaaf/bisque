@@ -13,14 +13,13 @@ import {
   createMemo,
   createSignal,
   flush,
-  getOwner,
   latest,
   onCleanup,
-  runWithOwner,
   untrack,
   type Accessor,
 } from "solid-js";
 import { around, scrollerOf } from "./scroller.ts";
+import { createOwned } from "./shared.ts";
 import {
   Between,
   inGrid,
@@ -158,12 +157,10 @@ const makeRoom = () => {
 };
 
 export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
-  const owner = getOwner();
+  const owned = createOwned();
   // As a table's: under this owner, idle until read, and not held up by what the app is still saving.
   const memo = <T>(compute: () => T, equals?: (a: T, b: T) => boolean): Accessor<T> =>
-    runWithOwner(owner, () =>
-      createMemo(() => latest(compute), equals ? { lazy: true, equals } : { lazy: true }),
-    );
+    owned(() => createMemo(() => latest(compute), equals ? { lazy: true, equals } : { lazy: true }));
   const option = <K extends keyof ScheduleOptions>(name: K) => memo(() => input()[name]);
   const options = {
     rows: option("rows"),

@@ -4,7 +4,8 @@
   "categories": { "correctness": "error", "suspicious": "warn", "perf": "warn" },
   // Type-aware rules, run by tsrs (oxlint finds the installed one).
   "options": { "typeAware": true },
-  "ignorePatterns": ["dist", "upstream", "node_modules"],
+  // `solid` is generated, and `scripts/solid/rx` is ReactiveScript's own parser.
+  "ignorePatterns": ["dist", "upstream", "node_modules", "solid/**", "scripts/solid/rx"],
   "rules": {
     // A Solid effect returns its cleanup, and only on the paths that set something up.
     "typescript/consistent-return": "off"
@@ -16,8 +17,13 @@
       "rules": { "typescript/no-unsafe-type-assertion": "off" }
     },
     {
+      // It walks ReactiveScript's syntax tree, whose nodes are told apart by a field and hold anything.
+      "files": ["scripts/solid/convert.ts"],
+      "rules": { "typescript/no-unsafe-type-assertion": "off" }
+    },
+    {
       // Tests narrow what a query returns (`getByRole(…) as HTMLInputElement`) and pass methods to `expect`.
-      "files": ["**/*.test.ts", "src/test/**"],
+      "files": ["**/*.test.ts", "src/test/**", "scripts/solid/test/**"],
       "rules": {
         "typescript/unbound-method": "off",
         "typescript/no-unsafe-type-assertion": "off",

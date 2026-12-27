@@ -46,6 +46,19 @@ don't mention. The `solid-2.0` skills (linked from `solid-js` by pnpm) cover the
 - Solid's dev warnings in test output (`[STRICT_READ_UNTRACKED]` and the like) are bugs in `src/internal/impl`,
   not noise.
 
+## The SolidJS version
+
+`solid/` is the library as plain SolidJS, for apps that can't use ReactiveScript yet. `.rx` is the only source: change it
+there, run `pnpm gen:solid` and commit both. Never edit `solid/`.
+
+- `scripts/solid/convert.ts` turns one `.rx` into TSX and a CSS module, `types.ts` checks the result and writes its
+  declarations, and `rx/` is ReactiveScript 0.4.0's own parser. A form of the language it doesn't know is an error that
+  names the form: add it to `convert.ts`.
+- `src/internal/impl/*.ts` is shared by both versions, so it has to work on Solid 2.0.4, which ReactiveScript needs, and on
+  the one in `scripts/solid/package.json`, which the SolidJS version is tested on.
+- `pnpm test:solid` runs the tests of `src/` on it. A test mounts through `src/test/render.ts`, never `createApp`.
+- `.gitattributes` keeps it folded in a diff.
+
 ## Docs site
 
 `docs/` is the documentation site, written in `.rx` with the library's own parts: a page per family
@@ -64,7 +77,8 @@ stale, or when a program in a guide doesn't compile.
 
 ## Commands
 
-`pnpm check` runs everything (format, lint, both type checks, tests, docs build). While working on one component:
+`pnpm check` runs everything (format, lint, both type checks, whether `solid/` is current, tests of both versions, docs
+build). While working on one component:
 
 ```bash
 pnpm rx-check src/menu/fixtures/basic.rx   # compile one program; add `--emit menu.rx` to see the JavaScript

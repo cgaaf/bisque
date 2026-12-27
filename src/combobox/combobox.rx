@@ -190,7 +190,7 @@ export component InputListRoot(props: InputListRootProps) {
   fn labelOf(value: string): string | undefined => labels.get(value)
   isSelected = createKeyTest(selected)
   isHighlighted = createKeyTest(activeId == undefined ? [] : [activeId])
-  selectedLabel = !isAutocomplete && !isMultiple && currentSingle != null ? labelOf(currentSingle) ?? currentSingle : ""
+  selectedLabel: string = !isAutocomplete && !isMultiple && currentSingle != null ? labelOf(currentSingle) ?? currentSingle : ""
   shownText = echo ?? props.inputValue ?? typed ?? selectedLabel
   inputValue = preview ?? shownText
   filtering = mode == "list" || mode == "both"

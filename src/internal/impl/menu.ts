@@ -2,8 +2,7 @@
 // menu and comes back only when it should, a touch long press, opening only once the pointer is released, and
 // finding a neighbouring menubar trigger.
 // `../menu.d.rx` declares how `.rx` may call these, through the `../menu.js` facade.
-import { createEffect, onCleanup, untrack, type Accessor } from "solid-js";
-import { watch } from "./watch.ts";
+import { createEffect, createMemo, onCleanup, untrack, type Accessor } from "solid-js";
 import { focusListItem, listItems } from "./roving.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -45,8 +44,10 @@ export function createMenuFocus(
   initialFocus: Accessor<MenuInitialFocus>,
   restore: () => boolean,
 ): void {
-  watch(
-    () => (popover().open ? popover().popup : undefined),
+  // Not `watch`: what it undoes at the end counts as the component's own clean-up, and there Solid refuses the action
+  // that the focus going back may start.
+  createEffect(
+    createMemo(() => (popover().open ? popover().popup : undefined)),
     (el) => {
       if (!el) return;
       const previous = document.activeElement as HTMLElement | null;

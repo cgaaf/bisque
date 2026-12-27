@@ -286,7 +286,8 @@ export function createItemObserver(
         last = items;
         onChange(items.length);
       };
-      report();
+      // Untracked: `onChange` is the component's, and reads what it needs as it is now.
+      untrack(report);
       const observer = new MutationObserver(report);
       observer.observe(el, {
         childList: true,

@@ -16,7 +16,8 @@ function stubViewport(viewport: HTMLElement, geometry: Geometry) {
     get: () => position[key],
     set: (value: number) => {
       position[key] = Math.min(Math.max(value, 0), max);
-      scrolled(viewport);
+      // Not applied here: a part sets this in an action, whose changes land after it.
+      viewport.dispatchEvent(new Event("scroll"));
     },
   });
   Object.defineProperty(
@@ -102,10 +103,12 @@ test("sizes and moves the thumbs from the viewport's scroll position", () => {
   expect(getByTestId("scrollbar-x").style.getPropertyValue("--scroll-area-thumb-width")).toBe("50px");
 
   viewport.scrollTop = 150;
+  flush();
   expect(thumbY.style.transform).toBe("translate3d(0px, 37.5px, 0px)");
   expect(viewport.style.getPropertyValue("--scroll-area-overflow-y-start")).toBe("150px");
   expect(viewport.style.getPropertyValue("--scroll-area-overflow-y-end")).toBe("150px");
   viewport.scrollLeft = 100;
+  flush();
   expect(getByTestId("thumb-x").style.transform).toBe("translate3d(50px, 0px, 0px)");
 });
 
@@ -117,8 +120,10 @@ test("marks the overflowing edges past the threshold", () => {
   expect(root.hasAttribute("data-overflow-x-start")).toBe(false);
   expect(root.hasAttribute("data-overflow-x-end")).toBe(true);
   viewport.scrollTop = 5;
+  flush();
   expect(root.hasAttribute("data-overflow-y-start")).toBe(false);
   viewport.scrollTop = 295;
+  flush();
   expect(root.hasAttribute("data-overflow-y-start")).toBe(true);
   expect(root.hasAttribute("data-overflow-y-end")).toBe(false);
   expect(viewport.hasAttribute("data-overflow-y-start")).toBe(true);
@@ -127,6 +132,7 @@ test("marks the overflowing edges past the threshold", () => {
 test("is `data-scrolling` while it scrolls, on the axis that moved", async () => {
   const { getByTestId, viewport } = mountOverflowing();
   viewport.scrollTop = 40;
+  flush();
   expect(getByTestId("root").hasAttribute("data-scrolling")).toBe(true);
   expect(viewport.hasAttribute("data-scrolling")).toBe(true);
   expect(getByTestId("scrollbar-y").hasAttribute("data-scrolling")).toBe(true);
@@ -149,6 +155,7 @@ test("is `data-hovering` while the pointer is over the root", async () => {
 test("dragging a thumb scrolls the viewport in proportion", () => {
   const { getByTestId, viewport } = mountOverflowing();
   viewport.scrollTop = 150;
+  flush();
   const thumbY = getByTestId("thumb-y");
   pointer("pointerDown", thumbY, { button: 0, pointerId: 1, clientY: 0 });
   // The thumb has 75px to travel for 300px of scroll: 15px of drag is 60px of scroll.
@@ -189,6 +196,7 @@ test("the wheel over a scrollbar scrolls the viewport", () => {
   expect(event.defaultPrevented).toBe(true);
   // At the top, scrolling further up is left to the page.
   viewport.scrollTop = 0;
+  flush();
   const up = new WheelEvent("wheel", { deltaY: -40, bubbles: true, cancelable: true });
   scrollbarY.dispatchEvent(up);
   flush();

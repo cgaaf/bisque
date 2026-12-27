@@ -58,7 +58,10 @@ export function ancestorKeys(nodes: TreeNode[], key: string): string[] {
   return find(nodes) ?? [];
 }
 
-export type TreeMove = { focus: string } | { expand: string[] } | { collapse: string };
+export type TreeMove =
+  | { focus: string; expand?: undefined; collapse?: undefined }
+  | { expand: string[]; focus?: undefined; collapse?: undefined }
+  | { collapse: string; focus?: undefined; expand?: undefined };
 
 /** What Right does on the row at `index`: opens a closed branch, and enters an open one at its first enabled row. */
 export function moveIn(rows: TreeRow[], index: number): TreeMove | undefined {

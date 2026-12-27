@@ -12,7 +12,7 @@ import { frame, mount } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
 import zoneFixture from "./fixtures/zone.rx";
 
-const fixtures = `${server.config.root}/src/file-upload/fixtures/files`;
+const fixtures = expect.getState().testPath!.replace(/[^/]+$/, "fixtures/files");
 const chromium = server.browser === "chromium";
 
 function render(html: string): HTMLElement {

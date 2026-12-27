@@ -1,7 +1,7 @@
 {
   "name": "bisque-ui",
   "version": "0.0.0",
-  "description": "Headless, unstyled, accessible components for ReactiveScript (.rx).",
+  "description": "Headless, unstyled, accessible components for ReactiveScript (.rx) and SolidJS.",
   "keywords": [
     "accessible",
     "agent-skills",
@@ -16,17 +16,42 @@
   },
   "files": [
     "src",
+    "solid",
     "bin",
+    "scripts/solid/*.ts",
+    "scripts/solid/rx",
     "skills",
     "README.md",
     "!src/**/*.test.ts",
     "!src/**/fixtures",
-    "!src/test"
+    "!src/test",
+    "!solid/**/fixtures",
+    "!scripts/solid/vitest*"
   ],
   "type": "module",
   "sideEffects": false,
+  "exports": {
+    "./solid/functions": {
+      "types": "./solid/types/solid/functions.d.ts",
+      "solid": "./solid/functions.ts",
+      "default": "./solid/functions.ts"
+    },
+    "./solid/watch": {
+      "types": "./solid/types/solid/watch.d.ts",
+      "solid": "./solid/watch.ts",
+      "default": "./solid/watch.ts"
+    },
+    "./solid/*": {
+      "types": "./solid/types/solid/*.d.ts",
+      "solid": "./solid/*.tsx",
+      "default": "./solid/*.tsx"
+    },
+    "./*": "./*"
+  },
   "scripts": {
+    "gen:solid": "node scripts/solid/generate.ts --solid scripts/solid",
     "test": "vitest run",
+    "test:solid": "node scripts/solid/generate.ts --fixtures && vitest run --config scripts/solid/vitest.config.ts && vitest run --config scripts/solid/vitest.browser.config.ts",
     "test:watch": "vitest",
     "typecheck": "pnpm typecheck:rx && pnpm typecheck:ts",
     "typecheck:rx": "node scripts/gen-dts.mjs --check && node scripts/gen-api.mjs --check && node scripts/gen-skill.mjs --check && rx-tsc --noEmit -p tsconfig.json",
@@ -34,7 +59,7 @@
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:browser && pnpm build:docs",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm gen:solid --check && pnpm test && pnpm test:browser && pnpm test:solid && pnpm build:docs",
     "gen:dts": "node scripts/gen-dts.mjs",
     "size": "node scripts/size.mjs",
     "rx-check": "node bin/bisque.mjs check",
@@ -68,15 +93,24 @@
     "solid-js": "2.0.4",
     "temporal-polyfill": "1.0.9",
     "tsrs": "7.1.0",
+    "typescript": "6.0.3",
     "vite": "8.4.5",
     "vitest": "5.1.2",
     "web-features": "3.51.0"
   },
   "peerDependencies": {
     "@reactivescript/runtime": "^0.4.0",
-    "@solidjs/signals": ">=2.0.0-rc.23 <2.0.5",
-    "@solidjs/web": ">=2.0.0-rc.23 <2.0.5",
-    "solid-js": ">=2.0.0-rc.23 <2.0.5"
+    "@solidjs/signals": "^2.0.4",
+    "@solidjs/web": "^2.0.4",
+    "solid-js": "^2.0.4"
+  },
+  "peerDependenciesMeta": {
+    "@reactivescript/runtime": {
+      "optional": true
+    },
+    "@solidjs/signals": {
+      "optional": true
+    }
   },
   "packageManager": "pnpm@12.18.0"
 }

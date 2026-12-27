@@ -1,0 +1,67 @@
+// Generated from src: change that.
+
+import { type Accessor } from "solid-js";
+import { type DivProps, type SpanProps, type PlainTime, type TimeGranularity, type TimeRange } from "../types.tsx";
+import type { JSX } from "@solidjs/web";
+export type TimeRangePickerContext = {
+    start: PlainTime | undefined;
+    end: PlainTime | undefined;
+    invalid: boolean;
+    startInvalid: boolean;
+    endInvalid: boolean;
+    describedBy: string | undefined;
+    setStartIncomplete: (incomplete: boolean) => void;
+    setEndIncomplete: (incomplete: boolean) => void;
+    startMax: PlainTime | undefined;
+    endMin: PlainTime | undefined;
+    min: PlainTime | undefined;
+    max: PlainTime | undefined;
+    locale: string | string[] | undefined;
+    granularity: TimeGranularity | undefined;
+    hourCycle: 12 | 24 | undefined;
+    minuteStep: number | undefined;
+    secondStep: number | undefined;
+    placeholderValue: PlainTime | undefined;
+    disabled: boolean;
+    readOnly: boolean;
+    required: boolean;
+    startName: string | undefined;
+    endName: string | undefined;
+    form: string | undefined;
+    setStart: (time: PlainTime | undefined) => void;
+    setEnd: (time: PlainTime | undefined) => void;
+};
+export declare const timeRangePicker: import("solid-js").Context<Accessor<TimeRangePickerContext>>;
+export type TimeRangePickerRootProps = {
+    value?: TimeRange | null;
+    defaultValue?: TimeRange;
+    onValueChange?: (value: TimeRange) => void;
+    allowOvernight?: boolean;
+    min?: PlainTime;
+    max?: PlainTime;
+    locale?: string | string[];
+    granularity?: TimeGranularity;
+    hourCycle?: 12 | 24;
+    minuteStep?: number;
+    secondStep?: number;
+    placeholderValue?: PlainTime;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    name?: string;
+    startName?: string;
+    endName?: string;
+    form?: string;
+    incompleteMessage?: string;
+    rangeOrderMessage?: string;
+} & Omit<DivProps, "defaultValue" | "onChange">;
+export declare function TimeRangePickerRoot(props: TimeRangePickerRootProps): JSX.Element;
+export type TimeRangePickerSideProps = {
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    children?: JSX.Element;
+};
+export declare function TimeRangePickerStart(props: TimeRangePickerSideProps): JSX.Element;
+export declare function TimeRangePickerEnd(props: TimeRangePickerSideProps): JSX.Element;
+export declare function TimeRangePickerSeparator(props: SpanProps): JSX.Element;
