@@ -64,7 +64,19 @@ const COMMON = {
 };
 
 const read = (file) => readFileSync(file, "utf8");
-const sources = new Map(families.map((family) => [family, read(join(src, family, `${family}.rx`))]));
+// A family's file, after those beside it that hold what other families read (context.rx, control.rx).
+const sources = new Map(
+  families.map((family) => {
+    const files = readdirSync(join(src, family)).filter((name) => name.endsWith(".rx"));
+    const main = `${family}.rx`;
+    return [
+      family,
+      [...files.filter((name) => name !== main), main]
+        .map((name) => read(join(src, family, name)))
+        .join("\n"),
+    ];
+  }),
+);
 const shared = ["internal/popover.rx", "primitives/selection.rx", "primitives/list-focus.rx"]
   .map((name) => read(join(src, name)))
   .join("\n");

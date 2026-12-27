@@ -4,7 +4,7 @@
 import { mergeProps, createId } from "../internal/props.js"
 import { asScore, scoresPerStar, scoresOf, fillOf } from "../internal/rating.js"
 import { RadioGroup, RadioGroupProps, RadioRoot, radioGroup } from "../radio/radio.rx"
-import { field } from "../field/field.rx"
+import { field } from "../field/context.rx"
 import { SpanProps } from "../internal/types.rx"
 
 export type RatingContext = {

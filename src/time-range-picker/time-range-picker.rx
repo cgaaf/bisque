@@ -26,7 +26,7 @@ import { parseTime, isSameTime, compareTimes, timeToString, isTimeInRange } from
 import { createLateFormReset, createTimeRangeValidity, rangeFieldValue } from "../internal/time-picker.js"
 import { setInputValue } from "../internal/field.js"
 import { TimePickerRoot } from "../time-picker/time-picker.rx"
-import { field, fieldGroupProps } from "../field/field.rx"
+import { field, fieldGroupProps } from "../field/context.rx"
 import { DivProps, SpanProps, PlainTime, TimeGranularity, TimeRange } from "../internal/types.rx"
 
 export type TimeRangePickerContext = {

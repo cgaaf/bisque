@@ -14,7 +14,7 @@ import { focusElement } from "../internal/dom.js"
 import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue, itemValueById, elementText, matchesFilter, createOnShow, createOutsidePress, createItemLabels, createItemObserver, createInputValue } from "../internal/listbox.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { arrowStyle, createOnce } from "../internal/native.js"
-import { field, fieldControlProps } from "../field/field.rx"
+import { field, fieldControlProps } from "../field/context.rx"
 import { DivProps, ButtonProps, SpanProps, InputProps, PartProps, PlacementProps } from "../internal/types.rx"
 
 // A value and the text that names it: what the input and ComboboxValue show for a selected value.

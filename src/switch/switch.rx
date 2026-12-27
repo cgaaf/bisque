@@ -9,7 +9,7 @@ import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } 
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
-import { field, fieldInputProps } from "../field/field.rx"
+import { field, fieldInputProps } from "../field/context.rx"
 import { InputProps, SpanProps } from "../internal/types.rx"
 
 // For a custom thumb that renders differently per state (SwitchRoot provides it to its children).

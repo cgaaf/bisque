@@ -1,21 +1,10 @@
 import { mergePropsExcept, createSafeProps, guardProps } from "../internal/props.js"
 import { createCompositeFocus } from "../internal/composite-focus.js"
 import { DivProps } from "../internal/types.rx"
-import { toolbar, toolbarGroup } from "../toolbar/toolbar.rx"
+import { toggleGroup } from "./context.rx"
+import { toolbar, toolbarGroup } from "../toolbar/context.rx"
 
 export type ToggleGroupOrientation = "horizontal" | "vertical"
-
-// `present` is false outside a group: a toggle reads this context with or without one.
-export type ToggleGroupContext = {
-  present: boolean
-  disabled: boolean
-  value: string[]
-  setPressed: (value: string, pressed: boolean) => void
-}
-
-fn ignorePress(value: string, pressed: boolean): void => undefined
-
-export context toggleGroup: lane ToggleGroupContext = { present: false, disabled: false, value: [], setPressed: ignorePress }
 
 export type ToggleGroupProps = {
   // The values of the pressed toggles.
