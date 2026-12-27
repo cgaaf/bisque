@@ -29,6 +29,7 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Menu | A list of actions in a popup, opened from a button and driven from the keyboard. | [menu.md](menu.md) |
 | Menubar | A row of menus, as at the top of a desktop application. | [menubar.md](menubar.md) |
 | Meter | A measurement within a known range, such as disk usage or a battery level. | [meter.md](meter.md) |
+| Native Select | The browser's own select, for a short list, that works with Field. | [native-select.md](native-select.md) |
 | Navigation Menu | A site's main links, with panels of more links that open from it. | [navigation-menu.md](navigation-menu.md) |
 | Number Field | A text input for numbers, with buttons and a scrub area to step the value. | [number-field.md](number-field.md) |
 | OTP Field | A one-time code entered one character per slot. | [otp-field.md](otp-field.md) |
@@ -48,6 +49,7 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Table of Contents | A list of links to a document's sections that marks the one being read. | [table-of-contents.md](table-of-contents.md) |
 | Tabs | A set of panels on the same page, one shown at a time. | [tabs.md](tabs.md) |
 | Tags Input | A text input that turns what is typed into a list of removable tags. | [tags-input.md](tags-input.md) |
+| Textarea | A native multi-line text field that works with Field. | [textarea.md](textarea.md) |
 | Time Field | A time of day typed or stepped one segment at a time, in the locale's hour cycle. | [time-field.md](time-field.md) |
 | Time Picker | A time field with a popup of hours, minutes and AM/PM to choose from. | [time-picker.md](time-picker.md) |
 | Time Range Picker | A start and an end time, each with its own picker, in one group. | [time-range-picker.md](time-range-picker.md) |

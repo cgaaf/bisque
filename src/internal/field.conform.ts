@@ -17,7 +17,7 @@ export type Checked = [
   Conforms<Implementation["isFilled"], (value: unknown) => boolean>,
   Conforms<Implementation["isEmptyView"], (view: unknown) => boolean>,
   Conforms<Implementation["createFormReset"], (element: Accessor<Element | undefined>, onReset: () => void) => void>,
-  Conforms<Implementation["setInputValue"], (input: HTMLInputElement | undefined, value: string) => void>,
+  Conforms<Implementation["setInputValue"], (input: HTMLInputElement | HTMLTextAreaElement | undefined, value: string) => void>,
   Conforms<Implementation["reportFailure"], (error: unknown) => void>,
   Conforms<Implementation["createSubmission"], () => [Accessor<import("./impl/field.ts").FormSubmission>, (handler: (values: any) => any, values: import("./impl/field.ts").FormValues, id: number, onDone: () => void, onError: (error: unknown) => void) => void]>,
 ];

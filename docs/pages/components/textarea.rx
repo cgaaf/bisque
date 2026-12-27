@@ -1,0 +1,42 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { TextareaHero } from "../../demos/textarea/hero.rx"
+import { TextareaSubmit } from "../../demos/textarea/submit.rx"
+
+export default component Page() {
+  <DocsPage title="Textarea" subtitle="A native multi-line text field that works with Field.">
+    <Demo source="textarea/hero"><TextareaHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the component and use it:</p>
+    <Code file="textarea/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      <code>Textarea</code> is a native <code>{"<textarea>"}</code>, and it passes every attribute through. Typing,
+      selection, spelling, form submission and the constraints (<code>required</code>, <code>minlength</code>,{" "}
+      <code>maxlength</code>) are the browser's.
+    </p>
+    <p>
+      Growing with the text is CSS: <code>field-sizing: content</code>, between a <code>min-height</code> and a{" "}
+      <code>max-height</code>, past which it scrolls. There is no prop for it and nothing is measured.
+    </p>
+    <p>
+      The library adds what it adds to <a href="../input/">Input</a>: a <code>value</code> that may be controlled,{" "}
+      <code>onValueChange</code>, and the wiring to a <a href="../field/">Field</a>.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="submit">Sending with Enter</h3>
+    <p>
+      <code>submitShortcut="enter"</code> submits the textarea's form on Enter and starts a new line on Shift+Enter.{" "}
+      <code>submitShortcut="mod+enter"</code> submits on Command or Control with Enter, and Enter starts a new line.
+      It submits as the form's button would, so <code>required</code> and the form's <code>onSubmit</code> still
+      apply. An Enter that ends an input method's composition never submits.
+    </p>
+    <Demo source="textarea/submit"><TextareaSubmit /></Demo>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="textarea" />
+  </DocsPage>
+}

@@ -1,0 +1,38 @@
+import { mergeProps } from "../internal/props.js"
+import { field, fieldControl } from "../field/field.rx"
+import { TextareaProps } from "../internal/types.rx"
+
+export type TextareaComponentProps = {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  // Which keys submit the textarea's form: "enter", with Shift+Enter for a new line, or "mod+enter" (Command or
+  // Control with Enter), with Enter for a new line. Without it Enter always starts a new line.
+  submitShortcut?: "enter" | "mod+enter"
+} & Omit<TextareaProps, "value">
+
+// A native <textarea>. Inside a FieldRoot it is the field's control, exactly as Input is: labelled and described by
+// the field's parts, disabled with it, and validated by it. It grows with its text in CSS: `field-sizing: content`.
+export component Textarea(props: TextareaComponentProps) {
+  f = use field
+  { value, defaultValue, onValueChange, submitShortcut, disabled, children, ...rest } = props
+  // As in Input: the app's handler runs in a change of its own.
+  action report(next: string) {
+    if (onValueChange) {
+      let handler = onValueChange
+      onFlush(() => { handler(next) })
+    }
+  }
+  // `requestSubmit` is what pressing the submit button does: the browser validates, then fires `submit`.
+  action keyDown(event: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) {
+    if (submitShortcut == undefined || event.key != "Enter" || event.isComposing) { return }
+    let submits = submitShortcut == "enter" ? !event.shiftKey : event.metaKey || event.ctrlKey
+    let owner = event.currentTarget.form
+    if (!submits || owner == null) { return }
+    event.preventDefault()
+    owner.requestSubmit()
+  }
+  own = fieldControl(f, value, peek(defaultValue ?? ""), report, disabled == true)
+  merged = mergeProps({ ...own, onKeyDown: keyDown }, latest rest)
+  <textarea {...merged} />
+}

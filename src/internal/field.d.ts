@@ -11,6 +11,6 @@ export declare function sameValue(a: unknown, b: unknown): boolean;
 export declare function isFilled(value: unknown): boolean;
 export declare function isEmptyView(view: unknown): boolean;
 export declare function createFormReset(element: Element | undefined, onReset: () => void): void;
-export declare function setInputValue(input: HTMLInputElement | undefined, value: string): void;
+export declare function setInputValue(input: HTMLInputElement | HTMLTextAreaElement | undefined, value: string): void;
 export declare function reportFailure(error: unknown): void;
 export declare function createSubmission(): [import("./impl/field.ts").FormSubmission, (handler: (values: any) => any, values: import("./impl/field.ts").FormValues, id: number, onDone: () => void, onError: (error: unknown) => void) => void];
