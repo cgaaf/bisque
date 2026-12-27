@@ -132,27 +132,29 @@ export component CheckboxRoot(props: CheckboxRootProps) {
   }
   setElement = createRef(writeElement)
 
-  provide checkbox = self
+  {if true {
+    provide checkbox = self
 
-  { children } = safe
-  inField = fieldInputProps(fieldOf)
-  own = mergeProps(inField, {
-    type: "checkbox",
-    name: inputName,
-    value: latest safe.value,
-    defaultChecked: initialChecked,
-    disabled: isDisabled ? true : undefined,
-    required: isRequired ? true : undefined,
-    "aria-readonly": isReadOnly ? "true" : undefined,
-    "data-readonly": isReadOnly ? "" : undefined,
-    "data-parent": isParent ? "" : undefined,
-    ref: setElement,
-    onChange: change,
-    onClick: click,
-  })
-  merged = latest mergePropsExcept(own, safe, ["checked", "defaultChecked", "onCheckedChange", "indeterminate", "disabled", "readOnly", "required", "name", "value", "parent"])
-  <input {...merged} />
-  {children}
+    { children } = safe
+    inField = fieldInputProps(fieldOf)
+    own = mergeProps(inField, {
+      type: "checkbox",
+      name: inputName,
+      value: latest safe.value,
+      defaultChecked: initialChecked,
+      disabled: isDisabled ? true : undefined,
+      required: isRequired ? true : undefined,
+      "aria-readonly": isReadOnly ? "true" : undefined,
+      "data-readonly": isReadOnly ? "" : undefined,
+      "data-parent": isParent ? "" : undefined,
+      ref: setElement,
+      onChange: change,
+      onClick: click,
+    })
+    merged = latest mergePropsExcept(own, safe, ["checked", "defaultChecked", "onCheckedChange", "indeterminate", "disabled", "readOnly", "required", "name", "value", "parent"])
+    <input {...merged} />
+    {children}
+  }}
 }
 
 // A mark beside the box, always in the document: place it in CheckboxRoot, where it is the box's next sibling,

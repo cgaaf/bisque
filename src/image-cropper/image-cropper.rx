@@ -124,38 +124,40 @@ export component ImageCropperRoot(props: ImageCropperRootProps) {
   setSelection = createRef(writeSelection)
   getCropLabel = props.getCropLabel ?? cropText
 
-  provide imageCropper = {
-    crop: shown,
-    limits: limits,
-    width: imageWidth,
-    height: imageHeight,
-    middleX: middleX,
-    middleY: middleY,
-    failed: failed,
-    isFrame: isFrame,
-    disabled: isDisabled,
-    dragging: dragging,
-    revision: revision,
-    changes: changes,
-    move: move,
-    selection: selection,
-    getCropLabel: getCropLabel,
-    load: load,
-    fail: fail,
-    setImage: setImage,
-    setSelection: setSelection,
-  }
-  own = {
-    role: "group",
-    "aria-disabled": props.disabled ? "true" : undefined,
-    "data-mode": isFrame ? "frame" : "box",
-    "data-loading": size == undefined && !failed ? "" : undefined,
-    "data-error": failed ? "" : undefined,
-    "data-disabled": props.disabled ? "" : undefined,
-    "data-dragging": dragging ? "" : undefined,
-  }
-  merged = latest mergePropsExcept(own, props, ["crop", "defaultCrop", "onCropChange", "onCropCommitted", "mode", "aspectRatio", "minWidth", "minHeight", "maxZoom", "disabled", "getCropLabel"])
-  <div {...merged}>{props.children}</div>
+  {if true {
+    provide imageCropper = {
+      crop: shown,
+      limits: limits,
+      width: imageWidth,
+      height: imageHeight,
+      middleX: middleX,
+      middleY: middleY,
+      failed: failed,
+      isFrame: isFrame,
+      disabled: isDisabled,
+      dragging: dragging,
+      revision: revision,
+      changes: changes,
+      move: move,
+      selection: selection,
+      getCropLabel: getCropLabel,
+      load: load,
+      fail: fail,
+      setImage: setImage,
+      setSelection: setSelection,
+    }
+    own = {
+      role: "group",
+      "aria-disabled": props.disabled ? "true" : undefined,
+      "data-mode": isFrame ? "frame" : "box",
+      "data-loading": size == undefined && !failed ? "" : undefined,
+      "data-error": failed ? "" : undefined,
+      "data-disabled": props.disabled ? "" : undefined,
+      "data-dragging": dragging ? "" : undefined,
+    }
+    merged = latest mergePropsExcept(own, props, ["crop", "defaultCrop", "onCropChange", "onCropCommitted", "mode", "aspectRatio", "minWidth", "minHeight", "maxZoom", "disabled", "getCropLabel"])
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 // The area the image shows in: all of it in a box, and as much as the frame leaves around the crop in a frame. Give it

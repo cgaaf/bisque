@@ -151,27 +151,29 @@ export component CommandRoot(props: CommandRootProps) {
   setInput = createRef(writeInput)
   setList = createRef(writeList)
 
-  provide command = {
-    root: root,
-    inputId: inputId,
-    listId: listId,
-    query: query,
-    count: count,
-    page: page,
-    loading: isLoading,
-    setInput: setInput,
-    setList: setList,
-    search: search,
-    keyDown: keyDown,
-    run: run,
-    choose: choose,
-    open: open,
-    back: back,
-  }
+  {if true {
+    provide command = {
+      root: root,
+      inputId: inputId,
+      listId: listId,
+      query: query,
+      count: count,
+      page: page,
+      loading: isLoading,
+      setInput: setInput,
+      setList: setList,
+      search: search,
+      keyDown: keyDown,
+      run: run,
+      choose: choose,
+      open: open,
+      back: back,
+    }
 
-  { onAction, query: _query, defaultQuery, onQueryChange, pages: _pages, defaultPages, onPagesChange, onHighlightChange, filter, autoHighlight, loopFocus, loading, ...rest } = props
-  merged = latest mergeProps({ "data-loading": isLoading ? "" : undefined, ref: setRoot }, rest)
-  <div {...merged}>{props.children}</div>
+    { onAction, query: _query, defaultQuery, onQueryChange, pages: _pages, defaultPages, onPagesChange, onHighlightChange, filter, autoHighlight, loopFocus, loading, ...rest } = props
+    merged = latest mergeProps({ "data-loading": isLoading ? "" : undefined, ref: setRoot }, rest)
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 // The search field. Name it with `aria-label` or a <label>: that names the list too.
@@ -266,23 +268,25 @@ export component CommandItem(props: CommandItemProps) {
   action runByKeys() { c.run(props.value) }
   root = c.root
   keys = createShortcut(latest shortcut, runByKeys, { owner: root })
-  provide commandItem = { shortcut: shortcut == undefined ? undefined : keys.text }
-  own = {
-    role: "option",
-    "aria-selected": "false",
-    "aria-disabled": isDisabled || isPending ? "true" : undefined,
-    "aria-busy": isPending ? "true" : undefined,
-    "aria-keyshortcuts": shortcut == undefined ? undefined : keys.aria,
-    "data-bisque-item": "",
-    "data-value": value,
-    "data-label": label,
-    "data-keywords": keywords == undefined ? undefined : keywords.join("\n"),
-    "data-disabled": isDisabled ? "" : undefined,
-    "data-pending": isPending ? "" : undefined,
-    onClick: press,
-  }
-  merged = latest mergeProps(own, withoutHandlers(rest, isDisabled || isPending))
-  <div {...merged}>{props.children}</div>
+  {if true {
+    provide commandItem = { shortcut: shortcut == undefined ? undefined : keys.text }
+    own = {
+      role: "option",
+      "aria-selected": "false",
+      "aria-disabled": isDisabled || isPending ? "true" : undefined,
+      "aria-busy": isPending ? "true" : undefined,
+      "aria-keyshortcuts": shortcut == undefined ? undefined : keys.aria,
+      "data-bisque-item": "",
+      "data-value": value,
+      "data-label": label,
+      "data-keywords": keywords == undefined ? undefined : keywords.join("\n"),
+      "data-disabled": isDisabled ? "" : undefined,
+      "data-pending": isPending ? "" : undefined,
+      onClick: press,
+    }
+    merged = latest mergeProps(own, withoutHandlers(rest, isDisabled || isPending))
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 // The keys of its command's `shortcut`, as this platform writes them.
@@ -298,9 +302,11 @@ export context commandGroup: CommandGroupContext
 // Groups commands under a label. Hidden while none of them match.
 export component CommandGroup(props: DivProps) {
   labelId = createId("command-group")
-  provide commandGroup = { labelId: labelId }
-  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, "data-bisque-group": "" }, props)
-  <div {...merged}>{props.children}</div>
+  {if true {
+    provide commandGroup = { labelId: labelId }
+    merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, "data-bisque-group": "" }, props)
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 export component CommandGroupLabel({ children, ...rest }: DivProps) {

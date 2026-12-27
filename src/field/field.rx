@@ -128,30 +128,32 @@ export component FieldRoot(props: FieldRootProps) {
   action removeDescription(id: string) { descriptionIds := old => old.filter((other) => other != id) }
   action setErrorId(id: string | undefined) { errorId := id }
 
-  provide field = {
-    controlId: controlId,
-    labelId: labelId,
-    describedBy: describedBy,
-    name: props.name,
-    disabled: isDisabled,
-    state: state,
-    validity: validity,
-    initialValue: initial,
-    setValue: setValue,
-    reset: reset,
-    setInput: setInput,
-    setControl: setControl,
-    setFocused: setFocused,
-    setLabelId: setLabelId,
-    addDescription: addDescription,
-    removeDescription: removeDescription,
-    setErrorId: setErrorId,
-  }
+  {if true {
+    provide field = {
+      controlId: controlId,
+      labelId: labelId,
+      describedBy: describedBy,
+      name: props.name,
+      disabled: isDisabled,
+      state: state,
+      validity: validity,
+      initialValue: initial,
+      setValue: setValue,
+      reset: reset,
+      setInput: setInput,
+      setControl: setControl,
+      setFocused: setFocused,
+      setLabelId: setLabelId,
+      addDescription: addDescription,
+      removeDescription: removeDescription,
+      setErrorId: setErrorId,
+    }
 
-  attrs = fieldStateAttributes(state)
-  { children } = props
-  merged = latest mergePropsExcept(attrs, props, ["name", "disabled", "validate", "validationMode", "invalid", "dirty", "touched"])
-  <div {...merged}>{children}</div>
+    attrs = fieldStateAttributes(state)
+    { children } = props
+    merged = latest mergePropsExcept(attrs, props, ["name", "disabled", "validate", "validationMode", "invalid", "dirty", "touched"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export component FieldLabel(props: LabelProps) {
@@ -229,14 +231,16 @@ export context fieldValidity: lane FieldValidityState
 
 export component FieldValidity(props: { children?: View }) {
   f = use field
-  provide fieldValidity = {
-    validity: f?.validity.state ?? { badInput: false, customError: false, patternMismatch: false, rangeOverflow: false, rangeUnderflow: false, stepMismatch: false, tooLong: false, tooShort: false, typeMismatch: false, valueMissing: false, valid: null },
-    errors: f?.validity.errors ?? [],
-    error: f?.validity.error ?? "",
-    value: f?.validity.value,
-    initialValue: f?.initialValue,
-  }
-  {props.children}
+  {if true {
+    provide fieldValidity = {
+      validity: f?.validity.state ?? { badInput: false, customError: false, patternMismatch: false, rangeOverflow: false, rangeUnderflow: false, stepMismatch: false, tooLong: false, tooShort: false, typeMismatch: false, valueMissing: false, valid: null },
+      errors: f?.validity.errors ?? [],
+      error: f?.validity.error ?? "",
+      value: f?.validity.value,
+      initialValue: f?.initialValue,
+    }
+    {props.children}
+  }}
 }
 
 

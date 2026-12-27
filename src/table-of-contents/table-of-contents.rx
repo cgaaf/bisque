@@ -54,12 +54,14 @@ export component TableOfContentsRoot(props: TableOfContentsRootProps) {
   current = props.activeId ?? spied
   rect = createActiveLinkRect(nav, current)
 
-  provide tableOfContents = { activeId: current, rect: rect }
+  {if true {
+    provide tableOfContents = { activeId: current, rect: rect }
 
-  own = { ref: setNav }
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["activeId", "onActiveChange", "offset", "container"])
-  <nav {...merged}>{children}</nav>
+    own = { ref: setNav }
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["activeId", "onActiveChange", "offset", "container"])
+    <nav {...merged}>{children}</nav>
+  }}
 }
 
 // A link to one section, `href="#id"`. Clicking it (or Enter) makes it active at once, before and while the page

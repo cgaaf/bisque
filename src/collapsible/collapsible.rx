@@ -56,22 +56,24 @@ export component CollapsibleRoot(props: CollapsibleRootProps) {
   // Content that loads or fails inside the open panel replaces what had focus: focus stays in the panel.
   _focus = createKeptFocus(panel, isOpen)
 
-  provide collapsible = {
-    open: isOpen,
-    disabled: isDisabled,
-    panelId: panelId,
-    setOpen: setOpen,
-    setPanel: setPanel,
-  }
+  {if true {
+    provide collapsible = {
+      open: isOpen,
+      disabled: isDisabled,
+      panelId: panelId,
+      setOpen: setOpen,
+      setPanel: setPanel,
+    }
 
-  own = {
-    open: initiallyOpen ? true : undefined,
-    "data-disabled": isDisabled ? "" : undefined,
-    ref: setDetails,
-  }
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["open", "defaultOpen", "onOpenChange", "disabled"])
-  <details {...merged}>{children}</details>
+    own = {
+      open: initiallyOpen ? true : undefined,
+      "data-disabled": isDisabled ? "" : undefined,
+      ref: setDetails,
+    }
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["open", "defaultOpen", "onOpenChange", "disabled"])
+    <details {...merged}>{children}</details>
+  }}
 }
 
 // Spread on a <summary> that is the first child of the root's <details>: the toggling, focusability and the

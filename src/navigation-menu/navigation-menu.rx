@@ -82,20 +82,22 @@ export component NavigationMenuRoot(props: NavigationMenuRootProps) {
     }
   }
 
-  provide navigationMenu = {
-    value: current,
-    orientation: dir,
-    openReason: openReason,
-    activationDirection: direction,
-    enter: enter,
-    delay: props.delay ?? 50,
-    closeDelay: props.closeDelay ?? 50,
-    setValue: setValue,
-  }
+  {if true {
+    provide navigationMenu = {
+      value: current,
+      orientation: dir,
+      openReason: openReason,
+      activationDirection: direction,
+      enter: enter,
+      delay: props.delay ?? 50,
+      closeDelay: props.closeDelay ?? 50,
+      setValue: setValue,
+    }
 
-  { value, children } = props
-  merged = latest mergePropsExcept({ "data-orientation": dir }, props, ["value", "defaultValue", "onValueChange", "orientation", "delay", "closeDelay"])
-  <nav {...merged}>{children}</nav>
+    { value, children } = props
+    merged = latest mergePropsExcept({ "data-orientation": dir }, props, ["value", "defaultValue", "onValueChange", "orientation", "delay", "closeDelay"])
+    <nav {...merged}>{children}</nav>
+  }}
 }
 
 // The list of items. One Tab stop: the arrow keys along the orientation move between its triggers and links.
@@ -141,9 +143,11 @@ export component NavigationMenuItem(props: NavigationMenuItemProps) {
   }
   state = createPopoverState(active, false, changed)
   _focus = createContentFocus(active, nav.enter, state.popup, state.trigger)
-  provide navigationMenuItem = { ...state, value: itemValue, active: active }
-  { value, children, ...rest } = props
-  <li {...rest}>{children}</li>
+  {if true {
+    provide navigationMenuItem = { ...state, value: itemValue, active: active }
+    { value, children, ...rest } = props
+    <li {...rest}>{children}</li>
+  }}
 }
 
 export type NavigationMenuTriggerProps = {
@@ -278,11 +282,13 @@ export fn navigationMenuContent(ref nav: NavigationMenuContext, ref item: Naviga
 export component NavigationMenuContent(props: NavigationMenuContentProps) {
   nav = use navigationMenu
   item = use navigationMenuItem
-  provide navigationMenuContentScope = { inside: true }
-  { children } = props
-  own = navigationMenuContent(nav, item, props)
-  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
-  <div {...merged}>{children}</div>
+  {if true {
+    provide navigationMenuContentScope = { inside: true }
+    { children } = props
+    own = navigationMenuContent(nav, item, props)
+    merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export type NavigationMenuLinkProps = {

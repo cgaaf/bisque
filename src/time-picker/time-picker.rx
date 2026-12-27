@@ -277,15 +277,17 @@ export component TimePickerRoot(props: TimePickerRootProps) {
     focusTrigger: focusTrigger,
   }
 
-  provide timePicker = self
-  // Which columns render, in a context of their own: read from the main one, a column's `if` was re-created
-  // whenever that context changed while an app's change was in flight (a save that disables the picker).
-  showMinutes = (props.granularity ?? "minute") != "hour"
-  showSeconds = props.granularity == "second"
-  showDayPeriod = isTwelveHour(props.locale, props.hourCycle)
-  provide timePickerUnits = { minute: showMinutes, second: showSeconds, dayPeriod: showDayPeriod }
+  {if true {
+    provide timePicker = self
+    // Which columns render, in a context of their own: read from the main one, a column's `if` was re-created
+    // whenever that context changed while an app's change was in flight (a save that disables the picker).
+    showMinutes = (props.granularity ?? "minute") != "hour"
+    showSeconds = props.granularity == "second"
+    showDayPeriod = isTwelveHour(props.locale, props.hourCycle)
+    provide timePickerUnits = { minute: showMinutes, second: showSeconds, dayPeriod: showDayPeriod }
 
-  {props.children}
+    {props.children}
+  }}
 }
 
 // What the field takes beyond what the root shares with it (value, bounds, locale, name and the rest).
@@ -401,11 +403,13 @@ export component TimePickerPopup(props: TimePickerPopupProps) {
   c = use timePicker
   // The columns are listboxes, which would each submit and register with a FieldRoot around the picker: the field's
   // hidden input is the only one.
-  provide field = undefined
-  { children } = props
-  own = timePickerPopup(c, props)
-  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
-  <div {...merged}>{children}</div>
+  {if true {
+    provide field = undefined
+    { children } = props
+    own = timePickerPopup(c, props)
+    merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 fn stepOf(ref c: TimePickerContext, ref unit: TimePickerUnit): number => unit == "minute" ? c.minuteStep : unit == "second" ? c.secondStep : 1

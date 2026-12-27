@@ -208,50 +208,52 @@ export component TimeRangePickerRoot(props: TimeRangePickerRootProps) {
   isReadOnly = latest safe.readOnly ?? false
   isRequired = latest props.required ?? false
   formId = latest props.form
-  provide timeRangePicker = latest {
-    start: start,
-    end: end,
-    invalid: invalid,
-    startInvalid: startInvalid,
-    endInvalid: endInvalid,
-    describedBy: describedBy,
-    setStartIncomplete: setStartIncomplete,
-    setEndIncomplete: setEndIncomplete,
-    startMax: startMax,
-    endMin: endMin,
-    min: minTime,
-    max: maxTime,
-    locale: locale,
-    granularity: granularity,
-    hourCycle: hourCycle,
-    minuteStep: minuteStep,
-    secondStep: secondStep,
-    placeholderValue: placeholder,
-    disabled: isDisabled,
-    readOnly: isReadOnly,
-    required: isRequired,
-    startName: startName,
-    endName: endName,
-    form: formId,
-    setStart: setStart,
-    setEnd: setEnd,
-  }
+  {if true {
+    provide timeRangePicker = latest {
+      start: start,
+      end: end,
+      invalid: invalid,
+      startInvalid: startInvalid,
+      endInvalid: endInvalid,
+      describedBy: describedBy,
+      setStartIncomplete: setStartIncomplete,
+      setEndIncomplete: setEndIncomplete,
+      startMax: startMax,
+      endMin: endMin,
+      min: minTime,
+      max: maxTime,
+      locale: locale,
+      granularity: granularity,
+      hourCycle: hourCycle,
+      minuteStep: minuteStep,
+      secondStep: secondStep,
+      placeholderValue: placeholder,
+      disabled: isDisabled,
+      readOnly: isReadOnly,
+      required: isRequired,
+      startName: startName,
+      endName: endName,
+      form: formId,
+      setStart: setStart,
+      setEnd: setEnd,
+    }
 
-  { value, min, max, disabled, required, name, form, children } = safe
-  inField = fieldGroupProps(f)
-  own = mergeProps(inField, {
-    role: "group",
-    "aria-disabled": isDisabled ? "true" : undefined,
-    "aria-invalid": invalid ? "true" : undefined,
-    "data-disabled": isDisabled ? "" : undefined,
-    "data-invalid": invalid ? "" : undefined,
-    ref: setElement,
-  })
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "allowOvernight", "min", "max", "locale", "granularity", "hourCycle", "minuteStep", "secondStep", "placeholderValue", "disabled", "readOnly", "required", "name", "startName", "endName", "form", "incompleteMessage", "rangeOrderMessage"])
-  <div {...merged}>{children}</div>
-  {if hasInputs {
-    <input type="time" hidden aria-hidden="true" tabindex="-1" name={startName} form={formId} min={minText} max={maxText} step="any" value={startText} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setStartInput} />
-    <input type="time" hidden aria-hidden="true" tabindex="-1" name={endName} form={formId} min={minText} max={maxText} step="any" value={endText} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setEndInput} />
+    { value, min, max, disabled, required, name, form, children } = safe
+    inField = fieldGroupProps(f)
+    own = mergeProps(inField, {
+      role: "group",
+      "aria-disabled": isDisabled ? "true" : undefined,
+      "aria-invalid": invalid ? "true" : undefined,
+      "data-disabled": isDisabled ? "" : undefined,
+      "data-invalid": invalid ? "" : undefined,
+      ref: setElement,
+    })
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "allowOvernight", "min", "max", "locale", "granularity", "hourCycle", "minuteStep", "secondStep", "placeholderValue", "disabled", "readOnly", "required", "name", "startName", "endName", "form", "incompleteMessage", "rangeOrderMessage"])
+    <div {...merged}>{children}</div>
+    {if hasInputs {
+      <input type="time" hidden aria-hidden="true" tabindex="-1" name={startName} form={formId} min={minText} max={maxText} step="any" value={startText} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setStartInput} />
+      <input type="time" hidden aria-hidden="true" tabindex="-1" name={endName} form={formId} min={minText} max={maxText} step="any" value={endText} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setEndInput} />
+    }}
   }}
 }
 
@@ -259,8 +261,10 @@ export component TimeRangePickerRoot(props: TimeRangePickerRootProps) {
 // side is wrapped, since a provision in the root would also answer the root's own `use field`, and the root's
 // children are instantiated before it provides.
 component WithoutField(props: { children: View }) {
-  provide field = undefined
-  {props.children}
+  {if true {
+    provide field = undefined
+    {props.children}
+  }}
 }
 
 export type TimeRangePickerSideProps = {

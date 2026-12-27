@@ -37,19 +37,21 @@ export component MeterRoot(props: MeterRootProps) {
   clamped = range.clamped ?? low
   percent = range.percent ?? 0
 
-  provide meter = { value: latest props.value, clamped: clamped, percent: percent, formatted: range.formatted, setLabelId: setLabelId }
+  {if true {
+    provide meter = { value: latest props.value, clamped: clamped, percent: percent, formatted: range.formatted, setLabelId: setLabelId }
 
-  { value, getAriaValueText, children } = props
-  own = {
-    role: "meter",
-    "aria-valuemin": low,
-    "aria-valuemax": high,
-    "aria-valuenow": clamped,
-    "aria-valuetext": getAriaValueText ? getAriaValueText(range.formatted, latest value) : range.formatted,
-    "aria-labelledby": labelId,
-  }
-  merged = latest mergePropsExcept(own, props, ["value", "min", "max", "format", "locale", "getAriaValueText"])
-  <div {...merged}>{children}</div>
+    { value, getAriaValueText, children } = props
+    own = {
+      role: "meter",
+      "aria-valuemin": low,
+      "aria-valuemax": high,
+      "aria-valuenow": clamped,
+      "aria-valuetext": getAriaValueText ? getAriaValueText(range.formatted, latest value) : range.formatted,
+      "aria-labelledby": labelId,
+    }
+    merged = latest mergePropsExcept(own, props, ["value", "min", "max", "format", "locale", "getAriaValueText"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export component MeterTrack(props: DivProps) {

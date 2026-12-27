@@ -104,27 +104,29 @@ export component SwitchRoot(props: SwitchRootProps) {
   }
   setElement = createRef(writeElement)
 
-  provide switchContext = self
+  {if true {
+    provide switchContext = self
 
-  { children } = safe
-  inField = fieldInputProps(f)
-  own = mergeProps(inField, {
-    type: "checkbox",
-    role: "switch",
-    name: latest safe.name ?? f?.name,
-    value: latest safe.value,
-    defaultChecked: initialChecked,
-    disabled: self.disabled ? true : undefined,
-    required: self.required ? true : undefined,
-    "aria-readonly": self.readOnly ? "true" : undefined,
-    "data-readonly": self.readOnly ? "" : undefined,
-    ref: setElement,
-    onChange: change,
-    onClick: click,
-  })
-  merged = latest mergePropsExcept(own, safe, ["checked", "defaultChecked", "onCheckedChange", "disabled", "readOnly", "required", "name", "value"])
-  <input {...merged} />
-  {children}
+    { children } = safe
+    inField = fieldInputProps(f)
+    own = mergeProps(inField, {
+      type: "checkbox",
+      role: "switch",
+      name: latest safe.name ?? f?.name,
+      value: latest safe.value,
+      defaultChecked: initialChecked,
+      disabled: self.disabled ? true : undefined,
+      required: self.required ? true : undefined,
+      "aria-readonly": self.readOnly ? "true" : undefined,
+      "data-readonly": self.readOnly ? "" : undefined,
+      ref: setElement,
+      onChange: change,
+      onClick: click,
+    })
+    merged = latest mergePropsExcept(own, safe, ["checked", "defaultChecked", "onCheckedChange", "disabled", "readOnly", "required", "name", "value"])
+    <input {...merged} />
+    {children}
+  }}
 }
 
 // The moving part, always in the document: place it in SwitchRoot, where it is the input's next sibling, and

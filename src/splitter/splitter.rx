@@ -156,12 +156,14 @@ export component SplitterRoot(props: SplitterRootProps) {
     setRoot: setRoot,
   }
 
-  provide splitter = self
+  {if true {
+    provide splitter = self
 
-  own = splitterRoot(self)
-  { children } = safe
-  merged = latest mergePropsExcept(own, safe, ["orientation", "sizes", "defaultSizes", "onSizesChange", "onSizesCommitted", "keyboardStep", "disabled"])
-  <div {...merged}>{children}</div>
+    own = splitterRoot(self)
+    { children } = safe
+    merged = latest mergePropsExcept(own, safe, ["orientation", "sizes", "defaultSizes", "onSizesChange", "onSizesCommitted", "keyboardStep", "disabled"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 // The group. It is a flex container in the orientation's direction (written inline: the panels' sizes are flex

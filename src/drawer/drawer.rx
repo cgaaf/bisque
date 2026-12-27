@@ -74,20 +74,22 @@ export component DrawerRoot(props: DrawerRootProps) {
   // Mouse presses in DrawerContent don't start a swipe, so its text can be selected; touch still swipes.
   swipe = createSwipe(popup, { enabled: isOpen, directions: [direction], threshold: props.swipeThreshold ?? 0, velocity: 0.5, textSelector: "[data-drawer-content]" }, swiped)
 
-  provide drawer = {
-    swipeDirection: direction,
-    swiping: swipe.swiping,
-    swipeDismissed: swipeDismissed,
-    movementX: swipe.x,
-    movementY: swipe.y,
-    progress: swipe.progress,
-    setPopup: setPopup,
-  }
+  {if true {
+    provide drawer = {
+      swipeDirection: direction,
+      swiping: swipe.swiping,
+      swipeDismissed: swipeDismissed,
+      movementX: swipe.x,
+      movementY: swipe.y,
+      progress: swipe.progress,
+      setPopup: setPopup,
+    }
 
-  // DrawerRoot owns the open state; Dialog follows it and reports Escape, outside presses and its own parts.
-  <DialogRoot open={isOpen} onOpenChange={setOpen} modal={props.modal} dismissible={props.dismissible} disablePointerDismissal={props.disablePointerDismissal}>
-    {props.children}
-  </DialogRoot>
+    // DrawerRoot owns the open state; Dialog follows it and reports Escape, outside presses and its own parts.
+    <DialogRoot open={isOpen} onOpenChange={setOpen} modal={props.modal} dismissible={props.dismissible} disablePointerDismissal={props.disablePointerDismissal}>
+      {props.children}
+    </DialogRoot>
+  }}
 }
 
 export component DrawerTrigger({ children, ...rest }: ButtonProps) {

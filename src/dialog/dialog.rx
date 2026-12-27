@@ -79,21 +79,23 @@ export component DialogRoot(props: DialogRootProps) {
   // Content that loads or fails inside the open dialog replaces what had focus: focus stays in the dialog.
   _focus = createKeptFocus(popup, isOpen)
 
-  provide dialog = {
-    open: isOpen,
-    mounted: mounted,
-    modal: isModal,
-    role: props.role ?? "dialog",
-    popupId: popupId,
-    titleId: titleId,
-    descriptionId: descriptionId,
-    setOpen: setOpen,
-    setPopup: setPopup,
-    setTitleId: setTitleId,
-    setDescriptionId: setDescriptionId,
-  }
+  {if true {
+    provide dialog = {
+      open: isOpen,
+      mounted: mounted,
+      modal: isModal,
+      role: props.role ?? "dialog",
+      popupId: popupId,
+      titleId: titleId,
+      descriptionId: descriptionId,
+      setOpen: setOpen,
+      setPopup: setPopup,
+      setTitleId: setTitleId,
+      setDescriptionId: setDescriptionId,
+    }
 
-  {props.children}
+    {props.children}
+  }}
 }
 
 export fn dialogTrigger(ref c: DialogContext): PartProps {

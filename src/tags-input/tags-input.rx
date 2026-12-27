@@ -312,19 +312,21 @@ export component TagsInputRoot(props: TagsInputRootProps) {
     focusInput: focusInput,
   }
 
-  provide tagsInput = self
+  {if true {
+    provide tagsInput = self
 
-  { value, defaultValue, onValueChange, inputValue, onInputValueChange, max, allowDuplicates, delimiter: _delimiter, addOnBlur, addOnPaste, validate, onValueInvalid, disabled, readOnly, required, name, messages, children, ...rest } = safe
-  attrs = fieldStateAttributes(f?.state)
-  state = tagsInputState(self)
-  merged = latest mergeProps({ ...attrs, ...state, ref: setElement }, rest)
-  <div {...merged}>
-    {children}
-    <div role="status" aria-live="polite" aria-atomic="true" style={hiddenStyle()}>{announcement}</div>
-  </div>
-  {if hiddenName != undefined {
-    {for entry in current {
-      <input type="hidden" name={hiddenName} value={entry} disabled={isDisabled} />
+    { value, defaultValue, onValueChange, inputValue, onInputValueChange, max, allowDuplicates, delimiter: _delimiter, addOnBlur, addOnPaste, validate, onValueInvalid, disabled, readOnly, required, name, messages, children, ...rest } = safe
+    attrs = fieldStateAttributes(f?.state)
+    state = tagsInputState(self)
+    merged = latest mergeProps({ ...attrs, ...state, ref: setElement }, rest)
+    <div {...merged}>
+      {children}
+      <div role="status" aria-live="polite" aria-atomic="true" style={hiddenStyle()}>{announcement}</div>
+    </div>
+    {if hiddenName != undefined {
+      {for entry in current {
+        <input type="hidden" name={hiddenName} value={entry} disabled={isDisabled} />
+      }}
     }}
   }}
 }
@@ -383,11 +385,13 @@ export component TagsInputTag(props: TagsInputTagProps) {
   c = use tagsInput
   tagValue = c.value[props.index] ?? ""
   isHighlighted = c.highlightedIndex == props.index
-  provide tagsInputTagState = { index: props.index, value: tagValue, highlighted: isHighlighted }
-  { index, children } = props
-  own = tagsInputTag(c, index)
-  merged = latest mergePropsExcept(own, props, ["index"])
-  <div {...merged}>{children}</div>
+  {if true {
+    provide tagsInputTagState = { index: props.index, value: tagValue, highlighted: isHighlighted }
+    { index, children } = props
+    own = tagsInputTag(c, index)
+    merged = latest mergePropsExcept(own, props, ["index"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 // The tag's text: its value, unless given children.

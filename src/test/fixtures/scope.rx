@@ -1,0 +1,15 @@
+// What follows a part must not see the context that part provides (src/test/scope.test.ts).
+import { FieldRoot, FieldLabel } from "../../field/field.rx"
+import { CheckboxRoot } from "../../checkbox/checkbox.rx"
+import { DialogRoot, DialogTrigger } from "../../dialog/dialog.rx"
+
+export default component Scope() {
+  <main>
+    <FieldRoot><FieldLabel>Name</FieldLabel><CheckboxRoot data-testid="inside" /></FieldRoot>
+    <CheckboxRoot data-testid="after" />
+    <DialogRoot>
+      <DialogRoot><DialogTrigger data-testid="inner">Inner</DialogTrigger></DialogRoot>
+      <DialogTrigger data-testid="outer">Outer</DialogTrigger>
+    </DialogRoot>
+  </main>
+}

@@ -69,39 +69,41 @@ export component RatingRoot(props: RatingRootProps) {
   action hover(value: number) { if (previews && !isReadOnly) { hovered := value } }
   action leave() { hovered := undefined }
 
-  provide rating = {
-    shown: hovered ?? score ?? 0,
-    hovering: hovered != undefined,
-    parts: parts,
-    readOnly: isReadOnly,
-    deselectable: clears,
-    getLabel: getLabel,
-    hover: hover,
-  }
+  {if true {
+    provide rating = {
+      shown: hovered ?? score ?? 0,
+      hovering: hovered != undefined,
+      parts: parts,
+      readOnly: isReadOnly,
+      deselectable: clears,
+      getLabel: getLabel,
+      hover: hover,
+    }
 
-  { value, defaultValue, onValueChange, step, deselectable, previewOnHover, getValueLabel, readOnly, required, ...rest } = props
-  own = {
-    value: given === undefined ? undefined : asText(given),
-    defaultValue: asText(peek(props.defaultValue ?? null)),
-    onValueChange: change,
-    required: isReadOnly ? undefined : required,
-    "data-readonly": isReadOnly ? "" : undefined,
-    onPointerLeave: leave,
-  }
-  // Read-only, the score is part of the name: after the label it is given, or the field's. An element that names
-  // itself in `aria-labelledby` adds its `aria-label`.
-  id = latest props.id ?? ownId
-  givenLabel = latest props["aria-label"]
-  labelledBy = latest props["aria-labelledby"] ?? f?.labelId
-  text = isReadOnly ? getLabel(score ?? 0) : ""
-  image = isReadOnly ? {
-    id: id,
-    role: "img",
-    "aria-label": givenLabel == undefined ? text : `${givenLabel}: ${text}`,
-    "aria-labelledby": labelledBy == undefined ? undefined : `${labelledBy} ${id}`,
-  } : {}
-  merged = mergeProps(mergeProps(own, rest), image)
-  <RadioGroup {...merged}>{props.children}</RadioGroup>
+    { value, defaultValue, onValueChange, step, deselectable, previewOnHover, getValueLabel, readOnly, required, ...rest } = props
+    own = {
+      value: given === undefined ? undefined : asText(given),
+      defaultValue: asText(peek(props.defaultValue ?? null)),
+      onValueChange: change,
+      required: isReadOnly ? undefined : required,
+      "data-readonly": isReadOnly ? "" : undefined,
+      onPointerLeave: leave,
+    }
+    // Read-only, the score is part of the name: after the label it is given, or the field's. An element that names
+    // itself in `aria-labelledby` adds its `aria-label`.
+    id = latest props.id ?? ownId
+    givenLabel = latest props["aria-label"]
+    labelledBy = latest props["aria-labelledby"] ?? f?.labelId
+    text = isReadOnly ? getLabel(score ?? 0) : ""
+    image = isReadOnly ? {
+      id: id,
+      role: "img",
+      "aria-label": givenLabel == undefined ? text : `${givenLabel}: ${text}`,
+      "aria-labelledby": labelledBy == undefined ? undefined : `${labelledBy} ${id}`,
+    } : {}
+    merged = mergeProps(mergeProps(own, rest), image)
+    <RadioGroup {...merged}>{props.children}</RadioGroup>
+  }}
 }
 
 export type RatingItemProps = {

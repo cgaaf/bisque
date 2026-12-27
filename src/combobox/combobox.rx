@@ -383,54 +383,56 @@ export component InputListRoot(props: InputListRootProps) {
     if (f) { f.setValue(isAutocomplete ? $1 : isMultiple ? $0 : $0.length > 0 ? $0[0] : null) }
   }
 
-  provide combobox = {
-    ...state,
-    mounted: mounted,
-    setOpen: setOpen,
-    kind: props.kind,
-    mode: mode,
-    listId: listId,
-    multiple: isMultiple,
-    selected: selected,
-    labels: labels,
-    inputValue: inputValue,
-    query: query,
-    filtering: filtering,
-    filter: props.filter,
-    activeId: activeId,
-    visibleCount: visibleCount,
-    loading: isLoading,
-    disabled: isDisabled,
-    readOnly: isReadOnly,
-    required: isRequired,
-    openOnInputClick: props.openOnInputClick ?? true,
-    input: input,
-    list: list,
-    setInput: setInput,
-    setList: setList,
-    setChips: setChips,
-    setButton: setButton,
-    setClear: setClear,
-    focus: focus,
-    changeInput: changeInput,
-    openAt: openAt,
-    move: move,
-    highlight: highlight,
-    enter: enter,
-    choose: choose,
-    remove: remove,
-    removeLast: removeLast,
-    clear: clear,
-    registerLabel: registerLabel,
-  }
+  {if true {
+    provide combobox = {
+      ...state,
+      mounted: mounted,
+      setOpen: setOpen,
+      kind: props.kind,
+      mode: mode,
+      listId: listId,
+      multiple: isMultiple,
+      selected: selected,
+      labels: labels,
+      inputValue: inputValue,
+      query: query,
+      filtering: filtering,
+      filter: props.filter,
+      activeId: activeId,
+      visibleCount: visibleCount,
+      loading: isLoading,
+      disabled: isDisabled,
+      readOnly: isReadOnly,
+      required: isRequired,
+      openOnInputClick: props.openOnInputClick ?? true,
+      input: input,
+      list: list,
+      setInput: setInput,
+      setList: setList,
+      setChips: setChips,
+      setButton: setButton,
+      setClear: setClear,
+      focus: focus,
+      changeInput: changeInput,
+      openAt: openAt,
+      move: move,
+      highlight: highlight,
+      enter: enter,
+      choose: choose,
+      remove: remove,
+      removeLast: removeLast,
+      clear: clear,
+      registerLabel: registerLabel,
+    }
 
-  {props.children}
-  {if hiddenName != undefined || (f != undefined && !isAutocomplete) {
-    <input hidden aria-hidden="true" tabindex="-1" name={isMultiple ? undefined : hiddenName} value={selected.join(",")} required={isRequired} disabled={isDisabled} ref={setHiddenInput} />
-  }}
-  {if isMultiple && hiddenName != undefined {
-    {for entry in selected {
-      <input type="hidden" name={hiddenName} value={entry} disabled={isDisabled} />
+    {props.children}
+    {if hiddenName != undefined || (f != undefined && !isAutocomplete) {
+      <input hidden aria-hidden="true" tabindex="-1" name={isMultiple ? undefined : hiddenName} value={selected.join(",")} required={isRequired} disabled={isDisabled} ref={setHiddenInput} />
+    }}
+    {if isMultiple && hiddenName != undefined {
+      {for entry in selected {
+        <input type="hidden" name={hiddenName} value={entry} disabled={isDisabled} />
+      }}
     }}
   }}
 }
@@ -806,6 +808,8 @@ export component ComboboxItem(props: ComboboxItemProps) {
   // The root reads the label from the option's `data-label` (createItemLabels): it isn't registered from here.
   effect (element) { if ($0) { setText(elementText($0)) } }
 
+  // Not in a scope of its own: only the parts inside an option read this, and a scope for each option costs a tenth of
+  // a long list's opening.
   provide comboboxItemState = { selected: isSelected, highlighted: highlighted, disabled: isDisabled }
 
   { value, children } = props
@@ -837,10 +841,12 @@ export component ComboboxGroup(props: DivProps) {
   action setCount(n: number) { count := n }
   setElement = createRef(writeElement)
   _items = createItemObserver(element, setCount)
-  provide comboboxGroup = { labelId: labelId, setLabelId: setLabelId }
-  { children } = props
-  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, hidden: count == 0 ? true : undefined, ref: setElement }, props)
-  <div {...merged}>{children}</div>
+  {if true {
+    provide comboboxGroup = { labelId: labelId, setLabelId: setLabelId }
+    { children } = props
+    merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, hidden: count == 0 ? true : undefined, ref: setElement }, props)
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export component ComboboxGroupLabel(props: DivProps) {
@@ -894,12 +900,14 @@ export context comboboxChip: ComboboxChipContext
 // One selected value. Render one per value from the `combobox` context's `selected` (or your own `values`).
 export component ComboboxChip(props: { value: string } & DivProps) {
   c = use combobox
-  provide comboboxChip = { value: props.value }
-  disabled = c.disabled
-  readOnly = c.readOnly
-  { children } = props
-  merged = latest mergePropsExcept({ "data-disabled": disabled ? "" : undefined, "data-readonly": readOnly ? "" : undefined }, props, ["value"])
-  <div {...merged}>{children}</div>
+  {if true {
+    provide comboboxChip = { value: props.value }
+    disabled = c.disabled
+    readOnly = c.readOnly
+    { children } = props
+    merged = latest mergePropsExcept({ "data-disabled": disabled ? "" : undefined, "data-readonly": readOnly ? "" : undefined }, props, ["value"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export fn comboboxChipRemove(ref c: ComboboxContext, ref value: string): PartProps {

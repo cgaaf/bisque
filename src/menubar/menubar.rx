@@ -30,26 +30,28 @@ export component MenubarRoot(props: MenubarRootProps) {
   isDisabled = props.disabled ?? false
   _focus = createRovingFocus(element, { orientation: dir, loop: loop, tabStop: true })
 
-  provide menubar = {
-    present: true,
-    orientation: dir,
-    disabled: isDisabled,
-    loop: loop,
-    openMenu: openMenu,
-    openFocus: openFocus,
-    element: element,
-    setOpenMenu: setOpenMenu,
-  }
+  {if true {
+    provide menubar = {
+      present: true,
+      orientation: dir,
+      disabled: isDisabled,
+      loop: loop,
+      openMenu: openMenu,
+      openFocus: openFocus,
+      element: element,
+      setOpenMenu: setOpenMenu,
+    }
 
-  own = {
-    role: "menubar",
-    "aria-orientation": dir,
-    "data-orientation": dir,
-    "data-disabled": isDisabled ? "" : undefined,
-    "data-has-submenu-open": openMenu != undefined ? "" : undefined,
-    ref: setElement,
-  }
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["orientation", "loopFocus", "disabled"])
-  <div {...merged}>{children}</div>
+    own = {
+      role: "menubar",
+      "aria-orientation": dir,
+      "data-orientation": dir,
+      "data-disabled": isDisabled ? "" : undefined,
+      "data-has-submenu-open": openMenu != undefined ? "" : undefined,
+      ref: setElement,
+    }
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["orientation", "loopFocus", "disabled"])
+    <div {...merged}>{children}</div>
+  }}
 }

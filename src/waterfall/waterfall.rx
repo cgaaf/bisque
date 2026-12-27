@@ -63,12 +63,14 @@ export type WaterfallRootProps = {
 // The grid. Name it with `aria-label`.
 export component WaterfallRoot(props: WaterfallRootProps) {
   given = props.waterfall
-  provide waterfall = given
-  provide tree = given.tree
-  list = treeRoot(given.tree)
-  own = mergeProps(list, { role: "treegrid" })
-  merged = mergePropsExcept(own, props, ["waterfall"])
-  <div {...merged}>{props.children}</div>
+  {if true {
+    provide waterfall = given
+    provide tree = given.tree
+    list = treeRoot(given.tree)
+    own = mergeProps(list, { role: "treegrid" })
+    merged = mergePropsExcept(own, props, ["waterfall"])
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 // The row of column headers. It is no Tab stop.
@@ -128,17 +130,19 @@ export component WaterfallRow(props: WaterfallRowProps) {
   w = use waterfall
   t = use tree
   toggle = t.toggle
-  provide treeItemState = { row: props.row, toggle: toggle }
-  row = props.row
-  item = treeItem(t, row)
-  bar = barOf(row.item, w.range)
-  own = mergeProps(item, {
-    role: "row",
-    "data-outside": bar.isOutside ? "" : undefined,
-    style: { "--waterfall-start": `${bar.start}%`, "--waterfall-size": `${bar.size}%` },
-  })
-  merged = mergePropsExcept(own, props, ["row"])
-  <div {...merged}>{props.children}</div>
+  {if true {
+    provide treeItemState = { row: props.row, toggle: toggle }
+    row = props.row
+    item = treeItem(t, row)
+    bar = barOf(row.item, w.range)
+    own = mergeProps(item, {
+      role: "row",
+      "data-outside": bar.isOutside ? "" : undefined,
+      style: { "--waterfall-start": `${bar.start}%`, "--waterfall-size": `${bar.size}%` },
+    })
+    merged = mergePropsExcept(own, props, ["row"])
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 // The cell that names the span.

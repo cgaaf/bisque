@@ -155,28 +155,30 @@ export component FileUploadRoot(props: FileUploadRootProps) {
     if (f) { f.setInput(element) }
   }
 
-  provide fileUpload = {
-    files: current,
-    accept: acceptValue,
-    multiple: isMultiple,
-    disabled: isDisabled,
-    required: isRequired,
-    name: inputName,
-    room: room,
-    input: input,
-    addFiles: addFiles,
-    removeFile: removeFile,
-    clearFiles: clearFiles,
-    setInput: setInput,
-  }
+  {if true {
+    provide fileUpload = {
+      files: current,
+      accept: acceptValue,
+      multiple: isMultiple,
+      disabled: isDisabled,
+      required: isRequired,
+      name: inputName,
+      room: room,
+      input: input,
+      addFiles: addFiles,
+      removeFile: removeFile,
+      clearFiles: clearFiles,
+      setInput: setInput,
+    }
 
-  own = {
-    "data-bisque-file-upload": "",
-    "data-disabled": isDisabled ? "" : undefined,
-  }
-  { children } = safe
-  merged = latest mergePropsExcept(own, safe, ["files", "onFilesChange", "onFilesReject", "accept", "multiple", "maxFiles", "maxFileSize", "minFileSize", "validate", "disabled", "required", "name"])
-  <div {...merged}>{children}</div>
+    own = {
+      "data-bisque-file-upload": "",
+      "data-disabled": isDisabled ? "" : undefined,
+    }
+    { children } = safe
+    merged = latest mergePropsExcept(own, safe, ["files", "onFilesChange", "onFilesReject", "accept", "multiple", "maxFiles", "maxFileSize", "minFileSize", "validate", "disabled", "required", "name"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 // The native <input type="file">: it opens the picker, carries `accept`, `multiple`, `name` and `required` from the
@@ -295,14 +297,16 @@ export type FileUploadItemProps = {
 
 // One chosen file, as an <li>: render it for each of the root's `files`, in a list of your own.
 export component FileUploadItem(props: FileUploadItemProps) {
-  provide fileUploadItem = {
-    file: props.file,
-    name: props.file.name,
-    size: props.file.size,
-    type: props.file.type,
-  }
-  { file, children, ...rest } = props
-  <li {...rest}>{children}</li>
+  {if true {
+    provide fileUploadItem = {
+      file: props.file,
+      name: props.file.name,
+      size: props.file.size,
+      type: props.file.type,
+    }
+    { file, children, ...rest } = props
+    <li {...rest}>{children}</li>
+  }}
 }
 
 // Removes its item's file from the list. Labelled "Remove <file name>" unless given an `aria-label`. When it had

@@ -237,15 +237,17 @@ export component NumberFieldRoot(props: NumberFieldRootProps) {
     commit: commit,
   }
 
-  provide numberField = self
+  {if true {
+    provide numberField = self
 
-  { value, min, max, step, disabled, required, name, form, children } = safe
-  inputName = (latest name) ?? f?.name
-  state = numberFieldState(self)
-  merged = latest mergePropsExcept(state, safe, ["value", "defaultValue", "onValueChange", "onValueCommitted", "min", "max", "step", "smallStep", "largeStep", "snapOnStep", "allowOutOfRange", "allowWheelScrub", "disabled", "readOnly", "required", "name", "form", "format", "locale"])
-  <div {...merged}>{children}</div>
-  {if inputName != undefined || f != undefined {
-    <input type="number" hidden aria-hidden="true" tabindex="-1" name={inputName} form={form} min={min} max={max} step="any" value={current == null ? "" : `${current}`} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setHiddenInput} />
+    { value, min, max, step, disabled, required, name, form, children } = safe
+    inputName = (latest name) ?? f?.name
+    state = numberFieldState(self)
+    merged = latest mergePropsExcept(state, safe, ["value", "defaultValue", "onValueChange", "onValueCommitted", "min", "max", "step", "smallStep", "largeStep", "snapOnStep", "allowOutOfRange", "allowWheelScrub", "disabled", "readOnly", "required", "name", "form", "format", "locale"])
+    <div {...merged}>{children}</div>
+    {if inputName != undefined || f != undefined {
+      <input type="number" hidden aria-hidden="true" tabindex="-1" name={inputName} form={form} min={min} max={max} step="any" value={current == null ? "" : `${current}`} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setHiddenInput} />
+    }}
   }}
 }
 
@@ -445,26 +447,28 @@ export component NumberFieldScrubArea(props: NumberFieldScrubAreaProps) {
   action end(event: PointerEvent) { c.commit("scrub") }
   scrub = createScrub(area, cursorElement, { enabled: !c.disabled && !c.readOnly, direction: axis, pixelSensitivity: latest props.pixelSensitivity ?? 2, teleportDistance: latest props.teleportDistance }, scrubbingChange, step, end)
 
-  provide numberFieldScrubArea = {
-    scrubbing: scrub.scrubbing,
-    x: scrub.x,
-    y: scrub.y,
-    cursor: scrub.cursor,
-    direction: axis,
-    setCursor: setCursor,
-  }
+  {if true {
+    provide numberFieldScrubArea = {
+      scrubbing: scrub.scrubbing,
+      x: scrub.x,
+      y: scrub.y,
+      cursor: scrub.cursor,
+      direction: axis,
+      setCursor: setCursor,
+    }
 
-  state = numberFieldState(c)
-  own = {
-    ...state,
-    role: "presentation",
-    "data-direction": axis,
-    style: { "touch-action": "none", "user-select": "none", "-webkit-user-select": "none" },
-    ref: setArea,
-  }
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["direction", "pixelSensitivity", "teleportDistance"])
-  <span {...merged}>{children}</span>
+    state = numberFieldState(c)
+    own = {
+      ...state,
+      role: "presentation",
+      "data-direction": axis,
+      style: { "touch-action": "none", "user-select": "none", "-webkit-user-select": "none" },
+      ref: setArea,
+    }
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["direction", "pixelSensitivity", "teleportDistance"])
+    <span {...merged}>{children}</span>
+  }}
 }
 
 // The cursor shown while scrubbing with a mouse (the real one is locked and hidden), rendered into the body and

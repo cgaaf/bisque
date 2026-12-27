@@ -38,11 +38,13 @@ export component SegmentedControlRoot(props: SegmentedControlRootProps) {
   action hover(value: string | undefined) { if (follows) { hovered := value } }
   action leave() { hovered := undefined }
 
-  provide segmentedControl = { anchor: anchor, hovered: hovered, hover: hover }
+  {if true {
+    provide segmentedControl = { anchor: anchor, hovered: hovered, hover: hover }
 
-  { orientation, followHover, ...rest } = props
-  merged = mergeProps({ "aria-orientation": axis, "data-orientation": axis, onPointerLeave: leave }, rest)
-  <RadioGroup {...merged}>{props.children}</RadioGroup>
+    { orientation, followHover, ...rest } = props
+    merged = mergeProps({ "aria-orientation": axis, "data-orientation": axis, onPointerLeave: leave }, rest)
+    <RadioGroup {...merged}>{props.children}</RadioGroup>
+  }}
 }
 
 export type SegmentedControlItemProps = {

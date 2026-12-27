@@ -263,11 +263,13 @@ export component DatePickerRoot(props: DatePickerRootProps) {
     setLabelledBy: setLabelledBy,
   }
 
-  provide datePicker = self
+  {if true {
+    provide datePicker = self
 
-  {props.children}
-  {if inputName != undefined || f != undefined {
-    <input type="date" hidden aria-hidden="true" tabindex="-1" name={inputName} form={props.form} min={low == undefined ? undefined : dateToString(low)} max={high == undefined ? undefined : dateToString(high)} step="any" value={text} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setInput} />
+    {props.children}
+    {if inputName != undefined || f != undefined {
+      <input type="date" hidden aria-hidden="true" tabindex="-1" name={inputName} form={props.form} min={low == undefined ? undefined : dateToString(low)} max={high == undefined ? undefined : dateToString(high)} step="any" value={text} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setInput} />
+    }}
   }}
 }
 
@@ -304,34 +306,36 @@ export component DatePickerGroup(props: DivProps) {
   labelledBy = p.field?.labelId ?? idRef(props["aria-labelledby"]) ?? (props["aria-label"] != undefined ? groupId : undefined)
   effect (labelledBy) { p.setLabelledBy($0) }
   // The field inside is not the Field's control: the picker is.
-  provide field = undefined
-  // `children` is read only as `props.children`, below the field's provision: destructured or merged, it would be
-  // built first and find no `dateField` (mergeOuterProps leaves it out).
-  { id: _id, ...rest } = props
-  own = datePickerGroup(p, groupId)
-  merged = latest mergeOuterProps(own, rest)
-  // Each field of the context through an equation of its own: the context is a new object whenever any field
-  // changes (the popup opening), and a prop read from it directly would be read again each time, which rebuilds
-  // the field's options and segments, new but equal (UNSTABLE_MEMO_OUTPUT).
-  value = p.value ?? null
-  onType = p.type
-  onIncomplete = p.setIncomplete
-  low = p.min
-  high = p.max
-  loc = p.locale
-  placeholder = p.placeholderValue
-  isDisabled = p.disabled
-  isReadOnly = p.readOnly
-  isRequired = p.required
-  // The field doesn't see the FieldRoot, so the picker gives its segments the Field's description and error ids and
-  // its invalid state: an unavailable day, or the Field's verdict (a date outside min/max the field marks itself; a
-  // partial one counts once the Field has validated it, as for a Date Field on its own).
-  segmentsInvalid = p.unavailable || p.field?.state.valid == false
-  describedBy = p.field?.describedBy
-  <DateFieldRoot {...merged} value={value} onValueChange={onType} min={low} max={high} locale={loc} placeholderValue={placeholder} disabled={isDisabled} readOnly={isReadOnly} required={isRequired} invalid={segmentsInvalid} describedBy={describedBy}>
-    {props.children}
-    <DatePickerFieldState onIncomplete={onIncomplete} />
-  </DateFieldRoot>
+  {if true {
+    provide field = undefined
+    // `children` is read only as `props.children`, below the field's provision: destructured or merged, it would be
+    // built first and find no `dateField` (mergeOuterProps leaves it out).
+    { id: _id, ...rest } = props
+    own = datePickerGroup(p, groupId)
+    merged = latest mergeOuterProps(own, rest)
+    // Each field of the context through an equation of its own: the context is a new object whenever any field
+    // changes (the popup opening), and a prop read from it directly would be read again each time, which rebuilds
+    // the field's options and segments, new but equal (UNSTABLE_MEMO_OUTPUT).
+    value = p.value ?? null
+    onType = p.type
+    onIncomplete = p.setIncomplete
+    low = p.min
+    high = p.max
+    loc = p.locale
+    placeholder = p.placeholderValue
+    isDisabled = p.disabled
+    isReadOnly = p.readOnly
+    isRequired = p.required
+    // The field doesn't see the FieldRoot, so the picker gives its segments the Field's description and error ids and
+    // its invalid state: an unavailable day, or the Field's verdict (a date outside min/max the field marks itself; a
+    // partial one counts once the Field has validated it, as for a Date Field on its own).
+    segmentsInvalid = p.unavailable || p.field?.state.valid == false
+    describedBy = p.field?.describedBy
+    <DateFieldRoot {...merged} value={value} onValueChange={onType} min={low} max={high} locale={loc} placeholderValue={placeholder} disabled={isDisabled} readOnly={isReadOnly} required={isRequired} invalid={segmentsInvalid} describedBy={describedBy}>
+      {props.children}
+      <DatePickerFieldState onIncomplete={onIncomplete} />
+    </DateFieldRoot>
+  }}
 }
 
 // Spread on a <button>: `popovertarget` opens and closes the popup (it only works on a button). Named "Calendar" and
@@ -437,23 +441,25 @@ export component DatePickerCalendar(props: DatePickerCalendarProps) {
     pop.setOpen(false)
   }
   // The calendar submits nothing and is not the Field's control: the picker is.
-  provide field = undefined
-  named = props["aria-label"] != undefined || props["aria-labelledby"] != undefined
-  // Each field of the context through an equation of its own (DatePickerGroup says why).
-  name = named ? undefined : p.labelledBy
-  value = p.value ?? null
-  onSelect = p.select
-  low = p.min
-  high = p.max
-  check = p.isDateUnavailable
-  loc = p.locale
-  firstDay = p.firstDayOfWeek
-  isDisabled = p.disabled
-  isReadOnly = p.readOnly
-  isOpen = pop.open
-  follow = p.follow
-  <CalendarRoot aria-labelledby={name} {...props} value={value} onValueChange={onSelect} onSelectionComplete={done} min={low} max={high} isDateUnavailable={check} locale={loc} firstDayOfWeek={firstDay} disabled={isDisabled} readOnly={isReadOnly} autoFocus={isOpen}>
-    {props.children}
-    <DatePickerMonthFollower follow={follow} />
-  </CalendarRoot>
+  {if true {
+    provide field = undefined
+    named = props["aria-label"] != undefined || props["aria-labelledby"] != undefined
+    // Each field of the context through an equation of its own (DatePickerGroup says why).
+    name = named ? undefined : p.labelledBy
+    value = p.value ?? null
+    onSelect = p.select
+    low = p.min
+    high = p.max
+    check = p.isDateUnavailable
+    loc = p.locale
+    firstDay = p.firstDayOfWeek
+    isDisabled = p.disabled
+    isReadOnly = p.readOnly
+    isOpen = pop.open
+    follow = p.follow
+    <CalendarRoot aria-labelledby={name} {...props} value={value} onValueChange={onSelect} onSelectionComplete={done} min={low} max={high} isDateUnavailable={check} locale={loc} firstDayOfWeek={firstDay} disabled={isDisabled} readOnly={isReadOnly} autoFocus={isOpen}>
+      {props.children}
+      <DatePickerMonthFollower follow={follow} />
+    </CalendarRoot>
+  }}
 }

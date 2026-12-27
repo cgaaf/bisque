@@ -38,8 +38,10 @@ export component PreviewCardRoot(props: PreviewCardRootProps) {
   _dismiss = createManualDismiss(state, dismiss)
   // A card whose content loads or fails replaces what had focus (a link in it): focus stays in the card.
   _focus = createKeptFocus(state.popup, state.open)
-  provide previewCard = state
-  {props.children}
+  {if true {
+    provide previewCard = state
+    {props.children}
+  }}
 }
 
 export type PreviewCardTriggerProps = {

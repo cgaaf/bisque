@@ -209,15 +209,17 @@ export component SortableGroup(props: SortableGroupProps) {
     instructionsId: instructionsId,
     setElement: setElement,
   }
-  provide sortableGroupScope = self
+  {if true {
+    provide sortableGroupScope = self
 
-  own = sortableGroup(self)
-  { children } = safe
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "disabled", "messages", "onSortStart", "onSortMove", "onSortEnd", "onSortCancel"])
-  <div {...merged}>
-    {children}
-    <SortableAnnouncer instructionsId={instructionsId} instructions={texts.instructions} message={message} />
-  </div>
+    own = sortableGroup(self)
+    { children } = safe
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "disabled", "messages", "onSortStart", "onSortMove", "onSortEnd", "onSortCancel"])
+    <div {...merged}>
+      {children}
+      <SortableAnnouncer instructionsId={instructionsId} instructions={texts.instructions} message={message} />
+    </div>
+  }}
 }
 
 export type SortableRootProps = {
@@ -342,15 +344,17 @@ export component SortableRoot(props: SortableRootProps) {
     instructionsId: instructionsId,
     setElement: setElement,
   }
-  provide sortable = self
+  {if true {
+    provide sortable = self
 
-  own = sortableRoot(self)
-  { children } = safe
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "listId", "orientation", "disabled", "messages", "onSortStart", "onSortMove", "onSortEnd", "onSortCancel"])
-  <ul {...merged}>{children}</ul>
-  if !g.present {
-    <SortableAnnouncer instructionsId={instructionsId} instructions={ownTexts.instructions} message={message} />
-  }
+    own = sortableRoot(self)
+    { children } = safe
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "listId", "orientation", "disabled", "messages", "onSortStart", "onSortMove", "onSortEnd", "onSortCancel"])
+    <ul {...merged}>{children}</ul>
+    if !g.present {
+      <SortableAnnouncer instructionsId={instructionsId} instructions={ownTexts.instructions} message={message} />
+    }
+  }}
 }
 
 export type SortableItemProps = {
@@ -400,11 +404,13 @@ export component SortableItem(props: SortableItemProps) {
   isDisabled = c.disabled || givenDisabled
   itemId = props.id
   dragging = c.drag.active == itemId
-  provide sortableItemScope = { id: itemId, disabled: isDisabled, dragging: dragging, setHandle: registerHandle }
-  { id, children } = props
-  own = sortableItem(c, id, isDisabled, handled)
-  merged = latest mergePropsExcept(own, props, ["id", "disabled"])
-  <li {...merged}>{children}</li>
+  {if true {
+    provide sortableItemScope = { id: itemId, disabled: isDisabled, dragging: dragging, setHandle: registerHandle }
+    { id, children } = props
+    own = sortableItem(c, id, isDisabled, handled)
+    merged = latest mergePropsExcept(own, props, ["id", "disabled"])
+    <li {...merged}>{children}</li>
+  }}
 }
 
 // What drags its item: a `<button>` with `touch-action: none`, described by the keyboard instructions and

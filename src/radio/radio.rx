@@ -104,30 +104,32 @@ export component RadioGroup(props: RadioGroupProps) {
     if (f) { f.setInput(element) }
   }
 
-  provide radioGroup = {
-    value: current,
-    name: groupName,
-    disabled: isDisabled,
-    readOnly: isReadOnly,
-    required: isRequired,
-    initialValue: initialValue,
-    revision: revision,
-    select: select,
-    setInput: setInput,
-  }
+  {if true {
+    provide radioGroup = {
+      value: current,
+      name: groupName,
+      disabled: isDisabled,
+      readOnly: isReadOnly,
+      required: isRequired,
+      initialValue: initialValue,
+      revision: revision,
+      select: select,
+      setInput: setInput,
+    }
 
-  { value, children } = safe
-  inField = fieldGroupProps(f)
-  own = mergeProps(inField, {
-    role: "radiogroup",
-    "aria-disabled": isDisabled ? "true" : undefined,
-    "aria-readonly": isReadOnly ? "true" : undefined,
-    "aria-required": isRequired ? "true" : undefined,
-    "data-disabled": isDisabled ? "" : undefined,
-    "data-readonly": isReadOnly ? "" : undefined,
-  })
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "disabled", "readOnly", "required", "name"])
-  <div {...merged}>{children}</div>
+    { value, children } = safe
+    inField = fieldGroupProps(f)
+    own = mergeProps(inField, {
+      role: "radiogroup",
+      "aria-disabled": isDisabled ? "true" : undefined,
+      "aria-readonly": isReadOnly ? "true" : undefined,
+      "aria-required": isRequired ? "true" : undefined,
+      "data-disabled": isDisabled ? "" : undefined,
+      "data-readonly": isReadOnly ? "" : undefined,
+    })
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "disabled", "readOnly", "required", "name"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 // For a custom indicator that renders differently per state (RadioRoot provides it to its children).
@@ -180,24 +182,26 @@ export component RadioRoot(props: RadioRootProps) {
   }
   setElement = createRef(writeElement)
 
-  provide radio = self
+  {if true {
+    provide radio = self
 
-  { value, children } = props
-  own = {
-    type: "radio",
-    name: groupName,
-    value: latest value,
-    defaultChecked: isDefault,
-    disabled: isDisabled ? true : undefined,
-    required: isRequired ? true : undefined,
-    "data-readonly": isReadOnly ? "" : undefined,
-    ref: setElement,
-    onChange: change,
-    onClick: click,
-  }
-  merged = latest mergePropsExcept(own, props, ["value", "disabled", "readOnly"])
-  <input {...merged} />
-  {children}
+    { value, children } = props
+    own = {
+      type: "radio",
+      name: groupName,
+      value: latest value,
+      defaultChecked: isDefault,
+      disabled: isDisabled ? true : undefined,
+      required: isRequired ? true : undefined,
+      "data-readonly": isReadOnly ? "" : undefined,
+      ref: setElement,
+      onChange: change,
+      onClick: click,
+    }
+    merged = latest mergePropsExcept(own, props, ["value", "disabled", "readOnly"])
+    <input {...merged} />
+    {children}
+  }}
 }
 
 // A mark beside the radio, always in the document: place it in RadioRoot, where it is the radio's next sibling,
