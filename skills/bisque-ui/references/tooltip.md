@@ -61,6 +61,23 @@ Props type: `TooltipTriggerProps`
 | --- | --- |
 | `data-popup-open` | Present on the trigger while its popup is open. |
 
+## TooltipTriggerGroup
+
+Renders `<div>`. Holds any number of triggers for this one tooltip, each a plain element that can have focus with `{...tooltipGroupTrigger(value)}`, in place of a `TooltipTrigger`.
+
+Props type: `TooltipTriggerGroupProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onValueChange` | `(value: string) => void` |  | Called with the value of the trigger that is reached, before the popup opens. Show what it stands for in the popup. |
+| `delay` | `number` |  | How long the pointer rests on a trigger before the tooltip opens, in milliseconds. |
+| `closeDelay` | `number` |  | How long after the pointer leaves before it closes, in milliseconds. |
+| `closeOnClick` | `boolean` |  | Whether pressing a trigger closes the tooltip. |
+
+| Data attribute | Meaning |
+| --- | --- |
+| `data-tooltip-value` |  |
+
 ## TooltipPopup
 
 Renders `<div>`. The popup: an element with `popover="manual"` and the `tooltip` role, placed against the trigger with CSS anchor positioning. Style it with `:popover-open` and `@starting-style`.
@@ -95,6 +112,8 @@ Functions that return what a part spreads on its element, and others the family 
 
 - `TooltipContext` is `use tooltip`.
 - `TooltipProviderContext` is `use tooltipProvider`.
-- `tooltipTrigger(c: TooltipContext, provider: TooltipProviderContext, props: { delay?: number; closeDelay?: number; closeOnClick?: boolean })`: Opens the tooltip on hover (after the delay) and on keyboard focus; closes it on leave, blur and press. It has no `popovertarget`: a press must not open a tooltip. Spread on any focusable element.
+- `tooltipTrigger(c: TooltipContext, provider: TooltipProviderContext, props: TooltipTiming)`: Opens the tooltip on hover (after the delay) and on keyboard focus; closes it on leave, blur and press. It has no `popovertarget`: a press must not open a tooltip. Spread on any focusable element.
+- `tooltipTriggerGroup(c: TooltipContext, provider: TooltipProviderContext, props: TooltipTiming & { onValueChange?: (value: string) => void })`: Spread on the element that holds the triggers.
+- `tooltipGroupTrigger(value: string)`: The attributes of a trigger in a TooltipTriggerGroup. The group adds `aria-describedby` and `data-popup-open` to the one whose tooltip is open.
 - `tooltipPopup(c: TooltipContext, place: PlacementProps)`
 - `tooltipArrow(c: TooltipContext)`: Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.

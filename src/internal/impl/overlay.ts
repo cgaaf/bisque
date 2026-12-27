@@ -3,7 +3,7 @@
 // Escape / outside press for a `popover="manual"` popup. `createArrow` and `createPopupFocus` remain only for the
 // families not yet moved to `popover` and CSS anchor positioning (navigation menu); delete them with the last.
 // `../overlay.d.rx` declares how `.rx` may call these, through the `../overlay.js` facade.
-import { onCleanup, untrack, type Accessor } from "solid-js";
+import { createSignal, flush, onCleanup, untrack, type Accessor } from "solid-js";
 import { watch } from "./watch.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -81,10 +81,11 @@ type Point = [number, number];
 type Handlers = Record<string, (event: any) => void>;
 
 /** Adds each handler as a listener of its event; returns what removes them. */
-function listen(element: HTMLElement, handlers: Handlers): () => void {
-  for (const [type, handler] of Object.entries(handlers)) element.addEventListener(type, handler);
+function listen(element: HTMLElement, handlers: Handlers, capture = false): () => void {
+  for (const [type, handler] of Object.entries(handlers)) element.addEventListener(type, handler, capture);
   return () => {
-    for (const [type, handler] of Object.entries(handlers)) element.removeEventListener(type, handler);
+    for (const [type, handler] of Object.entries(handlers))
+      element.removeEventListener(type, handler, capture);
   };
 }
 
@@ -415,4 +416,66 @@ export function createManualDismiss(
       };
     },
   );
+}
+
+/** What a group needs of a popover's state (`PopoverState` in ../popover.rx). */
+type GroupPopover = PopoverElements & {
+  popupId: string;
+  setOpen: (open: boolean) => void;
+  setTrigger: (element: HTMLElement) => void;
+};
+
+/**
+ * One popup for any number of triggers, which are plain elements in an area with their value in `attribute`: a page
+ * with a popup of its own for each of hundreds of them pays for all of those, and one listener finds the trigger just
+ * as well. The one a person is about to use becomes the popover's trigger, after which it is as if it were the only one:
+ * for "press" before the browser acts on the press, so that its `popovertarget` opens the popup; for "hover" as the
+ * pointer or the focus reaches it, which its hover intent, listening only from then on, is told once more.
+ *
+ * `onValueChange` is called with its value before the popup opens. Returns the `ref` of the area.
+ */
+export function createTriggerGroup(
+  popover: Accessor<GroupPopover>,
+  opens: "press" | "hover",
+  attribute: string,
+  onValueChange: (value: string) => void,
+): (area: HTMLElement) => void {
+  const [area, setArea] = createSignal<MaybeElement>(undefined);
+  /** The trigger that was reached, when it wasn't the popover's yet. */
+  const adopt = (event: Event): HTMLElement | undefined => {
+    const found = (event.target as Element).closest<HTMLElement>(`[${attribute}]`);
+    const { trigger, open, setOpen, setTrigger, popupId } = untrack(popover);
+    if (!found || found === trigger) return undefined;
+    if (open) setOpen(false);
+    if (opens === "press") found.setAttribute("popovertarget", popupId);
+    onValueChange(found.getAttribute(attribute)!);
+    setTrigger(found);
+    flush();
+    return found;
+  };
+  const press = { click: adopt };
+  const hover = {
+    pointerover: (event: PointerEvent) =>
+      adopt(event)?.dispatchEvent(new PointerEvent("pointerenter", event)),
+    focusin: (event: FocusEvent) => adopt(event)?.dispatchEvent(new FocusEvent("focus", event)),
+  };
+  // Heard on the way down, before anything in the area can stop them.
+  watch(area, (element) => (element ? listen(element, opens === "press" ? press : hover, true) : undefined));
+  watch(
+    () => (popover().open ? popover().trigger : undefined),
+    (trigger) => {
+      if (!trigger?.hasAttribute(attribute)) return;
+      const { popupId } = untrack(popover);
+      const names =
+        opens === "press" ? ["aria-controls", "data-popup-open"] : ["aria-describedby", "data-popup-open"];
+      trigger.setAttribute(names[0], popupId);
+      trigger.setAttribute(names[1], "");
+      if (opens === "press") trigger.setAttribute("aria-expanded", "true");
+      return () => {
+        for (const name of names) trigger.removeAttribute(name);
+        if (opens === "press") trigger.setAttribute("aria-expanded", "false");
+      };
+    },
+  );
+  return (element) => void setArea(element);
 }

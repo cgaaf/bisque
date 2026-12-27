@@ -1,0 +1,32 @@
+import { createSchedule } from "../../../src/functions.js"
+import { ScheduleRoot, ScheduleHeader, ScheduleBody, scheduleRow, scheduleCell, scheduleItems, scheduleItem } from "../../../src/schedule/schedule.rx"
+import { makePeople, makeDates, makeRoster, cellOf, cellId } from "./shifts.js"
+
+export component SchedulePeople() {
+  schedule = createSchedule({ rows: makePeople(), columns: makeDates(), items: makeRoster(), cellId: cellId, cellOf: cellOf })
+
+  <div class="SchedulePeople">
+    <ScheduleRoot schedule={schedule} aria-label="Shifts by person">
+      <ScheduleHeader class="Header">
+        <div role="columnheader">Person</div>
+        {for date in schedule.columns { <div role="columnheader">{date.day}</div> }}
+      </ScheduleHeader>
+      <ScheduleBody schedule={schedule}>
+        {for person in schedule.rows {
+          <div {...scheduleRow(person)} class="Person">
+            <div role="rowheader" class="Name">{person.data.name}</div>
+            {for cell in person.cells {
+              <div {...scheduleCell(cell)} class="Day">
+                <div {...scheduleItems(cell)} class="Shifts">
+                  {for item in cell.items {
+                    <button type="button" {...scheduleItem(item)} class="Shift" data-kind={item.data.kind}>{item.data.time}</button>
+                  }}
+                </div>
+              </div>
+            }}
+          </div>
+        }}
+      </ScheduleBody>
+    </ScheduleRoot>
+  </div>
+}

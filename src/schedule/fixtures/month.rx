@@ -1,0 +1,49 @@
+import { ScheduleRoot, ScheduleBody, scheduleRow, scheduleCell, scheduleItems, scheduleItem } from "../schedule.rx"
+import { createSchedule } from "../../internal/schedule.js"
+import { columns, weeksOf, shiftsOf, cellId, cellOf, addedShifts } from "./shifts.js"
+
+export default component Fixture() {
+  source month := "2026-12"
+  source per := 20
+  source compact := false
+  source extra := 0
+  weeks = weeksOf(month)
+  shifts = [...addedShifts(extra), ...shiftsOf(month, per)]
+  schedule = createSchedule({
+    rows: weeks,
+    columns: columns(),
+    items: shifts,
+    cellId: cellId,
+    cellOf: cellOf,
+    layout: compact ? "compact" : "expanded",
+  })
+  <main>
+    <button type="button" onClick={() => { compact := !compact }}>Compact</button>
+    <button type="button" onClick={() => { month := month == "2026-12" ? "2027-02" : "2026-12" }}>Other month</button>
+    <button type="button" onClick={() => { extra := extra + 1 }}>Add</button>
+    <button type="button" onClick={() => { per := 2 }}>Few</button>
+    <div data-testid="scroller" class="scroller">
+      <ScheduleRoot schedule={schedule} aria-label="Shifts">
+        <ScheduleBody schedule={schedule} class={{ compact: compact }} data-testid="body">
+          {for row in schedule.rows {
+            <div {...scheduleRow(row)} class="row">
+              {for cell in row.cells {
+                <div {...scheduleCell(cell)} class="cell">
+                  <h3>{cell.id.slice(8)} <small>{cell.count}</small></h3>
+                  <div {...scheduleItems(cell)} class="items">
+                    {for item in cell.items {
+                      <button type="button" {...scheduleItem(item)} class="item">
+                        <b>{item.data.name}</b>
+                        <span>{item.data.time}</span>
+                      </button>
+                    }}
+                  </div>
+                </div>
+              }}
+            </div>
+          }}
+        </ScheduleBody>
+      </ScheduleRoot>
+    </div>
+  </main>
+}

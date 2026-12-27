@@ -10,6 +10,12 @@
   "PopoverTrigger": {
     "description": "The button that opens and closes the popover. The browser's `popovertarget` does both on a press."
   },
+  "PopoverTriggerGroup": {
+    "description": "Holds any number of triggers for this one popover, each a plain button with `{...popoverGroupTrigger(value)}`, in place of a `PopoverTrigger`.",
+    "props": {
+      "onValueChange": "Called with the value of the trigger that is pressed, before the popup opens. Show what it stands for in the popup."
+    }
+  },
   "PopoverPopup": {
     "description": "The popup: an element with `popover=\"auto\"`, placed against the trigger with CSS anchor positioning. Style it with `:popover-open`, `::backdrop` and `@starting-style`.",
     "props": {

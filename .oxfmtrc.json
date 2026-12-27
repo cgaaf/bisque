@@ -6,7 +6,7 @@
     "upstream",
     "pnpm-lock.yaml",
     "**/*.rx",
-    "src/**/*.d.ts",
+    "**/*.d.ts",
     "**/*.conform.ts",
     "skills/*/references",
     ".agents/skills/modern-web-guidance"

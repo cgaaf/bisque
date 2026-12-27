@@ -60,6 +60,13 @@ export default component Page() {
       leaves the trigger.
     </p>
 
+    <h3 id="many-triggers">Many triggers</h3>
+    <p>
+      A button in every cell of a grid needs one tooltip, not one each. Put them in a <code>TooltipTriggerGroup</code>, and
+      show in the popup what <code>onValueChange</code> gives:
+    </p>
+    <Code file="tooltip/many-triggers.rx.txt" />
+
     <h3 id="controlled">Controlling it</h3>
     <p>
       Pass <code>open</code> and <code>onOpenChange</code> to the root to hold the state yourself. Hover, focus,{" "}

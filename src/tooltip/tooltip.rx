@@ -5,7 +5,7 @@
 // outside, which the browser does only for `popover="auto"`. There is no Portal or Positioner part: the
 // popup is the positioned element, styled with `:popover-open` and `@starting-style`.
 import { mergeProps, mergePropsExcept } from "../internal/props.js"
-import { createHoverGroup, createHoverIntent, createManualDismiss } from "../internal/overlay.js"
+import { createHoverGroup, createHoverIntent, createManualDismiss, createTriggerGroup } from "../internal/overlay.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
 import { DivProps, ButtonProps, PartProps, PlacementProps } from "../types.rx"
 
@@ -98,9 +98,9 @@ export type TooltipTriggerProps = {
   closeOnClick?: boolean
 } & ButtonProps
 
-// Opens the tooltip on hover (after the delay) and on keyboard focus; closes it on leave, blur and press. It has
-// no `popovertarget`: a press must not open a tooltip. Spread on any focusable element.
-export fn tooltipTrigger(ref c: TooltipContext, ref provider: TooltipProviderContext, ref props: { delay?: number; closeDelay?: number; closeOnClick?: boolean }): PartProps {
+type TooltipTiming = { delay?: number; closeDelay?: number; closeOnClick?: boolean }
+
+fn createTooltipIntent(ref c: TooltipContext, ref provider: TooltipProviderContext, ref props: TooltipTiming): undefined {
   action change(next: boolean, reason: "hover" | "focus" | "press" | "group") { c.setOpen(next) }
   _hover = createHoverIntent(c, () => !c.disabled, () => ({
     openDelay: props.delay ?? provider.delay ?? 600,
@@ -111,6 +111,13 @@ export fn tooltipTrigger(ref c: TooltipContext, ref provider: TooltipProviderCon
     closeOnPress: props.closeOnClick ?? true,
     group: provider.group,
   }), change)
+  undefined
+}
+
+// Opens the tooltip on hover (after the delay) and on keyboard focus; closes it on leave, blur and press. It has
+// no `popovertarget`: a press must not open a tooltip. Spread on any focusable element.
+export fn tooltipTrigger(ref c: TooltipContext, ref provider: TooltipProviderContext, ref props: TooltipTiming): PartProps {
+  _hover = createTooltipIntent(c, provider, props)
   {
     type: "button",
     "aria-describedby": c.open ? c.popupId : undefined,
@@ -126,6 +133,40 @@ export component TooltipTrigger(props: TooltipTriggerProps) {
   own = tooltipTrigger(c, provider, props)
   merged = latest mergePropsExcept(own, props, ["delay", "closeDelay", "closeOnClick"])
   <button {...merged}>{children}</button>
+}
+
+export type TooltipTriggerGroupProps = {
+  // Called with the value of the trigger that is reached, before the tooltip opens: what it is to show.
+  onValueChange?: (value: string) => void
+  // As a TooltipTrigger's.
+  delay?: number
+  closeDelay?: number
+  closeOnClick?: boolean
+} & DivProps
+
+// Spread on the element that holds the triggers.
+export fn tooltipTriggerGroup(ref c: TooltipContext, ref provider: TooltipProviderContext, ref props: TooltipTiming & { onValueChange?: (value: string) => void }): PartProps {
+  _hover = createTooltipIntent(c, provider, props)
+  action change(value: string) { if (props.onValueChange) { props.onValueChange(value) } }
+  setArea = createTriggerGroup(c, "hover", "data-tooltip-value", change)
+  { ref: setArea }
+}
+
+// One tooltip for any number of triggers: this holds them, each a plain focusable element with
+// `{...tooltipGroupTrigger(value)}`, in place of a TooltipRoot and a TooltipTrigger for each.
+export component TooltipTriggerGroup(props: TooltipTriggerGroupProps) {
+  { children } = props
+  c = use tooltip
+  provider = use tooltipProvider
+  own = tooltipTriggerGroup(c, provider, props)
+  merged = latest mergePropsExcept(own, props, ["onValueChange", "delay", "closeDelay", "closeOnClick"])
+  <div {...merged}>{children}</div>
+}
+
+// The attributes of a trigger in a TooltipTriggerGroup. The group adds `aria-describedby` and `data-popup-open` to the
+// one whose tooltip is open.
+export fn tooltipGroupTrigger(value: string): PartProps => {
+  "data-tooltip-value": value,
 }
 
 export type TooltipPopupProps = {

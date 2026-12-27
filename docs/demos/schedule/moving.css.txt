@@ -1,0 +1,9 @@
+/* How long everything takes to its place, and at which pace. 0 for people who asked for less motion. */
+.Body { transition: 220ms cubic-bezier(0.2, 0, 0, 1); }
+
+/* The layout itself is CSS: nothing in an item is rendered again. */
+.Compact .Shift span { display: none; }
+
+/* Drawn on `::before`, a cell and an item can grow and shrink on the way. */
+.Day, .Shift { position: relative; isolation: isolate; }
+.Day::before, .Shift::before { content: ""; position: absolute; inset: 0; z-index: -1; background: …; }

@@ -1,5 +1,6 @@
 // What a table needs from the page: which rows are in view, and dragging a column's edge.
 import { createEffect, createSignal, onCleanup, untrack, type Accessor } from "solid-js";
+import { around, scrollerOf } from "./scroller.ts";
 import type { Column, Row, Table } from "./table.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -76,23 +77,6 @@ export function rangeIn(
 
 /** A row is a `<tr data-row>`, and the details under it a `<tr data-details>`, both with the row's id. */
 const idOf = (row: Element) => row.getAttribute("data-row") ?? row.getAttribute("data-details");
-
-/** What `element` is in, from the inside out, through the shadow roots of custom elements. */
-function around(element: Element): Element[] {
-  const above = element.parentElement ?? (element.getRootNode() as Partial<ShadowRoot>).host;
-  return above ? [above, ...around(above)] : [];
-}
-
-/** The nearest element that scrolls `element` up and down; undefined when the page does. One that scrolls sideways
- * says `auto` for both, so what counts is whether it holds more than it shows. */
-const scrollerOf = (element: Element): MaybeElement =>
-  around(element).find(
-    (above): above is HTMLElement =>
-      above !== document.body &&
-      above !== document.documentElement &&
-      above.scrollHeight > above.clientHeight + 1 &&
-      /auto|scroll/.test(getComputedStyle(above).overflowY),
-  );
 
 /** The rows of a table's page that are in view, inside whatever scrolls the table: an element, or the page. */
 export function createTableWindow(

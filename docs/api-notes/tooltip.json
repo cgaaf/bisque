@@ -25,6 +25,15 @@
       "closeOnClick": "Whether pressing the trigger closes the tooltip."
     }
   },
+  "TooltipTriggerGroup": {
+    "description": "Holds any number of triggers for this one tooltip, each a plain element that can have focus with `{...tooltipGroupTrigger(value)}`, in place of a `TooltipTrigger`.",
+    "props": {
+      "onValueChange": "Called with the value of the trigger that is reached, before the popup opens. Show what it stands for in the popup.",
+      "delay": "How long the pointer rests on a trigger before the tooltip opens, in milliseconds.",
+      "closeDelay": "How long after the pointer leaves before it closes, in milliseconds.",
+      "closeOnClick": "Whether pressing a trigger closes the tooltip."
+    }
+  },
   "TooltipPopup": {
     "description": "The popup: an element with `popover=\"manual\"` and the `tooltip` role, placed against the trigger with CSS anchor positioning. Style it with `:popover-open` and `@starting-style`.",
     "props": {

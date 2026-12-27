@@ -1,0 +1,4 @@
+// The key of the cell where a row and a column meet, here a date…
+export const dayOfWeek = (week, weekday) => week.days.find((day) => day.dayOfWeek === weekday.dayOfWeek).key;
+// …and of the cell an item is in. Return several for an item that shows in several.
+export const dayOfShift = (shift) => shift.date;

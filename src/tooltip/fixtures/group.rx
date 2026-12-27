@@ -1,0 +1,19 @@
+import { TooltipProvider, TooltipRoot, TooltipTriggerGroup, tooltipGroupTrigger, TooltipPopup } from "../tooltip.rx"
+
+export default component Fixture() {
+  source shown := ""
+  names = ["Mira", "Otto", "Ines"]
+  <main style="padding: 60px">
+    <TooltipProvider delay={200} timeout={400}>
+      <TooltipRoot>
+        <TooltipTriggerGroup onValueChange={(value) => { shown := value }}>
+          {for name in names {
+            <button type="button" {...tooltipGroupTrigger(name)} style="display: block; width: 100px; height: 30px; margin: 0 0 40px">{name}</button>
+          }}
+        </TooltipTriggerGroup>
+        <TooltipPopup data-testid="popup" side="right" sideOffset={8}>About {shown}</TooltipPopup>
+      </TooltipRoot>
+    </TooltipProvider>
+    <p data-testid="outside">Outside</p>
+  </main>
+}

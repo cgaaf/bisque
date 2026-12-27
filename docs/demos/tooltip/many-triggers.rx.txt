@@ -1,0 +1,8 @@
+source shown := ""
+
+<TooltipRoot>
+  <TooltipTriggerGroup onValueChange={(value) => { shown := value }}>
+    {for day in days { <button type="button" aria-label={day.label} {...tooltipGroupTrigger(day.label)}>+</button> }}
+  </TooltipTriggerGroup>
+  <TooltipPopup>{shown}</TooltipPopup>
+</TooltipRoot>

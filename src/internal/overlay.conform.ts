@@ -8,4 +8,5 @@ export type Checked = [
   Conforms<Implementation["createHoverGroup"], (timeout: Accessor<number>) => any>,
   Conforms<Implementation["createHoverIntent"], (popover: Accessor<{ open: boolean; trigger: HTMLElement | undefined; popup: HTMLElement | undefined }>, enabled: () => boolean, options: () => { openDelay: number; closeDelay: number; hoverablePopup: boolean; focus: boolean; focusDelay: number; closeOnPress: boolean; group: any; stickOnPress?: boolean }, onOpenChange: (open: boolean, reason: "hover" | "focus" | "press" | "group") => void) => void>,
   Conforms<Implementation["createManualDismiss"], (popover: Accessor<{ open: boolean; trigger: HTMLElement | undefined; popup: HTMLElement | undefined }>, onDismiss: (reason: "escape-key" | "outside-press") => void) => void>,
+  Conforms<Implementation["createTriggerGroup"], (popover: Accessor<{ open: boolean; trigger: HTMLElement | undefined; popup: HTMLElement | undefined; popupId: string; setOpen: (open: boolean) => void; setTrigger: (element: HTMLElement) => void }>, opens: "press" | "hover", attribute: string, onValueChange: (value: string) => void) => (area: HTMLElement) => void>,
 ];

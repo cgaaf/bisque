@@ -8,7 +8,7 @@
 // pointer leaves both trigger and popup. No engine-wide native hover trigger exists yet (`interestfor`), so that
 // part is the library's hover intent (../internal/overlay.js).
 import { mergeProps, mergePropsExcept, createId } from "../internal/props.js"
-import { createHoverIntent } from "../internal/overlay.js"
+import { createHoverIntent, createTriggerGroup } from "../internal/overlay.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { createPopoverState, popoverTriggerProps, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
 import { DivProps, ButtonProps, HeadingProps, ParagraphProps, PartProps, PlacementProps } from "../types.rx"
@@ -90,6 +90,36 @@ export component PopoverTrigger(props: PopoverTriggerProps) {
   own = popoverTrigger(c, props)
   merged = latest mergePropsExcept(own, props, ["openOnHover", "delay", "closeDelay"])
   <button {...merged}>{children}</button>
+}
+
+export type PopoverTriggerGroupProps = {
+  // Called with the value of the trigger that is pressed, before the popup opens: what the popup is to show.
+  onValueChange?: (value: string) => void
+} & DivProps
+
+// Spread on the element that holds the triggers.
+export fn popoverTriggerGroup(ref c: PopoverContext, ref props: { onValueChange?: (value: string) => void }): PartProps {
+  action change(value: string) { if (props.onValueChange) { props.onValueChange(value) } }
+  setArea = createTriggerGroup(c, "press", "data-popover-value", change)
+  { ref: setArea }
+}
+
+// One popup for any number of triggers, such as every shift of a month: this holds them, each a plain button with
+// `{...popoverGroupTrigger(value)}`, in place of a PopoverRoot and a PopoverTrigger for each.
+export component PopoverTriggerGroup(props: PopoverTriggerGroupProps) {
+  { children } = props
+  c = use popover
+  own = popoverTriggerGroup(c, props)
+  merged = latest mergePropsExcept(own, props, ["onValueChange"])
+  <div {...merged}>{children}</div>
+}
+
+// The attributes of a button in a PopoverTriggerGroup. The group adds `data-popup-open` to the one whose popup is open.
+export fn popoverGroupTrigger(value: string): PartProps => {
+  type: "button",
+  "aria-haspopup": "dialog",
+  "aria-expanded": "false",
+  "data-popover-value": value,
 }
 
 export type PopoverPopupProps = {

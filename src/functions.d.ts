@@ -1,9 +1,12 @@
 // Generated from functions.d.rx by scripts/gen-dts.mjs. Do not edit.
 export type SearchFilter = import("./internal/impl/text-match.ts").TextFilter;
 export type MatchPart = import("./internal/impl/search.ts").MatchPart;
+export type MonthGridOptions = import("./internal/impl/date.ts").MonthGridOptions;
+export type CalendarWeek = import("./internal/impl/date.ts").CalendarWeek;
+export type Locale = string | string[] | undefined;
+export type WeekdayName = import("./internal/impl/date.ts").WeekdayName;
 export type ImageCrop = import("./internal/impl/crop.ts").ImageCrop;
 export type CropImageOptions = import("./internal/impl/crop.ts").CropImageOptions;
-export type Locale = string | string[] | undefined;
 export type TimeGranularity = import("./internal/impl/date.ts").TimeGranularity;
 export declare function mergeProps(internal: any, external: any): any;
 export declare function preventDefaultBehavior(event: Event): void;
@@ -18,6 +21,9 @@ export declare function gridMove(event: KeyboardEvent, items: import("./internal
 export declare function createTable(options: import("./internal/impl/table.ts").TableOptions): import("./internal/impl/table.ts").Table;
 export declare function createTableWindow(table: import("./internal/impl/table.ts").Table, options: import("./internal/impl/table-view.ts").TableWindowOptions): import("./internal/impl/table-view.ts").TableWindow;
 export declare function createTableCells(table: import("./internal/impl/table.ts").Table, options: import("./internal/impl/table-cells.ts").TableCellsOptions): import("./internal/impl/table-cells.ts").TableCells;
+export declare function createSchedule(options: import("./internal/impl/schedule.ts").ScheduleOptions): import("./internal/impl/schedule.ts").Schedule;
+export declare function monthGrid(month: Temporal.PlainYearMonth, options: MonthGridOptions | undefined): CalendarWeek[];
+export declare function weekdayNames(locale: Locale, width: "narrow" | "short" | "long", firstDayOfWeek: number | undefined): WeekdayName[];
 export declare function moveInOrder(order: string[], id: string, index: number): string[];
 export declare function createToastManager(): import("./internal/impl/toast.ts").ToastManager;
 export declare function cropImage(source: string | HTMLImageElement, crop: ImageCrop, options: CropImageOptions): Promise<Blob>;

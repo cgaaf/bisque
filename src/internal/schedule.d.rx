@@ -1,0 +1,4 @@
+// The engine of a schedule (./impl/schedule.ts). `createSchedule` returns live views, as `createTable` does: read
+// `schedule.rows` or `cell.items` in an equation or in markup and it stays up to date. Its objects can't go through a
+// `source` or a keyed equation.
+export pure fn createSchedule(ref options: import("./impl/schedule.ts").ScheduleOptions): import("./impl/schedule.ts").Schedule instantiates

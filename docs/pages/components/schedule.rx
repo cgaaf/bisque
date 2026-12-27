@@ -1,0 +1,91 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { ScheduleHero } from "../../demos/schedule/hero.rx"
+import { SchedulePeople } from "../../demos/schedule/people.rx"
+
+export default component Page() {
+  <DocsPage title="Schedule" subtitle="A grid whose cells each hold any number of items, such as a month of shifts. Only what is in view is rendered.">
+    <Demo source="schedule/hero"><ScheduleHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>
+      Give your rows, columns and items to <code>createSchedule</code>, and loop over the rows, cells and items it
+      returns, which are those in view:
+    </p>
+    <Code file="schedule/anatomy.rx.txt" />
+    <p>Two functions say which item goes in which cell, by a key that both return:</p>
+    <Code file="schedule/keys.js.txt" />
+    <div class="note">
+      <p>
+        Rows, cells and items are elements of your own with the attributes of a function, not parts: there are hundreds of
+        them, and a component around each is what makes such a screen slow. Keep the rows and the items you pass in
+        equations of their own, so that they aren't made again when something else changes.
+      </p>
+    </div>
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      The browser lays out every row and cell, with your CSS: a cell is as high as what it holds, and a row as high as its
+      fullest cell. The library leaves out what is out of view, down to the items of a single day, and keeps its room, so
+      the page scrolls as if it were all there. What it costs goes by the size of the view: a month with 100 shifts a day
+      takes as long to show as one with 10.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="heights">Items of any height</h3>
+    <p>
+      A label may take one line or two. An item is measured as it is rendered, before it is painted, and when the width
+      changes. Where that makes something above the view higher or lower, the scroll follows, so nothing that is seen moves.
+      There is no height to pass. Set the space between items as the <code>gap</code> of the element with{" "}
+      <code>scheduleItems</code>, whose block padding is the library's.
+    </p>
+
+    <h3 id="layouts">Compact and expanded</h3>
+    <p>
+      Name how items are drawn in <code>layout</code>, and change it with the class or the style that does so. Rows and items
+      then move from where they were to where they are, also those that come into view or leave it on the way. A change in the
+      middle goes on from there, and what you were at stays in place. An item that is added meanwhile is at its place at
+      once, and so is everything when you scroll far or the width changes.
+    </p>
+    <Code file="schedule/moving.css.txt" />
+
+    <h3 id="popups">One popup for all of them</h3>
+    <p>
+      Give the items one popover or tooltip between them, with <a href="../popover/#many-triggers">PopoverTriggerGroup</a>{" "}
+      or <a href="../tooltip/#many-triggers">TooltipTriggerGroup</a>, as the first demo does. A popup for each would cost
+      more than everything else in the month. An item stays in the page while its popup is open, wherever you scroll.
+    </p>
+
+    <h3 id="people">People by date</h3>
+    <p>
+      Rows and columns are whatever you pass: here 200 people and two weeks. An item that belongs to two people is shown in
+      both rows when <code>cellOf</code> returns both keys.
+    </p>
+    <Demo source="schedule/people"><SchedulePeople /></Demo>
+
+    <h3 id="loading">Loading as you scroll</h3>
+    <p>
+      The rows can be many more than you have the items of, such as every week of two years. <code>schedule.rows</code> are
+      the ones in view, so load what they need in an equation that reads them, and add it to the items as it arrives: what
+      is in view stays where it is.
+    </p>
+
+    <h3 id="scroll">Scrolling to a row or an item</h3>
+    <p>
+      <code>{"schedule.scrollTo({ row: week.key })"}</code> shows the top of a row, and with <code>item</code> an item,
+      whether it is rendered or not. Under a header that sticks, give what scrolls a <code>scroll-padding-top</code>.
+    </p>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>
+      It is a <code>grid</code>, with the number of all its rows. Its items are one stop for the <kbd>Tab</kbd> key. From
+      there, up and down go through a cell and on to the next row's, left and right to the nearest item of the next cell with
+      any, <kbd>Home</kbd> and <kbd>End</kbd> to the ends of the row (with <kbd>Ctrl</kbd>, of everything), and{" "}
+      <kbd>Page Up</kbd> and <kbd>Page Down</kbd> by the height of the view. They reach items that aren't rendered yet. The
+      one with focus is never taken out of the page.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="schedule" />
+  </DocsPage>
+}

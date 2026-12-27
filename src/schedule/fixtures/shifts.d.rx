@@ -1,0 +1,8 @@
+export type Shift = { id: string; day: string; name: string; time: string }
+export type Week = { id: string; days: string[] }
+export pure fn columns(): number[]
+export pure fn weeksOf(month: string): Week[]
+export pure fn cellId(week: Week, column: number): string
+export pure fn cellOf(shift: Shift): string
+export pure fn shiftsOf(month: string, per: number): Shift[]
+export pure fn addedShifts(count: number): Shift[]

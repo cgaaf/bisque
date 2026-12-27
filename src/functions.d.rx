@@ -1,9 +1,12 @@
 // Generated from functions.js by scripts/gen-dts.mjs. Do not edit.
 export type SearchFilter = import("./internal/impl/text-match.ts").TextFilter
 export type MatchPart = import("./internal/impl/search.ts").MatchPart
+export type MonthGridOptions = import("./internal/impl/date.ts").MonthGridOptions
+export type CalendarWeek = import("./internal/impl/date.ts").CalendarWeek
+export type Locale = string | string[] | undefined
+export type WeekdayName = import("./internal/impl/date.ts").WeekdayName
 export type ImageCrop = import("./internal/impl/crop.ts").ImageCrop
 export type CropImageOptions = import("./internal/impl/crop.ts").CropImageOptions
-export type Locale = string | string[] | undefined
 export type TimeGranularity = import("./internal/impl/date.ts").TimeGranularity
 export pure fn mergeProps(internal: any, external: any): any
 export fn preventDefaultBehavior(event: Event): void
@@ -18,6 +21,9 @@ export pure fn gridMove(event: KeyboardEvent, items: import("./internal/impl/lis
 export pure fn createTable(ref options: import("./internal/impl/table.ts").TableOptions): import("./internal/impl/table.ts").Table instantiates
 export pure fn createTableWindow(ref table: import("./internal/impl/table.ts").Table, ref options: import("./internal/impl/table-view.ts").TableWindowOptions): import("./internal/impl/table-view.ts").TableWindow instantiates
 export pure fn createTableCells(ref table: import("./internal/impl/table.ts").Table, ref options: import("./internal/impl/table-cells.ts").TableCellsOptions): import("./internal/impl/table-cells.ts").TableCells instantiates
+export pure fn createSchedule(ref options: import("./internal/impl/schedule.ts").ScheduleOptions): import("./internal/impl/schedule.ts").Schedule instantiates
+export pure fn monthGrid(month: Temporal.PlainYearMonth, options: MonthGridOptions | undefined): CalendarWeek[]
+export pure fn weekdayNames(locale: Locale, width: "narrow" | "short" | "long", firstDayOfWeek: number | undefined): WeekdayName[]
 export pure fn moveInOrder(order: string[], id: string, index: number): string[]
 export pure fn createToastManager(): import("./internal/impl/toast.ts").ToastManager
 export pure fn cropImage(source: string | HTMLImageElement, crop: ImageCrop, options: CropImageOptions): Promise<Blob>

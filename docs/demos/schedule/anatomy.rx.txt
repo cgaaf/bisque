@@ -1,0 +1,27 @@
+import { createSchedule, monthGrid, weekdayNames } from "./bisque/functions.js"
+import { ScheduleRoot, ScheduleHeader, ScheduleBody, scheduleRow, scheduleCell, scheduleItems, scheduleItem } from "./bisque/schedule/schedule.rx"
+
+weeks = monthGrid(month, { locale: "en-US" })
+weekdays = weekdayNames("en-US", "short", 7)
+schedule = createSchedule({ rows: weeks, columns: weekdays, items: shifts, cellId: dayOfWeek, cellOf: dayOfShift })
+
+<ScheduleRoot schedule={schedule} aria-label="Shifts">
+  <ScheduleHeader>
+    {for day in schedule.columns { <div role="columnheader">{day.label}</div> }}
+  </ScheduleHeader>
+  <ScheduleBody schedule={schedule}>
+    {for row in schedule.rows {
+      <div {...scheduleRow(row)}>
+        {for cell in row.cells {
+          <div {...scheduleCell(cell)}>
+            <div {...scheduleItems(cell)}>
+              {for item in cell.items {
+                <button type="button" {...scheduleItem(item)}>{item.data.name}</button>
+              }}
+            </div>
+          </div>
+        }}
+      </div>
+    }}
+  </ScheduleBody>
+</ScheduleRoot>

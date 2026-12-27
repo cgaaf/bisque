@@ -1,0 +1,12 @@
+export type Shift = { id: string; day: string; person: string; site: string; time: string; kind: string }
+export type Person = { id: string; name: string }
+export type Slot = { id: string; day: number }
+export type RosterShift = { id: string; cell: string; kind: string; time: string }
+export pure fn makeShifts(weeks: import("../../../src/internal/impl/date.ts").CalendarWeek[]): Shift[]
+export pure fn dayOf(shift: Shift): string
+export pure fn dayKey(week: import("../../../src/internal/impl/date.ts").CalendarWeek, weekday: import("../../../src/internal/impl/date.ts").WeekdayName): string
+export pure fn makePeople(): Person[]
+export pure fn makeDates(): Slot[]
+export pure fn makeRoster(): RosterShift[]
+export pure fn cellOf(shift: RosterShift): string
+export pure fn cellId(person: Person, date: Slot): string

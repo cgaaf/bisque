@@ -34,6 +34,13 @@ matchParts(text: string, query: string, filter: SearchFilter): MatchPart[]
 // For `move` of `createListFocus`: the arrow keys go by where the items are on the screen, for a grid of them.
 gridMove(event: KeyboardEvent, items: ListItem[], index: number, list: HTMLElement | undefined): number | undefined
 
+// The weeks of a month, each `{ key, weekNumber, days }`, and a day `{ date, key, outsideMonth, dayOfWeek }`: the rows of a
+// calendar. `options` are `locale`, `firstDayOfWeek` and `fixedWeeks` (always six).
+monthGrid(month: Temporal.PlainYearMonth, options: MonthGridOptions | undefined): CalendarWeek[]
+
+// The names of the days of a week, in the order of `monthGrid`: `{ dayOfWeek, label, name }`.
+weekdayNames(locale: Locale, width: "narrow" | "short" | "long", firstDayOfWeek: number | undefined): WeekdayName[]
+
 // Today's date in a time zone (default: the system's).
 today(timeZone: string | undefined, calendar: string | undefined): Temporal.PlainDate
 
@@ -77,11 +84,31 @@ interface ListItem {
   disabled?: boolean;
 }
 
+type PlainYearMonth = Temporal.PlainYearMonth;
+
+type MonthGridOptions = {
+  locale?: Locale;
+  /** 1 (Monday) to 7 (Sunday), as `dayOfWeek` and `Intl.Locale#getWeekInfo` count. Default: the locale's. */
+  firstDayOfWeek?: number | undefined;
+  /** Always six rows (so the grid's height doesn't change from month to month). */
+  fixedWeeks?: boolean | undefined;
+};
+
+type Locale = string | string[] | undefined;
+
+/** One row of a month grid. `weekNumber` is the ISO week of the row's Thursday (the ISO week most of it is in). */
+type CalendarWeek = { key: string; weekNumber: number; days: CalendarDay[] };
+
+/** One cell of a month grid. `key` is the day's ISO string, stable across recomputation. */
+type CalendarDay = { date: PlainDate; key: string; outsideMonth: boolean; dayOfWeek: number };
+
+type PlainDate = Temporal.PlainDate;
+
+type WeekdayName = { dayOfWeek: number; label: string; name: string };
+
 type PlainDate = Temporal.PlainDate;
 
 type PlainTime = Temporal.PlainTime;
-
-type Locale = string | string[] | undefined;
 
 type TimeGranularity = "hour" | "minute" | "second";
 ```
@@ -90,6 +117,7 @@ In a component's own reference:
 
 - [field.md](field.md): `isEmptyView`, `setInputValue`
 - [table.md](table.md): `createTable`, `createTableWindow`, `createTableCells`
+- [schedule.md](schedule.md): `createSchedule`
 - [sortable.md](sortable.md): `moveInOrder`
 - [toast.md](toast.md): `createToastManager`
 - [image-cropper.md](image-cropper.md): `cropImage`

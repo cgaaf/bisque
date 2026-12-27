@@ -48,6 +48,20 @@ Props type: `PopoverTriggerProps`
 | --- | --- |
 | `data-popup-open` | Present on the trigger while its popup is open. |
 
+## PopoverTriggerGroup
+
+Renders `<div>`. Holds any number of triggers for this one popover, each a plain button with `{...popoverGroupTrigger(value)}`, in place of a `PopoverTrigger`.
+
+Props type: `PopoverTriggerGroupProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onValueChange` | `(value: string) => void` |  | Called with the value of the trigger that is pressed, before the popup opens. Show what it stands for in the popup. |
+
+| Data attribute | Meaning |
+| --- | --- |
+| `data-popover-value` |  |
+
 ## PopoverPopup
 
 Renders `<div>`. The popup: an element with `popover="auto"`, placed against the trigger with CSS anchor positioning. Style it with `:popover-open`, `::backdrop` and `@starting-style`.
@@ -96,6 +110,8 @@ Functions that return what a part spreads on its element, and others the family 
 
 - `PopoverContext` is `use popover`.
 - `popoverTrigger(c: PopoverContext, props: { openOnHover?: boolean; delay?: number; closeDelay?: number })`: Spread on a <button>: the browser's `popovertarget` does the opening and closing on a press. With `openOnHover`, hovering opens it too; leaving closes only what hover opened, and a press while hover has it open keeps it open instead of toggling it shut.
+- `popoverTriggerGroup(c: PopoverContext, props: { onValueChange?: (value: string) => void })`: Spread on the element that holds the triggers.
+- `popoverGroupTrigger(value: string)`: The attributes of a button in a PopoverTriggerGroup. The group adds `data-popup-open` to the one whose popup is open.
 - `popoverPopup(c: PopoverContext, place: PlacementProps)`
 - `popoverClose(c: PopoverContext)`
 - `popoverArrow(c: PopoverContext)`: Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.

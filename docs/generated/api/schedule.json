@@ -1,0 +1,82 @@
+{
+  "family": "schedule",
+  "parts": [
+    {
+      "name": "ScheduleRoot",
+      "type": "ScheduleRootProps",
+      "element": "div",
+      "description": "The grid, with `role=\"grid\"` and the number of all rows. Name it with `aria-label`. It is scrolled by the nearest element that scrolls, or by the page.",
+      "props": [
+        {
+          "name": "schedule",
+          "type": "ScheduleInstance",
+          "default": null,
+          "required": true,
+          "description": "The schedule, from `createSchedule(options)`. The options are `rows`, `columns`, `items`, `cellId(row, column)`, `cellOf(item)`, `rowId`, `itemId` and `layout`. The schedule has `rows`, `columns`, `rowCount` and `scrollTo({ row, item })`."
+        }
+      ],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "ScheduleHeader",
+      "type": "DivProps",
+      "element": "div",
+      "description": "The row above the others. Put a `<div role=\"columnheader\">` in it for each column.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "ScheduleBody",
+      "type": "ScheduleBodyProps",
+      "element": "div",
+      "description": "Holds the rows, as its own children: for each of `schedule.rows` an element with `{...scheduleRow(row)}`. Its block padding is the room of the rows left out. When `layout` changes, rows and items move for its `transition-duration`, with its `transition-timing-function`.",
+      "props": [
+        {
+          "name": "schedule",
+          "type": "ScheduleInstance",
+          "default": null,
+          "required": true,
+          "description": "The schedule."
+        }
+      ],
+      "dataAttributes": [],
+      "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "scheduleRow",
+      "params": "row: ScheduleRowInstance",
+      "file": "schedule/schedule.rx",
+      "description": "A row's attributes.",
+      "contexts": [],
+      "types": []
+    },
+    {
+      "name": "scheduleCell",
+      "params": "cell: ScheduleCellInstance",
+      "file": "schedule/schedule.rx",
+      "description": "A cell's attributes. Its background and borders go on its `::before`, filling it (`position: absolute; inset: 0`), to change height smoothly with its row when `layout` changes.",
+      "contexts": [],
+      "types": []
+    },
+    {
+      "name": "scheduleItems",
+      "params": "cell: ScheduleCellInstance",
+      "file": "schedule/schedule.rx",
+      "description": "The attributes of the element in a cell that holds its items, and nothing else. Its block padding is the room of those that are left out; space between items is its `gap`.",
+      "contexts": [],
+      "types": []
+    },
+    {
+      "name": "scheduleItem",
+      "params": "item: ScheduleItemInstance",
+      "file": "schedule/schedule.rx",
+      "description": "An item's attributes, for a button. All items are one stop for the Tab key; from there the arrow keys lead to the others, rendered or not, with Home, End, Page Up and Page Down. An item may be of any height. As a cell's, its background goes on its `::before` where `layout` changes.",
+      "contexts": [],
+      "types": []
+    }
+  ]
+}
