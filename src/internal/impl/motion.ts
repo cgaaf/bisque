@@ -41,33 +41,62 @@ const gap = (child: HTMLElement, here: Look, there: Look): Place | undefined => 
   return previous && apart(there.boxes.get(previous), here.boxes.get(previous)!);
 };
 
+/** As high as it is, whatever room there is. */
+const HELD = {
+  flexGrow: [0, 0],
+  flexShrink: [0, 0],
+  flexBasis: ["auto", "auto"],
+  boxSizing: ["border-box", "border-box"],
+};
+/** Out of the flow, and not on its way there by a transition of its own. */
+const PLACED = {
+  position: "absolute",
+  "box-sizing": "border-box",
+  "transition-property": "none",
+  "margin-top": "0px",
+  "margin-right": "0px",
+  "margin-bottom": "0px",
+  "margin-left": "0px",
+  top: "0px",
+  right: "auto",
+  bottom: "auto",
+  left: "0px",
+};
+
 /** Its exit starts as it was seen on its way in, and not from the whole of it. */
 const goFrom = (child: HTMLElement, seen: Record<string, string>) => {
   for (const { effect } of finite(child)) {
     if (!(effect instanceof KeyframeEffect)) continue;
     const frames = effect.getKeyframes();
     const first = effect.getTiming().direction === "reverse" ? frames.at(-1) : frames[0];
-    for (const name in seen) if (first && frames.some((frame) => name in frame)) first[name] = seen[name];
+    for (const name in seen)
+      if (first && seen[name] !== "none" && frames.some((frame) => name in frame)) first[name] = seen[name];
     effect.setKeyframes(frames);
   }
 };
 
-/** What waits for the document to change, by container. */
-const pending = new Map<HTMLElement, () => void>();
-/** One in another goes first, and has its old height again by the time the other looks: what is below it goes along. */
-const start = (root: HTMLElement) => {
-  const move = pending.get(root);
-  pending.delete(root);
-  if (!move) return;
-  for (const other of pending.keys()) if (root.contains(other)) start(other);
-  move();
+/** What one container does: `settle` reads the new layout, and what it returns starts the movement. */
+type Moves = { stop: () => void; settle: () => () => void };
+const changed = new Map<HTMLElement, Moves>();
+/**
+ * Once the app has changed the document, and before that is painted. How high each will be is read while none is moving.
+ * Then one in another starts first: it has its old height again by the time the other looks, and what is below it goes
+ * along.
+ */
+const start = () => {
+  const inFirst = [...changed]
+    .toSorted(([a], [b]) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1))
+    .map(([, moves]) => moves);
+  changed.clear();
+  for (const { stop } of inFirst) stop();
+  for (const go of inFirst.map(({ settle }) => settle())) go();
 };
 
 export function createMotion(element: Accessor<HTMLElement | undefined>, change: Accessor<unknown>): void {
   /** What is on its way out, each with what makes it as it was. */
   const leaving = new Map<Node, () => void>();
   let moving: Animation[] = [];
-  let waiting: HTMLElement | undefined;
+  let before: Look | undefined;
   let observer: MutationObserver | undefined;
 
   const look = (root: HTMLElement): Look => {
@@ -96,14 +125,27 @@ export function createMotion(element: Accessor<HTMLElement | undefined>, change:
 
   /** Puts back what was taken out, where it was, for as long as its exit takes. */
   const leave = (root: HTMLElement, gone: [HTMLElement, Box][]) => {
-    for (const [child, { width, height }] of gone) {
-      const were: [Element, string, string | null][] = [];
+    const placing = gone.map(([child, { width, height }]) => {
+      // Each undoes one thing, unless the app has changed that meanwhile.
+      const undo: (() => void)[] = [];
       const set = (on: Element, name: string, value?: string) => {
-        were.push([on, name, on.getAttribute(name)]);
-        if (value === undefined) on.removeAttribute(name);
-        else on.setAttribute(name, value);
+        const was = on.getAttribute(name) ?? undefined;
+        const put = (next?: string) =>
+          next === undefined ? on.removeAttribute(name) : on.setAttribute(name, next);
+        put(value);
+        undo.push(() => {
+          if ((on.getAttribute(name) ?? undefined) === value) put(was);
+        });
       };
-      const { cssText } = child.style;
+      const { style } = child;
+      const place = (name: string, value: string) => {
+        const was = style.getPropertyValue(name);
+        style.setProperty(name, value);
+        const now = style.getPropertyValue(name);
+        undo.push(() => {
+          if (style.getPropertyValue(name) === now) style.setProperty(name, was);
+        });
+      };
       child.removeAttribute("data-entering");
       set(child, "inert", "");
       // Its inputs no longer belong to the form, nor to a group of radios.
@@ -111,59 +153,48 @@ export function createMotion(element: Accessor<HTMLElement | undefined>, change:
         set(input, "form", "");
         set(input, "name");
       }
-      Object.assign(child.style, {
-        position: "absolute",
-        boxSizing: "border-box",
-        margin: "0",
-        inset: "0 auto auto 0",
-        width: `${width}px`,
-        height: `${height}px`,
-      });
+      for (const [name, value] of Object.entries(PLACED)) place(name, value);
+      place("width", `${width}px`);
+      place("height", `${height}px`);
       root.append(child);
       // To the browser it is new, so whatever enters in it by `@starting-style` or by keyframes begins again.
       for (const animation of finite(child, { subtree: true })) animation.finish();
       leaving.set(child, () => {
         leaving.delete(child);
         child.removeAttribute("data-ending-style");
-        child.style.cssText = cssText;
-        for (const [on, name, value] of were)
-          if (value === null) on.removeAttribute(name);
-          else on.setAttribute(name, value);
+        for (const each of undo.toReversed()) each();
       });
-    }
+      return place;
+    });
     // Where that is depends on how far the container is scrolled, and on a `translate` of its own.
     const { x, y } = root.getBoundingClientRect();
     const places = gone.map(([child]) => child.getBoundingClientRect());
     for (const [at, [child, box]] of gone.entries()) {
-      child.style.left = `${box.x + x - places[at].x}px`;
-      child.style.top = `${box.y + y - places[at].y}px`;
+      placing[at]("left", `${box.x + x - places[at].x}px`);
+      placing[at]("top", `${box.y + y - places[at].y}px`);
       child.setAttribute("data-ending-style", "");
       if (box.seen) goFrom(child, box.seen);
     }
   };
 
-  const move = (root: HTMLElement, from: Look) => {
+  const settle = (root: HTMLElement, from: Look) => {
     comeBack(observer?.takeRecords() ?? []);
     const { transitionDuration, transitionTimingFunction, position, display, flexDirection } =
       getComputedStyle(root);
-    stop();
     const timing = { duration: seconds(transitionDuration), easing: firstOf(transitionTimingFunction) };
-    if (timing.duration === 0) return;
+    if (timing.duration === 0) return () => {};
 
-    if (position === "static") root.style.position = "relative";
     // A row can't leave the columns of its table, and the rows stretch to its height.
     const isTable = display.startsWith("table");
-    const gone = isTable ? [] : [...from.boxes].filter(([child]) => !child.isConnected);
-    if (gone.length > 0) {
-      leave(root, gone);
-      observer ??= new MutationObserver(comeBack);
-      observer.observe(root, { childList: true });
-      observer.takeRecords();
+    const { height } = root.getBoundingClientRect();
+    const grows = !isTable && Math.abs(from.height - height) >= 0.5;
+    if (grows && flexDirection.startsWith("column")) {
+      const children = [...root.children];
+      const heights = children.map((child) => `${child.getBoundingClientRect().height}px`);
+      for (const [at, child] of children.entries())
+        moving.push(child.animate({ ...HELD, height: [heights[at], heights[at]] }, timing));
     }
 
-    const now = look(root);
-    const entering = [...now.boxes.keys()].filter((child) => !from.boxes.has(child));
-    for (const child of entering) child.setAttribute("data-entering", "");
     /** Between its place and one so far from it, added to a `translate` of its own. */
     const glide = (child: HTMLElement, by: Place | undefined, away?: boolean) => {
       if (!by || (Math.abs(by.x) < 0.5 && Math.abs(by.y) < 0.5)) return;
@@ -171,38 +202,51 @@ export function createMotion(element: Accessor<HTMLElement | undefined>, change:
       if (away) frames.reverse();
       return child.animate(frames, { ...timing, composite: "add", fill: away ? "forwards" : "none" });
     };
-    for (const [child, box] of now.boxes) {
-      const animation = glide(child, apart(from.boxes.get(child), box) ?? gap(child, now, from));
-      if (animation) moving.push(animation);
-    }
-    for (const [child] of gone) {
-      const animation = glide(child, gap(child, from, now), true);
-      const restore = leaving.get(child)!;
-      const back = () => {
-        restore();
-        animation?.cancel();
-      };
-      leaving.set(child, back);
-      void ended(child).then(() => {
-        if (leaving.get(child) !== back) return;
-        child.remove();
-        back();
-      });
-    }
-    if (!isTable && Math.abs(from.height - now.height) >= 0.5) {
-      // The children are laid out for the new height all along: rows don't stretch, and what has no room yet isn't seen.
-      const heights = {
-        height: [`${from.height}px`, `${now.height}px`],
-        boxSizing: ["border-box", "border-box"],
-        overflowY: ["clip", "clip"],
-        alignContent: ["start", "start"],
-      };
-      moving.push(root.animate(heights, timing));
-      if (flexDirection.startsWith("column"))
-        for (const child of now.boxes.keys()) moving.push(child.animate({ flexShrink: [0, 0] }, timing));
-    }
 
-    for (const child of entering) void ended(child).then(() => child.removeAttribute("data-entering"));
+    return () => {
+      if (position === "static") root.style.position = "relative";
+      const gone = isTable ? [] : [...from.boxes].filter(([child]) => !child.isConnected);
+      if (gone.length > 0) {
+        leave(root, gone);
+        observer ??= new MutationObserver(comeBack);
+        observer.observe(root, { childList: true });
+        observer.takeRecords();
+      }
+
+      const now = look(root);
+      const entering = [...now.boxes.keys()].filter((child) => !from.boxes.has(child));
+      for (const child of entering) child.setAttribute("data-entering", "");
+      for (const [child, box] of now.boxes) {
+        const animation = glide(child, apart(from.boxes.get(child), box) ?? gap(child, now, from));
+        if (animation) moving.push(animation);
+      }
+      for (const [child] of gone) {
+        const animation = glide(child, gap(child, from, now), true);
+        const restore = leaving.get(child)!;
+        const back = () => {
+          restore();
+          animation?.cancel();
+        };
+        leaving.set(child, back);
+        void ended(child).then(() => {
+          if (leaving.get(child) !== back) return;
+          child.remove();
+          back();
+        });
+      }
+      if (grows) {
+        // The children are laid out for the new height all along: rows don't stretch, and what has no room yet isn't seen.
+        const heights = {
+          height: [`${from.height}px`, `${height}px`],
+          boxSizing: ["border-box", "border-box"],
+          overflowY: ["clip", "clip"],
+          alignContent: ["start", "start"],
+        };
+        moving.push(root.animate(heights, timing));
+      }
+
+      for (const child of entering) void ended(child).then(() => child.removeAttribute("data-entering"));
+    };
   };
 
   const values = createMemo(() => held(change()), { equals: same });
@@ -210,20 +254,19 @@ export function createMotion(element: Accessor<HTMLElement | undefined>, change:
     () => {
       values();
       const root = element();
-      if (root?.isConnected) {
-        const from = look(root);
-        waiting = root;
-        pending.set(root, () => move(root, from));
-      }
+      // A second change before the first has started goes from what was seen as well.
+      if (root?.isConnected && !changed.has(root)) before = look(root);
       return root;
     },
     (root) => {
-      if (root) start(root);
+      const from = before;
+      if (!root || !from) return;
+      if (changed.size === 0) queueMicrotask(start);
+      changed.set(root, { stop, settle: () => settle(root, from) });
     },
   );
   onCleanup(() => {
     stop();
     observer?.disconnect();
-    if (waiting) pending.delete(waiting);
   });
 }

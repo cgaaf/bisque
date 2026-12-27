@@ -20,8 +20,10 @@ export default component Fixture() {
     :global(.Row) { height: 40px }
     :global([data-entering]) { animation: 200ms linear appear }
     :global([data-ending-style]) { animation: 200ms linear reverse forwards appear }
+    :global(.Rows[data-clipped] [data-ending-style]) { animation: 200ms linear forwards close }
     :global(.Inner) { display: block; opacity: 1; transition: opacity 200ms; @starting-style { opacity: 0 } }
     @keyframes appear { from { opacity: 0 } }
+    @keyframes close { from { clip-path: inset(0) } to { clip-path: inset(0 0 100%) } }
   </style>
   <input aria-label="Order" value={order.join("")} onInput={(event) => { set(event.currentTarget.value) }} />
   <button type="button" onClick={toggle}>More</button>

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { frame, mount } from "../test/browser.ts";
+import { flush, frame, mount } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
 import layouts from "./fixtures/layouts.rx";
 
@@ -10,11 +10,17 @@ const running = (element: Element) =>
     const frames = (animation.effect as KeyframeEffect).getKeyframes();
     return Object.keys(frames[0]).find((key) => ["translate", "height", "opacity"].includes(key));
   });
+/** The app has changed the document, and what moves has started. */
+const changed = () => new Promise((resolve) => setTimeout(resolve));
 const type = async (app: App, order: string) => {
+  enter(app, order);
+  await changed();
+};
+const enter = (app: App, order: string) => {
   const input = app.getByLabelText<HTMLInputElement>("Order");
   input.value = order;
   input.dispatchEvent(new InputEvent("input", { bubbles: true }));
-  await Promise.resolve();
+  flush();
 };
 const rows = (app: App) => app.getByTestId("rows");
 const names = (app: App) => [...rows(app).children].map((row) => row.textContent).join("");
@@ -71,6 +77,17 @@ test("a change on the way goes on from where everything is", async () => {
   expect(["a", "b", "c"].map((name) => top(app, name))).toEqual([2, 52, 102]);
 });
 
+test("two changes at once are one way", async () => {
+  const app = mount(basic);
+  enter(app, "cab");
+  enter(app, "cba");
+  await changed();
+  at(0);
+  expect(["a", "b", "c"].map((name) => top(app, name))).toEqual([2, 52, 102]);
+  await finish();
+  expect(["a", "b", "c"].map((name) => top(app, name))).toEqual([102, 52, 2]);
+});
+
 test("what enters is marked while its animation runs, and the height goes along", async () => {
   const app = mount(basic);
   await type(app, "abxc");
@@ -111,7 +128,7 @@ test("an input that leaves isn't the form's any more", async () => {
   await finish();
   expect([...new FormData(form).keys()]).toEqual(["extra"]);
   app.getByText("More").click();
-  await Promise.resolve();
+  await changed();
   expect(app.getByTestId("more").isConnected).toBe(true);
   expect([...new FormData(form).keys()]).toEqual([]);
   expect(form.checkValidity()).toBe(true);
@@ -227,14 +244,34 @@ test("one that leaves on its way in goes from how far it had come", async () => 
   expect(names(app)).toBe("abc");
 });
 
+test("one that has come in, but is still on its way, has the whole of its exit", async () => {
+  const app = mount(basic);
+  rows(app).dataset.clipped = "";
+  await type(app, "axyzbc");
+  const y = app.getByTestId("y");
+  y.style.animationDuration = "50ms";
+  at(100);
+  expect(y.hasAttribute("data-entering")).toBe(true);
+  y.style.animationDuration = "";
+  await type(app, "axzbc");
+  at(100);
+  expect(getComputedStyle(y).clipPath).toBe("inset(0px 0px 50%)");
+  await finish();
+  expect(names(app)).toBe("axzbc");
+});
+
 test("the same element can come back, on its way out and later", async () => {
   const app = mount(basic);
   const b = app.getByTestId("b");
   const before = b.outerHTML;
   await type(app, "ac");
   at(100);
+  // What the app has changed meanwhile stays.
+  b.style.color = "red";
   rows(app).insertBefore(b, app.getByTestId("c"));
   await frame();
+  expect(b.style.cssText).toBe("color: red;");
+  b.style.color = "";
   expect(b.outerHTML.replace(' style=""', "")).toBe(before);
   expect(top(app, "b")).toBe(52);
   await finish();
@@ -260,7 +297,7 @@ test("in containers that are laid out in other ways, all start from where they w
   };
   app.getByTestId("scrolled").scrollTop = 30;
   app.getByText("Next").click();
-  await Promise.resolve();
+  await changed();
   at(0);
   expect(place("scrolled-away")).toEqual([0, 10, 40]);
   expect(place("hidden-row")[0]).toBe(0);
@@ -268,6 +305,7 @@ test("in containers that are laid out in other ways, all start from where they w
   expect(place("shifted-row")).toEqual([5, 20, 40]);
   expect(place("below")).toEqual([0, 40, 40]);
   expect(place("clipped")).toEqual([0, 0, 40]);
+  expect(place("all-row")).toEqual([0, 40, 40]);
   // Neither of the two takes the other's choice away.
   expect(app.getByTestId<HTMLInputElement>("answer-0").checked).toBe(true);
   expect(app.getByTestId<HTMLInputElement>("answer-1").checked).toBe(true);
@@ -276,6 +314,10 @@ test("in containers that are laid out in other ways, all start from where they w
   expect(place("table-row").slice(1)).toEqual([40, 40]);
   at(100);
   expect(place("below")).toEqual([0, 60, 40]);
+  // The one around grows by what both have more.
+  expect(app.getByTestId("outer").getBoundingClientRect().height).toBe(120);
+  // What shrinks to fit is as high as it will be all along, so what is below it is halfway from 20 to 80.
+  expect(place("foot")).toEqual([0, 50, 20]);
   at(200);
   await expect.poll(() => app.queryByTestId("endless-row")).toBeNull();
 });

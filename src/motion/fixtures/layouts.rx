@@ -35,10 +35,19 @@ export default component Fixture() {
       {if at == 1 { <div class="Tall">More</div> }}
     </MotionRoot>
     <div class="Tall" data-testid="below">Below</div>
+    {if at == 1 { <div class="Tall" data-testid="last">Last</div> }}
   </MotionRoot>
   <MotionRoot class="Moving" data-testid="column" style={{ display: "flex", "flex-direction": "column" }} change={at}>
     <div class="Tall" data-testid="clipped" style={{ overflow: "hidden" }}>One</div>
     {if at == 1 { <div class="Tall" style={{ overflow: "hidden" }}>Two</div> }}
+  </MotionRoot>
+  <MotionRoot class="Moving" data-testid="card" style={{ display: "flex", "flex-direction": "column", "max-height": "100px" }} change={at}>
+    <div style={{ "min-height": "0", overflow: "auto" }}><div style={{ height: at == 0 ? "20px" : "500px" }}>Body</div></div>
+    <div data-testid="foot" style={{ height: "20px", flex: "none" }}>Foot</div>
+  </MotionRoot>
+  <MotionRoot class="Moving" data-testid="all" change={at}>
+    <div class="Tall">First</div>
+    {if at == 0 { <div class="Tall" data-testid="all-row" style={{ transition: "all 200ms linear" }}>Second</div> }}
   </MotionRoot>
   <MotionRoot class="Moving" data-testid="endless" change={at}>
     {if at == 0 { <div class="Tall Pulse" data-testid="endless-row">Loading</div> }}
