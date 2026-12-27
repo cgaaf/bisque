@@ -43,7 +43,9 @@
     "docs": "vite --config vite.docs.config.ts",
     "build:docs": "vite build --config vite.docs.config.ts --logLevel warn",
     "gen:api": "node scripts/gen-api.mjs && node scripts/gen-skill.mjs",
-    "deploy:docs": "pnpm build:docs && cf deploy dist/docs"
+    "cf": "pnpm dlx cf@1.4.0",
+    "deploy:docs": "pnpm build:docs && pnpm cf deploy dist/docs",
+    "preview:docs": "pnpm build:docs && pnpm cf previews deploy dist/docs"
   },
   "devDependencies": {
     "@mdn/browser-compat-data": "8.1.14",
@@ -75,5 +77,6 @@
     "@solidjs/signals": ">=2.0.0-rc.23 <2.0.5",
     "@solidjs/web": ">=2.0.0-rc.23 <2.0.5",
     "solid-js": ">=2.0.0-rc.23 <2.0.5"
-  }
+  },
+  "packageManager": "pnpm@12.18.0"
 }
