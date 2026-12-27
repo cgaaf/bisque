@@ -92,6 +92,25 @@ test("Enter and a press run a command, and not a disabled or a pending one", asy
   save.click();
   await frame();
   expect(text(app, "ran")).toBe("save|emoji");
+  expect(text(app, "clicks")).toBe("1");
+});
+
+test("the best match is scrolled into view while someone searches", async () => {
+  const app = await mount();
+  list(app).style.cssText = "height: 30px; overflow: auto";
+  await app.user.type(field(app), "e");
+  await app.user.fill(field(app), "th");
+  await app.user.clear(field(app));
+  field(app).focus();
+  await app.user.keyboard("{ArrowUp}");
+  expect(highlighted(app)).toBe("theme");
+  expect(list(app).scrollTop).toBeGreaterThan(0);
+  await app.user.fill(field(app), "e");
+  await frame();
+  const option = document.getElementById(field(app).getAttribute("aria-activedescendant")!)!;
+  const [inner, outer] = [option.getBoundingClientRect(), list(app).getBoundingClientRect()];
+  expect(inner.top).toBeGreaterThanOrEqual(outer.top - 1);
+  expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 1);
 });
 
 test("a page opens with its own search; Backspace or Escape goes back to the one before", async () => {
@@ -105,6 +124,12 @@ test("a page opens with its own search; Backspace or Escape goes back to the one
   expect(shown(app)).toEqual(["dark"]);
   await app.user.keyboard("{Escape}");
   expect(shown(app)).toEqual(["light", "dark"]);
+  // Held to clear a search, it doesn't leave the page as well.
+  field(app).dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Backspace", repeat: true, bubbles: true, cancelable: true }),
+  );
+  await frame();
+  expect(text(app, "page")).toBe("themes");
   await app.user.keyboard("{Backspace}");
   expect(text(app, "page")).toBe("first");
   expect(field(app).value).toBe("theme");

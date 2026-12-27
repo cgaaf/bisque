@@ -29,7 +29,8 @@ Input, Textarea, Time Field, Time Picker, Time Range Picker, Timeline, Toast, To
 Tooltip, Tree.
 
 For a widget that isn't one of these, `src/primitives/` has selection, list focus and long lists (rendering only the
-rows in view) as separate functions that work on your data.
+rows in view) as separate functions that work on your data. It also has keyboard shortcuts, stored
+preferences, and helpers to search and load more from a server.
 
 ## Use
 

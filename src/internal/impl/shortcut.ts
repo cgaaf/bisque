@@ -47,22 +47,19 @@ function readOne(text: string): Combination {
 /** "mod+shift+z mod+y" is two ways to press one shortcut. */
 const read = (keys: string): Combination[] => keys.trim().split(/\s+/).map(readOne);
 
-const LETTER = /^[a-z]$/;
-const LETTER_OR_DIGIT = /^[a-z0-9]$/;
-
 function matches(event: KeyboardEvent, one: Combination): boolean {
   if (event.ctrlKey !== one.ctrl || event.metaKey !== one.meta || event.altKey !== one.alt) return false;
   const key = event.key.toLowerCase();
-  // `?` takes Shift on some keyboards and not on others, so for a character that isn't a letter, the character
-  // that was typed decides.
-  if (
-    key === one.key &&
-    (event.shiftKey === one.shift || (key.length === 1 && !one.shift && !LETTER.test(key)))
-  )
-    return true;
-  // Option on a Mac types another character, and a Cyrillic keyboard has no `k`: there the place of the key decides.
-  if (event.shiftKey !== one.shift || !LETTER_OR_DIGIT.test(one.key) || /^[ -~]$/.test(key)) return false;
-  return event.code === `Key${one.key.toUpperCase()}` || event.code === `Digit${one.key}`;
+  // `?` takes Shift on some keyboards and not on others, so for a punctuation mark the character that was typed
+  // decides.
+  if (event.shiftKey !== one.shift) return key === one.key && !one.shift && /^[^a-z0-9 ]$/.test(key);
+  // Shift types `!` on the key of 1, and a French keyboard types `&` there without it: a digit is its key. Option on
+  // a Mac types another character, and a Cyrillic keyboard has no `k`: there the place of the letter decides.
+  return (
+    key === one.key ||
+    event.code === `Digit${one.key}` ||
+    (event.code === `Key${one.key.toUpperCase()}` && !/^[ -~]$/.test(key))
+  );
 }
 
 /** Whether a key press is the shortcut: for an `onKeyDown` of your own. */
@@ -124,12 +121,23 @@ const TEXT_FIELD =
 const PRESSABLE =
   "button, a[href], summary, input, [role=button], [role=menuitem], [role=option], [role=tab]";
 
+/** When each dialog and popover was opened, as a count: the page can't be asked which one is on top. */
+const openedAt = new WeakMap<EventTarget, number>();
+let openings = 0;
+const onToggle = (event: ToggleEvent) => {
+  if (event.newState === "open") openedAt.set(event.target!, ++openings);
+};
+
 /** Whether a modal dialog, or a menu for Escape, has the keyboard. A shortcut that belongs in it still runs. */
 function isCovered(event: KeyboardEvent, owner: HTMLElement | undefined): boolean {
-  const open = document.querySelectorAll<HTMLElement>(
-    event.key === "Escape" ? "dialog:modal, [popover]:not([popover=manual]):popover-open" : "dialog:modal",
-  );
-  return [...open].some((popup) => !owner || !popup.contains(owner));
+  const top = [
+    ...document.querySelectorAll<HTMLElement>(
+      event.key === "Escape" ? "dialog:modal, [popover]:not([popover=manual]):popover-open" : "dialog:modal",
+    ),
+  ]
+    .toSorted((a, b) => (openedAt.get(a) ?? 0) - (openedAt.get(b) ?? 0))
+    .at(-1);
+  return top !== undefined && !(owner && top.contains(owner));
 }
 
 function runs({ keys, options }: Registered, event: KeyboardEvent): boolean {
@@ -147,14 +155,32 @@ function runs({ keys, options }: Registered, event: KeyboardEvent): boolean {
   return !isCovered(event, within ?? owner);
 }
 
+/** The key whose press ran a shortcut, while it is held. */
+let held: string | undefined;
+
 function onKeyDown(event: KeyboardEvent): void {
-  // A component that used the key has prevented its default. AltGr types a character and reads as Control+Alt.
-  if (event.defaultPrevented || event.isComposing || event.getModifierState("AltGraph")) return;
+  // Autofill sends a `keydown` that is a plain Event.
+  if (!(event instanceof KeyboardEvent)) return;
+  if (!event.repeat) held = undefined;
+  // A component that used the key has prevented its default. 229 is WebKit's Enter that confirms a composition.
+  // AltGr types a character and reads as Control+Alt.
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+  if (event.getModifierState("AltGraph")) return;
   const candidates = [...registered].toReversed().filter((one) => runs(one, event));
   const chosen = candidates.find((one) => untrack(one.options).within) ?? candidates[0];
-  if (!chosen) return;
+  if (chosen) held = event.code;
+  // Held a moment too long, Control+S would otherwise save the page as well.
+  else if (!event.repeat || event.code !== held) return;
   event.preventDefault();
-  chosen.handler(event);
+  chosen?.handler(event);
+}
+
+let listening = false;
+function listen(): void {
+  if (listening) return;
+  listening = true;
+  document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("toggle", onToggle, { capture: true });
 }
 
 /** Runs `handler` for `keys` while the component is in the page. Undefined keys are no shortcut. */
@@ -168,11 +194,10 @@ export function createShortcutKeys(
     (current) => {
       if (!current) return;
       const entry = { keys: current, handler, options };
-      if (registered.size === 0) document.addEventListener("keydown", onKeyDown);
+      listen();
       registered.add(entry);
       return () => {
         registered.delete(entry);
-        if (registered.size === 0) document.removeEventListener("keydown", onKeyDown);
       };
     },
   );

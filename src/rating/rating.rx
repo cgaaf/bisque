@@ -1,9 +1,10 @@
 // A score picked from a row of stars. It is a RadioGroup, whose state, form, Field and keyboard it keeps: every
 // score is a native radio, laid transparent over the star (or the half of it) that it picks. The library adds the
 // number, how much of each star the score covers, the preview under a pointer, and clearing the score.
-import { mergeProps } from "../internal/props.js"
+import { mergeProps, createId } from "../internal/props.js"
 import { asScore, scoresPerStar, scoresOf, fillOf } from "../internal/rating.js"
 import { RadioGroup, RadioGroupProps, RadioRoot, radioGroup } from "../radio/radio.rx"
+import { field } from "../field/field.rx"
 import { SpanProps } from "../internal/types.rx"
 
 export type RatingContext = {
@@ -42,6 +43,8 @@ fn asText(score: number | null): string => score == null ? "" : `${score}`
 fn defaultLabel(score: number): string => score == 1 ? "1 star" : `${score} stars`
 
 export component RatingRoot(props: RatingRootProps) {
+  f = use field
+  ownId = createId("rating")
   // What RadioGroup reported last: it keeps an uncontrolled score.
   source picked: number | null := peek(props.defaultValue ?? null)
   source hovered: number | undefined := undefined
@@ -82,12 +85,22 @@ export component RatingRoot(props: RatingRootProps) {
     defaultValue: asText(peek(props.defaultValue ?? null)),
     onValueChange: change,
     required: isReadOnly ? undefined : required,
-    role: isReadOnly ? "img" : undefined,
-    "aria-label": isReadOnly ? getLabel(score ?? 0) : undefined,
     "data-readonly": isReadOnly ? "" : undefined,
     onPointerLeave: leave,
   }
-  merged = mergeProps(own, rest)
+  // Read-only, the score is part of the name: after the label it is given, or the field's. An element that names
+  // itself in `aria-labelledby` adds its `aria-label`.
+  id = latest props.id ?? ownId
+  givenLabel = latest props["aria-label"]
+  labelledBy = latest props["aria-labelledby"] ?? f?.labelId
+  text = getLabel(score ?? 0)
+  image = isReadOnly ? {
+    id: id,
+    role: "img",
+    "aria-label": givenLabel == undefined ? text : `${givenLabel}: ${text}`,
+    "aria-labelledby": labelledBy == undefined ? undefined : `${labelledBy} ${id}`,
+  } : {}
+  merged = mergeProps(mergeProps(own, rest), image)
   <RadioGroup {...merged}>{props.children}</RadioGroup>
 }
 
@@ -123,7 +136,9 @@ component RatingScore(props: { score: number; star: number }) {
   c = use rating
   g = use radioGroup
   text = `${props.score}`
-  action enter(event: PointerEvent) { if (event.pointerType != "touch") { c.hover(props.score) } }
+  action enter(event: PointerEvent) {
+    if (event.pointerType != "touch" && !g.disabled) { c.hover(props.score) }
+  }
   // The browser never unchecks a radio. A press on the checked one is still a click, but Space on it isn't in
   // Chrome and Safari.
   action click() { if (c.deselectable && g.value == text) { g.select("") } }

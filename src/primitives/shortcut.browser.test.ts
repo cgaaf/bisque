@@ -45,7 +45,13 @@ test("a key is known by its character, else by its place", () => {
   expect(matchesShortcut(key({ key: "˚", code: "KeyK", altKey: true }), "alt+k")).toBe(true);
   // A Dvorak keyboard types `t` where QWERTY has `k`.
   expect(matchesShortcut(key({ key: "t", code: "KeyK", ctrlKey: true }), "ctrl+k")).toBe(false);
+  // Shift with a digit, and a French keyboard, where the key of 1 types `&`.
+  expect(matchesShortcut(key({ key: "!", code: "Digit1", shiftKey: true }), "shift+1")).toBe(true);
+  expect(matchesShortcut(key({ key: "!", code: "Digit1", shiftKey: true }), "1")).toBe(false);
+  expect(matchesShortcut(key({ key: "&", code: "Digit1", ctrlKey: true }), "ctrl+1")).toBe(true);
+  expect(matchesShortcut(key({ key: "1", code: "Numpad1" }), "1")).toBe(true);
   expect(matchesShortcut(key({ key: " " }), "space")).toBe(true);
+  expect(matchesShortcut(key({ key: " ", shiftKey: true }), "space")).toBe(false);
   expect(matchesShortcut(key({ key: "ArrowUp" }), "up")).toBe(true);
 });
 
@@ -111,4 +117,41 @@ test("the page's shortcuts rest while a modal dialog is open", async () => {
   await expect.poll(() => document.querySelector("dialog:modal")).toBeNull();
   press("n");
   await expect.poll(() => app.getByTestId("log").textContent).toBe("new");
+});
+
+test("a held shortcut keeps the browser's own from running, also under the dialog it opened", async () => {
+  const app = mount(shortcut);
+  // `dispatchEvent` says whether the browser may act on the key.
+  expect(press("s", mod({ code: "KeyS", repeat: true }))).toBe(true);
+  expect(press("s", mod({ code: "KeyS" }))).toBe(false);
+  expect(press("s", mod({ code: "KeyS", repeat: true }))).toBe(false);
+  app.getByText("Open").click();
+  await expect.poll(() => document.querySelector("dialog:modal")).not.toBeNull();
+  expect(press("s", mod({ code: "KeyS", repeat: true }))).toBe(false);
+  expect(press("s", mod({ code: "KeyS" }))).toBe(true);
+  expect(app.getByTestId("log").textContent).toBe("save");
+});
+
+test("in the dialog on top its own shortcuts run, whatever is open beneath it", async () => {
+  const app = mount(shortcut);
+  // Opened first, but later in the page: the order of the page doesn't say which is on top.
+  await app.user.click(app.getByText("Beneath", { selector: "button" }));
+  app.getByText("Open").click();
+  await expect.poll(() => document.querySelectorAll("dialog:modal").length).toBe(2);
+  await expect
+    .poll(() => {
+      press("d", mod());
+      return app.getByTestId("log").textContent;
+    })
+    .toMatch(/^dialog/);
+});
+
+test("autofill's key events, which are plain events, are left alone", () => {
+  mount(shortcut);
+  let failure: unknown;
+  const failed = (event: ErrorEvent) => (failure = event.error);
+  window.addEventListener("error", failed);
+  document.body.dispatchEvent(new Event("keydown", { bubbles: true }));
+  window.removeEventListener("error", failed);
+  expect(failure).toBeUndefined();
 });

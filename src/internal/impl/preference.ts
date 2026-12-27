@@ -21,6 +21,7 @@ function signalFor(key: string): Stored {
     if (signals.size === 0) {
       // Fired for a change in another tab. A null key is `clear()`.
       window.addEventListener("storage", (event) => {
+        if (event.storageArea !== attempt(() => localStorage)) return;
         for (const [name, [, write]] of signals)
           if (event.key === name || event.key === null) write(event.newValue ?? undefined);
       });

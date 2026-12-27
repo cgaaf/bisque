@@ -17,6 +17,11 @@ export default component Fixture() {
   action helpPressed() { note("help") }
   action enterPressed() { note("enter") }
   action innerPressed() { note("inner") }
+  source inside: HTMLElement | undefined := undefined
+  action dialogPressed() { note("dialog") }
+  action writeInside(element: HTMLElement) { inside := element }
+  setInside = createRef(writeInside)
+  _dialog = createShortcut("mod+d", dialogPressed, { owner: inside })
   action writeEditor(element: HTMLElement) { editor := element }
   setEditor = createRef(writeEditor)
   save = createShortcut("mod+s", savePressed, { description: "Save" })
@@ -38,7 +43,11 @@ export default component Fixture() {
     <div ref={setEditor}><textarea aria-label="Note"></textarea></div>
     <DialogRoot>
       <DialogTrigger>Open</DialogTrigger>
-      <DialogPopup aria-label="Popup"><input aria-label="Inside" /></DialogPopup>
+      <DialogPopup aria-label="Popup"><div ref={setInside}><input aria-label="Inside" /></div></DialogPopup>
+    </DialogRoot>
+    <DialogRoot>
+      <DialogTrigger>Beneath</DialogTrigger>
+      <DialogPopup aria-label="Below">Below</DialogPopup>
     </DialogRoot>
   </div>
 }

@@ -3,7 +3,7 @@
 // of its own, so put it in a Dialog or a Popover for one.
 //
 // The filtering and the highlight are written to the page by createOptionList, not by the parts: see there.
-import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createOptionList } from "../internal/option-list.js"
 import { createInputValue } from "../internal/listbox.js"
 import { focusElement } from "../internal/dom.js"
@@ -134,11 +134,11 @@ export component CommandRoot(props: CommandRootProps) {
   _text = createInputValue(input, query)
 
   action keyDown(event: KeyboardEvent) {
-    if (keys.press(event) || event.isComposing) { return }
+    if (keys.press(event) || event.isComposing || event.keyCode == 229) { return }
     if (event.key == "Escape" && query != "") {
       event.preventDefault()
       search("")
-    } else if ((event.key == "Escape" || event.key == "Backspace") && query == "" && pages.length > 0) {
+    } else if ((event.key == "Escape" || (event.key == "Backspace" && !event.repeat)) && query == "" && pages.length > 0) {
       event.preventDefault()
       back()
     }
@@ -281,7 +281,7 @@ export component CommandItem(props: CommandItemProps) {
     "data-pending": isPending ? "" : undefined,
     onClick: press,
   }
-  merged = latest mergeProps(own, rest)
+  merged = latest mergeProps(own, withoutHandlers(rest, isDisabled || isPending))
   <div {...merged}>{props.children}</div>
 }
 

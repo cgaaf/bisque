@@ -84,6 +84,32 @@ test("a shortcut submit is checked by the browser like the submit button's", asy
   await expect.poll(() => app.getByTestId("message-error").textContent).toBe("Write a message");
 });
 
+test("a shortcut submit runs the field's `validate`, and waits for a disabled submit button and a held key", async () => {
+  const app = mount(basic);
+  const short = box(app, "Short");
+  const sends = () => app.getByTestId("sends").textContent;
+  await app.user.type(short, "hi{Enter}");
+  expect(app.getByTestId("short-error").textContent).toBe("Too short");
+  expect(sends()).toBe("0");
+  await app.user.type(short, "!");
+  await app.user.click(app.getByText("Toggle sending"));
+  await app.user.type(short, "{Enter}");
+  expect(sends()).toBe("0");
+  await app.user.click(app.getByText("Toggle sending"));
+  await app.user.type(short, "{Enter}");
+  expect(sends()).toBe("1");
+  const enter = (init: KeyboardEventInit) =>
+    short.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...init }),
+    );
+  enter({ repeat: true });
+  // WebKit's Enter that confirms a composition.
+  enter({ keyCode: 229 });
+  await frame();
+  expect(sends()).toBe("1");
+  expect(short.value).toBe("hi!");
+});
+
 test("grows with its text in CSS alone", async () => {
   const app = mount(basic);
   const growing = box(app, "Growing");

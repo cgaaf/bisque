@@ -29,7 +29,10 @@ export function createPasswordInput(
   onHide: () => void,
 ): Accessor<boolean> {
   const [capsLock, setCapsLock] = createSignal(false);
-  const readCapsLock = (event: KeyboardEvent | MouseEvent) => setCapsLock(event.getModifierState("CapsLock"));
+  const readCapsLock = (event: KeyboardEvent | MouseEvent) => {
+    // Autofill sends key events that are plain Events.
+    if (event instanceof UIEvent) setCapsLock(event.getModifierState("CapsLock"));
+  };
   createEffect(
     () => [input(), visible()] as const,
     ([el, isVisible]) => {

@@ -93,9 +93,27 @@ test("read-only: one image named with the score, showing any fraction", async ()
   expect(average.hasAttribute("aria-required")).toBe(false);
   expect(Number(fills(app, "average")[4])).toBeCloseTo(0.2);
   await app.user.click(app.getByText("Lock"));
-  expect(app.getByRole("img", { name: "Halves" }).hasAttribute("data-readonly")).toBe(true);
+  expect(app.getByRole("img", { name: "Halves: 2.5 stars" }).hasAttribute("data-readonly")).toBe(true);
   await app.user.click(app.getByText("Lock"));
   expect(checked(app, "Halves")).toBe("2.5");
+});
+
+test("read-only in a field: the label and the score name it, and the radios it had don't count", async () => {
+  const app = mount(basic);
+  await app.user.click(app.getByText("Send"));
+  expect(app.getByTestId("stay-field").hasAttribute("data-invalid")).toBe(true);
+  await app.user.click(radio(app, "Stay", "4 stars"));
+  await app.user.click(app.getByText("Lock stay"));
+  expect(app.getByRole("img", { name: "Stay 4 stars" })).toBe(app.getByTestId("stay"));
+  await app.user.click(app.getByText("Send"));
+  expect(app.getByTestId("sent").textContent).toBe("4");
+  expect(app.getByTestId("stay-field").hasAttribute("data-invalid")).toBe(false);
+});
+
+test("a disabled rating doesn't preview", async () => {
+  const app = mount(basic);
+  await app.user.hover(app.getByTestId("closed-3"));
+  expect(fills(app, "closed")).toEqual(["1", "0", "0"]);
 });
 
 test("controlled: the owner can refuse a score, and clear it", async () => {

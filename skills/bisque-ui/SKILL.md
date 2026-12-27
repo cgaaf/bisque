@@ -173,9 +173,19 @@ rows key key = virtual.rows
 </div>
 ```
 
+Other primitives, for behaviour a page needs rather than a part:
+
+- `createShortcut(keys, handler, options)` (`shortcut.rx`): a keyboard shortcut such as `"mod+shift+k"`. It rests
+  while a modal dialog is open and while someone types, and returns its keys as `text` for a `<kbd>` and as `aria`.
+  A command menu's own shortcut is `CommandItem shortcut`.
+- `createPreference({ key, values, defaultValue, attribute })` (`preference.rx`): a choice such as a theme, kept in
+  localStorage, shared by every component and tab, and written on `<html>` for the styles.
+- `createDebounced(text, delay)` and `createLoadMore(enabled, load)` (`loading.rx`): ask a server once typing pauses,
+  and load the next page as the end of a list comes near.
+
 ## Forms
 
-- Checkbox, Switch, Radio and Input render real inputs: give one a `name` and it submits with its form, the
+- Checkbox, Switch, Radio, Rating, Input, Textarea, Password Input and Native Select render real controls: give one a `name` and it submits with its form, the
   browser enforces `required`, `pattern`, `min`, and `:user-invalid` styles it. Select, Slider, Number Field and
   other custom controls also submit through `name`.
 - `FieldRoot name="…"` connects a control to its `FieldLabel`, `FieldDescription` and `FieldError`, and runs the

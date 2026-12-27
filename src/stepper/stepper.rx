@@ -4,7 +4,7 @@
 // on: ARIA defines `aria-current="step"` and nothing else for this). There is no part for the marker or the line
 // between steps: a CSS counter numbers the steps and the item's `::after` draws the line. Steps that only show
 // progress and can't be pressed need no component at all (docs, Recipes, Steps).
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, withoutHandlers, createId, createRef } from "../internal/props.js"
 import { createRovingFocus } from "../internal/dom.js"
 import { createSteps } from "../internal/stepper.js"
 import { DivProps, ButtonProps, SpanProps, ListItemProps, ParagraphProps, PartProps } from "../internal/types.rx"
@@ -193,7 +193,7 @@ export component StepperTrigger({ children, ...rest }: ButtonProps) {
   c = use stepper
   s = use stepperItem
   own = stepperTrigger(c, s)
-  merged = mergeProps(own, rest)
+  merged = mergeProps(own, withoutHandlers(rest, s.disabled))
   <button {...merged}>{children}</button>
 }
 

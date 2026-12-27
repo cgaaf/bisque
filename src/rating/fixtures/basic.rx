@@ -6,19 +6,21 @@ export default component Fixture() {
   source sent := ""
   source owned: number | null := 2
   source locked: boolean := false
+  source stayLocked: boolean := false
   star = { display: "inline-block", width: "40px", height: "40px" }
   <div>
     <form data-testid="form" onSubmit={(event) => {
       event.preventDefault()
       sent := changes[changes.length - 1]
     }}>
-      <FieldRoot name="stay">
+      <FieldRoot name="stay" data-testid="stay-field">
         <FieldLabel>Stay</FieldLabel>
-        <RatingRoot data-testid="stay" required deselectable onValueChange={(next) => { changes := [...changes, `${next}`] }}>
+        <RatingRoot data-testid="stay" required readOnly={stayLocked} deselectable onValueChange={(next) => { changes := [...changes, `${next}`] }}>
           {for n in [1, 2, 3, 4, 5] { <RatingItem value={n} data-testid={`stay-${n}`} style={star}>★</RatingItem> }}
         </RatingRoot>
       </FieldRoot>
       <button type="submit">Send</button>
+      <button type="button" onClick={() => { stayLocked := !stayLocked }}>Lock stay</button>
       <button type="reset">Reset</button>
     </form>
     <output data-testid="changes">{changes.join("|")}</output>
@@ -37,6 +39,10 @@ export default component Fixture() {
       {for n in [1, 2, 3] { <RatingItem value={n} style={star}>★</RatingItem> }}
     </RatingRoot>
     <button onClick={() => { owned := null }}>Clear</button>
+
+    <RatingRoot aria-label="Closed" disabled defaultValue={1}>
+      {for n in [1, 2, 3] { <RatingItem value={n} data-testid={`closed-${n}`} style={star}>★</RatingItem> }}
+    </RatingRoot>
     <output data-testid="owned">{`${owned}`}</output>
   </div>
 }

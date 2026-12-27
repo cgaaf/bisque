@@ -333,6 +333,9 @@ function messages(result: ValidateResult): string[] {
   return (Array.isArray(result) ? result : [result]).filter((message) => !!message);
 }
 
+/** Validates the field of a control in a plain form, for `submitFrom`. */
+const commits = new WeakMap<Element, () => void>();
+
 /**
  * A field's validation. Returns the field's validity (`UNVALIDATED` until first validated) and `run`, which
  * validates `value` now:
@@ -394,7 +397,9 @@ export function createFieldValidation(
       return;
     }
     if (markDirty) markedDirty = true;
-    const { input, validate } = current();
+    const { input: given, validate } = current();
+    // A rating that became read-only took its radios out of the page.
+    const input = given?.isConnected ? given : undefined;
     if (how === "revalidate") {
       if (published.state.valid !== false || !input) return;
       clearInstalled();
@@ -447,17 +452,19 @@ export function createFieldValidation(
   const invalid = () => {
     if (!current().disabled) run(current().value, "commit", true);
   };
+  const commit = () => {
+    if (!untrack(form) && !current().disabled) run(current().value, "commit", false);
+  };
   createEffect(
     () => options().input,
     (input) => {
       if (!input) return;
+      commits.set(input, commit);
       // Implicit submission is Enter's default action, so it comes after this listener.
       const keydown = (event: KeyboardEvent) => {
-        if (event.key !== "Enter" || untrack(form) || current().disabled) return;
         // Enter submits from a text input only: it is a new line in a textarea, and opens a select.
-        if (!(input instanceof HTMLInputElement) || input.type === "checkbox" || input.type === "radio")
-          return;
-        run(current().value, "commit", false);
+        if (event.key !== "Enter" || !(input instanceof HTMLInputElement)) return;
+        if (input.type !== "checkbox" && input.type !== "radio") commit();
       };
       const target: HTMLElement = input;
       target.addEventListener("invalid", invalid);
@@ -470,6 +477,16 @@ export function createFieldValidation(
   );
 
   return [validity, run];
+}
+
+/** Submits the control's form as Enter in a text input does: by its first submit button, unless that is disabled. */
+export function submitFrom(control: HTMLTextAreaElement): void {
+  const form = control.form;
+  if (!form) return;
+  commits.get(control)?.();
+  const button = [...form.elements].find((el) => "type" in el && el.type === "submit");
+  if (button) (button as HTMLElement).click();
+  else form.requestSubmit();
 }
 
 /** Whether a part was given no children: a fixture's component passes `[]` when it has none. */

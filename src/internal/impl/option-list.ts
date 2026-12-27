@@ -189,7 +189,11 @@ export function createOptionList(
       startOver || !moved
         ? undefined
         : choices().find((item) => item.getAttribute("data-value") === activeValue);
+    const before = active;
     highlight(kept ?? (autoHighlight ? best?.item : undefined), kept !== undefined);
+    // Only for someone who is searching: a list further down a page doesn't scroll the page to itself.
+    if ((startOver || active !== before) && untrack(field)?.matches(":focus"))
+      active?.scrollIntoView({ block: "nearest" });
     setCount(matches);
   }
 
@@ -260,7 +264,8 @@ export function createOptionList(
 
   const keys: OptionListKeys = {
     press: (event) => {
-      if (event.isComposing) return false;
+      // 229 is WebKit's Enter that confirms a composition: it comes after `compositionend`.
+      if (event.isComposing || event.keyCode === 229) return false;
       if (event.key === "ArrowDown" || event.key === "ArrowUp") move(event.key === "ArrowDown" ? 1 : -1);
       else if (event.key !== "Enter" || !choose()) return false;
       event.preventDefault();
