@@ -72,6 +72,7 @@ const COMPONENTS = [
   "time-field",
   "time-picker",
   "time-range-picker",
+  "timeline",
   "toast",
   "toggle",
   "toggle-group",
@@ -108,6 +109,8 @@ const GROUPS: { title: string; pages: [title: string, path: string][] }[] = [
       ["Primitives", "handbook/primitives"],
       ["Forms", "handbook/forms"],
       ["Working with a server", "handbook/server-data"],
+      ["Keyboard shortcuts", "handbook/shortcuts"],
+      ["Preferences", "handbook/preferences"],
     ],
   },
   {

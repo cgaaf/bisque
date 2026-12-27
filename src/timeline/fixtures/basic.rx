@@ -1,0 +1,27 @@
+import { TimelineRoot, TimelineItem, TimelineTitle, TimelineTime, TimelineDescription } from "../timeline.rx"
+
+export default component Fixture() {
+  source posts: string[] := ["Ada", "Grace"]
+  source busy: boolean := false
+  <div>
+    <TimelineRoot aria-label="Order">
+      <TimelineItem status="complete"><TimelineTitle>Placed</TimelineTitle></TimelineItem>
+      <TimelineItem status="current">
+        <TimelineTitle>Shipped</TimelineTitle>
+        <TimelineTime datetime="2026-11-03">Nov 3</TimelineTime>
+      </TimelineItem>
+      <TimelineItem status="upcoming"><TimelineTitle>Delivered</TimelineTitle></TimelineItem>
+    </TimelineRoot>
+    <TimelineRoot aria-label="Updates" feed busy={busy}>
+      {for post in posts {
+        <TimelineItem>
+          <TimelineTitle>{post}</TimelineTitle>
+          <TimelineTime datetime="2026-11-10">Today</TimelineTime>
+          <TimelineDescription>Wrote something. <button>{`Reply to ${post}`}</button></TimelineDescription>
+        </TimelineItem>
+      }}
+    </TimelineRoot>
+    <button onClick={() => { posts := ["Linus", ...posts] }}>Load</button>
+    <button onClick={() => { busy := !busy }}>Busy</button>
+  </div>
+}

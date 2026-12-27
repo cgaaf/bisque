@@ -1,0 +1,36 @@
+import { DocsPage, Demo, Code } from "../../shell.rx"
+import { HandbookPreference } from "../../demos/handbook/preference.rx"
+
+export default component Page() {
+  <DocsPage title="Preferences" subtitle="A choice the browser remembers, for your components and your CSS to follow.">
+    <Demo source="handbook/preference"><HandbookPreference /></Demo>
+    <p>
+      <code>createPreference(options)</code>, from <code>primitives/preference.rx</code>, returns the{" "}
+      <code>value</code> and a function to <code>set</code> it. The value is kept in <code>localStorage</code>{" "}
+      under <code>key</code>. Every component that asks for the same key shares it, and so do the site's other tabs.
+      Something in storage that isn't in <code>values</code> counts as <code>defaultValue</code>, so an old value
+      can't break a new version of the app.
+    </p>
+    <p>
+      Put the value on an element as a <code>data-*</code> attribute and let CSS do the rest, as the demo does.
+    </p>
+
+    <h2 id="theme">A colour scheme</h2>
+    <p>
+      With <code>attribute</code>, the value is kept on <code>{"<html>"}</code>, where every style can read it:
+    </p>
+    <Code file="handbook/preference-theme.rx.txt" />
+    <p>
+      The browser already knows the system's setting, so <code>color-scheme</code> and <code>light-dark()</code>{" "}
+      are all the CSS there is to a theme with a "system" choice:
+    </p>
+    <Code file="handbook/preference-theme.css.txt" />
+
+    <h2 id="first-paint">Before the first paint</h2>
+    <p>
+      The page is painted before your app runs, so a dark theme would flash white. Set the attribute in a small
+      script in the page's <code>{"<head>"}</code>:
+    </p>
+    <Code file="handbook/preference-head.html.txt" />
+  </DocsPage>
+}

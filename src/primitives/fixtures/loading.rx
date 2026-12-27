@@ -1,0 +1,28 @@
+import { createDebounced, createLoadMore } from "../loading.rx"
+
+export default component Fixture() {
+  source text := ""
+  source count: number := 2
+  source busy: boolean := false
+  source loads: number := 0
+  settled = createDebounced(text, 100)
+  action load() {
+    loads := (before) => before + 1
+    busy := true
+  }
+  more = createLoadMore(count < 30 && !busy, load)
+  rows = ",".repeat(count - 1).split(",").map((_, index) => index)
+  <div>
+    <input aria-label="Search" onInput={(event) => { text := event.currentTarget.value }} />
+    <output data-testid="settled">{settled}</output>
+    <output data-testid="loads">{loads}</output>
+    <button onClick={() => {
+      count := (before) => before + 2
+      busy := false
+    }}>Answer</button>
+    <div data-testid="list" style={{ height: "100px", overflow: "auto" }}>
+      {for row in rows { <div style={{ height: "40px" }}>Row {row}</div> }}
+      <div {...more}>{busy ? "Loading" : ""}</div>
+    </div>
+  </div>
+}

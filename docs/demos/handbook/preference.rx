@@ -1,0 +1,15 @@
+import { createPreference } from "../../../src/primitives/preference.rx"
+import { SegmentedControlRoot, SegmentedControlItem } from "../../../src/segmented-control/segmented-control.rx"
+
+export component HandbookPreference() {
+  view = createPreference({ key: "bisque-docs-files", values: ["list", "grid"], defaultValue: "list" })
+  <div class="HandbookPreference">
+    <SegmentedControlRoot class="View" aria-label="View" value={view.value} onValueChange={view.set}>
+      <SegmentedControlItem class="Segment" value="list">List</SegmentedControlItem>
+      <SegmentedControlItem class="Segment" value="grid">Grid</SegmentedControlItem>
+    </SegmentedControlRoot>
+    <ul class="Files" data-view={view.value}>
+      {for name in ["Roadmap.pdf", "Checklist.md", "Photos", "Brand.zip"] { <li class="File">{name}</li> }}
+    </ul>
+  </div>
+}

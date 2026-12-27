@@ -57,6 +57,7 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Time Field | A time of day typed or stepped one segment at a time, in the locale's hour cycle. | [time-field.md](time-field.md) |
 | Time Picker | A time field with a popup of hours, minutes and AM/PM to choose from. | [time-picker.md](time-picker.md) |
 | Time Range Picker | A start and an end time, each with its own picker, in one group. | [time-range-picker.md](time-range-picker.md) |
+| Timeline | Dated events in order, such as an activity feed, a changelog or the progress of an order. | [timeline.md](timeline.md) |
 | Toast | Short messages that appear without taking focus and go away by themselves. | [toast.md](toast.md) |
 | Toggle | A button that is either pressed or not. | [toggle.md](toggle.md) |
 | Toggle Group | A set of toggles that share one state. | [toggle-group.md](toggle-group.md) |

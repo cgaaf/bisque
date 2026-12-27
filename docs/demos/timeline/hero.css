@@ -1,0 +1,72 @@
+.TimelineHero {
+  width: min(100%, 20rem);
+
+  .Item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.125rem 0.75rem;
+    padding: 0 0 1.5rem 1.75rem;
+    font-size: 0.875rem;
+  }
+
+  .Item:last-child {
+    padding-bottom: 0;
+  }
+
+  /* The marker. */
+  .Item::before {
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    left: 0.1875rem;
+    box-sizing: border-box;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 50%;
+  }
+
+  /* The line to the next event. */
+  .Item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: 1.25rem auto 0 0.5rem;
+    width: 2px;
+    border-radius: 1px;
+    background: light-dark(#e4e4e8, #2c2c33);
+  }
+
+  .Item[data-complete]::before {
+    border-color: transparent;
+    background: light-dark(#17171a, #ededf0);
+  }
+
+  .Item[data-complete]::after {
+    background: light-dark(#17171a, #ededf0);
+  }
+
+  .Item[data-current]::before {
+    border-color: light-dark(#2f5bea, #8eabff);
+    box-shadow: 0 0 0 4px light-dark(rgb(47 91 234 / 0.15), rgb(142 171 255 / 0.2));
+  }
+
+  .Title {
+    font-weight: 600;
+  }
+
+  .Item[data-upcoming] .Title {
+    font-weight: 500;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Time {
+    font-size: 0.8125rem;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Description {
+    grid-column: 1 / -1;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+}
