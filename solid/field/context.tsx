@@ -5,26 +5,25 @@
 import { action, createContext, createMemo, type Accessor } from "solid-js";
 import { type PartProps } from "../types.tsx";
 
-
 // A field's validity as of its last validation (src/internal/impl/field.ts): flags as in the DOM's ValidityState,
 // `valid` null until first validated, and the messages to show.
-export type FieldValidityData = import("../../src/internal/impl/field.ts").FieldValidity
+export type FieldValidityData = import("../../src/internal/impl/field.ts").FieldValidity;
 
 // The native control whose constraints count: an <input>, a <textarea> or a <select>.
-export type NativeControl = import("../../src/internal/impl/field.ts").NativeControl
+export type NativeControl = import("../../src/internal/impl/field.ts").NativeControl;
 
 // The state every part of a field carries as `data-*` attributes, and a control inside it too.
 export type FieldState = {
-  disabled: boolean
+  disabled: boolean;
   // Focused and then left at least once.
-  touched: boolean
+  touched: boolean;
   // The value differs from the one the control first reported.
-  dirty: boolean
+  dirty: boolean;
   // null until validated, and while disabled.
-  valid: boolean | null
-  filled: boolean
-  focused: boolean
-}
+  valid: boolean | null;
+  filled: boolean;
+  focused: boolean;
+};
 
 // Read optionally (`use field` is undefined outside a FieldRoot). A control takes part in a field with
 // `fieldControlProps(f)` on its focusable element (or `fieldGroupProps(f)` on a group) and three calls:
@@ -46,83 +45,116 @@ export type FieldState = {
 // slider thumb's input) keeps `fieldControlProps` and all of them.
 export type FieldContext = {
   // The id the control's focusable element carries: FieldLabel's `for`. Set by fieldControlProps.
-  controlId: string
+  controlId: string;
   // FieldLabel's id while one is mounted: `aria-labelledby` for a control a `for` can't name (a group).
-  labelId: string | undefined
+  labelId: string | undefined;
   // FieldDescription ids, then FieldError's while it shows: the control's `aria-describedby`.
-  describedBy: string | undefined
-  name: string | undefined
-  disabled: boolean
-  state: FieldState
-  validity: FieldValidityData
-  initialValue: unknown
-  setValue: (value: unknown) => void
-  reset: (value: unknown) => void
-  setInput: (element: NativeControl) => void
-  setControl: (element: HTMLElement) => void
-  setFocused: (focused: boolean) => void
-  setLabelId: (id: string | undefined) => void
-  addDescription: (id: string) => void
-  removeDescription: (id: string) => void
-  setErrorId: (id: string | undefined) => void
-}
+  describedBy: string | undefined;
+  name: string | undefined;
+  disabled: boolean;
+  state: FieldState;
+  validity: FieldValidityData;
+  initialValue: unknown;
+  setValue: (value: unknown) => void;
+  reset: (value: unknown) => void;
+  setInput: (element: NativeControl) => void;
+  setControl: (element: HTMLElement) => void;
+  setFocused: (focused: boolean) => void;
+  setLabelId: (id: string | undefined) => void;
+  addDescription: (id: string) => void;
+  removeDescription: (id: string) => void;
+  setErrorId: (id: string | undefined) => void;
+};
 
-export const field = createContext<Accessor<FieldContext | undefined>>(() => (undefined));
+export const field = createContext<Accessor<FieldContext | undefined>>(() => undefined);
 
 function stateAttributes(s: FieldState | undefined): PartProps {
-return { "data-disabled": (s?.disabled ? "" : undefined), "data-touched": (s?.touched ? "" : undefined), "data-dirty": (s?.dirty ? "" : undefined), "data-valid": ((s?.valid === true) ? "" : undefined), "data-invalid": ((s?.valid === false) ? "" : undefined), "data-filled": (s?.filled ? "" : undefined), "data-focused": (s?.focused ? "" : undefined) };
+  return {
+    "data-disabled": s?.disabled ? "" : undefined,
+    "data-touched": s?.touched ? "" : undefined,
+    "data-dirty": s?.dirty ? "" : undefined,
+    "data-valid": s?.valid === true ? "" : undefined,
+    "data-invalid": s?.valid === false ? "" : undefined,
+    "data-filled": s?.filled ? "" : undefined,
+    "data-focused": s?.focused ? "" : undefined,
+  };
 }
 
 export function fieldStateAttributes(s: Accessor<FieldState | undefined>): Accessor<PartProps> {
-
-return createMemo<PartProps>(() => stateAttributes(s()));
+  return createMemo<PartProps>(() => stateAttributes(s()));
 }
 
 // What a control's focusable element needs to take part in a field: its id (FieldLabel's `for`),
 // `aria-describedby`, `aria-invalid`, the state attributes, and focus tracking. Nothing outside a field.
 export function fieldControlProps(f: Accessor<FieldContext | undefined>): Accessor<PartProps> {
-const focus = action(function* (): Generator<unknown, void, any> {
-if (f()) {
-f().setFocused(true);
-}
-});
-const blur = action(function* (): Generator<unknown, void, any> {
-if (f()) {
-f().setFocused(false);
-}
-});
-const setControl = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-if (f()) {
-f().setControl(element);
-}
-});
-return createMemo<PartProps>(() => (f() ? { id: f().controlId, "aria-describedby": f().describedBy, "aria-invalid": ((f().state.valid === false) ? "true" : undefined), ref: setControl, onFocus: focus, onBlur: blur, ...stateAttributes(f().state) } : {  }));
+  const focus = action(function* (): Generator<unknown, void, any> {
+    if (f()) {
+      f()!.setFocused(true);
+    }
+  });
+  const blur = action(function* (): Generator<unknown, void, any> {
+    if (f()) {
+      f()!.setFocused(false);
+    }
+  });
+  const setControl = action(function* (element: HTMLElement): Generator<unknown, void, any> {
+    if (f()) {
+      f()!.setControl(element);
+    }
+  });
+  return createMemo<PartProps>(() =>
+    f()
+      ? {
+          id: f()!.controlId,
+          "aria-describedby": f()!.describedBy,
+          "aria-invalid": f()!.state.valid === false ? "true" : undefined,
+          ref: setControl,
+          onFocus: focus,
+          onBlur: blur,
+          ...stateAttributes(f()!.state),
+        }
+      : {},
+  );
 }
 
 // fieldControlProps for a native form control (an <input>, which Input, FieldControl, Checkbox and Switch are):
 // without `data-disabled` and `data-focused`, which `:disabled` and `:focus` express on the element.
 export function fieldInputProps(f: Accessor<FieldContext | undefined>): Accessor<PartProps> {
-const base = fieldControlProps(f);
-return createMemo<PartProps>(() => ({ ...base(), "data-disabled": undefined, "data-focused": undefined }));
+  const base = fieldControlProps(f);
+  return createMemo<PartProps>(() => ({ ...base(), "data-disabled": undefined, "data-focused": undefined }));
 }
 
 // The same for a group of controls (radio group, checkbox group): labelled by FieldLabel's id, focused while focus
 // is anywhere inside it, blurred when focus leaves it.
 export function fieldGroupProps(f: Accessor<FieldContext | undefined>): Accessor<PartProps> {
-const focusIn = action(function* (): Generator<unknown, void, any> {
-if (f()) {
-f().setFocused(true);
-}
-});
-const focusOut = action(function* (event: FocusEvent & { currentTarget: HTMLElement; relatedTarget: Node | null }): Generator<unknown, void, any> {
-if ((f() && !event.currentTarget.contains(event.relatedTarget))) {
-f().setFocused(false);
-}
-});
-const setControl = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-if (f()) {
-f().setControl(element);
-}
-});
-return createMemo<PartProps>(() => (f() ? { "aria-labelledby": f().labelId, "aria-describedby": f().describedBy, "aria-invalid": ((f().state.valid === false) ? "true" : undefined), ref: setControl, onFocusIn: focusIn, onFocusOut: focusOut, ...stateAttributes(f().state) } : {  }));
+  const focusIn = action(function* (): Generator<unknown, void, any> {
+    if (f()) {
+      f()!.setFocused(true);
+    }
+  });
+  const focusOut = action(function* (
+    event: FocusEvent & { currentTarget: HTMLElement; relatedTarget: Node | null },
+  ): Generator<unknown, void, any> {
+    if (f() && !event.currentTarget.contains(event.relatedTarget)) {
+      f()!.setFocused(false);
+    }
+  });
+  const setControl = action(function* (element: HTMLElement): Generator<unknown, void, any> {
+    if (f()) {
+      f()!.setControl(element);
+    }
+  });
+  return createMemo<PartProps>(() =>
+    f()
+      ? {
+          "aria-labelledby": f()!.labelId,
+          "aria-describedby": f()!.describedBy,
+          "aria-invalid": f()!.state.valid === false ? "true" : undefined,
+          ref: setControl,
+          onFocusIn: focusIn,
+          onFocusOut: focusOut,
+          ...stateAttributes(f()!.state),
+        }
+      : {},
+  );
 }

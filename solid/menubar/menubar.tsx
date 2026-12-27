@@ -11,34 +11,65 @@ import { createRovingFocus } from "../internal/dom.ts";
 import { type DivProps } from "../types.tsx";
 import type { JSX } from "@solidjs/web";
 
-
 export type MenubarRootProps = {
-  orientation?: "horizontal" | "vertical"
+  orientation?: "horizontal" | "vertical";
   // Whether the arrow keys wrap around at the ends. Default: true.
-  loopFocus?: boolean
+  loopFocus?: boolean;
   // Disables every menu in the bar. Default: false.
-  disabled?: boolean
-  children?: JSX.Element
-} & Omit<DivProps, "children">
+  disabled?: boolean;
+  children?: JSX.Element;
+} & Omit<DivProps, "children">;
 
 export function MenubarRoot(props: MenubarRootProps) {
-const setElement = action(function* (el: HTMLElement): Generator<unknown, void, any> {
-writeElement(el);
-});
-const setOpenMenu = action(function* (id: string | undefined, focus: "none" | "container" | "first-item" | "last-item"): Generator<unknown, void, any> {
-setOpenFocus(focus);
-writeOpenMenu(id);
-});
-const [element, writeElement] = createSignal<HTMLElement | undefined>(undefined);
-const [openMenu, writeOpenMenu] = createSignal<string | undefined>(undefined);
-const [openFocus, setOpenFocus] = createSignal<"none" | "container" | "first-item" | "last-item">("container");
-const dir = createMemo(() => (props.orientation ?? "horizontal"));
-const loop = createMemo(() => (props.loopFocus ?? true));
-const isDisabled = createMemo(() => (props.disabled ?? false));
-createRovingFocus(element, createMemo(() => ({ orientation: dir(), loop: loop(), tabStop: true })));
-const own = createMemo(() => ({ role: "menubar", "aria-orientation": dir(), "data-orientation": dir(), "data-disabled": (isDisabled() ? "" : undefined), "data-has-submenu-open": ((openMenu() !== undefined) ? "" : undefined), ref: setElement }));
-const merged = createMemo(() => latest(() => mergePropsExcept(own(), props, ["orientation", "loopFocus", "disabled"])));
-return <MenubarProvider value={createMemo(() => ({ present: true, orientation: dir(), disabled: isDisabled(), loop: loop(), openMenu: openMenu(), openFocus: openFocus(), element: element(), setOpenMenu: setOpenMenu }))}><div {...merged()}>{(props.children)}</div></MenubarProvider>;
+  const setElement = action(function* (el: HTMLElement): Generator<unknown, void, any> {
+    writeElement(el);
+  });
+  const setOpenMenu = action(function* (
+    id: string | undefined,
+    focus: "none" | "container" | "first-item" | "last-item",
+  ): Generator<unknown, void, any> {
+    setOpenFocus(focus);
+    writeOpenMenu(id);
+  });
+  const [element, writeElement] = createSignal<HTMLElement | undefined>(undefined);
+  const [openMenu, writeOpenMenu] = createSignal<string | undefined>(undefined);
+  const [openFocus, setOpenFocus] = createSignal<"none" | "container" | "first-item" | "last-item">(
+    "container",
+  );
+  const dir = createMemo(() => props.orientation ?? "horizontal");
+  const loop = createMemo(() => props.loopFocus ?? true);
+  const isDisabled = createMemo(() => props.disabled ?? false);
+  createRovingFocus(
+    element,
+    createMemo(() => ({ orientation: dir(), loop: loop(), tabStop: true })),
+  );
+  const own = createMemo(() => ({
+    role: "menubar",
+    "aria-orientation": dir(),
+    "data-orientation": dir(),
+    "data-disabled": isDisabled() ? "" : undefined,
+    "data-has-submenu-open": openMenu() !== undefined ? "" : undefined,
+    ref: setElement,
+  }));
+  const merged = createMemo(() =>
+    latest(() => mergePropsExcept(own(), props, ["orientation", "loopFocus", "disabled"])),
+  );
+  return (
+    <MenubarProvider
+      value={createMemo(() => ({
+        present: true,
+        orientation: dir(),
+        disabled: isDisabled(),
+        loop: loop(),
+        openMenu: openMenu(),
+        openFocus: openFocus(),
+        element: element(),
+        setOpenMenu: setOpenMenu,
+      }))}
+    >
+      <div {...merged()}>{props.children}</div>
+    </MenubarProvider>
+  );
 }
 
 // A context is its own provider. These are names JSX takes for a component.

@@ -5,20 +5,19 @@
 // a `parent` box checks or clears them all.
 import { createContext, type Accessor } from "solid-js";
 
-
 export type CheckboxGroupContext = {
-  value: string[]
+  value: string[];
   // Whether a box is checked. A box asks this rather than searching `value`, so that a change runs
   // a few of them and not all.
-  isChecked: (value: string) => boolean
+  isChecked: (value: string) => boolean;
   // Every value a box in the group can have: what the parent box checks.
-  allValues: string[]
-  disabled: boolean
+  allValues: string[];
+  disabled: boolean;
   // Counts form resets, so every box is set back to the group's value after one.
-  revision: number
-  setChecked: (value: string, checked: boolean) => void
+  revision: number;
+  setChecked: (value: string, checked: boolean) => void;
   // What pressing the parent box does: mixed, then all, then none, then the mixed selection again.
-  pressParent: () => void
-}
+  pressParent: () => void;
+};
 
-export const checkboxGroup = createContext<Accessor<CheckboxGroupContext | undefined>>(() => (undefined));
+export const checkboxGroup = createContext<Accessor<CheckboxGroupContext | undefined>>(() => undefined);
