@@ -604,12 +604,12 @@ test("a joined cell doesn't reach over rows that aren't rendered", () => {
     columns: [{ key: "team", span: true }],
   });
   const rendered = [0, 1, 4].map((at) => table.rows[at]);
-  let release = () => {};
+  let release: (() => void) | undefined;
   change(() => (release = table.internals.setWindow(() => rendered)));
   expect(rendered.map((row) => table.column("team").span(row))).toEqual([2, 0, 1]);
   expect(table.rowCount).toBe(6);
   // Without the window the whole page is rendered again.
-  change(release);
+  change(() => release?.());
   expect(table.rows.map((row) => table.column("team").span(row))).toEqual([5, 0, 0, 0, 0]);
   expect(table.rowCount).toBe(undefined);
 });
@@ -626,7 +626,7 @@ test("a joined cell ends at an open row, which has its details under it", () => 
 
 test("an app that holds the whole state gets a handler's changes at once", async () => {
   const [state, setState] = createSignal<Partial<TableState>>({ sort: [], page: 2, pageSize: 2 });
-  const onStateChange = vi.fn((next: TableState) => void setState(next));
+  const onStateChange = vi.fn<(next: TableState) => void>((next) => void setState(next));
   const { table, ids } = setup(() => ({ state: state(), onStateChange }));
   flush();
   expect(ids()).toBe("c d");
@@ -656,7 +656,7 @@ test("a column's text isn't asked for an empty value", () => {
 test("a function given in place of another is used, and one written inline again isn't", () => {
   const [exact, setExact] = createSignal(false);
   const [page, setPage] = createSignal(1);
-  const subRows = vi.fn((row: { sub?: unknown[] }) => row.sub);
+  const subRows = vi.fn<(row: { sub?: unknown[] }) => unknown[] | undefined>((row) => row.sub);
   const { table, ids } = setup(() => ({
     ...tree,
     state: { page: page() },

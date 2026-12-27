@@ -1,11 +1,11 @@
 import { createTable, createTableWindow } from "../../internal/table.js"
-import { tableCell, TableRoot, TableHeader, TableBody, TableRow } from "../table.rx"
+import { TableColumnDef, tableCell, TableRoot, TableHeader, TableBody, TableRow } from "../table.rx"
 import { items } from "./items.js"
 
 // A long table that the page scrolls, in a box that scrolls sideways only.
 export default component Fixture() {
   source rows: { id: string; name: string; shelf: string; count: number }[] := items(10000)
-  columns = [
+  columns: TableColumnDef[] = [
     { header: "Item", columns: [{ key: "name", header: "Name", width: 200, pin: "start" }, { key: "shelf", header: "Shelf", width: 100, pin: "start" }] },
     { key: "count", header: "Count", width: 2000 },
   ]

@@ -159,7 +159,7 @@ export default component Page() {
       group's row has <code>row.group</code> instead of <code>row.data</code>, and shows what each column's{" "}
       <code>aggregate</code> makes of its values: a <code>sum</code>, <code>mean</code>, <code>median</code>,{" "}
       <code>count</code>, <code>min</code>, <code>max</code>, <code>range</code>, <code>unique</code> or a function.{" "}
-      <code>column.total</code> is the same over every row, for a footer.
+      <code>column.total</code> is the same over every row, for a footer; in a tree, over the top level.
     </p>
     <Demo source="table/grouped"><TableGrouped /></Demo>
     <p>

@@ -281,9 +281,9 @@ test("sums leave out empty values", () => {
 });
 
 test("a filter's list matches dates that are equal", () => {
-  const test = defaultTest([new Date(5), Temporal.PlainDate.from("2026-01-02")]);
+  const matches = defaultTest([new Date(5), Temporal.PlainDate.from("2026-01-02")]);
   expect(
-    [new Date(5), new Date(6), Temporal.PlainDate.from("2026-01-02"), "x"].map((value) => test(value, {})),
+    [new Date(5), new Date(6), Temporal.PlainDate.from("2026-01-02"), "x"].map((value) => matches(value, {})),
   ).toEqual([true, false, true, false]);
 });
 
@@ -305,7 +305,9 @@ test("values that read the same are one group, so that every group's id is its o
     fc.property(values, (list) => {
       const groups = groupRows(Uint32Array.from(list.keys()), ["v"], () => list);
       expect(new Set(groups.map(({ id }) => id)).size).toBe(groups.length);
-      expect(groups.flatMap(({ rows }) => [...rows]).toSorted((a, b) => a - b)).toEqual([...list.keys()]);
+      expect(groups.flatMap(({ rows }) => Array.from(rows)).toSorted((a, b) => a - b)).toEqual([
+        ...list.keys(),
+      ]);
     }),
   );
 });
