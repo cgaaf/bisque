@@ -342,6 +342,13 @@ function describePart(component, seen = new Set()) {
     if (!defaults.has(match[1])) defaults.set(match[1], match[2]);
   }
 
+  // `{ a = 1, ...rest } = props` in the body of a component that takes `props`. What the prop's own text states wins.
+  const unpacked = new Map();
+  for (const match of (/^\s*\{([^}\n]*)\} = props$/m.exec(component.body)?.[1] ?? "").matchAll(
+    /(\w+)\s*=\s*([^,]+)/g,
+  ))
+    unpacked.set(match[1], match[2].trim());
+
   seen.add(component.name);
   const wrapper = wrappedBy(component);
   const inner =
@@ -361,7 +368,7 @@ function describePart(component, seen = new Set()) {
       type: prop.type,
       default: noted
         ? note.defaults[prop.name]
-        : (defaults.get(prop.name) ?? fallback ?? passed?.default ?? null),
+        : (defaults.get(prop.name) ?? fallback ?? unpacked.get(prop.name) ?? passed?.default ?? null),
       required: !prop.optional,
       description: (note.props?.[prop.name] ?? (own || passed?.description || "")).trim(),
     };

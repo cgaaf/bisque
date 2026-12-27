@@ -40,13 +40,16 @@ function chain(internal: Handler, external: Handler): Handler {
  * - `class` values are joined, `style` declarations are merged (objects or strings);
  * - for anything else the consumer wins, unless it passed `undefined`.
  *
- * It reads every field when called, so an equation `p = mergeProps(own, rest)` re-runs when any of them changes.
+ * `children` is left out: a part renders them itself, and a popup only once it opens, so they mustn't be read here.
+ *
+ * It reads every other field when called, so an equation `p = mergeProps(own, rest)` re-runs when any of them changes.
  */
 export function mergeProps(internal: Source, external: Source): PartProps {
   const out: Props = { ...internal };
   if (!external) return out;
   const given = external as Props;
   for (const key of Object.keys(given)) {
+    if (key === "children") continue;
     const theirs = given[key];
     if (theirs === undefined) continue;
     const ours = out[key];

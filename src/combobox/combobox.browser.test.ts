@@ -37,18 +37,23 @@ test("the browser light-dismisses an auto popover on a press on its showPopover(
   }
 });
 
-test("an input with role combobox controlling a listbox in a manual popover, closed", () => {
+test("an input with role combobox controlling a listbox in a manual popover, closed", async () => {
   const { getByRole, getByTestId } = mount(basic);
   const input = getByRole("combobox", { name: "Fruit" });
   const popup = getByTestId("popup");
   expect(input.tagName).toBe("INPUT");
   expect(input.getAttribute("aria-autocomplete")).toBe("list");
   expect(input.getAttribute("aria-expanded")).toBe("false");
-  expect(input.getAttribute("aria-controls")).toBe(getByRole("listbox", { hidden: true }).id);
   expect(input.hasAttribute("aria-activedescendant")).toBe(false);
   expect(popup.getAttribute("popover")).toBe("manual");
   expect(shown(popup)).toBe(false);
   expect(getByTestId("value").textContent).toBe("none");
+  // The options aren't built until the input has been focused.
+  expect(popup.childElementCount).toBe(0);
+  input.focus();
+  await expect.poll(() => popup.childElementCount).toBeGreaterThan(0);
+  expect(shown(popup)).toBe(false);
+  expect(input.getAttribute("aria-controls")).toBe(getByRole("listbox", { hidden: true }).id);
 });
 
 test("typing opens the list and filters it, case- and accent-insensitively", async () => {

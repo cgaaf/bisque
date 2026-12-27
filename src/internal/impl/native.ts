@@ -1,6 +1,6 @@
 // Thin drivers for the browser's own widgets. The browser does the work (top layer, focus, Escape, placement);
 // these only keep a native element in step with a component's `open` state and report what the user did to it.
-import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
+import { createEffect, createMemo, createSignal, untrack, type Accessor } from "solid-js";
 import { lockScroll } from "./dom.ts";
 
 function nextFrame(callback: () => void): () => void {
@@ -262,6 +262,34 @@ export function createNativePopover(
   );
 }
 
+/**
+ * Whether the popup has ever been open, by `open` or by the browser. A popup renders its content and takes its anchored
+ * position from then on, and keeps them when it closes: a page with a menu in each of its rows doesn't build every menu
+ * to show the page, and an exit animation still has something to animate.
+ *
+ * A `popovertarget` button opens the element before `open` follows, and a frame can be drawn in between. `beforetoggle`
+ * comes ahead of that frame.
+ */
+export function createOpened(
+  open: Accessor<boolean>,
+  element: Accessor<HTMLElement | undefined>,
+): Accessor<boolean> {
+  const [toggled, setToggled] = createSignal(false);
+  const onBeforeToggle = (event: Event) => {
+    // Opened by `open` itself, the memo below already knows.
+    if ((event as ToggleEvent).newState === "open" && !untrack(open)) setToggled(true);
+  };
+  createEffect(
+    () => element(),
+    (el) => {
+      if (!el) return;
+      el.addEventListener("beforetoggle", onBeforeToggle);
+      return () => el.removeEventListener("beforetoggle", onBeforeToggle);
+    },
+  );
+  return createMemo<boolean>((opened) => opened === true || toggled() || open());
+}
+
 export type Side = "top" | "bottom" | "left" | "right";
 export type Align = "start" | "center" | "end";
 
@@ -273,24 +301,27 @@ const FACING: Record<Side, string> = { top: "bottom", bottom: "top", left: "righ
  * The inline style that places a popover against its anchor (the element that opened it) with CSS anchor
  * positioning: on `side`, aligned to the anchor's `align` edge, `sideOffset` pixels away, and flipped to the
  * opposite side when it would not fit. The browser does the placement; this only writes the declarations, so a
- * stylesheet can replace any of them.
+ * stylesheet can replace any of them. `opened` is whether the popup has ever been open.
  */
 export function anchoredStyle(
   side: Side,
   align: Align,
   sideOffset: number,
   alignOffset: number,
+  opened: boolean,
 ): Record<string, string> {
   const block = side === "top" || side === "bottom";
   const style: Record<string, string> = {
     // A popover is centred in the viewport by default (`inset: 0; margin: auto`).
     inset: "auto",
     margin: "0",
-    "position-area": side + (block ? BLOCK_SPAN[align] : INLINE_SPAN[align]),
     "position-try-fallbacks": block
       ? "flip-block, flip-inline, flip-block flip-inline"
       : "flip-inline, flip-block, flip-inline flip-block",
   };
+  // An element with a `position-area` costs the browser a second style pass, even while it isn't displayed: 200 closed
+  // popups took two thirds of a page's style work in Chrome.
+  if (opened) style["position-area"] = side + (block ? BLOCK_SPAN[align] : INLINE_SPAN[align]);
   // Margins flip with the fallback, so the gap stays between the popup and its anchor.
   if (sideOffset) style[`margin-${FACING[side]}`] = `${sideOffset}px`;
   if (alignOffset && align !== "center") {

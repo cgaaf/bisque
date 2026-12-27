@@ -27,7 +27,9 @@ test("renders a menubar whose triggers are menu items with one Tab stop", async 
   expect(edit.getAttribute("tabindex")).toBe("-1");
   expect(help.hasAttribute("disabled")).toBe(true);
   // The menus' items are not stops of the bar.
-  expect(getByRole("menuitem", { hidden: true, name: "New" }).getAttribute("tabindex")).toBe("-1");
+  file.focus();
+  await m.user.keyboard("{Enter}");
+  expect(getByRole("menuitem", { name: "New" }).getAttribute("tabindex")).toBe("-1");
 });
 
 test("ArrowRight and ArrowLeft move between triggers, skipping disabled ones and wrapping", async () => {
@@ -67,7 +69,7 @@ test("ArrowDown opens a menu on its first item; ArrowRight in it opens the next 
   );
 
   await user.keyboard("{ArrowRight}");
-  await expect.poll(() => document.activeElement).toBe(getByRole("menuitem", { name: "Undo" }));
+  await expect.poll(() => document.activeElement?.textContent).toBe("Undo");
   expect(isOpen(edit)).toBe(true);
   expect(isOpen(file)).toBe(false);
   expect(shown(getByTestId("file-popup"))).toBe(false);
@@ -111,11 +113,11 @@ test("ArrowRight on a submenu trigger opens the submenu; ArrowLeft in the submen
 
 test("choosing an item closes the menu and returns focus to its trigger", async () => {
   const m = mount(basic);
-  const { getByRole, getByTestId, user } = m;
+  const { getByTestId, user } = m;
   const { edit } = triggers(m);
   edit.focus();
   await user.keyboard("{Enter}");
-  await expect.poll(() => document.activeElement).toBe(getByRole("menuitem", { name: "Undo" }));
+  await expect.poll(() => document.activeElement?.textContent).toBe("Undo");
   await user.keyboard("{ArrowDown}{Enter}");
   expect(getByTestId("chosen").textContent).toBe("redo");
   await expect.poll(() => shown(getByTestId("edit-popup"))).toBe(false);

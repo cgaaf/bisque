@@ -58,8 +58,8 @@ export component AutocompleteValue({ placeholder, children, ...rest }: { placeho
 
 // Anchored to the input, on `side` and aligned to its `align` edge (default "bottom", "start"), at least as wide
 // as it. It stays in the document while closed.
-export component AutocompletePopup({ children, ...rest }: { side?: "top" | "bottom" | "left" | "right"; align?: "start" | "center" | "end"; sideOffset?: number; alignOffset?: number } & DivProps) {
-  <ComboboxPopup {...rest}>{children}</ComboboxPopup>
+export component AutocompletePopup(props: { side?: "top" | "bottom" | "left" | "right"; align?: "start" | "center" | "end"; sideOffset?: number; alignOffset?: number } & DivProps) {
+  <ComboboxPopup {...props}>{props.children}</ComboboxPopup>
 }
 
 export component AutocompleteList({ children, ...rest }: DivProps) {

@@ -37,7 +37,7 @@ export default component Page() {
     </p>
     <div class="note">
       <p>
-        The popup stays in the document while it is closed, so there is no Portal part. There is no Positioner or
+        The popup stays in the document while it is closed, with its content from the first opening on, so there is no Portal part. There is no Positioner or
         Backdrop part either: the popup is the positioned element, and <code>::backdrop</code> styles what is behind
         it. The trigger has no <code>openOnHover</code> (a menu opens on hover only in a{" "}
         <a href={href("components/menubar")}>menubar</a>), and there are no detached triggers.

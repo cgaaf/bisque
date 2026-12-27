@@ -2,11 +2,13 @@
 // trigger and popup elements, and a native `popover` element kept in step with that state. The browser provides
 // the top layer, light dismiss, Escape and the placement against the trigger (../internal/native.js).
 import { createId, createRef } from "./props.js"
-import { createNativePopover, createPlacement, anchoredStyle, arrowStyle } from "./native.js"
+import { createNativePopover, createOpened, createPlacement, anchoredStyle, arrowStyle } from "./native.js"
 import { PartProps, Placement } from "./types.rx"
 
 export type PopoverState = {
   open: boolean
+  // Whether it has ever been open: a popup renders its content from its first opening on.
+  mounted: boolean
   popupId: string
   trigger: HTMLElement | undefined
   popup: HTMLElement | undefined
@@ -39,9 +41,11 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
 
   _native = createNativePopover(popup, isOpen, trigger, setOpen)
   placed = createPlacement(popup, trigger, isOpen)
+  mounted = createOpened(isOpen, popup)
 
   {
     open: isOpen,
+    mounted: mounted,
     popupId: popupId,
     trigger: trigger,
     popup: popup,
@@ -55,13 +59,19 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
 // For the <button> that opens the popup. `popovertarget` makes the browser toggle it, anchor it to this button
 // and keep a press on the button from counting as a press outside. It only works on a button element.
 export fn popoverTriggerProps(ref p: PopoverState): PartProps {
+  // Each read of the state is an equation of its own: the state object is rebuilt whenever the popup opens or
+  // closes, and a props object that read it directly was rebuilt with it, new but equal each time
+  // (UNSTABLE_MEMO_OUTPUT). An equation whose value didn't change stops that here.
+  popupId = p.popupId
+  isOpen = p.open
+  setTrigger = p.setTrigger
   {
     type: "button",
-    popovertarget: p.popupId,
-    "aria-expanded": p.open ? "true" : "false",
-    "aria-controls": p.popupId,
-    "data-popup-open": p.open ? "" : undefined,
-    ref: p.setTrigger,
+    popovertarget: popupId,
+    "aria-expanded": isOpen ? "true" : "false",
+    "aria-controls": popupId,
+    "data-popup-open": isOpen ? "" : undefined,
+    ref: setTrigger,
   }
 }
 
@@ -69,13 +79,12 @@ export fn popoverTriggerProps(ref p: PopoverState): PartProps {
 // Style it with `:popover-open`, `::backdrop` and `@starting-style`. `data-side` is the side it is on: the one
 // asked for until it first opens, then the one the browser placed it on, kept after it closes.
 export fn popoverPopupProps(ref p: PopoverState, ref mode: "auto" | "manual", ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
-  // Each read of the state is an equation of its own: the state object is rebuilt whenever the popup opens or
-  // closes, and a props object that read it directly was rebuilt with it, new but equal each time
-  // (UNSTABLE_MEMO_OUTPUT). An equation whose value didn't change stops that here.
+  // An equation for each read of the state, as in popoverTriggerProps.
   popupId = p.popupId
   setPopup = p.setPopup
   placedSide = p.placement?.side ?? side
-  style = anchoredStyle(side, align, sideOffset, alignOffset)
+  opened = p.mounted
+  style = anchoredStyle(side, align, sideOffset, alignOffset, opened)
   {
     id: popupId,
     popover: mode,

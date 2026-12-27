@@ -137,8 +137,8 @@ export component ContextMenuTrigger(props: DivProps) {
 }
 
 // The menu. Default: below the point and starting at it (`side="bottom"`, `align="start"`).
-export component ContextMenuPopup({ children, ...rest }: MenuPopupProps) {
-  <MenuPopup {...rest}>{children}</MenuPopup>
+export component ContextMenuPopup(props: MenuPopupProps) {
+  <MenuPopup {...props}>{props.children}</MenuPopup>
 }
 
 export component ContextMenuItem({ disabled, closeOnClick, children, ...rest }: { disabled?: boolean; closeOnClick?: boolean } & DivProps) {

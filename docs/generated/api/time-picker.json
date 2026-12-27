@@ -258,7 +258,7 @@
         {
           "name": "alignOffset",
           "type": "number",
-          "default": null,
+          "default": "0",
           "required": false,
           "description": "Shift along the trigger's edge, in pixels."
         }

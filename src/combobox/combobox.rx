@@ -6,13 +6,14 @@
 // least as wide as it. It is `popover="manual"`: the browser's light dismiss counts a press on the input that
 // opened it as a press outside (in Chrome, Firefox and Safari alike: the `source` of `showPopover()` is not
 // exempt), so this family closes it itself, on Escape, on Tab and on a press outside. There is no Portal or
-// Positioner part, and the options stay in the document while it is closed.
+// Positioner part. The options are rendered once the input has been focused, or from the start while a selected value has
+// no label but theirs, and stay in the document while it is closed.
 import { mergeProps, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { capturePointer } from "../internal/scroll-area.js"
 import { focusElement } from "../internal/dom.js"
 import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue, itemValueById, elementText, matchesFilter, createOnShow, createOutsidePress, createItemLabels, createItemObserver, createInputValue } from "../internal/listbox.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
-import { arrowStyle } from "../internal/native.js"
+import { arrowStyle, createOpened } from "../internal/native.js"
 import { field, fieldControlProps } from "../field/field.rx"
 import { DivProps, ButtonProps, SpanProps, InputProps, PartProps } from "../internal/types.rx"
 
@@ -56,6 +57,8 @@ export type ComboboxContext = PopoverState & {
   setChips: (element: HTMLElement) => void
   setButton: (element: HTMLElement) => void
   setClear: (element: HTMLElement) => void
+  // The input has been focused.
+  focus: () => void
   // The user typed `text`.
   changeInput: (text: string) => void
   // Opens with an option highlighted: the selected one, else the first or last.
@@ -124,6 +127,7 @@ export component InputListRoot(props: InputListRootProps) {
   // Whether the highlight was put on the first option by `autoHighlight`, not by the user.
   source autoHighlighted: boolean := false
   source visibleCount := 0
+  source focused: boolean := false
   source input: HTMLElement | undefined := undefined
   source list: HTMLElement | undefined := undefined
   source chips: HTMLElement | undefined := undefined
@@ -191,6 +195,9 @@ export component InputListRoot(props: InputListRootProps) {
   host = state.popup ?? list
   // What names each value, read from the options in `host` and kept after an option is gone.
   [registered, registerLabel] = createItemLabels(host)
+  // Focus renders the options, a step before the user can search them: the first key may start a request, and an
+  // option first rendered in that change would wait for its answer.
+  mounted = createOpened(isOpen || focused || (givenLabels.length == 0 && selected.length > 0), state.popup)
 
   action endEcho(text: string) {
     // Tested through a local: narrowing `echo` itself would type the write below as `string` (rx-tsc).
@@ -234,6 +241,7 @@ export component InputListRoot(props: InputListRootProps) {
     chips := element
     state.setTrigger(element)
   }
+  action focus() { focused := true }
   action writeList(element: HTMLElement) { list := element }
   action writeButton(element: HTMLElement) { button := element }
   action writeClear(element: HTMLElement) { clearButton := element }
@@ -375,6 +383,7 @@ export component InputListRoot(props: InputListRootProps) {
 
   provide combobox = {
     ...state,
+    mounted: mounted,
     setOpen: setOpen,
     kind: props.kind,
     mode: mode,
@@ -400,6 +409,7 @@ export component InputListRoot(props: InputListRootProps) {
     setChips: setChips,
     setButton: setButton,
     setClear: setClear,
+    focus: focus,
     changeInput: changeInput,
     openAt: openAt,
     move: move,
@@ -491,6 +501,7 @@ fn comboboxState(ref c: ComboboxContext): PartProps {
 // element the `ref` registers, and only when the text changes (createInputValue in ../internal/impl/listbox.ts).
 export fn comboboxInput(ref c: ComboboxContext): PartProps {
   action input(event: InputEvent & { currentTarget: HTMLInputElement }) { c.changeInput(event.currentTarget.value) }
+  action focus() { c.focus() }
   action click() { if (c.openOnInputClick && !c.open) { c.setOpen(true) } }
   action keyDown(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
     if (event.key == "ArrowDown" || event.key == "ArrowUp") {
@@ -531,6 +542,7 @@ export fn comboboxInput(ref c: ComboboxContext): PartProps {
     disabled: disabled ? true : undefined,
     readonly: readOnly ? true : undefined,
     ref: setInput,
+    onFocus: focus,
     onInput: input,
     onClick: click,
     onKeyDown: keyDown,
@@ -693,11 +705,13 @@ export fn comboboxPopup(ref c: ComboboxContext, ref side: "top" | "bottom" | "le
   }
 }
 
-export component ComboboxPopup({ side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, children, ...rest }: ComboboxPopupProps) {
+export component ComboboxPopup(props: ComboboxPopupProps) {
+  { side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, ...rest } = props
   c = use combobox
   own = comboboxPopup(c, latest side, latest align, latest sideOffset, latest alignOffset)
   merged = latest mergeProps(own, rest)
-  <div {...merged}>{children}</div>
+  mounted = c.mounted
+  <div {...merged}>{if mounted { {props.children} }}</div>
 }
 
 export fn comboboxList(ref c: ComboboxContext): PartProps {
