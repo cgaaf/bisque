@@ -129,8 +129,7 @@ export component ListboxRoot(props: ListboxRootProps) {
     commit(isSelected(value) ? selected.filter((other) => other != value) : [...selected, value])
   }
   action add(values: string[]) {
-    let next = withKeys(selected, values)
-    if (next.length != selected.length) { commit(next) }
+    if (!values.every(isSelected)) { commit(withKeys(selected, values)) }
   }
   action extendTo(value: string) {
     let from = anchor ?? value

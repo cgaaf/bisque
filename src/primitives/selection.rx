@@ -58,8 +58,7 @@ export fn createSelection(ref items: ListItem[], ref options: SelectionOptions):
     }
   }
   action add(keys: string[]) {
-    let next = withKeys(selected, keys)
-    if (next.length != selected.length) { commit(next) }
+    if (!keys.every(isSelected)) { commit(withKeys(selected, keys)) }
   }
   action select(key: string) {
     anchor := key
