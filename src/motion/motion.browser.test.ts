@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { frame, mount } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
+import layouts from "./fixtures/layouts.rx";
 
 type App = ReturnType<typeof mount>;
 /** What is animating in an element or on it, each with the property it moves. */
@@ -209,4 +210,72 @@ test("a place of its own is added to, and one that leaves waits where it closed"
   at(300);
   expect(top(app, "y")).toBe(2);
   await finish();
+});
+
+test("one that leaves on its way in goes from how far it had come", async () => {
+  const app = mount(basic);
+  await type(app, "abxc");
+  at(50);
+  const x = app.getByTestId("x");
+  await type(app, "abc");
+  expect(x.hasAttribute("data-entering")).toBe(false);
+  at(0);
+  expect(Number(getComputedStyle(x).opacity)).toBeCloseTo(0.25);
+  at(100);
+  expect(Number(getComputedStyle(x).opacity)).toBeCloseTo(0.125);
+  await finish();
+  expect(names(app)).toBe("abc");
+});
+
+test("the same element can come back, on its way out and later", async () => {
+  const app = mount(basic);
+  const b = app.getByTestId("b");
+  const before = b.outerHTML;
+  await type(app, "ac");
+  at(100);
+  rows(app).insertBefore(b, app.getByTestId("c"));
+  await frame();
+  expect(b.outerHTML.replace(' style=""', "")).toBe(before);
+  expect(top(app, "b")).toBe(52);
+  await finish();
+  expect(b.isConnected).toBe(true);
+  b.remove();
+  await type(app, "abc");
+  // It also moves on its way out, which mustn't stay on it.
+  await type(app, "xac");
+  const again = app.getByTestId("b");
+  await finish();
+  expect(again.isConnected).toBe(false);
+  rows(app).append(again);
+  expect(again.outerHTML.replace(' style=""', "")).toBe(before);
+  expect(running(again)).toEqual([]);
+});
+
+test("in containers that are laid out in other ways, all start from where they were seen", async () => {
+  const app = mount(layouts);
+  const place = (name: string) => {
+    const root = app.getByTestId(name).parentElement!.getBoundingClientRect();
+    const box = app.getByTestId(name).getBoundingClientRect();
+    return [box.x - root.x, box.y - root.y, box.height];
+  };
+  app.getByTestId("scrolled").scrollTop = 30;
+  app.getByText("Next").click();
+  await Promise.resolve();
+  at(0);
+  expect(place("scrolled-away")).toEqual([0, 10, 40]);
+  expect(place("hidden-row")[0]).toBe(0);
+  expect(app.getByTestId("hidden-row").hasAttribute("data-entering")).toBe(true);
+  expect(place("shifted-row")).toEqual([5, 20, 40]);
+  expect(place("below")).toEqual([0, 40, 40]);
+  expect(place("clipped")).toEqual([0, 0, 40]);
+  // Neither of the two takes the other's choice away.
+  expect(app.getByTestId<HTMLInputElement>("answer-0").checked).toBe(true);
+  expect(app.getByTestId<HTMLInputElement>("answer-1").checked).toBe(true);
+  // A row can't leave the columns of its table: it is gone, and the others move.
+  expect(app.getByTestId("table").children).toHaveLength(1);
+  expect(place("table-row").slice(1)).toEqual([40, 40]);
+  at(100);
+  expect(place("below")).toEqual([0, 60, 40]);
+  at(200);
+  await expect.poll(() => app.queryByTestId("endless-row")).toBeNull();
 });

@@ -6,7 +6,7 @@
 // Say in `change` what the children depend on. When it is a new value, each child glides from where it was to where it
 // is, the container's height with it. `transition: height 200ms ease` on the container is how long and how, and none is
 // no movement. A child that is new has `data-entering` while its own animation runs, and one that is gone is kept with
-// `data-ending-style` while its animation does: style both with `@keyframes`.
+// `data-ending-style` while its animation does: style both with `@keyframes`. A row of a table has no exit.
 import { mergePropsExcept, createRef } from "../internal/props.js"
 import { createMotion } from "../internal/motion.js"
 import { DivProps, PartProps } from "../types.rx"

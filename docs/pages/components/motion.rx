@@ -43,7 +43,7 @@ export default component Page() {
       A new child has <code>data-entering</code> until its own animation has ended. One that was taken out stays where it
       was with <code>data-ending-style</code> until its own has: it is out of the flow, can't be reached, and its inputs no
       longer belong to the form. Style both with <code>@keyframes</code>. Without any, a child appears and is gone at once
-      while the others still move.
+      while the others still move. So is a row of a table, which can't leave the columns.
     </p>
 
     <h3 id="steps">One after the other</h3>

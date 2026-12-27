@@ -50,4 +50,5 @@
   others glide to their new places and the container's height goes along, for as long as the container's
   `transition: height 300ms ease` says. Style `[data-entering]` and `[data-ending-style]` of the children with
   `@keyframes`. Where a part holds the children itself (a list, a card), spread `motionRoot(change)` on it.
+  A row of a table has no exit.
 - `prefers-reduced-motion`: removing the animations is enough; the parts continue when there are none.

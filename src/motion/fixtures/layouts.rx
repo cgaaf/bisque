@@ -1,0 +1,50 @@
+import { MotionRoot, motionRoot } from "../motion.rx"
+
+// Containers that are laid out in other ways, which all follow one number.
+export default component Fixture() {
+  source at := 0
+  action next() { at := at + 1 }
+  rows = motionRoot(at)
+  <style>
+    :global(.Moving) { width: 200px; margin: 0; transition: height 200ms linear }
+    :global(.Tall) { height: 40px }
+    :global([data-entering]) { animation: 200ms linear appear }
+    :global([data-ending-style]) { animation: 200ms linear reverse forwards appear }
+    :global(.Pulse) { animation: 1s infinite pulse }
+    @keyframes appear { from { opacity: 0 } }
+    @keyframes pulse { 50% { outline-color: red } }
+  </style>
+  <button type="button" onClick={next}>Next</button>
+  <MotionRoot class="Moving" data-testid="scrolled" style={{ "max-height": "60px", overflow: "auto" }} change={at}>
+    <div class="Tall">First</div>
+    {if at != 1 { <div class="Tall" data-testid="scrolled-away">Second</div> }}
+    <div class="Tall">Third</div>
+  </MotionRoot>
+  <MotionRoot class="Moving" data-testid="hidden" change={at}>
+    <div class="Tall" data-testid="hidden-row" hidden={at == 0}>Hidden</div>
+  </MotionRoot>
+  <MotionRoot class="Moving" data-testid="radios" change={at}>
+    {for step in [at] { <label><input type="radio" name="answer" value={step} checked data-testid={`answer-${step}`} />Answer</label> }}
+  </MotionRoot>
+  <MotionRoot class="Moving" data-testid="shifted" change={at}>
+    {if at == 0 { <div class="Tall" data-testid="shifted-row" style={{ translate: "5px 20px" }}>Shifted</div> }}
+  </MotionRoot>
+  <MotionRoot class="Moving" data-testid="outer" change={at}>
+    <MotionRoot class="Moving" change={at}>
+      <div class="Tall">Inner</div>
+      {if at == 1 { <div class="Tall">More</div> }}
+    </MotionRoot>
+    <div class="Tall" data-testid="below">Below</div>
+  </MotionRoot>
+  <MotionRoot class="Moving" data-testid="column" style={{ display: "flex", "flex-direction": "column" }} change={at}>
+    <div class="Tall" data-testid="clipped" style={{ overflow: "hidden" }}>One</div>
+    {if at == 1 { <div class="Tall" style={{ overflow: "hidden" }}>Two</div> }}
+  </MotionRoot>
+  <MotionRoot class="Moving" data-testid="endless" change={at}>
+    {if at == 0 { <div class="Tall Pulse" data-testid="endless-row">Loading</div> }}
+  </MotionRoot>
+  <table style={{ "border-spacing": "0" }}><tbody class="Moving" data-testid="table" {...rows}>
+    {if at == 0 { <tr class="Tall"><td>One</td></tr> }}
+    <tr class="Tall" data-testid="table-row"><td>Two</td></tr>
+  </tbody></table>
+}
