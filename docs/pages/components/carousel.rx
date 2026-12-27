@@ -1,0 +1,69 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { CarouselHero } from "../../demos/carousel/hero.rx"
+import { CarouselPages } from "../../demos/carousel/pages.rx"
+import { CarouselRotation } from "../../demos/carousel/rotation.rx"
+
+export default component Page() {
+  <DocsPage title="Carousel" subtitle="Slides that show a page at a time, by scrolling.">
+    <Demo source="carousel/hero"><CarouselHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the parts and put them together. Only the root, the viewport and its items are needed:</p>
+    <Code file="carousel/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      The viewport scrolls, and CSS scroll snap brings a slide to rest, so swipes, trackpads and the scrollbar are the
+      browser's. Slides out of view stay in the page: find-in-page and <kbd>Tab</kbd> reach them, and the page follows. The
+      library reads which page is showing, and scrolls to another for the buttons, the arrow keys and your code. A mouse
+      doesn't drag the slides, since browsers don't scroll that way.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="pages">Several slides in view</h3>
+    <p>
+      The slides' size is your CSS: a width of 100% shows one, a third shows three. <code>slidesPerPage</code> says how
+      many Next moves by, and <code>"auto"</code> is as many as fit. Slides at the end that can't be scrolled to on
+      their own share the last page.
+    </p>
+    <Demo source="carousel/pages"><CarouselPages /></Demo>
+
+    <h3 id="indicators">Indicators</h3>
+    <p>
+      Write a <code>CarouselIndicator</code> for each slide. One whose page there isn't, since several slides are in
+      view, hides itself. A <code>CarouselStatus</code> says the same in text, and screen readers hear it change.
+    </p>
+
+    <h3 id="rotation">Going on by itself</h3>
+    <p>
+      <code>defaultPlaying</code> starts it, unless the person prefers less motion. It waits while the pointer is over
+      it, the tab is hidden or it is out of view. It stops when the keyboard moves into it or the person changes the page.
+      Always give it a <code>CarouselPlayToggle</code>, and place that first.
+    </p>
+    <Demo source="carousel/rotation"><CarouselRotation /></Demo>
+
+    <h3 id="progress">Following the scroll</h3>
+    <p>
+      A progress bar, or slides that fade as they pass, is CSS: an animation can follow the viewport's scroll position
+      instead of time.
+    </p>
+    <Code file="carousel/progress.css.txt" />
+
+    <h3 id="snapping">Snapping</h3>
+    <p>
+      A fast swipe may pass over slides. Give the slides <code>scroll-snap-stop: always</code> to stop at each. To let
+      it rest anywhere, pass the viewport <code>{`style={{ "scroll-snap-type": "none" }}`}</code>.
+    </p>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>
+      Name the root with <code>aria-label</code>, without the word carousel, which screen readers add. The viewport takes
+      focus, and the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> page it. Previous and Next stay focusable at the
+      ends, where they have <code>aria-disabled</code>.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="carousel" />
+  </DocsPage>
+}

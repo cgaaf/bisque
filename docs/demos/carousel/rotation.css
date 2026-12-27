@@ -1,0 +1,91 @@
+.CarouselRotation {
+  width: min(100%, 24rem);
+  overflow: clip;
+  border: 1px solid light-dark(#d4d4dc, #3a3a43);
+  border-radius: 0.75rem;
+  background: light-dark(#fff, #1c1c21);
+
+  .Viewport {
+    scrollbar-width: none;
+  }
+
+  .Slide {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1.25rem;
+  }
+
+  .Slide blockquote {
+    margin: 0;
+  }
+
+  .Bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 1.25rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .Track {
+    flex: 1;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: light-dark(#e4e4e8, #2a2a31);
+    overflow: clip;
+  }
+
+  /* Fills in the time a page shows, and waits while the carousel does. */
+  &[data-playing] .Fill {
+    height: 100%;
+    background: light-dark(#2f5bea, #8eabff);
+    transform-origin: left;
+    animation: carousel-fill var(--carousel-interval) linear;
+  }
+
+  &[data-paused] .Fill {
+    animation: none;
+    scale: 0 1;
+  }
+
+  .Button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 50%;
+    background: light-dark(#fff, #1c1c21);
+    color: inherit;
+  }
+
+  .Button svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .Button:hover {
+    background: light-dark(#f4f4f6, #2a2a31);
+  }
+
+  .Button:focus-visible,
+  .Viewport:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 2px;
+  }
+
+  .Button[data-disabled] {
+    opacity: 0.4;
+  }
+}
+
+@keyframes carousel-fill {
+  from {
+    scale: 0 1;
+  }
+}

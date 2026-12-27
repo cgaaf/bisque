@@ -25,6 +25,7 @@ const COMPONENTS = [
   "avatar",
   "button",
   "calendar",
+  "carousel",
   "checkbox",
   "checkbox-group",
   "collapsible",

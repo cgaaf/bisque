@@ -1,0 +1,15 @@
+import { CarouselRoot, CarouselViewport, CarouselItem, CarouselPrevious, CarouselNext, CarouselStatus } from "../../../src/carousel/carousel.rx"
+
+export component CarouselPages() {
+  dishes = ["Aubergine curry", "Bean stew", "Charred leeks", "Dal", "Egg noodles", "Fennel salad", "Gnocchi", "Herb omelette"]
+  <CarouselRoot class="CarouselPages" aria-label="This week's dishes" slidesPerPage="auto">
+    <CarouselViewport class="Viewport">
+      {for dish in dishes { <CarouselItem class="Slide">{dish}</CarouselItem> }}
+    </CarouselViewport>
+    <div class="Controls">
+      <CarouselStatus class="Status" format={(page, count) => `Page ${page} of ${count}`} />
+      <CarouselPrevious class="Button" aria-label="Previous dishes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></CarouselPrevious>
+      <CarouselNext class="Button" aria-label="Next dishes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></CarouselNext>
+    </div>
+  </CarouselRoot>
+}

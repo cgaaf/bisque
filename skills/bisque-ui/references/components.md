@@ -10,6 +10,7 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Avatar | A picture of a user, with a fallback while it loads or when it fails. | [avatar.md](avatar.md) |
 | Button | A button that can stay focusable while disabled, or be another element. | [button.md](button.md) |
 | Calendar | A month grid for choosing a day, or a range of days. | [calendar.md](calendar.md) |
+| Carousel | Slides that show a page at a time, by scrolling. | [carousel.md](carousel.md) |
 | Checkbox | A native checkbox that can be styled whole, with an optional indicator. | [checkbox.md](checkbox.md) |
 | Checkbox Group | A set of checkboxes that share one value: the list of the checked ones. | [checkbox-group.md](checkbox-group.md) |
 | Collapsible | A panel that its trigger shows and hides. | [collapsible.md](collapsible.md) |

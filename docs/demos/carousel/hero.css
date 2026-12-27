@@ -1,0 +1,122 @@
+.CarouselHero {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 24rem);
+
+  .Viewport {
+    border-radius: 0.75rem;
+    scrollbar-width: none;
+  }
+
+  .Slide {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    box-sizing: border-box;
+    width: 100%;
+    height: 12rem;
+    padding: 1rem;
+    color: #fff;
+  }
+
+  .Slide h3 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .Slide p {
+    margin: 0;
+    font-size: 0.875rem;
+    opacity: 0.9;
+  }
+
+  .Dawn {
+    background: linear-gradient(160deg, #f59e0b, #be185d);
+  }
+
+  .Forest {
+    background: linear-gradient(160deg, #15803d, #134e4a);
+  }
+
+  .Coast {
+    background: linear-gradient(160deg, #0284c7, #1e3a8a);
+  }
+
+  .Night {
+    background: linear-gradient(160deg, #6d28d9, #1e1b4b);
+  }
+
+  .Controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .Dots {
+    display: flex;
+    justify-content: center;
+    flex: 1;
+  }
+
+  /* The dot is smaller than the area that takes a press. */
+  .Dot {
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: none;
+  }
+
+  .Dot::before {
+    content: "";
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: light-dark(#8b8b96, #6f6f7b);
+    transition: width 200ms;
+  }
+
+  .Dot[data-current]::before {
+    width: 1.25rem;
+    background: light-dark(#26262c, #e4e4e8);
+  }
+
+  .Dot:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+  }
+
+  .Button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 50%;
+    background: light-dark(#fff, #1c1c21);
+    color: inherit;
+  }
+
+  .Button svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .Button:hover {
+    background: light-dark(#f4f4f6, #2a2a31);
+  }
+
+  .Button:focus-visible,
+  .Viewport:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 2px;
+  }
+
+  .Button[data-disabled] {
+    opacity: 0.4;
+  }
+}

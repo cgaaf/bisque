@@ -1,0 +1,9 @@
+// How .rx may use ./carousel.js (implemented in ./impl/carousel.ts).
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./carousel.d.ts.
+export type CarouselAlign = import("./impl/carousel.ts").CarouselAlign
+export type CarouselLayout = import("./impl/carousel.ts").CarouselLayout
+export type CarouselOptions = import("./impl/carousel.ts").CarouselOptions
+export pure fn createCarousel(ref viewport: HTMLElement | undefined, ref options: CarouselOptions, onPage: (page: number) => void): ref CarouselLayout instantiates
+export pure fn createRotation(ref root: HTMLElement | undefined, ref playing: boolean, ref interval: number, ref page: number, onTurn: () => void): ref boolean instantiates
+export pure fn prefersReducedMotion(): boolean
+export pure fn isFocusVisible(event: FocusEvent): boolean

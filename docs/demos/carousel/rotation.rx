@@ -1,0 +1,21 @@
+import { CarouselRoot, CarouselViewport, CarouselItem, CarouselPlayToggle } from "../../../src/carousel/carousel.rx"
+
+export component CarouselRotation() {
+  source page := 1
+  source playing := false
+  <CarouselRoot class="CarouselRotation" aria-label="What guests say" page={page} onPageChange={(next) => { page := next }} playing={playing} onPlayingChange={(next) => { playing := next }}>
+    <CarouselViewport class="Viewport">
+      <CarouselItem class="Slide"><blockquote>The stew alone is worth the trip.</blockquote></CarouselItem>
+      <CarouselItem class="Slide"><blockquote>We came for lunch and stayed for dinner.</blockquote></CarouselItem>
+      <CarouselItem class="Slide"><blockquote>They remembered my order from last year.</blockquote></CarouselItem>
+    </CarouselViewport>
+    <div class="Bar">
+      <CarouselPlayToggle class="Button">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d={playing ? "M5.5 3v10M10.5 3v10" : "M5 3v10l8-5z"} /></svg>
+      </CarouselPlayToggle>
+      <div class="Track">
+        {for shown in [page] { <div class="Fill" data-page={shown}></div> }}
+      </div>
+    </div>
+  </CarouselRoot>
+}
