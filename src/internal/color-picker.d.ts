@@ -19,6 +19,7 @@ export declare function readColorOrBlack(text: string, space: ColorSpace, gamut:
 export declare function channelGradient(color: Color, channel: ColorChannel, gamut: ColorGamut, direction: string): string;
 export declare function areaGradient(color: Color, x: ColorChannel, y: ColorChannel): string | undefined;
 export declare function startDrag(event: PointerEvent, area: HTMLElement): boolean;
+export declare function createRelease(input: HTMLInputElement | undefined, onRelease: () => void): void;
 export declare function dragPoint(event: PointerEvent, area: HTMLElement): { x: number; y: number } | undefined;
 export declare function areaKey(event: KeyboardEvent, x: ColorChannel, y: ColorChannel): { channel: ColorChannel; by: number } | undefined;
 export declare function createAreaPaint(canvas: HTMLCanvasElement | undefined, color: Color, x: ColorChannel, y: ColorChannel, gamut: ColorGamut): void;

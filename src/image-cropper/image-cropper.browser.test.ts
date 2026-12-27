@@ -277,3 +277,27 @@ test("cropImage makes an image of the crop", async () => {
     clear,
   ]);
 });
+
+test("an owner may round the crop to whole pixels, whatever the ratio", async () => {
+  const app = await open();
+  await log(app);
+  await press(app, "Round");
+  await frame();
+  expect(await log(app)).toBe("change 52 13 295 174");
+  await frame();
+  app.getByTestId("selection").focus();
+  await app.user.keyboard("{ArrowRight}");
+  expect((await log(app))!.split(", ")).toHaveLength(2);
+});
+
+test("disabled during a drag, the crop stays as it was then", async () => {
+  const app = await open();
+  await log(app);
+  const selection = app.getByTestId("selection");
+  await pointer(selection, "pointerdown", 100, 100);
+  await pointer(selection, "pointermove", 105, 100);
+  await press(app, "Disable");
+  await pointer(selection, "pointermove", 110, 100);
+  await pointer(selection, "lostpointercapture", 110, 100);
+  expect(await log(app)).toBe("change 50 20 320 160, commit 50 20 320 160");
+});

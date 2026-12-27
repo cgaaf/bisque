@@ -105,8 +105,8 @@ export component CarouselRoot(props: CarouselRootProps) {
   previous = page > 1 ? page - 1 : loops && count > 1 ? count : undefined
   next = page < count ? page + 1 : loops && count > 1 ? 1 : undefined
   // Rotation goes round, whether the buttons do or not.
-  action turn() { if (count > 1) { change(page < count ? page + 1 : 1) } }
-  paused = createRotation(root, isPlaying, interval, page, turn)
+  action turn() { change(page < count ? page + 1 : 1) }
+  paused = createRotation(root, isPlaying && count > 1, interval, page, turn)
   // The keyboard moving in stops it: what is being read or used must stay.
   action focusIn(event: FocusEvent) { if (isFocusVisible(event)) { setPlaying(false) } }
   action writeRoot(element: HTMLElement) { root := element }
@@ -152,7 +152,7 @@ export component CarouselViewport(props: DivProps) {
   setViewport = c.setViewport
   action keyDown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
     // Not from a field or a list in a slide, which have their own use for the arrows.
-    if (event.defaultPrevented || event.target != event.currentTarget) { return }
+    if (event.defaultPrevented || event.target != event.currentTarget || event.ctrlKey || event.metaKey || event.altKey) { return }
     let key = event.key
     let backwards = !isVertical && event.currentTarget.matches(":dir(rtl)")
     let page = key == "Home" ? 1
@@ -196,7 +196,9 @@ export component CarouselItem(props: DivProps) {
   layout = c.layout
   index = layout.slides.findIndex((slide) => slide == element)
   page = layout.pageOf[index]
-  // A page of more slides snaps at the edge it is aligned to.
+  // A page of more slides snaps at the edge it is aligned to, or with all of it as its first slide's.
+  reach = layout.reach[index]
+  isVertical = c.orientation == "vertical"
   isFirst = index < 1 || layout.pageOf[index - 1] != page
   isLast = layout.pageOf[index + 1] != page
   align = c.align
@@ -209,7 +211,7 @@ export component CarouselItem(props: DivProps) {
     "aria-label": label,
     "data-bisque-slide": "",
     "data-current": isCurrent ? "" : undefined,
-    style: { "flex-shrink": "0", "scroll-snap-align": isSnap ? align : "none" },
+    style: { "flex-shrink": "0", "scroll-snap-align": isSnap ? align : "none", "scroll-margin-block-end": reach && isVertical ? `${reach}px` : undefined, "scroll-margin-inline-end": reach && !isVertical ? `${reach}px` : undefined },
     ref: setElement,
   }
   merged = latest mergeProps(own, props)

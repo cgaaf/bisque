@@ -21,6 +21,7 @@ export {
   fitCrop,
   flipCrop,
   furthestZoom,
+  isRounding,
   sameCrop,
   shownSize,
   turnCrop,

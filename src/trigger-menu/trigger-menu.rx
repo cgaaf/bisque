@@ -54,8 +54,8 @@ export type TriggerMenuContext = {
   setPopup: (element: HTMLElement) => void
   setHasEmpty: (present: boolean) => void
   keyDown: (event: KeyboardEvent) => void
-  // Puts an item in the text: `insert`, else the trigger, the label and a space.
-  choose: (value: string, label: string, insert: string | undefined) => void
+  // Puts an item in the text: `insert`, else the trigger, the label and a space. `then` runs once it is there.
+  choose: (value: string, label: string, insert: string | undefined, then: () => void) => void
   // Types a trigger at the caret, which opens its menu.
   start: (char: string) => void
 }
@@ -123,16 +123,17 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
       if (event.key == "Escape") { actions.dismiss() }
     }
   }
-  action choose(value: string, label: string, insert: string | undefined) {
+  action choose(value: string, label: string, insert: string | undefined, then: (() => void)) {
     let used = char
-    if (insert == undefined) {
-      actions.insertItem({ type: current?.type ?? "mention", value: value, label: label })
-    } else {
-      actions.insert(insert)
+    let report = props.onInsert
+    let inserted = () => {
+      if (report) { report(value, used) }
+      then()
     }
-    if (props.onInsert) {
-      let report = props.onInsert
-      onFlush(() => { report(value, used) })
+    if (insert == undefined) {
+      actions.insertItem({ type: current?.type ?? "mention", value: value, label: label }, inserted)
+    } else {
+      actions.insert(insert, inserted)
     }
   }
   action start(next: string) { actions.start(next) }
@@ -275,15 +276,19 @@ export type TriggerMenuItemProps = {
   // that does something.
   insert?: string
   disabled?: boolean
-} & Omit<DivProps, "value" | "disabled">
+  // Runs once the text is changed, so it may move focus elsewhere, such as to a dialog. Enter and Tab press it too.
+  onClick?: (event: MouseEvent) => void
+} & Omit<DivProps, "value" | "disabled" | "onClick">
 
-// One suggestion. Enter and Tab press it, so an `onClick` here runs for them too.
+// One suggestion.
 export component TriggerMenuItem(props: TriggerMenuItemProps) {
   c = use triggerMenu
-  { value, label, keywords, insert, disabled = false, ...rest } = props
+  { value, label, keywords, insert, disabled = false, onClick, ...rest } = props
   isDisabled = latest disabled
   action press(event: MouseEvent & { currentTarget: HTMLElement }) {
-    if (!isDisabled) { c.choose(props.value, props.label ?? elementText(event.currentTarget), props.insert) }
+    if (isDisabled) { return }
+    let handler = props.onClick
+    c.choose(props.value, props.label ?? elementText(event.currentTarget), props.insert, () => { if (handler) { handler(event) } })
   }
   own = {
     role: "option",

@@ -5,6 +5,8 @@ export default component App() {
   source perPage: number | "auto" := 1
   source width := "100%"
   source loops := false
+  source padding := "0"
+  source align: "start" | "center" := "start"
   source plays := false
   source shown := true
   source orientation: CarouselOrientation := "horizontal"
@@ -19,8 +21,8 @@ export default component App() {
   slides = ["a", "b", "c", "d", "e", "f"].slice(0, count)
   {if shown {
     <div dir={dir} style={{ width: "300px" }}>
-      <CarouselRoot aria-label="Photos" data-testid="root" slidesPerPage={perPage} loop={loops} page={controlled} defaultPage={dir == "rtl" ? 2 : 1} orientation={orientation} interval={80} defaultPlaying={plays} onPageChange={change} onPlayingChange={(playing) => { log := (before) => [...before, playing ? "play" : "stop"] }}>
-        <CarouselViewport data-testid="viewport" style={{ height: "100px" }}>
+      <CarouselRoot align={align} aria-label="Photos" data-testid="root" slidesPerPage={perPage} loop={loops} page={controlled} defaultPage={dir == "rtl" ? 2 : 1} orientation={orientation} interval={80} defaultPlaying={plays} onPageChange={change} onPlayingChange={(playing) => { log := (before) => [...before, playing ? "play" : "stop"] }}>
+        <CarouselViewport data-testid="viewport" style={{ height: "100px", "scroll-padding": padding }}>
           {for slide in slides { <CarouselItem data-testid={slide} style={{ width: width, height: "100px" }}>{slide} <a href="#x">link {slide}</a></CarouselItem> }}
         </CarouselViewport>
         <CarouselPrevious>‹</CarouselPrevious>
@@ -37,6 +39,10 @@ export default component App() {
   }}
   <button onClick={() => { shown := !shown }}>toggle</button>
   <button onClick={() => { width := "100px" }}>three in view</button>
+  <button onClick={() => { padding := "10px" }}>padded</button>
+  <button onClick={() => { align := "center"; width := "100px"; perPage := 2 }}>centered</button>
+  <button onClick={() => { count := 0 }}>no slides</button>
+  <button onClick={() => { count := 5 }}>five slides</button>
   <button onClick={() => { perPage := "auto" }}>auto</button>
   <button onClick={() => { count := 2 }}>two slides</button>
   <button onClick={() => { loops := true }}>loop</button>

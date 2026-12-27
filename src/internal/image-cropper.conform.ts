@@ -15,6 +15,7 @@ export type Checked = [
   Conforms<Implementation["firstCrop"], (limits: CropLimits, part: number) => ImageCrop>,
   Conforms<Implementation["fitCrop"], (crop: ImageCrop, limits: CropLimits) => ImageCrop>,
   Conforms<Implementation["sameCrop"], (a: ImageCrop, b: ImageCrop) => boolean>,
+  Conforms<Implementation["isRounding"], (given: ImageCrop, fitted: ImageCrop) => boolean>,
   Conforms<Implementation["shownSize"], (crop: ImageCrop, image: { width: number; height: number }) => { width: number; height: number }>,
   Conforms<Implementation["zoomOf"], (crop: ImageCrop, limits: CropLimits) => number>,
   Conforms<Implementation["furthestZoom"], (crop: ImageCrop, limits: CropLimits) => number>,

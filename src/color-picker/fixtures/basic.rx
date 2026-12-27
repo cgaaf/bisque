@@ -42,6 +42,7 @@ export default component App() {
   <button onClick={() => { disabled := !disabled }}>disable</button>
   <button onClick={() => { readOnly := !readOnly }}>read only</button>
   <button onClick={() => { controlled := "#336699" }}>control</button>
+  <button onClick={() => { controlled := "#ff0000" }}>red</button>
   <button onClick={() => { refuse := true }}>refuse</button>
   <output data-testid="log">{log.join(", ")}</output>
 }

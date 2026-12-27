@@ -251,3 +251,53 @@ test("an owner that refuses a change keeps its color", async () => {
   expect(input(app, "text").value).toBe("#0ea5e9");
   expect([input(app, "sky").checked, input(app, "blue").checked]).toEqual([true, false]);
 });
+
+test("a drag of a slider that comes back to where it began ends, and the owner's color shows", async () => {
+  const app = mount(basic);
+  await press(app, "control");
+  const slider = input(app, "slider");
+  const hue = slider.value;
+  slider.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  const drag = (value: string) => {
+    slider.value = value;
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    return frame();
+  };
+  await drag("250");
+  await drag(hue);
+  slider.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+  await expect.poll(() => log(app)).toContain("commit");
+  await press(app, "red");
+  await expect.poll(() => input(app, "text").value).toBe("#ff0000");
+});
+
+test("disabled during a drag, it shows the owner's color", async () => {
+  const app = mount(basic);
+  await press(app, "control");
+  const area = app.getByTestId("area");
+  const release = capturable(area);
+  pointer(area, "pointerdown", 0.5, 0.5);
+  await frame();
+  await press(app, "disable");
+  release();
+  await press(app, "red");
+  await expect.poll(() => input(app, "text").value).toBe("#ff0000");
+  await press(app, "disable");
+  expect(input(app, "text").value).toBe("#ff0000");
+});
+
+test("a gray preset keeps the hue, and Alt with an arrow is the browser's", async () => {
+  const app = mount(basic);
+  await app.user.click(app.getByTestId("white"));
+  await expect.poll(() => input(app, "text").value).toBe("#ffffff");
+  expect(input(app, "slider").value).toBe("210");
+  const saturation = app.getByRole("slider", { name: "Saturation" });
+  const back = new KeyboardEvent("keydown", {
+    key: "ArrowLeft",
+    altKey: true,
+    bubbles: true,
+    cancelable: true,
+  });
+  saturation.dispatchEvent(back);
+  expect(back.defaultPrevented).toBe(false);
+});

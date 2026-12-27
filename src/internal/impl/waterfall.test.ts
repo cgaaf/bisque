@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { barOf, formatTime, fullRange, positionOf, ticksOf } from "./waterfall.ts";
+import { barOf, formatTime, fullRange, positionOf, stepOf, ticksOf } from "./waterfall.ts";
 
+const read = (time: number, step: number) => formatTime(time, step, "en");
 let seed = 11;
 const random = () => {
   seed = (seed * 16_807) % 2_147_483_647;
@@ -58,12 +59,31 @@ describe("a waterfall's axis", () => {
   });
 
   test("a time reads in the largest unit it has one of", () => {
-    expect([340, 1200, 90_000, 5_400_000, 0].map((time) => formatTime(time, "en"))).toEqual([
-      "340 ms",
-      "1.2 sec",
-      "1.5 min",
-      "1.5 hr",
-      "0 ms",
+    expect([
+      read(340, 200),
+      read(1200, 200),
+      read(90_000, 30_000),
+      read(5_400_000, 1_800_000),
+      read(0, 1),
+    ]).toEqual(["340 ms", "1.2 sec", "1.5 min", "1.5 hr", "0 ms"]);
+    // Zoomed in on a late time.
+    expect([read(60_020, 20), read(12_005, 5), read(3_610_000, 10_000)]).toEqual([
+      "60.02 sec",
+      "12,005 ms",
+      "3,610 sec",
     ]);
+  });
+
+  test("no two ticks read the same", () => {
+    for (let i = 0; i < 3000; i++) {
+      const start = random() * 10 ** Math.floor(random() * 8);
+      const length = 10 ** (random() * 9 - 2);
+      const most = 2 + Math.floor(random() * 10);
+      const range: [number, number] = [start, start + length];
+      const labels = ticksOf(range, 0, most).map((time) => formatTime(time, stepOf(range, most), "en"));
+      expect({ start, length, most, labels, distinct: new Set(labels).size }).toMatchObject({
+        distinct: labels.length,
+      });
+    }
   });
 });

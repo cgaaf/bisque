@@ -2,7 +2,14 @@
 // line breaks, the caret, pasting and undo. A token is an element in it that isn't editable, which every engine moves
 // past and deletes as one. The page is the state, and `../token-input.d.rx` declares how `.rx` may call it.
 import { createEffect, type Accessor } from "solid-js";
-import { caretIn, editorOf, insertContent, tokenElement } from "./text-editor.ts";
+import {
+  caretIn,
+  editorOf,
+  insertContent,
+  lengthAfterCaret,
+  placeCaret,
+  tokenElement,
+} from "./text-editor.ts";
 import { formatTokens, parseTokens, type Token } from "./token-text.ts";
 
 export type { Token } from "./token-text.ts";
@@ -39,16 +46,20 @@ function read(element: HTMLElement): string {
   return formatTokens(content);
 }
 
+/** The caret stays where it was in what it was before: an owner may change what is typed. */
 function write(element: HTMLElement, value: string): void {
+  const after = lengthAfterCaret(element);
   const nodes = parseTokens(value).map((piece) => (typeof piece === "string" ? piece : tokenElement(piece)));
   element.replaceChildren(...nodes, ...(value.endsWith("\n") ? ["\n"] : []));
+  if (after !== undefined) placeCaret(element, after);
 }
 
-/** What is selected, with its tokens. */
+/** What is selected, if there are tokens in it. */
 const readSelection = (element: HTMLElement): string | undefined => {
   const selection = getSelection();
   if (!selection || selection.isCollapsed || !element.contains(selection.anchorNode)) return undefined;
-  return formatTokens(contentOf(selection.getRangeAt(0).cloneContents()));
+  const content = contentOf(selection.getRangeAt(0).cloneContents());
+  return content.every((piece) => typeof piece === "string") ? undefined : formatTokens(content);
 };
 
 /**
@@ -102,6 +113,14 @@ export function createTokenInput(
       };
       el.addEventListener("copy", copy, { signal });
       el.addEventListener("cut", copy, { signal });
+      // The browser would drop a token as plain text.
+      el.addEventListener(
+        "dragstart",
+        (event) => {
+          if (readSelection(el) !== undefined) event.preventDefault();
+        },
+        { signal },
+      );
       el.addEventListener(
         "paste",
         (event) => {
@@ -138,5 +157,6 @@ export function insertToken(element: HTMLElement, token: Token): void {
     getSelection()!.collapseToEnd();
   }
   const editor = editorOf(element);
+  editor.leaveSelection();
   editor.replace(0, /^\s/.test(editor.after()) ? "" : " ", token);
 }

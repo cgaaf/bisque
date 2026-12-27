@@ -6,5 +6,6 @@ export pure fn spanOf(item: import("./impl/tree.ts").TreeNode): WaterfallSpan
 export pure fn fullRange(spans: WaterfallSpan[]): WaterfallRange
 export pure fn positionOf(time: number, range: WaterfallRange): number
 export pure fn barOf(span: import("./impl/tree.ts").TreeNode, range: WaterfallRange): { start: number; size: number }
+export pure fn stepOf(range: WaterfallRange, most: number): number
 export pure fn ticksOf(range: WaterfallRange, origin: number, most: number): number[]
-export pure fn formatTime(milliseconds: number, locale: string | undefined): string
+export pure fn formatTime(milliseconds: number, step: number, locale: string | undefined): string

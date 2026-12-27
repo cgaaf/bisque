@@ -4,6 +4,7 @@ import {
   fitCrop,
   flipCrop,
   furthestZoom,
+  isRounding,
   moveCrop,
   resizeCrop,
   sameCrop,
@@ -120,6 +121,19 @@ describe("crops", () => {
           problems: [],
         });
       }
+    }
+  });
+
+  test("a crop rounded to whole pixels passes for the crop", () => {
+    for (let i = 0; i < 4000; i++) {
+      const limits = anyLimits();
+      const crop = anyCrop(limits);
+      const [x, y, width, height] = [crop.x, crop.y, crop.width, crop.height].map(Math.round);
+      const rounded = { ...crop, x, y, width: Math.max(1, width), height: Math.max(1, height) };
+      const fitted = fitCrop(rounded, limits);
+      expect({ limits, crop, rounded, fitted, same: isRounding(rounded, fitted) }).toMatchObject({
+        same: true,
+      });
     }
   });
 

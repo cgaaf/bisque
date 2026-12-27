@@ -9,7 +9,7 @@ import { createCheckedInput } from "../internal/checked-input.js"
 import { createShownValue, showValue } from "../internal/shown-value.js"
 import { focusElement } from "../internal/dom.js"
 import { field, fieldGroupProps } from "../field/context.rx"
-import { Color, ColorSpace, ColorChannel, ColorFormat, ColorGamut, defaultChannel, channelRange, channelValue, channelText, channelName, withChannel, isInGamut, intoGamut, sameColor, valueOf, readColor, readColorOrBlack, channelGradient, areaGradient, startDrag, dragPoint, areaKey, createAreaPaint, canPickFromScreen, pickFromScreen } from "../internal/color-picker.js"
+import { Color, ColorSpace, ColorChannel, ColorFormat, ColorGamut, defaultChannel, channelRange, channelValue, channelText, channelName, withChannel, isInGamut, intoGamut, sameColor, valueOf, readColor, readColorOrBlack, channelGradient, areaGradient, startDrag, createRelease, dragPoint, areaKey, createAreaPaint, canPickFromScreen, pickFromScreen } from "../internal/color-picker.js"
 import { ButtonProps, CanvasProps, DivProps, InputProps, PartProps, SpanProps } from "../internal/types.rx"
 
 export type ColorPickerContext = {
@@ -77,7 +77,8 @@ export component ColorPickerRoot(props: ColorPickerRootProps) {
   gamut = props.gamut ?? "srgb"
   isDisabled = (safe.disabled ?? false) || (f?.disabled ?? false)
   isReadOnly = props.readOnly ?? false
-  known = made != undefined && made.color.space == space && (changing || made.value == current) ? made.color : undefined
+  isLocked = isDisabled || isReadOnly
+  known = made != undefined && made.color.space == space && ((changing && !isLocked) || made.value == current) ? made.color : undefined
   color = known ?? readColorOrBlack(current, space, gamut, made?.color)
   value = valueOf(color, props.format, gamut)
 
@@ -88,7 +89,10 @@ export component ColorPickerRoot(props: ColorPickerRootProps) {
   action settle() { changing := false }
   action change(next: Color, done: boolean) {
     revision := revision + 1
-    if (isDisabled || isReadOnly) { return }
+    if (isLocked) {
+      if (done) { changing := false }
+      return
+    }
     let to = done ? intoGamut(next, gamut) : next
     let written = valueOf(to, props.format, gamut)
     let isNew = written != value
@@ -303,6 +307,9 @@ export component ColorPickerSlider(props: ColorPickerSliderProps) {
   action end(event: Event & { currentTarget: HTMLInputElement }) {
     c.change(withChannel(c.color, channel, event.currentTarget.valueAsNumber), true)
   }
+  // A drag that comes back to where it started ends without a change event.
+  action release() { c.change(c.color, true) }
+  _release = createRelease(element, release)
   shared = channelInput(c, channel)
   own = {
     ...shared,
@@ -411,9 +418,8 @@ export component ColorPickerSwatchItem(props: ColorPickerSwatchItemProps) {
   color = readColorOrBlack(value, c.space, c.gamut, undefined)
   isChecked = sameColor(color, c.color)
   _checked = createCheckedInput(element, isChecked, false, c.revision)
-  action pick() {
-    c.change(color, true)
-  }
+  // Gray keeps the hue that was there.
+  action pick() { c.change(readColorOrBlack(value, c.space, c.gamut, c.color), true) }
   own = {
     type: "radio",
     form: "",

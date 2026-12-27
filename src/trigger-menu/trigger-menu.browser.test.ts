@@ -157,3 +157,37 @@ test("in one line: a combobox, with no highlight until an arrow key, and what sh
   await expect.poll(() => text(app, "empty")).toBe("No tags");
   expect(shown(app, "tags")).toBe(true);
 });
+
+test("an item that opens a dialog changes the text first", async () => {
+  const app = mount(basic);
+  const field = message(app);
+  await app.user.type(field, "/un{Enter}");
+  const until = await app.findByRole<HTMLInputElement>("textbox", { name: "Until" });
+  await expect.poll(() => document.activeElement).toBe(until);
+  expect(field.value).toBe("");
+  expect(until.value).toBe("noon");
+});
+
+test("a name of more words doesn't open the menu again once a later trigger is gone", async () => {
+  const app = mount(basic);
+  const field = message(app);
+  await app.user.type(field, "@gra{Enter}");
+  await expect.poll(() => field.value).toBe("@Grace Hopper ");
+  await app.user.keyboard("@");
+  await expect.poll(() => shown(app)).toBe(true);
+  await app.user.keyboard("{Backspace}");
+  await frame();
+  expect(shown(app)).toBe(false);
+  await app.user.keyboard("{Enter}");
+  expect(text(app, "sent")).toBe("1");
+});
+
+test("a button types after what is selected", async () => {
+  const app = mount(basic);
+  const field = message(app);
+  await app.user.type(field, "foobar");
+  field.setSelectionRange(3, 6);
+  await app.user.click(app.getByRole("button", { name: "Mention" }));
+  expect(field.value).toBe("foobar @");
+  await expect.poll(() => shown(app)).toBe(true);
+});

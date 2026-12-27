@@ -335,7 +335,7 @@
     {
       "name": "TriggerMenuItem",
       "element": "div",
-      "description": "One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it, so its `onClick` runs for them too.",
+      "description": "One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it.",
       "props": [
         {
           "name": "value",
@@ -371,6 +371,13 @@
           "default": "false",
           "required": false,
           "description": "The item can't be chosen, and the arrow keys skip it."
+        },
+        {
+          "name": "onClick",
+          "type": "(event: MouseEvent) => void",
+          "default": null,
+          "required": false,
+          "description": "Runs once the text has changed, for a press or <kbd>Enter</kbd>, so it may move focus, such as to a dialog."
         }
       ],
       "dataAttributes": [

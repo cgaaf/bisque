@@ -20,6 +20,7 @@ export pure fn readColorOrBlack(text: string, space: ColorSpace, gamut: ColorGam
 export pure fn channelGradient(color: Color, channel: ColorChannel, gamut: ColorGamut, direction: string): string
 export pure fn areaGradient(color: Color, x: ColorChannel, y: ColorChannel): string | undefined
 export fn startDrag(event: PointerEvent, area: HTMLElement): boolean
+export pure fn createRelease(ref input: HTMLInputElement | undefined, onRelease: () => void) instantiates
 export pure fn dragPoint(event: PointerEvent, area: HTMLElement): { x: number; y: number } | undefined
 export pure fn areaKey(event: KeyboardEvent, x: ColorChannel, y: ColorChannel): { channel: ColorChannel; by: number } | undefined
 export pure fn createAreaPaint(ref canvas: HTMLCanvasElement | undefined, ref color: Color, ref x: ColorChannel, ref y: ColorChannel, ref gamut: ColorGamut) instantiates

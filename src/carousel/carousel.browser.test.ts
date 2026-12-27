@@ -181,3 +181,67 @@ test("it goes on by itself, pauses under the pointer and stops for the keyboard"
   await press(app, "Play");
   expect(log(app)).toMatch(/ stop play$/);
 });
+
+/** Where the viewport is scrolled to once it rests. */
+const rested = async (app: App) => {
+  let last = -1;
+  await expect
+    .poll(
+      () => {
+        const at = viewport(app).scrollLeft;
+        const isStill = at === last;
+        last = at;
+        return isStill;
+      },
+      { interval: 100, timeout: 3000 },
+    )
+    .toBe(true);
+  return last;
+};
+
+test("with scroll padding, a person can scroll on after a button", async () => {
+  const app = mount(basic);
+  await press(app, "padded");
+  await press(app, "toggle");
+  await press(app, "toggle");
+  await ready(app);
+  await press(app, "Next slide");
+  await expect.poll(() => viewport(app).scrollLeft).toBeGreaterThan(280);
+  expect(await rested(app)).toBe(290);
+  app.getByRole("link", { name: "link d" }).focus();
+  await expect.poll(() => status(app)).toBe("4 / 5");
+  expect(await rested(app)).toBe(890);
+  expect(status(app)).toBe("4 / 5");
+});
+
+test("a centered page of more slides rests in the middle", async () => {
+  const app = mount(basic);
+  await press(app, "centered");
+  await ready(app);
+  await press(app, "Next slide");
+  await expect.poll(() => viewport(app).scrollLeft).toBeGreaterThan(100);
+  // Slides c and d, from 200 to 400, in 300.
+  expect(await rested(app)).toBe(150);
+  expect(status(app)).toBe("2 / 3");
+});
+
+test("it waits for slides that come late, and leaves the browser its keys", async () => {
+  const app = mount(basic);
+  await press(app, "no slides");
+  await press(app, "rotate");
+  await press(app, "toggle");
+  await press(app, "toggle");
+  // Longer than its interval.
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  await press(app, "five slides");
+  await expect.poll(() => log(app), { timeout: 3000 }).toContain("2");
+  viewport(app).focus();
+  const back = new KeyboardEvent("keydown", {
+    key: "ArrowLeft",
+    altKey: true,
+    bubbles: true,
+    cancelable: true,
+  });
+  viewport(app).dispatchEvent(back);
+  expect(back.defaultPrevented).toBe(false);
+});

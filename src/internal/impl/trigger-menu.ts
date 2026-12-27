@@ -21,11 +21,11 @@ export type TriggerMatch = {
 export type TriggerMenuActions = {
   /** Closes the menu until another trigger is typed. */
   dismiss: () => void;
-  /** Puts `text` in the place of the trigger and what is typed after it. */
-  insert: (text: string) => void;
+  /** Puts `text` in the place of the trigger and what is typed after it. `then` runs once it is there. */
+  insert: (text: string, then: () => void) => void;
   /** Puts an item there: a token of `type` where the field takes tokens, else the trigger and the label. A space
    * follows it, unless there is one. */
-  insertItem: (item: Token) => void;
+  insertItem: (item: Token, then: () => void) => void;
   /** Types the trigger at the caret. */
   start: (char: string) => void;
 };
@@ -70,7 +70,9 @@ export function createTriggerMatch(
     const text = editor.before();
     const found = text === undefined ? undefined : findTrigger(text, untrack(triggers));
     if (found?.start !== done) done = -1;
-    if (!found || found.start === done || !(typed || (current.open && found.start === at))) return close();
+    // A name of more words that was chosen earlier, before the caret again, doesn't open it.
+    const opens = typed && !/\s/.test(found?.query ?? "");
+    if (!found || found.start === done || !(opens || (current.open && found.start === at))) return close();
     at = found.start;
     const { char, query } = found;
     write({ open: true, char, query, ...editor.boxAt(char.length + query.length) });
@@ -105,22 +107,26 @@ export function createTriggerMatch(
     done = at;
     close();
   };
-  const replace = (content: (editor: TextEditor, char: string) => [text: string, token?: Token]) => {
+  const replace = (
+    then: () => void,
+    content: (editor: TextEditor, char: string) => [text: string, token?: Token],
+  ) => {
     const { char, query, open } = current;
     if (!open) return;
     dismiss();
     afterwards(() => {
       const editor = editorOf(untrack(field)!);
       editor.replace(char.length + query.length, ...content(editor, char));
+      then();
     });
   };
   return [
     match,
     {
       dismiss,
-      insert: (text) => replace(() => [text]),
-      insertItem: (item) =>
-        replace((editor, char) => {
+      insert: (text, then) => replace(then, () => [text]),
+      insertItem: (item, then) =>
+        replace(then, (editor, char) => {
           const space = /^\s/.test(editor.after()) ? "" : " ";
           return editor.tokens ? [space, item] : [`${char}${item.label}${space}`];
         }),
@@ -129,6 +135,7 @@ export function createTriggerMatch(
         if (!el) return;
         el.focus();
         const editor = editorOf(el);
+        editor.leaveSelection();
         const joined = !/(^|\s)$/.test(editor.before() ?? "");
         editor.replace(0, joined ? ` ${char}` : char);
       },

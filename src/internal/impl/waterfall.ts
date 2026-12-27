@@ -59,31 +59,41 @@ function decimal(size: number): number {
   return [1, 2, 5, 10].map((times) => times * power).find((step) => step >= size * (1 - 1e-9))!;
 }
 
-/** At most `most` round times on the axis, counted from `origin`, as far apart as the smallest round step makes them. */
-export function ticksOf([start, end]: WaterfallRange, origin: number, most: number): number[] {
-  if (end <= start || most < 1) return [];
+/** The smallest round step that at most `most` ticks are apart on the axis. */
+export function stepOf([start, end]: WaterfallRange, most: number): number {
   // One more fits when the first is right at the start.
   const least = (end - start) / Math.max(1, most - 1);
-  const step =
-    least <= 10 * SECOND
-      ? decimal(least)
-      : (STEPS.find((round) => round >= least) ?? DAY * decimal(least / DAY));
+  if (least <= 10 * SECOND) return least > 0 ? decimal(least) : 1;
+  return STEPS.find((round) => round >= least) ?? DAY * decimal(least / DAY);
+}
+
+/** At most `most` round times on the axis, counted from `origin`. */
+export function ticksOf(range: WaterfallRange, origin: number, most: number): number[] {
+  const [start, end] = range;
+  if (end <= start || most < 1) return [];
+  const step = stepOf(range, most);
   const first = Math.ceil((start - origin) / step - 1e-9);
   const last = Math.floor((end - origin) / step + 1e-9);
   return Array.from({ length: Math.min(most, last - first + 1) }, (_, i) => origin + (first + i) * step);
 }
 
-/** A length of time, in the largest unit it has one of: "340 ms", "1.2 sec", "3.5 min". */
-export function formatTime(milliseconds: number, locale: string | undefined): string {
-  const [unit, size] =
-    Math.abs(milliseconds) < SECOND
-      ? ["millisecond", 1]
-      : Math.abs(milliseconds) < MINUTE
-        ? ["second", SECOND]
-        : Math.abs(milliseconds) < HOUR
-          ? ["minute", MINUTE]
-          : ["hour", HOUR];
-  return new Intl.NumberFormat(locale, { style: "unit", unit, maximumFractionDigits: 2 }).format(
+const UNITS = [
+  ["hour", HOUR],
+  ["minute", MINUTE],
+  ["second", SECOND],
+] as const;
+
+/**
+ * A length of time, in the largest unit it has one of: "340 ms", "1.2 sec", "3.5 min". Times that are `step` apart read
+ * differently: a unit in which that takes more than two decimals is too large.
+ */
+export function formatTime(milliseconds: number, step: number, locale: string | undefined): string {
+  const [unit, size] = UNITS.find(([, large]) => {
+    const parts = (step / large) * 100;
+    return Math.abs(milliseconds) >= large && parts >= 1 && Math.abs(parts - Math.round(parts)) < 1e-6;
+  }) ?? ["millisecond", 1];
+  const maximumFractionDigits = Math.max(2, Math.ceil(-Math.log10(step / size)));
+  return new Intl.NumberFormat(locale, { style: "unit", unit, maximumFractionDigits }).format(
     milliseconds / size,
   );
 }

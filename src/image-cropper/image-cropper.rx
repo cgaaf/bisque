@@ -5,7 +5,7 @@
 import { mergeProps, mergePropsExcept, withoutHandlers, createRef } from "../internal/props.js"
 import { createShownValue } from "../internal/shown-value.js"
 import { focusElement } from "../internal/dom.js"
-import { ImageCrop, CropLimits, CropDrag, CropStep, CropChanges, CropHandlePosition, firstCrop, fitCrop, sameCrop, shownSize, zoomOf, furthestZoom, zoomCrop, turnCrop, flipCrop, cropText, handleName, handleEdges, fitScale, placeAt, sizeStyle, createCropChanges } from "../internal/image-cropper.js"
+import { ImageCrop, CropLimits, CropDrag, CropStep, CropChanges, CropHandlePosition, firstCrop, fitCrop, isRounding, shownSize, zoomOf, furthestZoom, zoomCrop, turnCrop, flipCrop, cropText, handleName, handleEdges, fitScale, placeAt, sizeStyle, createCropChanges } from "../internal/image-cropper.js"
 import { ButtonProps, DivProps, ImageProps, InputProps } from "../internal/types.rx"
 
 export type ImageCropperContext = {
@@ -26,6 +26,7 @@ export type ImageCropperContext = {
   // Counts steps, those the owner refused too: the zoom input shows the zoom again after each.
   revision: number
   changes: CropChanges
+  move: (event: PointerEvent) => void
   selection: HTMLElement | undefined
   getCropLabel: (crop: ImageCrop) => string
   load: (width: number, height: number) => void
@@ -89,10 +90,10 @@ export component ImageCropperRoot(props: ImageCropperRootProps) {
   action report(next: ImageCrop) {
     if (props.onCropChange) { props.onCropChange(next) }
   }
-  // The owner's crop is not what shows: an image has loaded, or the ratio changed.
+  // The owner's crop is not what shows: an image has loaded, or the ratio changed. One rounded to whole pixels is.
   effect (crop) {
     let next = $0
-    if (next != undefined && (given == undefined || !sameCrop(next, given))) { onFlush(() => { report(next) }) }
+    if (next != undefined && (given == undefined || !isRounding(given, next))) { onFlush(() => { report(next) }) }
   }
 
   action step(next: CropStep) {
@@ -108,6 +109,7 @@ export component ImageCropperRoot(props: ImageCropperRootProps) {
     }
   }
   changes = createCropChanges(crop, limits, element, step)
+  action move(event: PointerEvent) { if (!isDisabled) { changes.move(event) } }
   action load(width: number, height: number) {
     if (size) { old := current }
     size := { width: width, height: height }
@@ -135,6 +137,7 @@ export component ImageCropperRoot(props: ImageCropperRootProps) {
     dragging: dragging,
     revision: revision,
     changes: changes,
+    move: move,
     selection: selection,
     getCropLabel: getCropLabel,
     load: load,
@@ -181,7 +184,7 @@ export component ImageCropperViewport(props: DivProps) {
       "--image-cropper-aspect-ratio": isShown ? `${c.width} / ${c.height}` : undefined,
     },
     onPointerDown: press,
-    onPointerMove: c.isFrame ? c.changes.move : undefined,
+    onPointerMove: c.isFrame ? c.move : undefined,
     onLostPointerCapture: c.isFrame ? c.changes.release : undefined,
     onWheel: turnWheel,
   }
@@ -242,7 +245,7 @@ export component ImageCropperSelection(props: DivProps) {
     } : undefined,
     ref: c.setSelection,
     onPointerDown: press,
-    onPointerMove: c.changes.move,
+    onPointerMove: c.move,
     onLostPointerCapture: c.changes.release,
     onKeyDown: keyDown,
   }
@@ -289,7 +292,7 @@ export component ImageCropperHandle(props: ImageCropperHandleProps) {
       "touch-action": "none",
     } : undefined,
     onPointerDown: press,
-    onPointerMove: c.changes.move,
+    onPointerMove: c.move,
     onLostPointerCapture: c.changes.release,
     onKeyDown: keyDown,
   }

@@ -9,6 +9,8 @@ export default component Fixture() {
   source sent: string[] := []
   source prompt: HTMLElement | undefined := undefined
   source locked: boolean := false
+  source loud := ""
+  source short := "hell"
   action writePrompt(element: HTMLElement) { prompt := element }
   setPrompt = createRef(writePrompt)
   action attach() { if (prompt) { insertToken(prompt, { type: "file", value: "src/a.ts", label: "a.ts" }) } }
@@ -18,6 +20,9 @@ export default component Fixture() {
     <button onClick={attach}>Attach</button>
     <button onClick={() => { text := "" }}>Clear</button>
     <button onClick={() => { locked := !locked }}>Lock</button>
+    <TokenInput aria-label="Loud" value={loud} onValueChange={(next) => { loud := next.toUpperCase() }} />
+    <form data-testid="short"><TokenInput aria-label="Short" name="short" value={short} onValueChange={(next) => { short := next.slice(0, 5) }} /></form>
+    <form data-testid="locked"><TokenInput aria-label="Locked" required readOnly value="" /></form>
     <form data-testid="form" onSubmit={(event) => { event.preventDefault(); sent := (before) => [...before, "sent"] }}>
       <TriggerMenuRoot triggers={[{ char: "@" }, { char: "#", type: "file" }]}>
         <FieldRoot name="message" validationMode="onSubmit">

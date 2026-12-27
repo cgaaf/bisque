@@ -1,3 +1,4 @@
+import { DialogRoot, DialogPopup } from "../../dialog/dialog.rx"
 import { TriggerMenuRoot, TriggerMenuTextarea, TriggerMenuInput, TriggerMenuPopup, TriggerMenuList, TriggerMenuItem, TriggerMenuGroup, TriggerMenuGroupLabel, TriggerMenuEmpty, TriggerMenuStatus, TriggerMenuButton, TriggerMenuMatch, triggerMenu } from "../trigger-menu.rx"
 
 component Count() {
@@ -11,6 +12,7 @@ export default component Fixture() {
   source matches: string[] := []
   source sent := 0
   source clicks := 0
+  source asking := false
   action matched(match: TriggerMenuMatch | undefined) { matches := (before) => [...before, match == undefined ? "closed" : `${match.char}${match.query}`] }
   <div style={{ padding: "40px" }}>
     <form onSubmit={(event) => { event.preventDefault(); sent := old => old + 1 }}>
@@ -31,10 +33,12 @@ export default component Fixture() {
           <TriggerMenuList trigger="/" aria-label="Commands">
             <TriggerMenuItem value="date" insert="27 December">date</TriggerMenuItem>
             <TriggerMenuItem value="away" insert="">away</TriggerMenuItem>
+            <TriggerMenuItem value="until" insert="" onClick={() => { asking := true }}>until</TriggerMenuItem>
           </TriggerMenuList>
         </TriggerMenuPopup>
       </TriggerMenuRoot>
     </form>
+    <DialogRoot open={asking} onOpenChange={(open) => { asking := open }}><DialogPopup aria-label="Away"><input aria-label="Until" value="noon" /></DialogPopup></DialogRoot>
     <output data-testid="text">{text}</output>
     <output data-testid="inserted">{inserted.join("|")}</output>
     <output data-testid="matches">{matches.join("|")}</output>

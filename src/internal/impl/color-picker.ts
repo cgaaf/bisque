@@ -38,6 +38,31 @@ export function startDrag(event: PointerEvent, area: HTMLElement): boolean {
   return true;
 }
 
+/** Calls `onRelease` once a press on `input` has ended, after the `change` it may have fired. */
+export function createRelease(input: Accessor<HTMLInputElement | undefined>, onRelease: () => void): void {
+  createEffect(
+    () => input(),
+    (element) => {
+      if (!element) return;
+      const listeners = new AbortController();
+      const { signal } = listeners;
+      let isPressed = false;
+      const release = () => {
+        if (!isPressed) return;
+        isPressed = false;
+        setTimeout(() => {
+          if (!signal.aborted) onRelease();
+        });
+      };
+      element.addEventListener("pointerdown", () => void (isPressed = true), { signal });
+      // On the window: an input that was disabled during the press hears nothing.
+      window.addEventListener("pointerup", release, { signal });
+      window.addEventListener("pointercancel", release, { signal });
+      return () => listeners.abort();
+    },
+  );
+}
+
 const within = (part: number) => Math.min(1, Math.max(0, part));
 
 /** Where a dragging pointer is in `area`, from 0 to 1 across and up. Undefined when it isn't dragging. */
@@ -53,6 +78,7 @@ export function areaKey(
   x: ColorChannel,
   y: ColorChannel,
 ): { channel: ColorChannel; by: number } | undefined {
+  if (event.ctrlKey || event.metaKey || event.altKey) return undefined;
   const [across, up] = [channelRange(x).max, channelRange(y).max];
   const step = event.shiftKey ? 0.1 : 0.01;
   switch (event.key) {

@@ -39,11 +39,11 @@ export function shownSize(
   return (crop.rotation ?? 0) % 180 === 0 ? { width, height } : { width: height, height: width };
 }
 
-export function sameCrop(a: ImageCrop, b: ImageCrop): boolean {
+export function sameCrop(a: ImageCrop, b: ImageCrop, by: number = ALMOST): boolean {
   return (
     (a.rotation ?? 0) === (b.rotation ?? 0) &&
     (a.flipped ?? false) === (b.flipped ?? false) &&
-    (["x", "y", "width", "height"] as const).every((side) => Math.abs(a[side] - b[side]) < ALMOST)
+    (["x", "y", "width", "height"] as const).every((side) => Math.abs(a[side] - b[side]) < by)
   );
 }
 
@@ -66,6 +66,12 @@ export function fitCrop(crop: ImageCrop, limits: CropLimits): ImageCrop {
   const y = clamp(crop.y + (crop.height - height) / 2, 0, image.height - height);
   const next = { x, y, width, height, rotation: crop.rotation ?? 0, flipped: crop.flipped ?? false };
   return crop.rotation !== undefined && crop.flipped !== undefined && sameCrop(next, crop) ? crop : next;
+}
+
+/** Whether `fitted` is `given` but for the whole pixels it was rounded to, which rarely have the exact ratio. */
+export function isRounding(given: ImageCrop, fitted: ImageCrop): boolean {
+  const ratio = fitted.width / fitted.height;
+  return sameCrop(given, fitted, 1 + Math.max(ratio, 1 / ratio));
 }
 
 /** The crop to start with: in the middle, at `part` of the largest. */

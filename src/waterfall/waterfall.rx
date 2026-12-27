@@ -4,7 +4,7 @@
 // It is a Tree (../tree/tree.rx) with columns: the spans are the tree's items, and selection, focus, the keyboard and
 // opening and closing are the tree's. This adds the grid's roles and where each bar is on the axis, for CSS to place.
 import { mergeProps, mergePropsExcept } from "../internal/props.js"
-import { WaterfallSpan, WaterfallRange, spanOf, fullRange, positionOf, barOf, ticksOf, formatTime } from "../internal/waterfall.js"
+import { WaterfallSpan, WaterfallRange, spanOf, fullRange, positionOf, barOf, stepOf, ticksOf, formatTime } from "../internal/waterfall.js"
 import { createTree, treeRoot, treeItem, treeItemToggle, tree, treeItemState, Tree, TreeOptions } from "../tree/tree.rx"
 import { DivProps, SpanProps, PartProps, TreeRow } from "../internal/types.rx"
 
@@ -44,9 +44,11 @@ export fn createWaterfall(ref spans: WaterfallSpan[], ref options: WaterfallOpti
   whole = fullRange(spans)
   origin = whole[0]
   range = options.range ?? whole
-  fn format(milliseconds: number): string => options.format ? options.format(milliseconds) : formatTime(milliseconds, options.locale)
+  maxTicks = options.maxTicks ?? 6
+  step = stepOf(range, maxTicks)
+  fn format(milliseconds: number): string => options.format ? options.format(milliseconds) : formatTime(milliseconds, step, options.locale)
   getBarLabel = options.getBarLabel ?? defaultBarLabel
-  ticks = ticksOf(range, origin, options.maxTicks ?? 6).map((time) => ({ time: time, label: format(time - origin) }))
+  ticks = ticksOf(range, origin, maxTicks).map((time) => ({ time: time, label: format(time - origin) }))
   fn barLabel(row: TreeRow): string => getBarLabel(spanOf(row.item), format(spanOf(row.item).start - origin), format(spanOf(row.item).duration))
   { tree: spanTree, rows: spanTree.rows, range: range, ticks: ticks, origin: origin, barLabel: barLabel }
 }

@@ -5,8 +5,14 @@
 import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
 
 export type CarouselAlign = "start" | "center" | "end";
-/** `pageOf` is each slide's page, from 1. */
-export type CarouselLayout = { slides: HTMLElement[]; pageOf: number[]; pageCount: number };
+export type CarouselLayout = {
+  slides: HTMLElement[];
+  /** Each slide's page, from 1. */
+  pageOf: number[];
+  /** How far the page goes on after its first slide, where that slide snaps for all of it: in the middle. */
+  reach: number[];
+  pageCount: number;
+};
 export type CarouselOptions = {
   page: number;
   vertical: boolean;
@@ -15,7 +21,7 @@ export type CarouselOptions = {
 };
 
 const SLIDE = "data-bisque-slide";
-const NONE: CarouselLayout = { slides: [], pageOf: [], pageCount: 0 };
+const NONE: CarouselLayout = { slides: [], pageOf: [], reach: [], pageCount: 0 };
 
 const same = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((value, i) => value === b[i]);
 
@@ -26,10 +32,21 @@ export function prefersReducedMotion(): boolean {
 /** Positions along the axis the viewport scrolls in, from where its content starts: rightmost for right-to-left text. */
 function along(viewport: HTMLElement, vertical: boolean) {
   const backwards = !vertical && getComputedStyle(viewport).direction === "rtl";
+  const [before, after] = vertical ? ["top", "bottom"] : backwards ? ["right", "left"] : ["left", "right"];
+  const room = vertical ? viewport.clientHeight : viewport.clientWidth;
+  /** A scroll margin or padding, before or after. */
+  const inset = (element: HTMLElement, kind: "margin" | "padding", side: "before" | "after") => {
+    const value = getComputedStyle(element).getPropertyValue(
+      `scroll-${kind}-${side === "before" ? before : after}`,
+    );
+    const size = Number.parseFloat(value) || 0;
+    return value.endsWith("%") ? (size / 100) * room : size;
+  };
   const at = () => (vertical ? viewport.scrollTop : Math.abs(viewport.scrollLeft));
   return {
     at,
-    room: vertical ? viewport.clientHeight : viewport.clientWidth,
+    room,
+    inset,
     most: vertical
       ? viewport.scrollHeight - viewport.clientHeight
       : viewport.scrollWidth - viewport.clientWidth,
@@ -49,7 +66,7 @@ function along(viewport: HTMLElement, vertical: boolean) {
   };
 }
 
-/** The slides, and where the viewport is scrolled to for each page. */
+/** The slides, and where the viewport is scrolled to for each page: where the browser snaps to it. */
 function measure(viewport: HTMLElement, { vertical, slidesPerPage, align }: CarouselOptions) {
   const axis = along(viewport, vertical);
   const slides = [...viewport.querySelectorAll<HTMLElement>(`[${SLIDE}]`)].filter(
@@ -61,17 +78,28 @@ function measure(viewport: HTMLElement, { vertical, slidesPerPage, align }: Caro
   const size = slidesPerPage === "auto" ? Math.max(1, fitting + 1) : slidesPerPage;
   const stops: number[] = [];
   const pageOf: number[] = [];
+  const reach: number[] = [];
+  const before = axis.inset(viewport, "padding", "before");
+  const after = axis.room - axis.inset(viewport, "padding", "after");
   for (let i = 0; i < slides.length; i += size) {
+    const last = Math.min(i + size, slides.length) - 1;
     const { start } = spans[i];
-    const { end } = spans[Math.min(i + size, slides.length) - 1];
-    const free = axis.room - (end - start);
-    const wanted = align === "start" ? start : align === "end" ? start - free : start - free / 2;
+    const { end } = spans[last];
+    const wanted =
+      align === "start"
+        ? start - axis.inset(slides[i], "margin", "before") - before
+        : align === "end"
+          ? end + axis.inset(slides[last], "margin", "after") - after
+          : (start + end) / 2 - (before + after) / 2;
     const stop = Math.min(axis.most, Math.max(0, wanted));
     // Pages that can't be scrolled to on their own are one, such as the last few slides.
     if (stops.length === 0 || stop - stops.at(-1)! >= 1) stops.push(stop);
-    for (let j = i; j < Math.min(i + size, slides.length); j++) pageOf.push(stops.length);
+    for (let j = i; j <= last; j++) {
+      pageOf.push(stops.length);
+      reach.push(j === i && align === "center" ? Math.round(end - spans[i].end) : 0);
+    }
   }
-  return { layout: { slides, pageOf, pageCount: stops.length }, stops };
+  return { layout: { slides, pageOf, reach, pageCount: stops.length }, stops };
 }
 
 /**
@@ -84,7 +112,11 @@ export function createCarousel(
   onPage: (page: number) => void,
 ): Accessor<CarouselLayout> {
   const [layout, setLayout] = createSignal<CarouselLayout>(NONE, {
-    equals: (a, b) => a.pageCount === b.pageCount && same(a.slides, b.slides) && same(a.pageOf, b.pageOf),
+    equals: (a, b) =>
+      a.pageCount === b.pageCount &&
+      same(a.slides, b.slides) &&
+      same(a.pageOf, b.pageOf) &&
+      same(a.reach, b.reach),
   });
   let stops: number[] = [];
   let page = 1;
@@ -118,7 +150,7 @@ export function createCarousel(
   };
   const settle = () => {
     const seen = nearest();
-    if (aim && !isAt(aim)) return go(aim, "smooth");
+    if (aim && seen !== aim) return go(aim, "smooth");
     aim = 0;
     if (seen === page) asked = 0;
     else if (seen === asked) go(page, "smooth");

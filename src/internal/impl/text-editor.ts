@@ -11,6 +11,8 @@ export type TextEditor = {
   before: () => string | undefined;
   /** The character after the caret. */
   after: () => string;
+  /** Puts the caret at the end of what is selected. */
+  leaveSelection: () => void;
   /** Where the character `back` places before the caret is, from the corner of the element's border box. */
   boxAt: (back: number) => { x: number; y: number; height: number };
   /**
@@ -84,6 +86,7 @@ function fieldEditor(field: TextField): TextEditor {
         : undefined,
     after: () => field.value.charAt(caret()),
     tokens: false,
+    leaveSelection: () => field.setSelectionRange(field.selectionEnd, field.selectionEnd),
     boxAt: (back) => boxInField(field, caret() - back),
     replace: (back, content) => {
       field.setSelectionRange(caret() - back, caret());
@@ -115,6 +118,7 @@ export function caretIn(element: HTMLElement): Range | undefined {
  * inserts only where rich text may be written, so it is that for a moment. Undo knows nothing of the attribute.
  */
 export function insertContent(element: HTMLElement, content: readonly (string | Token)[]): void {
+  if (!element.isContentEditable) return;
   const holder = document.createElement("div");
   holder.append(...content.map((piece) => (typeof piece === "string" ? piece : tokenElement(piece))));
   element.contentEditable = "true";
@@ -124,6 +128,24 @@ export function insertContent(element: HTMLElement, content: readonly (string | 
   // Chrome leaves the caret in a token that comes last.
   const token = caret?.startContainer.parentElement?.closest(TOKEN);
   if (token) getSelection()!.collapse(token.parentNode, [...token.parentNode!.childNodes].indexOf(token) + 1);
+}
+
+/** How many characters of the text are after the caret, if it is in `element`. A token is one. */
+export function lengthAfterCaret(element: HTMLElement): number | undefined {
+  return document.activeElement === element ? contentEditor(element).textAfter()?.length : undefined;
+}
+
+/** Puts the caret so that `length` characters are after it. */
+export function placeCaret(element: HTMLElement, length: number): void {
+  let index = element.childNodes.length;
+  for (; index > 0; index--) {
+    const node = element.childNodes[index - 1];
+    const size = node.nodeType === Node.TEXT_NODE ? node.textContent!.length : 1;
+    if (length === 0) break;
+    if (length < size) return getSelection()!.collapse(node, size - length);
+    length -= size;
+  }
+  getSelection()!.collapse(element, index);
 }
 
 /** The place `back` characters before the caret, with no token in between. */
@@ -142,7 +164,7 @@ function startOf(element: HTMLElement, caret: Range, back: number): [Node, numbe
   return node ? [node, offset - back] : [element, 0];
 }
 
-function contentEditor(element: HTMLElement): TextEditor {
+function contentEditor(element: HTMLElement): TextEditor & { textAfter: () => string | undefined } {
   const read = (from: "before" | "after") => {
     const caret = caretIn(element);
     if (!caret || document.activeElement !== element) return undefined;
@@ -158,7 +180,12 @@ function contentEditor(element: HTMLElement): TextEditor {
   return {
     before: () => read("before"),
     after: () => read("after")?.[0] ?? "",
+    textAfter: () => read("after"),
     tokens: true,
+    leaveSelection: () => {
+      const selection = getSelection();
+      if (selection && element.contains(selection.anchorNode)) selection.collapseToEnd();
+    },
     boxAt: (back) => {
       const range = document.createRange();
       const [node, offset] = startOf(element, caretIn(element)!, back);

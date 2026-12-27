@@ -9,6 +9,7 @@ export type CropChanges = import("./impl/image-cropper.ts").CropChanges;
 export declare function firstCrop(limits: CropLimits, part: number): ImageCrop;
 export declare function fitCrop(crop: ImageCrop, limits: CropLimits): ImageCrop;
 export declare function sameCrop(a: ImageCrop, b: ImageCrop): boolean;
+export declare function isRounding(given: ImageCrop, fitted: ImageCrop): boolean;
 export declare function shownSize(crop: ImageCrop, image: { width: number; height: number }): { width: number; height: number };
 export declare function zoomOf(crop: ImageCrop, limits: CropLimits): number;
 export declare function furthestZoom(crop: ImageCrop, limits: CropLimits): number;

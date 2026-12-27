@@ -25,6 +25,7 @@ export type Checked = [
   Conforms<Implementation["channelGradient"], (color: Color, channel: ColorChannel, gamut: ColorGamut, direction: string) => string>,
   Conforms<Implementation["areaGradient"], (color: Color, x: ColorChannel, y: ColorChannel) => string | undefined>,
   Conforms<Implementation["startDrag"], (event: PointerEvent, area: HTMLElement) => boolean>,
+  Conforms<Implementation["createRelease"], (input: Accessor<HTMLInputElement | undefined>, onRelease: () => void) => void>,
   Conforms<Implementation["dragPoint"], (event: PointerEvent, area: HTMLElement) => { x: number; y: number } | undefined>,
   Conforms<Implementation["areaKey"], (event: KeyboardEvent, x: ColorChannel, y: ColorChannel) => { channel: ColorChannel; by: number } | undefined>,
   Conforms<Implementation["createAreaPaint"], (canvas: Accessor<HTMLCanvasElement | undefined>, color: Accessor<Color>, x: Accessor<ColorChannel>, y: Accessor<ColorChannel>, gamut: Accessor<ColorGamut>) => void>,

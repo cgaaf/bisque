@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { insertToken } from "../internal/impl/token-input.ts";
 import { frame, mount } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
 
@@ -135,4 +136,61 @@ test("read-only and disabled", async () => {
   expect(closed.isContentEditable).toBe(false);
   expect(closed.tabIndex).toBe(-1);
   expect(tokens(closed)).toEqual(["mention:ada:Ada"]);
+});
+
+test("copying text without tokens is the browser's, so nothing is escaped", async () => {
+  const app = mount(basic);
+  const prompt = box(app, "Prompt");
+  prompt.focus();
+  getSelection()!.setBaseAndExtent(prompt.firstChild!, 0, prompt.firstChild!, 3);
+  const send = (type: string, init: object) => {
+    const Event = type === "copy" ? ClipboardEvent : DragEvent;
+    const event = new Event(type, { bubbles: true, cancelable: true, ...init });
+    prompt.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  expect(send("copy", { clipboardData: new DataTransfer() })).toBe(false);
+  expect(send("dragstart", {})).toBe(false);
+  // The browser would drop a token as text.
+  getSelection()!.selectAllChildren(prompt);
+  expect(send("dragstart", {})).toBe(true);
+});
+
+test("an owner that changes what is typed keeps the caret where it was", async () => {
+  const app = mount(basic);
+  const loud = box(app, "Loud");
+  loud.focus();
+  await app.user.keyboard("abc");
+  expect(loud.textContent).toBe("ABC");
+  await app.user.keyboard("{ArrowLeft}{ArrowLeft}xy");
+  expect(loud.textContent).toBe("AXYBC");
+});
+
+test("what is sent is what shows, also when the owner doesn't take it", async () => {
+  const app = mount(basic);
+  const short = box(app, "Short");
+  toEnd(short);
+  await app.user.keyboard("oxy");
+  const form = app.getByTestId<HTMLFormElement>("short");
+  expect(new FormData(form).get("short")).toBe(short.textContent);
+});
+
+test("read-only, it takes no token from the app, and doesn't hold up its form", async () => {
+  const app = mount(basic);
+  expect(app.getByTestId<HTMLFormElement>("locked").checkValidity()).toBe(true);
+  await app.user.click(app.getByText("Lock"));
+  await app.user.click(app.getByText("Attach"));
+  expect(text(app)).toBe("Ask [@Ada](mention:ada)[@Alan](mention:alan)");
+  expect(box(app, "Prompt").isContentEditable).toBe(false);
+});
+
+test("a token goes after what is selected", async () => {
+  const app = mount(basic);
+  const prompt = box(app, "Prompt");
+  prompt.focus();
+  getSelection()!.setBaseAndExtent(prompt.firstChild!, 0, prompt.firstChild!, 3);
+  insertToken(prompt, { type: "file", value: "src/a.ts", label: "a.ts" });
+  await expect
+    .poll(() => text(app))
+    .toBe("Ask[@a.ts](file:src/a.ts) [@Ada](mention:ada)[@Alan](mention:alan)");
 });
