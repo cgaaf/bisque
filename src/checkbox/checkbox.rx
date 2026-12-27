@@ -56,20 +56,19 @@ export component CheckboxRoot(props: CheckboxRootProps) {
   isParent = group != undefined && (latest props.parent ?? false)
   // A member of a group: a box with a value inside one. The group, not the box, is then the field's control.
   inGroup = group != undefined && !isParent && (latest props.value) != undefined
-  groupValue = group?.value ?? []
-  groupAll = group?.allValues ?? []
+  // What only one equation reads is a function, not an equation: a box in every row of a table adds up.
+  fn groupValue(): string[] => group?.value ?? []
+  fn groupAll(): string[] => group?.allValues ?? []
   // `checked`, `indeterminate` and `disabled` are often read from an answer that can fail (`checked={setting}` with
   // `setting = await load()`): a failure there is the app's to show, in its `errored` region, not the box's.
   safe: CheckboxRootProps = createSafeProps()
   _safe = guardProps(safe, props, ["checked", "indeterminate", "disabled"], ["indeterminate", "disabled"])
   givenChecked = safe.checked
-  givenIndeterminate = latest safe.indeterminate ?? false
-  givenDisabled = latest safe.disabled ?? false
-  isChecked = isParent ? groupAll.length > 0 && groupValue.length == groupAll.length : inGroup ? groupValue.includes(latest props.value ?? "") : givenChecked ?? uncontrolled
+  isChecked = isParent ? groupAll().length > 0 && groupValue().length == groupAll().length : inGroup ? groupValue().includes(latest props.value ?? "") : givenChecked ?? uncontrolled
   // Plain values first, then the objects built from them: a group's context is a new object on every change, and
   // a box's own objects (`self`, `own`) should be rebuilt only when something about this box changed.
-  isIndeterminate = isParent ? groupValue.length > 0 && groupValue.length < groupAll.length : givenIndeterminate
-  isDisabled = givenDisabled || (f?.disabled ?? false) || (group?.disabled ?? false)
+  isIndeterminate = isParent ? groupValue().length > 0 && groupValue().length < groupAll().length : latest safe.indeterminate ?? false
+  isDisabled = (latest safe.disabled ?? false) || (f?.disabled ?? false) || (group?.disabled ?? false)
   isReadOnly = latest props.readOnly ?? false
   isRequired = latest props.required ?? false
   self = {
@@ -135,12 +134,12 @@ export component CheckboxRoot(props: CheckboxRootProps) {
 
   provide checkbox = self
 
-  { value, children } = safe
+  { children } = safe
   inField = fieldInputProps(fieldOf)
   own = mergeProps(inField, {
     type: "checkbox",
     name: inputName,
-    value: latest value,
+    value: latest safe.value,
     defaultChecked: initialChecked,
     disabled: isDisabled ? true : undefined,
     required: isRequired ? true : undefined,

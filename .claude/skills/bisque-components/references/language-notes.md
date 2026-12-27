@@ -76,6 +76,11 @@ mount and cleanup, an action calling another action, and method calls on DOM obj
   With `{props.children}` the children are created inside the insert, and a child holding `{if a && b { … }}` then
   stopped updating: no error, just a frozen view (Solid 2.0.4, runtime 0.4.0; Number Field's scrub area and cursor).
   A popup reads `{if mounted { {props.children} }}`, which isn't affected and builds nothing until it opens.
+- **A `createEffect` in `impl/` runs its callback again even when its compute returns the same value.** Reading
+  `popover().open` off a state object therefore needs `watch` (`impl/watch.ts`), or a rebuilt state tears down
+  timers and listeners.
+- **An event handler that reads a prop through `latest` joins the hold on it** (`STACKED_HOLDS`). Options read only
+  in handlers, like a hover delay, are read plainly.
 - **`for … in` keeps rows by object identity.** Only a keyed _equation_ (`rows key id = …`) keeps a row when
   its object is replaced; a keyed `source` does not, in either form. Hold the data in a plain source and loop
   over a keyed equation of it (`src/toast/toast.rx`).

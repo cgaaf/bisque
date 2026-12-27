@@ -13,7 +13,7 @@ import { createHoverIntent } from "../internal/overlay.js"
 import { createCompositeFocus } from "../internal/composite-focus.js"
 import { activationDirection, containsTarget, focusFirstIn, createContentFocus } from "../internal/navigation-menu.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
-import { DivProps, ButtonProps, AnchorProps, NavProps, ListProps, ListItemProps, SpanProps, PartProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, AnchorProps, NavProps, ListProps, ListItemProps, SpanProps, PartProps, PlacementProps } from "../internal/types.rx"
 
 export type NavigationMenuOrientation = "horizontal" | "vertical"
 export type NavigationMenuOpenReason = "hover" | "click" | "keyboard"
@@ -164,7 +164,7 @@ export fn navigationMenuTrigger(ref nav: NavigationMenuContext, ref item: Naviga
     }
   }
   // Once a click has opened it (or made a hover-open stick), leaving with the pointer no longer closes it.
-  _hover = createHoverIntent(!disabled && !(active && nav.openReason == "click"), active, item.trigger, item.popup, {
+  _hover = createHoverIntent(item, () => !disabled && !(active && nav.openReason == "click"), () => ({
     openDelay: nav.value != undefined ? 0 : nav.delay,
     closeDelay: nav.closeDelay,
     hoverablePopup: true,
@@ -172,7 +172,7 @@ export fn navigationMenuTrigger(ref nav: NavigationMenuContext, ref item: Naviga
     focusDelay: 0,
     closeOnPress: false,
     group: undefined,
-  }, hoverChange)
+  }), hoverChange)
   action press(event: MouseEvent) {
     event.preventDefault()
     if (disabled) { return }
@@ -253,8 +253,8 @@ export type NavigationMenuContentProps = {
 
 // The item's panel: declare it after the item's trigger. `data-activation-direction` says where the previously
 // open item was ("left" or "right"; "up" or "down" when vertical) while it is open.
-export fn navigationMenuContent(ref nav: NavigationMenuContext, ref item: NavigationMenuItemContext, ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
-  base = popoverPopupProps(item, "auto", side, align, sideOffset, alignOffset)
+export fn navigationMenuContent(ref nav: NavigationMenuContext, ref item: NavigationMenuItemContext, ref place: PlacementProps): PartProps {
+  base = popoverPopupProps(item, "auto", place, () => "bottom", "center")
   // Its own equation: the contexts are rebuilt on every open and close, and a props object that read them directly
   // was rebuilt with them, new but equal (UNSTABLE_MEMO_OUTPUT).
   direction = item.active ? nav.activationDirection : undefined
@@ -279,8 +279,8 @@ export component NavigationMenuContent(props: NavigationMenuContentProps) {
   nav = use navigationMenu
   item = use navigationMenuItem
   provide navigationMenuContentScope = { inside: true }
-  { side = "bottom", align = "center", sideOffset = 0, alignOffset = 0, children } = props
-  own = navigationMenuContent(nav, item, latest side, latest align, latest sideOffset, latest alignOffset)
+  { children } = props
+  own = navigationMenuContent(nav, item, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   <div {...merged}>{children}</div>
 }

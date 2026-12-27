@@ -10,7 +10,7 @@ import { createRovingFocus, focusElement, clickElement, focusListItem } from "..
 import { createHoverIntent } from "../internal/overlay.js"
 import { createMenuFocus, adjacentItem } from "../internal/menu.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
-import { DivProps, ButtonProps, AnchorProps, PartProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, AnchorProps, PartProps, PlacementProps } from "../internal/types.rx"
 
 // Where focus goes when a menu opens: its popup, its first or last item, or nowhere (a submenu opened by hover).
 export type MenuOpenFocus = "none" | "container" | "first-item" | "last-item"
@@ -131,7 +131,7 @@ export component MenuRoot(props: MenuRootProps) {
     }
   }
 
-  _focus = createMenuFocus(state.open, state.popup, openFocus, state.trigger, true)
+  _focus = createMenuFocus(state, openFocus, () => true)
 
   provide menu = {
     ...state,
@@ -226,8 +226,9 @@ export type MenuPopupProps = {
 
 // The menu: a `popover="auto"` element placed against its trigger. A submenu's popup is declared inside the
 // parent's popup, which is what makes the browser treat it as nested.
-export fn menuPopup(ref c: MenuContext, ref bar: MenubarContext, ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
-  base = popoverPopupProps(c, "auto", side, align, sideOffset, alignOffset)
+export fn menuPopup(ref c: MenuContext, ref bar: MenubarContext, ref place: PlacementProps): PartProps {
+  fn defaultSide(): "right" | "bottom" => c.isSubmenu || (bar.present && bar.orientation == "vertical") ? "right" : "bottom"
+  base = popoverPopupProps(c, "auto", place, defaultSide, "start")
   _roving = createRovingFocus(c.popup, { orientation: "vertical", loop: true, typeahead: true, tabStop: false })
   action keyDown(event: KeyboardEvent & { currentTarget: HTMLElement; target: HTMLElement }) {
     // A submenu's popup is inside this one, so its key events bubble through here: leave them to it.
@@ -255,11 +256,9 @@ export fn menuPopup(ref c: MenuContext, ref bar: MenubarContext, ref side: "top"
 }
 
 export component MenuPopup(props: MenuPopupProps) {
-  { side, align = "start", sideOffset = 0, alignOffset = 0 } = props
   c = use menu
   bar = use menubar
-  usedSide = latest side ?? (c.isSubmenu || (bar.present && bar.orientation == "vertical") ? "right" : "bottom")
-  own = menuPopup(c, bar, usedSide, latest align, latest sideOffset, latest alignOffset)
+  own = menuPopup(c, bar, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   mounted = c.mounted
   <div {...merged}>{if mounted { {props.children} }}</div>
@@ -526,7 +525,7 @@ component SubmenuProvider(props: MenuSubmenuRootProps & { parent: MenuContext })
     parent.closeTree()
   }
 
-  _focus = createMenuFocus(state.open, state.popup, openFocus, state.trigger, parent.open)
+  _focus = createMenuFocus(state, openFocus, () => parent.open)
 
   provide menu = {
     ...state,
@@ -556,20 +555,21 @@ export type MenuSubmenuTriggerProps = {
 // submenu without closing it), on click, and on ArrowRight, Enter and Space, which also move focus into it.
 // Spread it on a <button>: like MenuTrigger, its `popovertarget` keeps a press on it from closing the submenu
 // (a press on any other part of the parent menu does close it), and the click itself is prevented.
-export fn menuSubmenuTrigger(ref c: MenuContext, ref disabled: boolean, ref openOnHover: boolean, ref delay: number, ref closeDelay: number): PartProps {
+export fn menuSubmenuTrigger(ref c: MenuContext, ref disabled: boolean, ref props: { openOnHover?: boolean; delay?: number; closeDelay?: number }): PartProps {
   base = itemBase(disabled)
   action hoverChange(next: boolean, reason: "hover" | "focus" | "press" | "group") {
     if (next) { c.openWith("none") } else { c.setOpen(false) }
   }
-  _hover = createHoverIntent(openOnHover && !disabled, c.open, c.trigger, c.popup, {
-    openDelay: delay,
-    closeDelay: closeDelay,
+  fn opensOnHover(): boolean => latest props.openOnHover ?? true
+  _hover = createHoverIntent(c, () => opensOnHover() && !disabled, () => ({
+    openDelay: props.delay ?? 100,
+    closeDelay: props.closeDelay ?? 0,
     hoverablePopup: true,
     focus: false,
     focusDelay: 0,
     closeOnPress: false,
     group: undefined,
-  }, hoverChange)
+  }), hoverChange)
   action keyDown(event: KeyboardEvent) {
     if (disabled) { return }
     if (event.key == "ArrowRight" || event.key == "Enter" || event.key == " ") {
@@ -583,7 +583,7 @@ export fn menuSubmenuTrigger(ref c: MenuContext, ref disabled: boolean, ref open
   action click(event: MouseEvent) {
     event.preventDefault()
     if (disabled) { return }
-    if (!c.open) { c.openWith("none") } else if (!openOnHover) { c.setOpen(false) }
+    if (!c.open) { c.openWith("none") } else if (!opensOnHover()) { c.setOpen(false) }
   }
   {
     role: "menuitem",
@@ -601,10 +601,10 @@ export fn menuSubmenuTrigger(ref c: MenuContext, ref disabled: boolean, ref open
 }
 
 export component MenuSubmenuTrigger(props: MenuSubmenuTriggerProps) {
-  { disabled = false, openOnHover = true, delay = 100, closeDelay = 0, children } = props
+  { children } = props
   c = use menu
-  isDisabled = disabled || c.disabled
-  own = menuSubmenuTrigger(c, isDisabled, latest openOnHover, latest delay, latest closeDelay)
+  isDisabled = (props.disabled ?? false) || c.disabled
+  own = menuSubmenuTrigger(c, isDisabled, props)
   merged = latest mergePropsExcept(own, withoutHandlers(props, isDisabled), ["disabled", "openOnHover", "delay", "closeDelay"])
   <button {...merged}>{children}</button>
 }

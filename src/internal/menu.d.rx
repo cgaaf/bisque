@@ -2,7 +2,7 @@
 // released, menubar neighbours.
 // A `ref` parameter is passed live; the others are read once. Bind every call.
 // One declaration per line: scripts/gen-dts.mjs turns this file into ./menu.d.ts.
-export pure fn createMenuFocus(ref active: boolean, ref popup: HTMLElement | undefined, ref initialFocus: "none" | "container" | "first-item" | "last-item", ref returnTo: HTMLElement | undefined, ref restore: boolean) instantiates
+export pure fn createMenuFocus(ref popover: { open: boolean; trigger: HTMLElement | undefined; popup: HTMLElement | undefined }, ref initialFocus: "none" | "container" | "first-item" | "last-item", restore: () => boolean) instantiates
 export fn afterRelease(open: () => void): void
 export fn afterPointerRelease(event: MouseEvent, open: () => void): void
 export pure fn createLongPress(ref enabled: boolean, ref element: HTMLElement | undefined, delay: number, onLongPress: (x: number, y: number) => void) instantiates

@@ -10,7 +10,7 @@ import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { createHoverIntent, createManualDismiss } from "../internal/overlay.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
-import { DivProps, AnchorProps, PartProps } from "../internal/types.rx"
+import { DivProps, AnchorProps, PartProps, PlacementProps } from "../internal/types.rx"
 
 export type PreviewCardContext = PopoverState
 
@@ -35,7 +35,7 @@ export component PreviewCardRoot(props: PreviewCardRootProps) {
   }
   state = createPopoverState(props.open, peek(props.defaultOpen ?? false), notifyOpen)
   action dismiss(reason: "escape-key" | "outside-press") { state.setOpen(false) }
-  _dismiss = createManualDismiss(state.open, state.trigger, state.popup, dismiss)
+  _dismiss = createManualDismiss(state, dismiss)
   // A card whose content loads or fails replaces what had focus (a link in it): focus stays in the card.
   _focus = createKeptFocus(state.popup, state.open)
   provide previewCard = state
@@ -50,24 +50,24 @@ export type PreviewCardTriggerProps = {
 } & AnchorProps
 
 // Spread on the link the card previews. It opens the card on hover and keyboard focus, after the delay.
-export fn previewCardTrigger(ref c: PreviewCardContext, ref delay: number, ref closeDelay: number): PartProps {
+export fn previewCardTrigger(ref c: PreviewCardContext, ref props: { delay?: number; closeDelay?: number }): PartProps {
   action change(next: boolean, reason: "hover" | "focus" | "press" | "group") { c.setOpen(next) }
-  _hover = createHoverIntent(true, c.open, c.trigger, c.popup, {
-    openDelay: delay,
-    closeDelay: closeDelay,
+  _hover = createHoverIntent(c, () => true, () => ({
+    openDelay: props.delay ?? 600,
+    closeDelay: props.closeDelay ?? 300,
     hoverablePopup: true,
     focus: true,
-    focusDelay: delay,
+    focusDelay: props.delay ?? 600,
     closeOnPress: false,
     group: undefined,
-  }, change)
+  }), change)
   { "data-popup-open": c.open ? "" : undefined, ref: c.setTrigger }
 }
 
 export component PreviewCardTrigger(props: PreviewCardTriggerProps) {
-  { delay = 600, closeDelay = 300, children } = props
+  { children } = props
   c = use previewCard
-  own = previewCardTrigger(c, latest delay, latest closeDelay)
+  own = previewCardTrigger(c, props)
   merged = latest mergePropsExcept(own, props, ["delay", "closeDelay"])
   <a {...merged}>{children}</a>
 }
@@ -82,15 +82,14 @@ export type PreviewCardPopupProps = {
   alignOffset?: number
 } & DivProps
 
-export fn previewCardPopup(ref c: PreviewCardContext, ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
-  base = popoverPopupProps(c, "manual", side, align, sideOffset, alignOffset)
+export fn previewCardPopup(ref c: PreviewCardContext, ref place: PlacementProps): PartProps {
+  base = popoverPopupProps(c, "manual", place, () => "bottom", "center")
   base
 }
 
 export component PreviewCardPopup(props: PreviewCardPopupProps) {
-  { side = "bottom", align = "center", sideOffset = 0, alignOffset = 0 } = props
   c = use previewCard
-  own = previewCardPopup(c, latest side, latest align, latest sideOffset, latest alignOffset)
+  own = previewCardPopup(c, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   mounted = c.mounted
   <div {...merged}>{if mounted { {props.children} }}</div>

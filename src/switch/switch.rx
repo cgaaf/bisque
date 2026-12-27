@@ -106,13 +106,13 @@ export component SwitchRoot(props: SwitchRootProps) {
 
   provide switchContext = self
 
-  { name, value, children } = safe
+  { children } = safe
   inField = fieldInputProps(f)
   own = mergeProps(inField, {
     type: "checkbox",
     role: "switch",
-    name: latest name ?? f?.name,
-    value: latest value,
+    name: latest safe.name ?? f?.name,
+    value: latest safe.value,
     defaultChecked: initialChecked,
     disabled: self.disabled ? true : undefined,
     required: self.required ? true : undefined,

@@ -76,11 +76,13 @@ Conventions the existing families follow, and consumers will rely on:
   `ref` are kept. The list names the props the part gives a meaning of its own.
 - **A list of a few hundred parts must stay quick to build.** Each equation, each destructured name and each
   computed argument of a `ref` parameter is a reactive node, about 5 µs. So: no `...rest` (it makes a node per name
-  and a proxy), destructure only what the part reads, and put expensive work behind the state that needs it (a popup's
+  and a proxy); a cheap value that one equation reads is a function, `fn isOpen(): boolean => c.open`, which is
+  tracked where it is called and makes no node; pass `c` or `props` whole to a `fn` rather than four of their
+  fields; and put expensive work behind the state that needs it (a popup's
   content behind `c.mounted`). `{ children } = props` is the exception that stays: see "Behaviour that surprises" in
   `references/language-notes.md`.
 - Parts ship no styles. The exception is placement: a popup's anchoring declarations are written inline
-  (`anchoredStyle`), where a stylesheet can override them.
+  (`createPopupProps`), where a stylesheet can override them.
 
 ## Rules the compiler won't explain
 

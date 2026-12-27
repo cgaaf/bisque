@@ -9,7 +9,7 @@ import { createTypeahead, elementText, itemValue, createOnShow, createLabels, cr
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { arrowStyle } from "../internal/native.js"
 import { field, fieldControlProps } from "../field/field.rx"
-import { DivProps, ButtonProps, SpanProps, PartProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, PartProps, PlacementProps } from "../internal/types.rx"
 
 // A value and the text that names it: what SelectValue shows for a value whose item isn't rendered.
 export type SelectItemLabel = { value: string; label: string }
@@ -341,9 +341,9 @@ export type SelectPopupProps = {
 // The listbox, on a `popover="auto"` element placed against the trigger with CSS anchor positioning and at least
 // as wide as it (`min-width: anchor-size(width)`). The browser closes it on Escape and on a press outside; style
 // it with `:popover-open` and `@starting-style`.
-export fn selectPopup(ref c: SelectContext, ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
+export fn selectPopup(ref c: SelectContext, ref place: PlacementProps): PartProps {
   _roving = createRovingFocus(c.popup, { orientation: "vertical", loop: false, typeahead: false, tabStop: false })
-  base = popoverPopupProps(c, "auto", side, align, sideOffset, alignOffset)
+  base = popoverPopupProps(c, "auto", place, () => "bottom", "start")
   multiple = c.multiple
   readOnly = c.readOnly
   isLoading = c.loading
@@ -377,9 +377,9 @@ export fn selectPopup(ref c: SelectContext, ref side: "top" | "bottom" | "left" 
 // The items stay in the document while it is closed: they name the selected value and answer typeahead on the
 // closed trigger.
 export component SelectPopup(props: SelectPopupProps) {
-  { side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, children } = props
+  { children } = props
   c = use select
-  own = selectPopup(c, latest side, latest align, latest sideOffset, latest alignOffset)
+  own = selectPopup(c, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   <div {...merged}>{children}</div>
 }

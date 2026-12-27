@@ -49,7 +49,7 @@ Renders `<div>`. The card: an element with `popover="manual"`, placed against th
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Which side of the link the card sits on. The browser flips it when it doesn't fit. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Which edge of the link the card lines up with, along the side. |
 | `sideOffset` | `number` | `0` | The gap between the link and the card, in pixels. |
-| `alignOffset` | `number` | `0` | How far the card is moved along the link's edge from its `align` position, in pixels. |
+| `alignOffset` | `number` |  | How far the card is moved along the link's edge from its `align` position, in pixels. |
 
 | Data attribute | Meaning |
 | --- | --- |

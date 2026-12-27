@@ -84,16 +84,18 @@ export type FieldRootProps = {
   touched?: boolean
 } & DivProps
 
+fn stateAttributes(s: FieldState | undefined): PartProps => ({
+  "data-disabled": s?.disabled ? "" : undefined,
+  "data-touched": s?.touched ? "" : undefined,
+  "data-dirty": s?.dirty ? "" : undefined,
+  "data-valid": s?.valid == true ? "" : undefined,
+  "data-invalid": s?.valid == false ? "" : undefined,
+  "data-filled": s?.filled ? "" : undefined,
+  "data-focused": s?.focused ? "" : undefined,
+})
+
 export fn fieldStateAttributes(ref s: FieldState | undefined): PartProps {
-  {
-    "data-disabled": s?.disabled ? "" : undefined,
-    "data-touched": s?.touched ? "" : undefined,
-    "data-dirty": s?.dirty ? "" : undefined,
-    "data-valid": s?.valid == true ? "" : undefined,
-    "data-invalid": s?.valid == false ? "" : undefined,
-    "data-filled": s?.filled ? "" : undefined,
-    "data-focused": s?.focused ? "" : undefined,
-  }
+  stateAttributes(s)
 }
 
 // Groups a control with its label, description and error, tracks its state and validates it.
@@ -229,7 +231,6 @@ export fn fieldControlProps(ref f: FieldContext | undefined): PartProps {
   action focus() { if (f) { f.setFocused(true) } }
   action blur() { if (f) { f.setFocused(false) } }
   action setControl(element: HTMLElement) { if (f) { f.setControl(element) } }
-  attrs = fieldStateAttributes(f?.state)
   f ? {
     id: f.controlId,
     "aria-describedby": f.describedBy,
@@ -237,7 +238,7 @@ export fn fieldControlProps(ref f: FieldContext | undefined): PartProps {
     ref: setControl,
     onFocus: focus,
     onBlur: blur,
-    ...attrs,
+    ...stateAttributes(f.state),
   } : {}
 }
 
@@ -256,7 +257,6 @@ export fn fieldGroupProps(ref f: FieldContext | undefined): PartProps {
     if (f && !event.currentTarget.contains(event.relatedTarget)) { f.setFocused(false) }
   }
   action setControl(element: HTMLElement) { if (f) { f.setControl(element) } }
-  attrs = fieldStateAttributes(f?.state)
   f ? {
     "aria-labelledby": f.labelId,
     "aria-describedby": f.describedBy,
@@ -264,7 +264,7 @@ export fn fieldGroupProps(ref f: FieldContext | undefined): PartProps {
     ref: setControl,
     onFocusIn: focusIn,
     onFocusOut: focusOut,
-    ...attrs,
+    ...stateAttributes(f.state),
   } : {}
 }
 

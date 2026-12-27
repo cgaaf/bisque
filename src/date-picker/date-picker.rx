@@ -54,7 +54,7 @@ import { DateFieldRoot, dateField } from "../date-field/date-field.rx"
 import { CalendarRoot, calendar } from "../calendar/calendar.rx"
 import { createPopoverState, popoverTriggerProps, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { field, FieldContext, fieldGroupProps } from "../field/field.rx"
-import { DivProps, ButtonProps, PartProps, PlainDate } from "../internal/types.rx"
+import { DivProps, ButtonProps, PartProps, PlacementProps, PlainDate } from "../internal/types.rx"
 
 // What the parts both pickers share read (DatePickerGroup's props, the trigger's and the popup's): the Date Range
 // Picker's context has these fields too.
@@ -375,9 +375,9 @@ export type DatePickerPopupProps = {
 
 // The popup's props: a `popover="auto"` element with `role="dialog"`, named by the picker's label, and placed
 // against the group (`position-anchor`), not the trigger.
-export fn datePickerPopup(ref p: DatePickerShared, ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
+export fn datePickerPopup(ref p: DatePickerShared, ref place: PlacementProps): PartProps {
   pop = p.popover
-  base = popoverPopupProps(pop, "auto", side, align, sideOffset, alignOffset)
+  base = popoverPopupProps(pop, "auto", place, () => "bottom", "start")
   name = p.labelledBy
   anchor = p.anchorName
   own = { role: "dialog", "aria-labelledby": name, style: { "position-anchor": anchor } }
@@ -387,12 +387,12 @@ export fn datePickerPopup(ref p: DatePickerShared, ref side: "top" | "bottom" | 
 
 // The popover holding the calendar. Style it with `:popover-open` and `@starting-style`.
 export component DatePickerPopup(props: DatePickerPopupProps) {
-  { side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, children } = props
+  { children } = props
   p = use datePicker
   pop = p.popover
   // Focus left on the closed popup goes back to the trigger (WebKit, after a press opened it).
   _focus = createFocusReturn(pop.popup, pop.trigger, pop.open)
-  own = datePickerPopup(p, side, align, sideOffset, alignOffset)
+  own = datePickerPopup(p, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   <div {...merged}>{children}</div>
 }

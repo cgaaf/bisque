@@ -288,7 +288,7 @@
         {
           "name": "alignOffset",
           "type": "number",
-          "default": "0",
+          "default": null,
           "required": false,
           "description": "How far the popup is moved along the input's edge from its `align` position, in pixels. Default: 0."
         }

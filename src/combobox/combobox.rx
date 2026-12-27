@@ -15,7 +15,7 @@ import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { arrowStyle, createOpened } from "../internal/native.js"
 import { field, fieldControlProps } from "../field/field.rx"
-import { DivProps, ButtonProps, SpanProps, InputProps, PartProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, InputProps, PartProps, PlacementProps } from "../internal/types.rx"
 
 // A value and the text that names it: what the input and ComboboxValue show for a selected value.
 export type ComboboxItemLabel = { value: string; label: string }
@@ -694,8 +694,8 @@ export type ComboboxPopupProps = {
 // The popup: a `popover="manual"` element anchored to the input (or ComboboxChips) and at least as wide as it
 // (`min-width: anchor-size(width)`). Style it with `:popover-open` and `@starting-style`. A press inside it keeps
 // focus in the input.
-export fn comboboxPopup(ref c: ComboboxContext, ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
-  base = popoverPopupProps(c, "manual", side, align, sideOffset, alignOffset)
+export fn comboboxPopup(ref c: ComboboxContext, ref place: PlacementProps): PartProps {
+  base = popoverPopupProps(c, "manual", place, () => "bottom", "start")
   empty = c.visibleCount == 0
   isLoading = c.loading
   action mouseDown(event: MouseEvent) { event.preventDefault() }
@@ -709,9 +709,8 @@ export fn comboboxPopup(ref c: ComboboxContext, ref side: "top" | "bottom" | "le
 }
 
 export component ComboboxPopup(props: ComboboxPopupProps) {
-  { side = "bottom", align = "start", sideOffset = 0, alignOffset = 0 } = props
   c = use combobox
-  own = comboboxPopup(c, latest side, latest align, latest sideOffset, latest alignOffset)
+  own = comboboxPopup(c, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   mounted = c.mounted
   <div {...merged}>{if mounted { {props.children} }}</div>

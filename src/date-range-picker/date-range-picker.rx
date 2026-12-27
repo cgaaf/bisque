@@ -378,12 +378,12 @@ export type DateRangePickerPopupProps = DatePickerPopupProps
 
 // The popover holding the calendar: `role="dialog"`, named by the picker's label, placed under the group.
 export component DateRangePickerPopup(props: DateRangePickerPopupProps) {
-  { side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, children } = props
+  { children } = props
   p = use dateRangePicker
   pop = p.popover
   // Focus left on the closed popup goes back to the trigger (WebKit, after a press opened it).
   _focus = createFocusReturn(pop.popup, pop.trigger, pop.open)
-  own = datePickerPopup(p, side, align, sideOffset, alignOffset)
+  own = datePickerPopup(p, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   <div {...merged}>{children}</div>
 }
