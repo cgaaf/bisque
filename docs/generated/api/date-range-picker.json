@@ -274,17 +274,12 @@
         {
           "name": "alignOffset",
           "type": "number",
-          "default": "0",
+          "default": null,
           "required": false,
           "description": "Moves the popup along the group's edge, in pixels, when `align` isn't \"center\"."
         }
       ],
-      "dataAttributes": [
-        {
-          "name": "data-side",
-          "description": "Which side of its anchor the popup is on: the one asked for, then the one the browser placed it on."
-        }
-      ],
+      "dataAttributes": [],
       "cssVariables": []
     },
     {

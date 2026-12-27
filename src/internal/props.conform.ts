@@ -6,6 +6,7 @@ type Implementation = typeof import("./impl/props.ts");
 type Conforms<Actual extends Declared, Declared> = Actual;
 export type Checked = [
   Conforms<Implementation["mergeProps"], (internal: any, external: any) => any>,
+  Conforms<Implementation["mergePropsExcept"], (internal: any, external: any, except: string[]) => any>,
   Conforms<Implementation["withoutHandlers"], (external: any, disabled: boolean) => any>,
   Conforms<Implementation["createId"], (prefix: string) => string>,
   Conforms<Implementation["preventDefaultBehavior"], (event: Event) => void>,

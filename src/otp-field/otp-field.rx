@@ -15,7 +15,7 @@
 // (`onValueComplete`, `autoSubmit`), and the Field wiring. Keeping a whole code in one native input was tried and
 // can't do this: `maxlength` cuts a pasted "12 34-56" to "12 34-" before anything can strip the spaces, and nothing
 // can style each character as a slot.
-import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { otpSlotPattern, otpRootPattern, otpInputMode, normalizeOtpValueWithDetails, normalizeOtpValue, replaceOtpValue, removeOtpCharacter, otpLength, otpCharAt, createSlotOrder, slotIndex, createSlotText, restoreSlot, selectSlot, focusSlot, isFullySelected, containsNode, clipboardText, isAndroid, createComposition, isRtl, createOTPWatch, createLabelFallback, joinIds } from "../internal/otp-field.js"
@@ -316,7 +316,7 @@ export component OTPFieldRoot(props: OTPFieldRootProps) {
 
   provide otpField = self
 
-  { value, defaultValue, onValueChange, onValueComplete, onValueInvalid, validationType, normalizeValue, length, autoComplete, inputMode, mask, autoSubmit, disabled, readOnly, required, name, form, id, children, ...rest } = safe
+  { defaultValue, disabled, required, name, form, id, children } = safe
   inputName = (latest name) ?? f?.name
   state = rootState(self)
   own = {
@@ -328,7 +328,7 @@ export component OTPFieldRoot(props: OTPFieldRootProps) {
     onFocusIn: focusIn,
     onFocusOut: focusOut,
   }
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onValueComplete", "onValueInvalid", "validationType", "normalizeValue", "length", "autoComplete", "inputMode", "mask", "autoSubmit", "disabled", "readOnly", "required", "name", "form", "id"])
   <div {...merged}>{children}</div>
   {if slotCount > 0 {
     <input type="text" ref={setHidden} id={inputName == undefined ? `${firstId}-hidden-input` : undefined} name={inputName} form={latest form} defaultValue={initialValue} autocomplete={self.autoComplete} inputmode={self.inputMode} minlength={slotCount} maxlength={slotCount} pattern={otpRootPattern(validation, slotCount)} disabled={isDisabled} readonly={isReadOnly} required={isRequired} aria-hidden="true" tabindex="-1" style={{ position: "absolute", width: "1px", height: "1px", margin: "-1px", padding: "0", border: "0", overflow: "hidden", clip: "rect(0 0 0 0)", "clip-path": "inset(50%)", "white-space": "nowrap" }} onFocus={hiddenFocus} onInput={fill} />
@@ -510,8 +510,9 @@ export component OTPFieldInput(props: Omit<InputProps, "value" | "defaultValue">
 }
 
 // A separator between groups of slots (`123 – 456`). Horizontal by default, as Base UI's Separator is.
-export component OTPFieldSeparator({ orientation, ...rest }: { orientation?: SeparatorOrientation } & DivProps) {
+export component OTPFieldSeparator(props: { orientation?: SeparatorOrientation } & DivProps) {
+  { orientation } = props
   own = separator((latest orientation) ?? "horizontal")
-  merged = mergeProps(own, rest)
+  merged = mergePropsExcept(own, props, ["orientation"])
   <div {...merged} />
 }

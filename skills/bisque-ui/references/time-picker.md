@@ -102,7 +102,7 @@ Renders `<div>`. The popup: a `popover="auto"` element placed against the trigge
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Which side of the trigger it sits on; the browser flips it when it doesn't fit. |
 | `align` | `"start" \| "center" \| "end"` | `"end", under a trigger at the field's end` | Which edge of the trigger it lines up with. |
 | `sideOffset` | `number` | `0` | Gap between trigger and popup, in pixels. |
-| `alignOffset` | `number` | `0` | Shift along the trigger's edge, in pixels. |
+| `alignOffset` | `number` |  | Shift along the trigger's edge, in pixels. |
 
 | Data attribute | Meaning |
 | --- | --- |

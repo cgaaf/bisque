@@ -121,7 +121,7 @@ Renders `<div>`. The popup: an element with `popover="manual"`, placed against t
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Which side of the input it sits on; the browser flips it when it doesn't fit. Default: `"bottom"`. |
 | `align` | `"start" \| "center" \| "end"` | `"start"` | Which edge of the input it lines up with. Default: `"start"`. |
 | `sideOffset` | `number` | `0` | Gap between input and popup, in pixels. Default: 0. |
-| `alignOffset` | `number` | `0` | How far the popup is moved along the input's edge from its `align` position, in pixels. Default: 0. |
+| `alignOffset` | `number` |  | How far the popup is moved along the input's edge from its `align` position, in pixels. Default: 0. |
 
 | Data attribute | Meaning |
 | --- | --- |

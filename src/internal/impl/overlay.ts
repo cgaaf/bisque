@@ -3,9 +3,12 @@
 // Escape / outside press for a `popover="manual"` popup. `createArrow` and `createPopupFocus` remain only for the
 // families not yet moved to `popover` and CSS anchor positioning (navigation menu); delete them with the last.
 // `../overlay.d.rx` declares how `.rx` may call these, through the `../overlay.js` facade.
-import { createEffect, onCleanup, untrack, type Accessor } from "solid-js";
+import { onCleanup, untrack, type Accessor } from "solid-js";
+import { watch } from "./watch.ts";
 
 type MaybeElement = HTMLElement | undefined;
+/** What these need of a popover's state (`PopoverState` in ../popover.rx). */
+type PopoverElements = { open: boolean; trigger: MaybeElement; popup: MaybeElement };
 type Side = "top" | "bottom" | "left" | "right";
 
 export type HoverReason = "hover" | "focus" | "press" | "group";
@@ -182,15 +185,17 @@ export function inSafeArea(point: Point, exit: Point, trigger: DOMRect, popup: D
  * popup closes it. Focus that follows a pointer press, or that doesn't match `:focus-visible`, doesn't open it.
  */
 export function createHoverIntent(
-  enabled: Accessor<boolean>,
-  open: Accessor<boolean>,
-  trigger: Accessor<MaybeElement>,
-  popup: Accessor<MaybeElement>,
+  popover: Accessor<PopoverElements>,
+  // Apart from the options: it is tracked, and a tracked read of a delay would tie the popup to what the app's delay waits for.
+  enabled: () => boolean,
   options: Accessor<HoverOptions>,
   onOpenChange: (open: boolean, reason: HoverReason) => void,
 ): void {
   // Options are read when used, never tracked: changing a delay must not tear the listeners down.
   const current = () => untrack(options);
+  const open = () => popover().open;
+  const trigger = () => popover().trigger;
+  const popup = () => popover().popup;
   const isOpen = () => untrack(open);
   let openTimer: ReturnType<typeof setTimeout> | undefined;
   let closeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -342,7 +347,7 @@ export function createHoverIntent(
     },
   };
 
-  createEffect(
+  watch(
     () => (enabled() ? trigger() : undefined),
     (el) => {
       if (!el) return;
@@ -355,13 +360,13 @@ export function createHoverIntent(
     },
   );
 
-  createEffect(
+  watch(
     () => (enabled() ? popup() : undefined),
     (el) => (el ? listen(el, popupHandlers) : undefined),
   );
 
   // However it closed (Escape, outside press, the consumer), nothing pending may reopen or re-close it.
-  createEffect(
+  watch(
     () => open(),
     (isNowOpen) => {
       if (isNowOpen) return;
@@ -380,14 +385,12 @@ export type DismissReason = "escape-key" | "outside-press";
 
 /**
  * Escape and a press outside, for a `popover="manual"` popup (tooltip, preview card): the browser closes only an
- * `auto` popover itself, and hover popups can't be `auto` or `hint` yet. While `active`, Escape anywhere and a
- * pointer press outside both `trigger` and `popup` call `onDismiss`. Escape is consumed (`preventDefault`), so a
+ * `auto` popover itself, and hover popups can't be `auto` or `hint` yet. While it is open, Escape anywhere and a
+ * pointer press outside both trigger and popup call `onDismiss`. Escape is consumed (`preventDefault`), so a
  * popover or dialog the popup sits in stays open; an Escape something else already consumed is left alone.
  */
 export function createManualDismiss(
-  active: Accessor<boolean>,
-  trigger: Accessor<MaybeElement>,
-  popup: Accessor<MaybeElement>,
+  popover: Accessor<PopoverElements>,
   onDismiss: (reason: DismissReason) => void,
 ): void {
   const onKeyDown = (event: KeyboardEvent) => {
@@ -396,13 +399,14 @@ export function createManualDismiss(
     onDismiss("escape-key");
   };
   const onPointerDown = (event: PointerEvent) => {
-    if (within(untrack(trigger), event.target) || within(untrack(popup), event.target)) return;
+    const { trigger, popup } = untrack(popover);
+    if (within(trigger, event.target) || within(popup, event.target)) return;
     onDismiss("outside-press");
   };
-  createEffect(
-    () => active(),
-    (isActive) => {
-      if (!isActive) return;
+  watch(
+    () => popover().open,
+    (isOpen) => {
+      if (!isOpen) return;
       document.addEventListener("keydown", onKeyDown);
       document.addEventListener("pointerdown", onPointerDown, true);
       return () => {

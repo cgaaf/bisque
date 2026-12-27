@@ -29,6 +29,7 @@ export type DetailsProps = import("./impl/types.ts").ElementProps<"details">
 export type SummaryProps = import("./impl/types.ts").ElementProps<"summary">
 export type HrProps = import("./impl/types.ts").ElementProps<"hr">
 export type Placement = import("./impl/native.ts").Placement
+export type PlacementProps = import("./impl/native.ts").PlacementProps
 
 // Dates and times (./date.d.rx says how .rx must hold them: never as a source's seed).
 export type PlainDate = Temporal.PlainDate

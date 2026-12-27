@@ -1,4 +1,4 @@
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergePropsExcept, createRef } from "../internal/props.js"
 import { createFormRegistry, createSubmission, createFormReset, submitForm, focusFirstInvalid, createFormErrors, reportFailure } from "../internal/field.js"
 import { FormProps } from "../internal/types.rx"
 
@@ -119,7 +119,7 @@ export component Form(props: FormRootProps) {
     clearError: clearError,
   }
 
-  { validationMode, errors: _errors, onFormSubmit, onFormError, onSubmit, children, ...rest } = props
-  merged = latest mergeProps({ novalidate: true, "data-submitting": submission.pending ? "" : undefined, "aria-busy": submission.pending ? "true" : undefined, onSubmit: submit, ref: setElement }, rest)
+  { children } = props
+  merged = latest mergePropsExcept({ novalidate: true, "data-submitting": submission.pending ? "" : undefined, "aria-busy": submission.pending ? "true" : undefined, onSubmit: submit, ref: setElement }, props, ["validationMode", "errors", "onFormSubmit", "onFormError", "onSubmit"])
   <form {...merged}>{children}</form>
 }

@@ -1,6 +1,6 @@
 // Thin drivers for the browser's own widgets. The browser does the work (top layer, focus, Escape, placement);
 // these only keep a native element in step with a component's `open` state and report what the user did to it.
-import { createEffect, createMemo, createSignal, untrack, type Accessor } from "solid-js";
+import { createEffect, createMemo, createSignal, latest, untrack, type Accessor } from "solid-js";
 import { lockScroll } from "./dom.ts";
 
 function nextFrame(callback: () => void): () => void {
@@ -222,13 +222,16 @@ export function createNativeDialog(
  * Nothing here animates the popup out: a light dismiss can't be delayed, so exit animation is left to CSS where
  * the engine supports it (`transition-behavior: allow-discrete` with `overlay`). `@starting-style` animates it
  * in everywhere.
+ *
+ * Returns whether it has ever been open (`createOpened`).
  */
 export function createNativePopover(
   element: Accessor<HTMLElement | undefined>,
   open: Accessor<boolean>,
   source: Accessor<HTMLElement | undefined>,
   onOpenChange: (open: boolean) => void,
-): void {
+): Accessor<boolean> {
+  const [opened, onBeforeToggle] = everOpen(open);
   createEffect(
     () => element(),
     (el) => {
@@ -239,8 +242,10 @@ export function createNativePopover(
         // The owner may have refused the change: a later frame puts the element back in step.
         queueMicrotask(() => sync(el));
       };
+      el.addEventListener("beforetoggle", onBeforeToggle);
       el.addEventListener("toggle", onToggle);
       return () => {
+        el.removeEventListener("beforetoggle", onBeforeToggle);
         el.removeEventListener("toggle", onToggle);
         if (el.isConnected && shown(el)) el.hidePopover();
       };
@@ -260,6 +265,20 @@ export function createNativePopover(
       if (el) sync(el);
     },
   );
+  return opened;
+}
+
+function everOpen(
+  open: Accessor<boolean>,
+): [opened: Accessor<boolean>, onBeforeToggle: (event: Event) => void] {
+  const [toggled, setToggled] = createSignal(false);
+  return [
+    createMemo<boolean>((opened) => opened === true || toggled() || open()),
+    (event) => {
+      // Opened by `open` itself, the memo already knows.
+      if ((event as ToggleEvent).newState === "open" && !untrack(open)) setToggled(true);
+    },
+  ];
 }
 
 /**
@@ -274,11 +293,7 @@ export function createOpened(
   open: Accessor<boolean>,
   element: Accessor<HTMLElement | undefined>,
 ): Accessor<boolean> {
-  const [toggled, setToggled] = createSignal(false);
-  const onBeforeToggle = (event: Event) => {
-    // Opened by `open` itself, the memo below already knows.
-    if ((event as ToggleEvent).newState === "open" && !untrack(open)) setToggled(true);
-  };
+  const [opened, onBeforeToggle] = everOpen(open);
   createEffect(
     () => element(),
     (el) => {
@@ -287,7 +302,7 @@ export function createOpened(
       return () => el.removeEventListener("beforetoggle", onBeforeToggle);
     },
   );
-  return createMemo<boolean>((opened) => opened === true || toggled() || open());
+  return opened;
 }
 
 export type Side = "top" | "bottom" | "left" | "right";
@@ -303,7 +318,7 @@ const FACING: Record<Side, string> = { top: "bottom", bottom: "top", left: "righ
  * opposite side when it would not fit. The browser does the placement; this only writes the declarations, so a
  * stylesheet can replace any of them. `opened` is whether the popup has ever been open.
  */
-export function anchoredStyle(
+function anchoredStyle(
   side: Side,
   align: Align,
   sideOffset: number,
@@ -329,6 +344,68 @@ export function anchoredStyle(
     style[`margin-${edge}`] = `${alignOffset}px`;
   }
   return style;
+}
+
+/** Where a popup goes against its anchor, as its part takes it from the consumer. */
+export type PlacementProps = { side?: Side; align?: Align; sideOffset?: number; alignOffset?: number };
+
+/** What the props below need of a popover's state (`PopoverState` in ../popover.rx). */
+type PopupState = {
+  popupId: string;
+  mounted: boolean;
+  placement: Placement | undefined;
+  setPopup: (element: HTMLElement) => void;
+};
+
+/** Whether two popups' props are the same, `style` declaration by declaration. */
+function sameProps(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every(
+      (key) =>
+        a[key] === b[key] ||
+        (key === "style" &&
+          sameProps(a.style as Record<string, unknown>, b.style as Record<string, unknown>)),
+    )
+  );
+}
+
+/**
+ * The props of a popup element: its id, `popover` mode, side, inline placement and ref. `side` and `align` are the
+ * part's defaults for what `place` leaves out.
+ *
+ * One memo for all of it, compared by content: the state object is rebuilt whenever the popup opens or closes, and a
+ * page has a popup in every row of its lists.
+ */
+export function createPopupProps(
+  popover: Accessor<PopupState>,
+  mode: "auto" | "manual",
+  place: Accessor<PlacementProps>,
+  side: () => Side,
+  align: Align,
+): Accessor<any> {
+  return createMemo(
+    () => {
+      const { popupId, mounted, placement, setPopup } = popover();
+      const given = place();
+      const wanted = latest(() => given.side) ?? side();
+      return {
+        id: popupId,
+        popover: mode,
+        "data-side": placement?.side ?? wanted,
+        style: anchoredStyle(
+          wanted,
+          latest(() => given.align) ?? align,
+          latest(() => given.sideOffset) ?? 0,
+          latest(() => given.alignOffset) ?? 0,
+          mounted,
+        ),
+        ref: setPopup,
+      };
+    },
+    { equals: sameProps },
+  );
 }
 
 export type Placement = {

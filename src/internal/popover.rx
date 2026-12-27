@@ -2,8 +2,8 @@
 // trigger and popup elements, and a native `popover` element kept in step with that state. The browser provides
 // the top layer, light dismiss, Escape and the placement against the trigger (../internal/native.js).
 import { createId, createRef } from "./props.js"
-import { createNativePopover, createOpened, createPlacement, anchoredStyle, arrowStyle } from "./native.js"
-import { PartProps, Placement } from "./types.rx"
+import { createNativePopover, createPlacement, createPopupProps, arrowStyle } from "./native.js"
+import { PartProps, Placement, PlacementProps } from "./types.rx"
 
 export type PopoverState = {
   open: boolean
@@ -39,9 +39,8 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
   setTrigger = createRef(writeTrigger)
   setPopup = createRef(writePopup)
 
-  _native = createNativePopover(popup, isOpen, trigger, setOpen)
+  mounted = createNativePopover(popup, isOpen, trigger, setOpen)
   placed = createPlacement(popup, trigger, isOpen)
-  mounted = createOpened(isOpen, popup)
 
   {
     open: isOpen,
@@ -75,23 +74,15 @@ export fn popoverTriggerProps(ref p: PopoverState): PartProps {
   }
 }
 
+type DefaultSide = () => "top" | "bottom" | "left" | "right"
+
 // For the popup element. `mode` is "auto" (light dismiss and Escape close it) or "manual" (only the part does).
+// `place` is the part's props: where the consumer wants it, with `side` and `align` for what they leave out.
 // Style it with `:popover-open`, `::backdrop` and `@starting-style`. `data-side` is the side it is on: the one
 // asked for until it first opens, then the one the browser placed it on, kept after it closes.
-export fn popoverPopupProps(ref p: PopoverState, ref mode: "auto" | "manual", ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
-  // An equation for each read of the state, as in popoverTriggerProps.
-  popupId = p.popupId
-  setPopup = p.setPopup
-  placedSide = p.placement?.side ?? side
-  opened = p.mounted
-  style = anchoredStyle(side, align, sideOffset, alignOffset, opened)
-  {
-    id: popupId,
-    popover: mode,
-    "data-side": placedSide,
-    style: style,
-    ref: setPopup,
-  }
+export fn popoverPopupProps(ref p: PopoverState, mode: "auto" | "manual", ref place: PlacementProps, side: DefaultSide, align: "start" | "center" | "end"): PartProps {
+  own: PartProps = createPopupProps(p, mode, place, side, align)
+  own
 }
 
 // For an arrow element inside the popup: it sits on the popup's edge that faces the trigger, centred on the

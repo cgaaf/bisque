@@ -1,4 +1,4 @@
-import { mergeProps, createId } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId } from "../internal/props.js"
 import { rangeValue } from "../internal/range-format.js"
 import { DivProps, SpanProps, PartProps } from "../internal/types.rx"
 
@@ -39,7 +39,7 @@ export component MeterRoot(props: MeterRootProps) {
 
   provide meter = { value: latest props.value, clamped: clamped, percent: percent, formatted: range.formatted, setLabelId: setLabelId }
 
-  { value, min, max, format, locale, getAriaValueText, children, ...rest } = props
+  { value, getAriaValueText, children } = props
   own = {
     role: "meter",
     "aria-valuemin": low,
@@ -48,7 +48,7 @@ export component MeterRoot(props: MeterRootProps) {
     "aria-valuetext": getAriaValueText ? getAriaValueText(range.formatted, latest value) : range.formatted,
     "aria-labelledby": labelId,
   }
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["value", "min", "max", "format", "locale", "getAriaValueText"])
   <div {...merged}>{children}</div>
 }
 
@@ -61,10 +61,11 @@ export fn meterIndicator(ref c: MeterContext): PartProps {
   { style: { "inset-inline-start": "0", height: "inherit", width: `${c.percent}%` } }
 }
 
-export component MeterIndicator({ children, ...rest }: DivProps) {
+export component MeterIndicator(props: DivProps) {
   c = use meter
   own = meterIndicator(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -89,10 +90,11 @@ export fn meterLabel(ref c: MeterContext, ref id: string): PartProps {
   { id: id, role: "presentation" }
 }
 
-export component MeterLabel({ id, children, ...rest }: SpanProps) {
+export component MeterLabel(props: SpanProps) {
+  { id, children } = props
   c = use meter
   generated = createId("meter-label")
   own = meterLabel(c, (latest id) || generated)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["id"])
   <span {...merged}>{children}</span>
 }

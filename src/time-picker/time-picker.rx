@@ -39,7 +39,7 @@
 // cycle are the browser's, partial input can't be read, `step` doesn't take the minutes away, Firefox can't style its
 // segments). Its native popup is the browser's own, different in each engine, and can't be styled at all (not
 // measured here beyond that). So the popup is the library's.
-import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { now, parseTime, isSameTime, timeToString, clampTime } from "../internal/date.js"
 import { isTwelveHour, columnOptions, columnValue, columnTarget, chooseInColumn, intervalOptions, intervalTarget, createTimeOptionWindow, focusColumns, createTimeGridNavigation, focusAdjacentColumn, focusLeft, chosenOption, createLateFormReset, openingTime } from "../internal/time-picker.js"
 import { createOnShow } from "../internal/listbox.js"
@@ -48,7 +48,7 @@ import { createPopoverState, popoverTriggerProps, popoverPopupProps, PopoverStat
 import { TimeFieldRoot, timeField } from "../time-field/time-field.rx"
 import { ListboxRoot, ListboxItem } from "../listbox/listbox.rx"
 import { field } from "../field/field.rx"
-import { DivProps, ButtonProps, PartProps, PlainTime, TimeGranularity } from "../internal/types.rx"
+import { DivProps, ButtonProps, PartProps, PlacementProps, PlainTime, TimeGranularity } from "../internal/types.rx"
 
 // A column of the popup.
 export type TimePickerUnit = "hour" | "minute" | "second" | "dayPeriod"
@@ -352,10 +352,11 @@ export fn timePickerTrigger(ref c: TimePickerContext): PartProps {
   own
 }
 
-export component TimePickerTrigger({ children, ...rest }: ButtonProps) {
+export component TimePickerTrigger(props: ButtonProps) {
   c = use timePicker
   own = timePickerTrigger(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
@@ -372,9 +373,9 @@ export type TimePickerPopupProps = {
 // The popup: a `popover="auto"` element placed against the trigger, `role="dialog"`, named "Choose time" unless it
 // is given `aria-label` or `aria-labelledby`. The browser closes it on Escape and a press outside; focus leaving it
 // closes it too. Style it with `:popover-open` and `@starting-style`.
-export fn timePickerPopup(ref c: TimePickerContext, ref side: "top" | "bottom" | "left" | "right", ref align: "start" | "center" | "end", ref sideOffset: number, ref alignOffset: number): PartProps {
+export fn timePickerPopup(ref c: TimePickerContext, ref place: PlacementProps): PartProps {
   p = c.popover
-  base = popoverPopupProps(p, "auto", side, align, sideOffset, alignOffset)
+  base = popoverPopupProps(p, "auto", place, () => "bottom", "end")
   trigger = c.trigger
   action keyDown(event: KeyboardEvent) {
     // The browser closes it; focus goes back to the trigger first, which the browser alone does only when the
@@ -401,9 +402,9 @@ export component TimePickerPopup(props: TimePickerPopupProps) {
   // The columns are listboxes, which would each submit and register with a FieldRoot around the picker: the field's
   // hidden input is the only one.
   provide field = undefined
-  { side = "bottom", align = "end", sideOffset = 0, alignOffset = 0, children, ...rest } = props
-  own = timePickerPopup(c, side, align, sideOffset, alignOffset)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  own = timePickerPopup(c, props)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   <div {...merged}>{children}</div>
 }
 
@@ -460,7 +461,7 @@ type TimeColumnProps = { unit: TimePickerUnit } & TimePickerColumnProps
 
 component TimeColumn(props: TimeColumnProps) {
   c = use timePicker
-  { unit, gridColumns, ...rest } = props
+  { unit, gridColumns } = props
   step = stepOf(c, unit)
   basis = c.basis
   locale = c.locale
@@ -471,7 +472,7 @@ component TimeColumn(props: TimeColumnProps) {
   units = use timePickerUnits
   shown = unit == "dayPeriod" ? units.dayPeriod : unit == "second" ? units.second : unit == "minute" ? units.minute : true
   own = timePickerColumn(c, unit)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["unit", "gridColumns"])
   {if shown {
     <ListboxRoot {...merged} data-time-grid-columns={gridColumns}>
       {for option in options {
@@ -554,7 +555,7 @@ export type TimePickerOptionsProps = {
 // One listbox of whole times every `interval` minutes, from 00:00: the scheduling variant, instead of the columns.
 export component TimePickerOptions(props: TimePickerOptionsProps) {
   c = use timePicker
-  { interval = 30, ...rest } = props
+  { interval = 30 } = props
   locale = c.locale
   granularity = c.granularity
   hourCycle = c.hourCycle
@@ -569,7 +570,7 @@ export component TimePickerOptions(props: TimePickerOptionsProps) {
   setElement = createRef(remember)
   own = timePickerOptions(c, interval)
   _window = createTimeOptionWindow(element, dense && c.open ? allTimes : [], own.value, own["data-target"], own.disabled)
-  merged = latest mergeProps(mergeProps(own, { ref: setElement }), rest)
+  merged = latest mergePropsExcept(mergeProps(own, { ref: setElement }), props, ["interval"])
   <ListboxRoot {...merged}>
     {for option in options {
       <ListboxItem value={option.value} disabled={option.disabled}>{option.label}</ListboxItem>

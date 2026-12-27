@@ -26,7 +26,7 @@
 //
 // Not here: editing a tag in place (Ark's double-click edit), and right-to-left arrow keys (ArrowLeft always
 // moves toward the first tag).
-import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { focusElement } from "../internal/dom.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { createInputValue } from "../internal/listbox.js"
@@ -341,10 +341,11 @@ export fn tagsInputControl(ref c: TagsInputContext): PartProps {
   { ...state, onMouseDown: mouseDown }
 }
 
-export component TagsInputControl({ children, ...rest }: DivProps) {
+export component TagsInputControl(props: DivProps) {
   c = use tagsInput
   own = tagsInputControl(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -383,16 +384,17 @@ export component TagsInputTag(props: TagsInputTagProps) {
   tagValue = c.value[props.index] ?? ""
   isHighlighted = c.highlightedIndex == props.index
   provide tagsInputTagState = { index: props.index, value: tagValue, highlighted: isHighlighted }
-  { index, children, ...rest } = props
+  { index, children } = props
   own = tagsInputTag(c, index)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["index"])
   <div {...merged}>{children}</div>
 }
 
 // The tag's text: its value, unless given children.
-export component TagsInputTagText({ children, ...rest }: SpanProps) {
+export component TagsInputTagText(props: SpanProps) {
+  { children } = props
   t = use tagsInputTagState
-  merged = latest mergeProps({ "data-highlighted": t.highlighted ? "" : undefined }, rest)
+  merged = latest mergeProps({ "data-highlighted": t.highlighted ? "" : undefined }, props)
   <span {...merged}>
     {if isEmptyView(children) {
       {t.value}
@@ -421,11 +423,12 @@ export fn tagsInputTagRemove(ref c: TagsInputContext, ref index: number, ref val
   }
 }
 
-export component TagsInputTagRemove({ children, ...rest }: ButtonProps) {
+export component TagsInputTagRemove(props: ButtonProps) {
   c = use tagsInput
   t = use tagsInputTagState
   own = tagsInputTagRemove(c, t.index, t.value)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
@@ -539,10 +542,11 @@ export fn tagsInputClear(ref c: TagsInputContext): PartProps {
 }
 
 // Rendered only while there is something to clear, unless `keepMounted`.
-export component TagsInputClear({ keepMounted = false, children, ...rest }: { keepMounted?: boolean } & ButtonProps) {
+export component TagsInputClear(props: { keepMounted?: boolean } & ButtonProps) {
+  { keepMounted = false, children } = props
   c = use tagsInput
   own = tagsInputClear(c)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["keepMounted"])
   shown = latest keepMounted || c.value.length > 0 || c.inputValue != ""
   {if shown {
     <button {...merged}>{children}</button>
