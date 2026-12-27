@@ -20,10 +20,10 @@ Experimental, like ReactiveScript 0.4 itself: expect the API to change.
 
 ## Components
 
-Accordion, Alert Dialog, Autocomplete, Avatar, Button, Calendar, Checkbox, Checkbox Group, Collapsible,
-Combobox, Command, Context Menu, Date Field, Date Picker, Date Range Picker, Dialog, Drawer, Field, Fieldset,
-File Upload, Form, Input, Listbox, Menu, Menubar, Meter, Native Select, Navigation Menu, Number Field, OTP
-Field, Pagination, Password Input, Popover, Preview Card, Progress, Radio, Rating, Scroll Area, Segmented
+Accordion, Alert Dialog, Autocomplete, Avatar, Button, Calendar, Checkbox, Checkbox Group, Collapsible, Color
+Picker, Combobox, Command, Context Menu, Date Field, Date Picker, Date Range Picker, Dialog, Drawer, Field,
+Fieldset, File Upload, Form, Input, Listbox, Menu, Menubar, Meter, Native Select, Navigation Menu, Number Field,
+OTP Field, Pagination, Password Input, Popover, Preview Card, Progress, Radio, Rating, Scroll Area, Segmented
 Control, Select, Separator, Slider, Sortable, Splitter, Stepper, Switch, Table, Table of Contents, Tabs, Tags
 Input, Textarea, Time Field, Time Picker, Time Range Picker, Timeline, Toast, Toggle, Toggle Group, Token Input,
 Toolbar, Tooltip, Tree, Trigger Menu.

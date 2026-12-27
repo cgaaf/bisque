@@ -1,0 +1,8 @@
+.Slider {
+  appearance: none;
+  background: var(--color-slider-background);
+}
+
+/* Give both the same declarations: one rule for the two would be dropped. */
+.Slider::-webkit-slider-thumb { … }
+.Slider::-moz-range-thumb { … }

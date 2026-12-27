@@ -1,0 +1,47 @@
+import { ColorPickerRoot, ColorPickerArea, ColorPickerAreaCanvas, ColorPickerAreaThumb, ColorPickerSlider, ColorPickerInput, ColorPickerChannelInput, ColorPickerSwatch, ColorPickerSwatches, ColorPickerSwatchItem, ColorPickerEyeDropper } from "../color-picker.rx"
+import { ColorSpace, ColorGamut } from "../../internal/color-picker.js"
+
+export default component App() {
+  source space: ColorSpace := "hsv"
+  source gamut: ColorGamut := "srgb"
+  source disabled := false
+  source readOnly := false
+  source controlled: string | undefined := undefined
+  source refuse := false
+  source log: string[] := []
+  action add(entry: string) { log := (before) => [...before, entry] }
+  action change(value: string) {
+    add(`change ${value}`)
+    if (controlled != undefined && !refuse) { controlled := value }
+  }
+  <form data-testid="form" onSubmit={(event) => { event.preventDefault() }}>
+    <fieldset data-testid="fieldset">
+      <ColorPickerRoot data-testid="root" name="color" aria-label="Accent" defaultValue="#336699" value={controlled} space={space} gamut={gamut} disabled={disabled} readOnly={readOnly}
+        onValueChange={change} onValueCommitted={(value) => { add(`commit ${value}`) }}>
+        <ColorPickerArea data-testid="area" style={{ width: "200px", height: "100px" }}>
+          <ColorPickerAreaCanvas data-testid="canvas" width={20} height={10} />
+          <ColorPickerAreaThumb data-testid="thumb" style={{ width: "10px", height: "10px" }} />
+        </ColorPickerArea>
+        <ColorPickerSlider data-testid="slider" style={{ width: "200px" }} />
+        <ColorPickerSlider data-testid="alpha" channel="alpha" orientation="vertical" style={{ height: "100px" }} />
+        <ColorPickerInput data-testid="text" aria-label="Color" />
+        {if space == "srgb" { <ColorPickerChannelInput data-testid="red" channel="red" /> }}
+        <ColorPickerSwatch data-testid="swatch" />
+        <ColorPickerSwatches aria-label="Presets">
+          <ColorPickerSwatchItem data-testid="sky" value="#0ea5e9" aria-label="Sky" />
+          <ColorPickerSwatchItem data-testid="blue" value="blue" />
+          <ColorPickerSwatchItem data-testid="white" value="hsl(0 0% 100%)" />
+        </ColorPickerSwatches>
+        <ColorPickerEyeDropper>Pick from the screen</ColorPickerEyeDropper>
+      </ColorPickerRoot>
+    </fieldset>
+    <button type="reset">Reset</button>
+  </form>
+  <button onClick={() => { space := "srgb" }}>srgb</button>
+  <button onClick={() => { space := "oklch" }}>oklch</button>
+  <button onClick={() => { disabled := !disabled }}>disable</button>
+  <button onClick={() => { readOnly := !readOnly }}>read only</button>
+  <button onClick={() => { controlled := "#336699" }}>control</button>
+  <button onClick={() => { refuse := true }}>refuse</button>
+  <output data-testid="log">{log.join(", ")}</output>
+}

@@ -1,0 +1,17 @@
+import { ColorPickerRoot, ColorPickerArea, ColorPickerAreaCanvas, ColorPickerAreaThumb, ColorPickerSlider, ColorPickerSwatch, ColorPickerInput, ColorPickerChannelInput, ColorPickerEyeDropper, ColorPickerSwatches, ColorPickerSwatchItem } from "./bisque/color-picker/color-picker.rx"
+
+<ColorPickerRoot aria-label="Accent color" defaultValue="#0ea5e9">
+  <ColorPickerArea>
+    <ColorPickerAreaCanvas />
+    <ColorPickerAreaThumb />
+  </ColorPickerArea>
+  <ColorPickerSlider />
+  <ColorPickerSlider channel="alpha" />
+  <ColorPickerSwatch />
+  <ColorPickerInput aria-label="Color" />
+  <ColorPickerChannelInput channel="saturation" />
+  <ColorPickerEyeDropper>Pick from the screen</ColorPickerEyeDropper>
+  <ColorPickerSwatches aria-label="Presets">
+    <ColorPickerSwatchItem value="#0ea5e9" aria-label="Sky" />
+  </ColorPickerSwatches>
+</ColorPickerRoot>

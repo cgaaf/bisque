@@ -1,0 +1,89 @@
+{
+  "ColorPickerRoot": {
+    "description": "Groups the parts and holds the value, which it submits with a hidden input. Sets `--color-picker-color` to the value, for every part inside.",
+    "props": {
+      "value": "The color, as any CSS color. Pass it with `onValueChange` to control the picker.",
+      "defaultValue": "The color at first, when the picker isn't controlled, and what a form reset puts back. Default: black.",
+      "onValueChange": "Called with the new color on every change, for each step of a drag too.",
+      "onValueCommitted": "Called with the color once a change is final: a drag ends, or a key, a preset or a typed color sets it.",
+      "space": "Which space's channels the parts edit.",
+      "format": "How the value is written. Default: hex for `hsv`, else the space's own way.",
+      "gamut": "Which colors the value can be: `srgb`, `p3`, or `false` for any.",
+      "disabled": "Whether the parts can be focused and changed, and the value submitted.",
+      "readOnly": "The parts can be focused, but nothing changes the value.",
+      "name": "The name the value is submitted under. Default: its field's.",
+      "form": "The id of the form that submits it, when the picker is outside of it.",
+      "getChannelLabel": "Names a channel for screen readers. Default: `Hue`, `Saturation` and so on."
+    },
+    "dataAttributes": {
+      "data-disabled": "Present when the picker is disabled.",
+      "data-readonly": "Present when the picker is read-only.",
+      "data-out-of-gamut": "Present while a drag holds a color outside the gamut."
+    }
+  },
+  "ColorPickerArea": {
+    "description": "Edits two channels at once. Give it a size, and `background: var(--color-area-background)`: gradients for saturation with brightness or lightness. Others need a ColorPickerAreaCanvas.",
+    "props": {
+      "x": "The channel across, from left to right. Default: `saturation`, `red` or `chroma`.",
+      "y": "The channel up, from bottom to top. Default: `brightness`, `lightness` or `green`."
+    }
+  },
+  "ColorPickerAreaCanvas": {
+    "description": "Paints the area, for channels that no gradient draws. `width` and `height` are how many points it paints (128 each). Give it a size in CSS."
+  },
+  "ColorPickerAreaThumb": {
+    "description": "Where the color is in the area: the part centres it there. It holds two range inputs, so draw its focus ring with `:has(:focus-visible)`.",
+    "dataAttributes": {
+      "data-disabled": "Present when the picker is disabled."
+    }
+  },
+  "ColorPickerSlider": {
+    "description": "Edits one channel. A native `<input type=\"range\">` with its gradient in `--color-slider-background`.",
+    "props": {
+      "channel": "The channel it edits. Default: the one that the area doesn't.",
+      "orientation": "Vertical, its most is at the top."
+    },
+    "dataAttributes": {
+      "data-disabled": "Present when the picker is disabled.",
+      "data-readonly": "Present when the picker is read-only.",
+      "data-channel": "The channel it edits.",
+      "data-orientation": "`horizontal` or `vertical`."
+    }
+  },
+  "ColorPickerChannelInput": {
+    "description": "Edits one channel as a number, from 0 to 100, to 360 for `hue`, to 255 for `red`, `green` and `blue`, and to 0.4 for `chroma`. A native `<input type=\"number\">`, which sets the color on <kbd>Enter</kbd>, when it is left and with its arrows.",
+    "props": {
+      "channel": "The channel it edits."
+    },
+    "dataAttributes": {
+      "data-disabled": "Present when the picker is disabled.",
+      "data-readonly": "Present when the picker is read-only.",
+      "data-channel": "The channel it edits."
+    }
+  },
+  "ColorPickerInput": {
+    "description": "The value as text. Reads any CSS color on <kbd>Enter</kbd> or when it is left. Other text, and <kbd>Escape</kbd>, bring the value back.",
+    "dataAttributes": {
+      "data-disabled": "Present when the picker is disabled.",
+      "data-readonly": "Present when the picker is read-only."
+    }
+  },
+  "ColorPickerSwatch": {
+    "description": "Shows the color, with `background: var(--color-picker-color)`. An image to screen readers, named by the value."
+  },
+  "ColorPickerSwatches": {
+    "description": "The preset colors, a radio group. Name it with `aria-label`."
+  },
+  "ColorPickerSwatchItem": {
+    "description": "One preset: a native radio, `:checked` while the picker has its color. Its own `--color-picker-color` is that color.",
+    "props": {
+      "value": "The color it picks, as any CSS color."
+    },
+    "dataAttributes": {
+      "data-readonly": "Present when the picker is read-only."
+    }
+  },
+  "ColorPickerEyeDropper": {
+    "description": "Picks a color from anywhere on the screen. Only Chrome and Edge on a computer can: in other browsers it is `hidden`."
+  }
+}

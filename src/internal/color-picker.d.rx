@@ -1,0 +1,29 @@
+// How .rx may use ./color-picker.js (implemented in ./impl/color-picker.ts and ./impl/color.ts).
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./color-picker.d.ts.
+export type ColorSpace = import("./impl/color.ts").ColorSpace
+export type ColorChannel = import("./impl/color.ts").ColorChannel
+export type ColorFormat = import("./impl/color.ts").ColorFormat
+export type ColorGamut = import("./impl/color.ts").ColorGamut
+export type Color = import("./impl/color.ts").Color
+export pure fn defaultChannel(space: ColorSpace, part: "x" | "y" | "slider"): ColorChannel
+export pure fn channelRange(channel: ColorChannel): { max: number; step: number; unit: string }
+export pure fn channelValue(color: Color, channel: ColorChannel): number
+export pure fn channelText(color: Color, channel: ColorChannel): string
+export pure fn channelName(channel: ColorChannel): string
+export pure fn withChannel(color: Color, channel: ColorChannel, value: number): Color
+export pure fn isInGamut(color: Color, gamut: ColorGamut): boolean
+export pure fn intoGamut(color: Color, gamut: ColorGamut): Color
+export pure fn sameColor(a: Color, b: Color): boolean
+export pure fn valueOf(color: Color, format: ColorFormat | undefined, gamut: ColorGamut): string
+export pure fn readColor(text: string, space: ColorSpace, gamut: ColorGamut, previous: Color | undefined): Color | undefined
+export pure fn readColorOrBlack(text: string, space: ColorSpace, gamut: ColorGamut, previous: Color | undefined): Color
+export pure fn channelGradient(color: Color, channel: ColorChannel, gamut: ColorGamut, direction: string): string
+export pure fn areaGradient(color: Color, x: ColorChannel, y: ColorChannel): string | undefined
+export pure fn createShownValue(ref input: HTMLInputElement | undefined, ref text: string, ref revision: number) instantiates
+export fn showValue(input: HTMLInputElement | undefined, text: string): void
+export fn startDrag(event: PointerEvent, area: HTMLElement): boolean
+export pure fn dragPoint(event: PointerEvent, area: HTMLElement): { x: number; y: number } | undefined
+export pure fn areaKey(event: KeyboardEvent, x: ColorChannel, y: ColorChannel): { channel: ColorChannel; by: number } | undefined
+export pure fn createAreaPaint(ref canvas: HTMLCanvasElement | undefined, ref color: Color, ref x: ColorChannel, ref y: ColorChannel, ref gamut: ColorGamut) instantiates
+export pure fn canPickFromScreen(): boolean
+export fn pickFromScreen(onPick: (color: string) => void): void

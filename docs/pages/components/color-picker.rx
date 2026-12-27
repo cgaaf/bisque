@@ -1,0 +1,75 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { ColorPickerHero } from "../../demos/color-picker/hero.rx"
+import { ColorPickerOklch } from "../../demos/color-picker/oklch.rx"
+import { ColorPickerPopover } from "../../demos/color-picker/popover.rx"
+
+export default component Page() {
+  <DocsPage title="Color Picker" subtitle="Chooses a color from an area and sliders, as text, or from presets.">
+    <Demo source="color-picker/hero"><ColorPickerHero /></Demo>
+    <p>
+      If any picker will do, use <code>{`<input type="color">`}</code>: it opens the browser's own and needs no library.
+      This one is for a picker in the page, in your style.
+    </p>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the parts and put them together. Every part inside the root is optional:</p>
+    <Code file="color-picker/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      Each slider is a native range input, each channel's number a native number input, and the presets are native
+      radios, so their keyboard and touch behaviour is the browser's. It also reads what is typed: any color that CSS
+      knows, such as <code>rebeccapurple</code> or <code>oklch(0.7 0.15 230)</code>. These inputs stay out of the form
+      around the picker, which submits the value under the root's <code>name</code>.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="popover">In a popover</h3>
+    <p>
+      Put the root around a <a href="../popover/">Popover</a>. In a <a href="../field/">Field</a>, the field's label
+      names the picker.
+    </p>
+    <Demo source="color-picker/popover"><ColorPickerPopover /></Demo>
+
+    <h3 id="spaces">Spaces</h3>
+    <p>
+      <code>space</code> says which channels the parts edit: <code>hsv</code>, <code>hsl</code>, <code>srgb</code> or{" "}
+      <code>oklch</code>. It also decides how the value is written, unless you set <code>format</code>. HSV is
+      written as hex. Every space has an <code>alpha</code> channel too.
+    </p>
+
+    <h3 id="oklch">OKLCH</h3>
+    <p>
+      In OKLCH, two colors with the same lightness look equally bright. No gradient draws its area, so put a{" "}
+      <code>ColorPickerAreaCanvas</code> in it. The canvas stays clear where a screen has no such color.
+    </p>
+    <Demo source="color-picker/oklch"><ColorPickerOklch /></Demo>
+    <p>
+      The thumb can be dragged past that edge. The value is then the closest color inside, with the same lightness and
+      hue, and the thumb goes there once the drag ends. Set <code>gamut="p3"</code> for the colors of newer screens.
+    </p>
+
+    <h3 id="saving">Saving</h3>
+    <p>
+      <code>onValueChange</code> runs for each step of a drag. Save in <code>onValueCommitted</code>, which runs once at
+      its end, and once for each key press, preset and typed color.
+    </p>
+
+    <h3 id="styling-slider">Styling a slider</h3>
+    <p>
+      The part gives the track its gradient as a CSS variable. The thumb has a name for each engine:
+    </p>
+    <Code file="color-picker/slider.css.txt" />
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>
+      The area's thumb holds a range input for each of its two channels. The arrow keys move both, in steps of a
+      hundredth, or a tenth with <kbd>Shift</kbd>. Name a preset with <code>aria-label</code>: a color's code says little
+      when it is read out. For another language, name the channels with <code>getChannelLabel</code>.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="color-picker" />
+  </DocsPage>
+}

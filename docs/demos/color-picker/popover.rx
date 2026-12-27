@@ -1,0 +1,19 @@
+import { ColorPickerRoot, ColorPickerArea, ColorPickerAreaThumb, ColorPickerSlider, ColorPickerSwatch } from "../../../src/color-picker/color-picker.rx"
+import { PopoverRoot, PopoverTrigger, PopoverPopup } from "../../../src/popover/popover.rx"
+import { FieldRoot, FieldLabel } from "../../../src/field/field.rx"
+
+export component ColorPickerPopover() {
+  source color := "#f59e0b"
+  <FieldRoot name="background">
+    <ColorPickerRoot class="ColorPickerPopover" value={color} onValueChange={(next) => { color := next }}>
+      <FieldLabel class="Label">Background</FieldLabel>
+      <PopoverRoot>
+        <PopoverTrigger class="Trigger"><ColorPickerSwatch class="Swatch" aria-hidden="true" />{color}</PopoverTrigger>
+        <PopoverPopup class="Popup" align="start" sideOffset={6} aria-label="Background">
+          <ColorPickerArea class="Area"><ColorPickerAreaThumb class="Thumb" /></ColorPickerArea>
+          <ColorPickerSlider class="Slider" />
+        </PopoverPopup>
+      </PopoverRoot>
+    </ColorPickerRoot>
+  </FieldRoot>
+}

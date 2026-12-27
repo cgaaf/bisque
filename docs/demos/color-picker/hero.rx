@@ -1,0 +1,22 @@
+import { ColorPickerRoot, ColorPickerArea, ColorPickerAreaThumb, ColorPickerSlider, ColorPickerSwatch, ColorPickerInput, ColorPickerSwatches, ColorPickerSwatchItem } from "../../../src/color-picker/color-picker.rx"
+
+export component ColorPickerHero() {
+  <ColorPickerRoot class="ColorPickerHero" aria-label="Theme color" defaultValue="#0ea5e9">
+    <ColorPickerArea class="Area">
+      <ColorPickerAreaThumb class="Thumb" />
+    </ColorPickerArea>
+    <ColorPickerSlider class="Slider" channel="hue" />
+    <ColorPickerSlider class="Slider" channel="alpha" />
+    <div class="Row">
+      <ColorPickerSwatch class="Swatch" />
+      <ColorPickerInput class="Input" aria-label="Color" />
+    </div>
+    <ColorPickerSwatches class="Presets" aria-label="Presets">
+      <ColorPickerSwatchItem class="Preset" value="#0ea5e9" aria-label="Sky" />
+      <ColorPickerSwatchItem class="Preset" value="#8b5cf6" aria-label="Violet" />
+      <ColorPickerSwatchItem class="Preset" value="#f43f5e" aria-label="Rose" />
+      <ColorPickerSwatchItem class="Preset" value="#f59e0b" aria-label="Amber" />
+      <ColorPickerSwatchItem class="Preset" value="#10b981" aria-label="Emerald" />
+    </ColorPickerSwatches>
+  </ColorPickerRoot>
+}

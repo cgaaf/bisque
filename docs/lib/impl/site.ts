@@ -28,6 +28,7 @@ const COMPONENTS = [
   "checkbox",
   "checkbox-group",
   "collapsible",
+  "color-picker",
   "combobox",
   "command",
   "context-menu",

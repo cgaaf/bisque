@@ -65,6 +65,7 @@ export type TableRowProps = import("./impl/types.ts").ElementProps<"tr">
 export type TableCellProps = import("./impl/types.ts").ElementProps<"td">
 export type TableHeaderCellProps = import("./impl/types.ts").ElementProps<"th">
 export type SelectElementProps = import("./impl/types.ts").ElementProps<"select">
+export type CanvasProps = import("./impl/types.ts").ElementProps<"canvas">
 export type KeyedSegment = import("./impl/segmented-field.ts").KeyedSegment
 
 // Time Range Picker: the range it holds; either end may be missing while it is being chosen.

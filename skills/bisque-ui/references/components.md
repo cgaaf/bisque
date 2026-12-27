@@ -13,6 +13,7 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Checkbox | A native checkbox that can be styled whole, with an optional indicator. | [checkbox.md](checkbox.md) |
 | Checkbox Group | A set of checkboxes that share one value: the list of the checked ones. | [checkbox-group.md](checkbox-group.md) |
 | Collapsible | A panel that its trigger shows and hides. | [collapsible.md](collapsible.md) |
+| Color Picker | Chooses a color from an area and sliders, as text, or from presets. | [color-picker.md](color-picker.md) |
 | Combobox | An input that filters a list of options to choose from. | [combobox.md](combobox.md) |
 | Command | A search field over a list of actions, on its own or as a command palette. | [command.md](command.md) |
 | Context Menu | A menu that opens at the pointer on a right-click or a long press. | [context-menu.md](context-menu.md) |
