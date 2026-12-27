@@ -1,11 +1,17 @@
 import { PopoverRoot, PopoverTrigger, PopoverPopup } from "../popover.rx"
 import { MenuRoot, MenuTrigger, MenuPopup, MenuItem } from "../../menu/menu.rx"
 import { DialogRoot, DialogTrigger, DialogPopup, DialogTitle } from "../../dialog/dialog.rx"
+import { clickElement } from "../../internal/dom.js"
 import { fetchText } from "../../test/slow-server.js"
 
 // Popups first opened while something their content shows is loading again, and one whose content takes the focus.
 export default component Fixture() {
   source version := 1
+  source late: HTMLElement | undefined := undefined
+  source field: HTMLElement | undefined := undefined
+  source found := ""
+  action setLate(element: HTMLElement) { late := element }
+  action setField(element: HTMLElement) { field := element }
   details = await fetchText(`v${version}`)
 
   <main style="padding: 8px">
@@ -23,7 +29,7 @@ export default component Fixture() {
         </MenuRoot>
         <DialogRoot>
           <DialogTrigger>Dialog</DialogTrigger>
-          <DialogPopup data-testid="dialog"><DialogTitle>{details}</DialogTitle></DialogPopup>
+          <DialogPopup data-testid="dialog"><DialogTitle>{details}</DialogTitle><button>Close</button><input aria-label="Loaded" autofocus /></DialogPopup>
         </DialogRoot>
       }}
     }}
@@ -31,5 +37,19 @@ export default component Fixture() {
       <PopoverTrigger>Search</PopoverTrigger>
       <PopoverPopup><input aria-label="Query" autofocus /></PopoverPopup>
     </PopoverRoot>
+    <button onClick={() => { clickElement(late) }}>Search from an action</button>
+    <PopoverRoot>
+      <PopoverTrigger ref={setLate}>Late</PopoverTrigger>
+      <PopoverPopup><input aria-label="Late query" autofocus /></PopoverPopup>
+    </PopoverRoot>
+    <DialogRoot>
+      <DialogTrigger>Terms</DialogTrigger>
+      <DialogPopup autofocus data-testid="terms"><p>Long terms</p><button>Accept</button></DialogPopup>
+    </DialogRoot>
+    <DialogRoot onOpenChange={(open) => { found := `${open} ${field != undefined && field.closest("dialog[open]") != undefined}` }}>
+      <DialogTrigger>Find</DialogTrigger>
+      <DialogPopup aria-label="Find"><input aria-label="Name" ref={setField} /></DialogPopup>
+    </DialogRoot>
+    <output data-testid="found">{found}</output>
   </main>
 }

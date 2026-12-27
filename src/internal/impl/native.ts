@@ -1,6 +1,7 @@
 // Thin drivers for the browser's own widgets. The browser does the work (top layer, focus, Escape, placement);
 // these only keep a native element in step with a component's `open` state and report what the user did to it.
 import { createEffect, createMemo, createSignal, flush, latest, untrack, type Accessor } from "solid-js";
+import { actionDepth } from "solid-js/internal";
 import { lockScroll } from "./dom.ts";
 
 function nextFrame(callback: () => void): () => void {
@@ -79,14 +80,14 @@ function closesDialog(event: SubmitEvent, dialog: HTMLDialogElement): boolean {
  * Releasing it when `open` turns false would bring the page's scrollbar back while the dialog is still on screen,
  * and the dialog, centred in the viewport, would jump sideways by half the scrollbar's width as it leaves.
  *
- * Returns whether its content is to be rendered (`createContent`).
+ * Returns the same as `createNativePopover`.
  */
 export function createNativeDialog(
   element: Accessor<HTMLDialogElement | undefined>,
   open: Accessor<boolean>,
   modal: Accessor<boolean>,
   onRequestClose: (reason: DialogCloseReason) => void,
-): Accessor<boolean> {
+): [built: Accessor<boolean>, present: () => void] {
   const [built, build] = createContent();
   const onBeforeToggle = (event: Event) => {
     if ((event as ToggleEvent).newState === "open") build();
@@ -111,9 +112,10 @@ export function createNativeDialog(
     unlock?.();
     unlock = undefined;
   };
-  const show = (el: HTMLDialogElement) => {
+  const present = () => {
     build();
-    if (el.open || !el.isConnected || !untrack(open)) return;
+    const el = untrack(element);
+    if (!el || el.open || !el.isConnected || !untrack(open)) return;
     if (untrack(modal)) {
       unlock ??= lockScroll();
       el.showModal();
@@ -168,7 +170,7 @@ export function createNativeDialog(
         onRequestClose("close");
         // The owner's answer has landed by the next microtask: if it kept the dialog open, open the element again.
         queueMicrotask(() => {
-          show(el);
+          present();
         });
       };
       el.addEventListener("beforetoggle", onBeforeToggle);
@@ -200,8 +202,8 @@ export function createNativeDialog(
       if (!el) return;
       if (isOpen) {
         result = undefined;
-        if (untrack(built)) show(el);
-        else queueMicrotask(() => show(el));
+        if (untrack(built)) present();
+        else queueMicrotask(present);
         return;
       }
       // Closed already, by a script calling `close()`.
@@ -218,7 +220,7 @@ export function createNativeDialog(
       });
     },
   );
-  return built;
+  return [built, present];
 }
 
 /**
@@ -235,14 +237,15 @@ export function createNativeDialog(
  * the engine supports it (`transition-behavior: allow-discrete` with `overlay`). `@starting-style` animates it
  * in everywhere.
  *
- * Returns whether its content is to be rendered (`createContent`).
+ * Returns whether its content is to be rendered (`createContent`), and `present`: builds the content and shows the
+ * popup if it is open. The owner calls it before it reports an opening, so that a consumer's handler finds both.
  */
 export function createNativePopover(
   element: Accessor<HTMLElement | undefined>,
   open: Accessor<boolean>,
   source: Accessor<HTMLElement | undefined>,
   onOpenChange: (open: boolean) => void,
-): Accessor<boolean> {
+): [built: Accessor<boolean>, present: () => void] {
   const [built, build] = createContent();
   // A `popovertarget` button opens the element before `open` follows, and a frame can be drawn in between.
   const onBeforeToggle = (event: Event) => {
@@ -279,14 +282,16 @@ export function createNativePopover(
     () => [element(), open()] as const,
     ([el, isOpen]) => {
       if (!el) return;
-      if (!isOpen || untrack(built)) return sync(el);
-      queueMicrotask(() => {
-        build();
-        sync(el);
-      });
+      if (!isOpen || untrack(built)) sync(el);
+      else queueMicrotask(present);
     },
   );
-  return built;
+  const present = () => {
+    build();
+    const el = untrack(element);
+    if (el && untrack(open)) sync(el);
+  };
+  return [built, present];
 }
 
 /**
@@ -295,6 +300,7 @@ export function createNativePopover(
  *
  * `build` is a change of its own, ahead of the browser showing the element: `autofocus` finds its element, and content
  * that shows something still loading can't hold back the opening. Not to be called in an effect, where nothing flushes.
+ * Nothing can flush in an action either (one that calls `click()` on a trigger): the content then follows the action.
  */
 function createContent(): [built: Accessor<boolean>, build: () => void] {
   const [built, setBuilt] = createSignal(false);
@@ -303,7 +309,7 @@ function createContent(): [built: Accessor<boolean>, build: () => void] {
     () => {
       if (untrack(built)) return;
       setBuilt(true);
-      flush();
+      if (actionDepth === 0) flush();
     },
   ];
 }

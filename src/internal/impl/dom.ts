@@ -118,15 +118,21 @@ export function createPresence(
  * the container itself when that is focusable. It acts only when focus has actually been lost: a removal that
  * leaves focus somewhere else is left alone. And when the container has focus itself only because it had nothing
  * focusable (a modal `<dialog>` opened while its content was loading), focus moves to the content when it arrives.
+ * An `autofocus` element that arrives after the opening takes focus as it would have then, unless focus has moved.
  */
 export function createKeptFocus(container: Accessor<MaybeElement>, active: Accessor<boolean>): void {
   createEffect(
     () => [container(), active()] as const,
     ([el, isActive]) => {
       if (!el || !isActive) return;
+      // In a panel that is part of the page (a tab's), nothing takes focus because it arrived.
+      const isPopup = el.matches("dialog, [popover]");
+      const before = document.activeElement;
+      let settled = false;
       let had: Element | null = el.contains(document.activeElement) ? document.activeElement : null;
       const onFocusIn = (event: FocusEvent) => {
         had = event.target as Element;
+        settled ||= had !== el;
       };
       const onFocusOut = (event: FocusEvent) => {
         const next = event.relatedTarget as Node | null;
@@ -138,7 +144,13 @@ export function createKeptFocus(container: Accessor<MaybeElement>, active: Acces
         // Focus left on the container itself because nothing in it could take it (a <dialog> opened while its
         // content loads gets focus itself) moves to the content once something focusable arrives. A container made
         // focusable on purpose (`tabindex`, a tab panel) keeps it.
-        if (document.activeElement === el && !el.hasAttribute("tabindex")) {
+        const onContainer =
+          document.activeElement === el && !el.hasAttribute("tabindex") && !el.hasAttribute("autofocus");
+        if (!settled && (onContainer || (isPopup && document.activeElement === before))) {
+          const wanted = el.querySelector<HTMLElement>("[autofocus]");
+          if (wanted) return wanted.focus();
+        }
+        if (onContainer) {
           tabbables(el)[0]?.focus();
           return;
         }
