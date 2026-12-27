@@ -65,7 +65,8 @@ export function chartScale(
   const from = Math.min(lowest, min ?? 0);
   let to = Math.max(highest, max ?? (min === undefined ? 0 : from));
   if (to <= from) to = from + 1;
-  const step = roundStep((to - from) / Math.max(1, count));
+  // The smallest numbers there are have no power of ten below them.
+  const step = roundStep(Math.max((to - from) / Math.max(1, count), 1e-300));
   const first = Math.floor(from / step);
   const last = Math.ceil(to / step);
   const ticks = Array.from({ length: last - first + 1 }, (_, at) => clean((first + at) * step, step));

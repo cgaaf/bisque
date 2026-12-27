@@ -49,6 +49,7 @@ const COMPONENTS = [
   "menu",
   "menubar",
   "meter",
+  "motion",
   "native-select",
   "navigation-menu",
   "number-field",

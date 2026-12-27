@@ -1,4 +1,5 @@
 import { DocsPage, Demo, Code } from "../../shell.rx"
+import { href } from "../../lib/site.js"
 import { HandbookExitDialog } from "../../demos/handbook/exit-dialog.rx"
 
 export default component Page() {
@@ -47,6 +48,13 @@ export default component Page() {
         of its one-open-per-<code>name</code> rule, and that can't be held back.
       </p>
     </div>
+
+    <h2 id="places">New places, and what you remove yourself</h2>
+    <p>
+      A list that gets another order, a question that appears between two others, a row that is deleted:{" "}
+      <a href={href("components/motion")}>Motion</a> moves the children of an element to their new places, and keeps one
+      that you removed until its exit has run.
+    </p>
 
     <h2 id="reduced-motion">Reduced motion</h2>
     <p>

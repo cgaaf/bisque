@@ -1,0 +1,5 @@
+import { MotionRoot } from "./bisque/motion/motion.rx"
+
+<MotionRoot change={order}>
+  {for id in order { <Row id={id} /> }}
+</MotionRoot>

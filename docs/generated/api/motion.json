@@ -1,0 +1,32 @@
+{
+  "family": "motion",
+  "parts": [
+    {
+      "name": "MotionRoot",
+      "type": "MotionRootProps",
+      "element": "div",
+      "description": "Holds the children that come, go and change places. Its `transition` is how long and how they move: `transition: height 300ms ease`. A new child has `data-entering` until its animation ends, and one that was removed is kept with `data-ending-style` until its own does.",
+      "props": [
+        {
+          "name": "change",
+          "type": "unknown",
+          "default": null,
+          "required": true,
+          "description": "What the children depend on: a value, or a list of several. They move when it changes, and at no other time."
+        }
+      ],
+      "dataAttributes": [],
+      "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "motionRoot",
+      "params": "change: unknown",
+      "file": "motion/motion.rx",
+      "description": "Spread on the element that holds the children, where that is a part of its own, such as a SortableRoot or a card.",
+      "contexts": [],
+      "types": []
+    }
+  ]
+}

@@ -25,6 +25,12 @@ on the "not yet" list, because features move off it with each release.
 | A text with tokens in it                                           | `contenteditable="plaintext-only"`, with each token `contenteditable="false"`                                            | write an editor (Token Input)                                          |
 | Laying out from a container's size                                 | `container-type: size` and `cqw`/`cqh` in a custom property, which each part inside resolves                             | observe sizes (Image Cropper)                                          |
 
+## Shipped, and not used
+
+- **View Transitions** for what moves within a page (Motion). A document has one at a time: a second one skips the first to
+  its end. While one runs, a press lands on its pictures. Motion measures before and after a change and lets the browser
+  animate `translate`, so it can be interrupted and the page stays live.
+
 ## Not shipped in all three yet: the library still does these
 
 - **Exit animation of a top-layer element.** Firefox does not transition `display` and only Chrome has
