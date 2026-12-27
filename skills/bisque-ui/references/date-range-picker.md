@@ -118,11 +118,7 @@ Renders `<div>`. The native `popover` holding the calendar, with `role="dialog"`
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Which side of the group it sits on; the browser flips it when it doesn't fit. |
 | `align` | `"start" \| "center" \| "end"` | `"start"` | Which edge of the group it lines up with. |
 | `sideOffset` | `number` | `0` | The gap between the group and the popup, in pixels. |
-| `alignOffset` | `number` | `0` | Moves the popup along the group's edge, in pixels, when `align` isn't "center". |
-
-| Data attribute | Meaning |
-| --- | --- |
-| `data-side` | Which side of its anchor the popup is on: the one asked for, then the one the browser placed it on. |
+| `alignOffset` | `number` |  | Moves the popup along the group's edge, in pixels, when `align` isn't "center". |
 
 ## DateRangePickerCalendar
 

@@ -10,7 +10,7 @@
 // and no ARIA. The sizes are applied as each panel's flex grow factor on a zero basis, so they are percentages
 // of the space the panels share and handles of any thickness need no subtracting. The maths and the pointer drag
 // are in ../internal/impl/splitter.ts.
-import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { encodePanel, isCollapsed, resolveLayout, initialLayout, sameSizes, handleLimit, keyLayout, collapseTarget, toggleCollapse, restoreSizeFor, rememberCollapsed, panelIds, panelIndex, handleBefore, roundSize, panelGrow, isRightToLeft, createSplitterRegistry, createSplitterDrag } from "../internal/splitter.js"
 import { DivProps, PartProps } from "../internal/types.rx"
 
@@ -158,9 +158,9 @@ export component SplitterRoot(props: SplitterRootProps) {
 
   provide splitter = self
 
-  { orientation, sizes, defaultSizes, onSizesChange, onSizesCommit, keyboardStep, disabled, children, ...rest } = safe
   own = splitterRoot(self)
-  merged = latest mergeProps(own, rest)
+  { children } = safe
+  merged = latest mergePropsExcept(own, safe, ["orientation", "sizes", "defaultSizes", "onSizesChange", "onSizesCommit", "keyboardStep", "disabled"])
   <div {...merged}>{children}</div>
 }
 
@@ -218,7 +218,7 @@ export fn splitterPanel(ref c: SplitterContext, ref id: string, ref defaultSize:
 
 export component SplitterPanel(props: SplitterPanelProps) {
   c = use splitter
-  { id, defaultSize, minSize = 0, maxSize = 100, collapsible = false, collapsedSize = 0, onCollapse, onExpand, children, ...rest } = props
+  { id, defaultSize, minSize = 0, maxSize = 100, collapsible = false, collapsedSize = 0, children } = props
   index = panelIndex(c.items.panels, id)
   // Undefined until the root has read this panel: the first state seen is not a change.
   known = index >= 0 ? isCollapsed(c.layout[index], c.items.panels[index]) : undefined
@@ -232,7 +232,7 @@ export component SplitterPanel(props: SplitterPanelProps) {
     }
   }
   own = splitterPanel(c, id, defaultSize, minSize, maxSize, collapsible, collapsedSize)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["id", "defaultSize", "minSize", "maxSize", "collapsible", "collapsedSize", "onCollapse", "onExpand"])
   <div {...merged}>{children}</div>
 }
 
@@ -291,9 +291,9 @@ export fn splitterHandle(ref c: SplitterContext, ref handle: string, ref disable
 
 export component SplitterHandle(props: SplitterHandleProps) {
   c = use splitter
-  { disabled = false, children, ...rest } = props
+  { disabled = false, children } = props
   handle = createId("splitter-handle")
   own = splitterHandle(c, handle, latest disabled)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["disabled"])
   <div {...merged}>{children}</div>
 }

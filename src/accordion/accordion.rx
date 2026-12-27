@@ -12,7 +12,7 @@
 // There is no Header part. Base UI wraps its trigger button in a heading; here the trigger is the <summary>, which
 // must be the first child of its <details>, so nothing can wrap it. A summary may contain a heading instead:
 // `<AccordionTrigger><h3>Shipping</h3></AccordionTrigger>`.
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
 import { createDisclosure, focusAdjacentTrigger } from "../internal/disclosure.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { DivProps, DetailsProps, SummaryProps, PartProps } from "../internal/types.rx"
@@ -71,13 +71,13 @@ export component AccordionRoot(props: AccordionRootProps) {
     setItemOpen: setItemOpen,
   }
 
-  { value, defaultValue, onValueChange, multiple, disabled, orientation, loopFocus, children, ...rest } = props
   own = {
     "data-bisque-accordion": "",
     "data-orientation": axis,
     "data-disabled": isDisabled ? "" : undefined,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["value", "defaultValue", "onValueChange", "multiple", "disabled", "orientation", "loopFocus"])
   <div {...merged}>{children}</div>
 }
 
@@ -160,14 +160,14 @@ export component AccordionItem(props: AccordionItemProps) {
   }
   provide accordionItem = self
 
-  { value, disabled, onOpenChange, children, ...rest } = props
   state = itemState(root, self)
   own = {
     ...state,
     open: initiallyOpen ? true : undefined,
     ref: setDetails,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["value", "disabled", "onOpenChange"])
   <details {...merged}>{children}</details>
 }
 
@@ -196,11 +196,12 @@ export fn accordionTrigger(ref root: AccordionContext, ref item: AccordionItemCo
   }
 }
 
-export component AccordionTrigger({ children, ...rest }: SummaryProps) {
+export component AccordionTrigger(props: SummaryProps) {
   root = use accordion
   item = use accordionItem
   own = accordionTrigger(root, item)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <summary {...merged}>{children}</summary>
 }
 
@@ -223,10 +224,11 @@ export fn accordionPanel(ref root: AccordionContext, ref item: AccordionItemCont
   }
 }
 
-export component AccordionPanel({ children, ...rest }: DivProps) {
+export component AccordionPanel(props: DivProps) {
   root = use accordion
   item = use accordionItem
   own = accordionPanel(root, item)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }

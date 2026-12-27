@@ -64,7 +64,7 @@ Conventions the existing families follow, and consumers will rely on:
 - Controlled or uncontrolled, the same way everywhere: `source uncontrolled := peek(props.defaultX ?? …)`,
   `current = props.x ?? uncontrolled`, and an action that writes `uncontrolled` and calls `props.onXChange`.
 - **What the app supplies is read through `latest` where the family's tests allow it**, so a part's own state
-  doesn't wait for the app's server: `merged = latest mergeProps(own, rest)`, and `latest props.x` for a prop read
+  doesn't wait for the app's server: `merged = latest mergePropsExcept(own, props, [])`, and `latest props.x` for a prop read
   in an equation (not the controlled prop, not reads in an action). An exported context whose provision then reads
   `latest` is declared `lane`. This is not yet a rule that holds everywhere: on a prop that reaches a provision it
   often makes the equations below run twice per action (`UNSTABLE_MEMO_OUTPUT`, typed text overwritten), and
@@ -72,9 +72,17 @@ Conventions the existing families follow, and consumers will rely on:
   `test.fails` in `<family>.held.browser.test.ts`. `references/language-notes.md`, "Actions, holds and
   components", has what was measured.
 - A part accepts every attribute of its element (`DivProps`, `ButtonProps` from `src/internal/types.rx`) and
-  merges them with `mergeProps(own, rest)`, so the consumer's `class`, `style`, handlers and `ref` are kept.
+  merges them with `mergePropsExcept(own, props, ["value", …])`, so the consumer's `class`, `style`, handlers and
+  `ref` are kept. The list names the props the part gives a meaning of its own.
+- **A list of a few hundred parts must stay quick to build.** Each equation, each destructured name and each
+  computed argument of a `ref` parameter is a reactive node, about 5 µs. So: no `...rest` (it makes a node per name
+  and a proxy); a cheap value that one equation reads is a function, `fn isOpen(): boolean => c.open`, which is
+  tracked where it is called and makes no node; pass `c` or `props` whole to a `fn` rather than four of their
+  fields; and put expensive work behind the state that needs it (a popup's
+  content behind `c.mounted`). `{ children } = props` is the exception that stays: see "Behaviour that surprises" in
+  `references/language-notes.md`.
 - Parts ship no styles. The exception is placement: a popup's anchoring declarations are written inline
-  (`anchoredStyle`), where a stylesheet can override them.
+  (`createPopupProps`), where a stylesheet can override them.
 
 ## Rules the compiler won't explain
 
@@ -92,8 +100,8 @@ Conventions the existing families follow, and consumers will rely on:
    `REACTIVE_WRITE_IN_OWNED_SCOPE`. Element refs are actions too: `action setPopup(element: HTMLElement) { popup := element }`, passed as `ref: setPopup`.
 4. **`use` works only in a component.** A `fn` takes the context as a `ref` parameter.
 5. **Spreads are last-wins.** Never `{...own} {...rest}`: the consumer's `onClick` would replace the part's.
-   `mergeProps` runs both, consumer first. For a disabled part that isn't a native control, wrap the consumer's
-   props in `withoutHandlers(rest, disabled)`.
+   `mergeProps` and `mergePropsExcept` run both, consumer first. For a disabled part that isn't a native control,
+   wrap the consumer's props in `withoutHandlers(props, disabled)`.
 6. **Types come through `src/internal/types.rx`.** Importing a type from a `.ts` or `.js` module leaves a value
    import in the output, which Vitest tolerates and the bundler rejects. Add an alias there instead. `.rx` also
    has no `as`, no generic type aliases and no `import type`: type an event parameter to narrow it
@@ -102,9 +110,9 @@ Conventions the existing families follow, and consumers will rely on:
    again whenever the object recomputes, and the repeat runs inside a computation, where calling an action
    throws `ACTION_CALLED_IN_OWNED_SCOPE`. `setPopup = createRef(writePopup)` ignores the same element twice.
 8. **A prop an app may fill from a request is read through `createSafeProps`**: the controlled value, `disabled`,
-   `items`. `catch` works only on an `await`, and a failure read in a part would take the part down. Take `rest`
-   from `safe` as well (`{ value, ...rest } = safe`), or the checker refuses the app for every action in the part,
-   and name the guarded props the part reads with `latest` in the last argument.
+   `items`. `catch` works only on an `await`, and a failure read in a part would take the part down. Merge
+   from `safe` as well (`mergePropsExcept(own, safe, ["value"])`), or the checker refuses the app for every action in
+   the part, and name the guarded props the part reads with `latest` in the last argument.
 9. **A read doesn't see the same run's write.** After `x := v`, `x` is still the old value: keep `v` in a `let`.
 
 ## The JavaScript boundary

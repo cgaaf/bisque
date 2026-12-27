@@ -5,7 +5,7 @@
 //
 // An <input> can't have children, so SwitchRoot renders its children right after the input: SwitchThumb is the
 // input's next sibling, styled from it (`input:checked + span`), or the input draws its own thumb (`::before`).
-import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
@@ -106,13 +106,13 @@ export component SwitchRoot(props: SwitchRootProps) {
 
   provide switchContext = self
 
-  { checked, defaultChecked, onCheckedChange, disabled, readOnly, required, name, value, children, ...rest } = safe
+  { children } = safe
   inField = fieldInputProps(f)
   own = mergeProps(inField, {
     type: "checkbox",
     role: "switch",
-    name: latest name ?? f?.name,
-    value: latest value,
+    name: latest safe.name ?? f?.name,
+    value: latest safe.value,
     defaultChecked: initialChecked,
     disabled: self.disabled ? true : undefined,
     required: self.required ? true : undefined,
@@ -122,14 +122,15 @@ export component SwitchRoot(props: SwitchRootProps) {
     onChange: change,
     onClick: click,
   })
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["checked", "defaultChecked", "onCheckedChange", "disabled", "readOnly", "required", "name", "value"])
   <input {...merged} />
   {children}
 }
 
 // The moving part, always in the document: place it in SwitchRoot, where it is the input's next sibling, and
 // style it with `input:checked + *`. Hidden from assistive technology.
-export component SwitchThumb({ children, ...rest }: SpanProps) {
-  merged = latest mergeProps({ "aria-hidden": "true" }, rest)
+export component SwitchThumb(props: SpanProps) {
+  { children } = props
+  merged = latest mergeProps({ "aria-hidden": "true" }, props)
   <span {...merged}>{children}</span>
 }

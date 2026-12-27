@@ -3,6 +3,7 @@
 // finding a neighbouring menubar trigger.
 // `../menu.d.rx` declares how `.rx` may call these, through the `../menu.js` facade.
 import { createEffect, onCleanup, untrack, type Accessor } from "solid-js";
+import { watch } from "./watch.ts";
 import { focusListItem, listItems } from "./roving.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -29,10 +30,10 @@ export function whenShown(popup: HTMLElement, callback: () => void): () => void 
 }
 
 /**
- * Focus for a menu popup. While `active`: focus moves into `popup` once the browser has shown it (`initialFocus`;
- * `"none"` leaves it where it is, for a submenu opened by hover). When it deactivates, focus goes to `returnTo`
- * (else, or when `returnTo` can't take focus, to what had focus before), but only if `restore` is true and focus
- * is still inside `popup` (a submenu's popup is inside its parent's) or nowhere: a menu that closes because a
+ * Focus for a menu popup. While it is open: focus moves into the popup once the browser has shown it (`initialFocus`;
+ * `"none"` leaves it where it is, for a submenu opened by hover). When it closes, focus goes to the trigger
+ * (else, or when that can't take focus, to what had focus before), but only if `restore` is true and focus
+ * is still inside the popup (a submenu's popup is inside its parent's) or nowhere: a menu that closes because a
  * neighbouring menubar menu opened, a submenu closing because the highlight moved on in its parent, or a submenu
  * closing with the rest of its tree, leaves focus alone.
  *
@@ -40,14 +41,12 @@ export function whenShown(popup: HTMLElement, callback: () => void): () => void 
  * nested popover with Escape return focus to the item that opened it.
  */
 export function createMenuFocus(
-  active: Accessor<boolean>,
-  popup: Accessor<MaybeElement>,
+  popover: Accessor<{ open: boolean; popup: MaybeElement; trigger: MaybeElement }>,
   initialFocus: Accessor<MenuInitialFocus>,
-  returnTo: Accessor<MaybeElement>,
-  restore: Accessor<boolean>,
+  restore: () => boolean,
 ): void {
-  createEffect(
-    () => (active() ? popup() : undefined),
+  watch(
+    () => (popover().open ? popover().popup : undefined),
     (el) => {
       if (!el) return;
       const previous = document.activeElement as HTMLElement | null;
@@ -103,7 +102,7 @@ export function createMenuFocus(
         const inside =
           focused === null || focused === document.body || !focused.isConnected || el.contains(focused);
         if (!inside) return;
-        const target = untrack(returnTo);
+        const target = untrack(popover).trigger;
         if (target?.isConnected) target.focus();
         if ((!target || document.activeElement !== target) && previous?.isConnected) previous.focus();
       };

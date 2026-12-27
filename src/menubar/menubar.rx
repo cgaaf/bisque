@@ -3,7 +3,7 @@
 // with the arrow keys, at most one menu is open, ArrowLeft and ArrowRight in an open menu move to the
 // neighbouring one, and while one is open, hovering another trigger opens that one instead.
 import { menubar } from "../menu/menu.rx"
-import { mergeProps } from "../internal/props.js"
+import { mergePropsExcept } from "../internal/props.js"
 import { createCompositeFocus } from "../internal/composite-focus.js"
 import { DivProps } from "../internal/types.rx"
 
@@ -41,7 +41,6 @@ export component MenubarRoot(props: MenubarRootProps) {
     setOpenMenu: setOpenMenu,
   }
 
-  { orientation, loopFocus, disabled, children, ...rest } = props
   own = {
     role: "menubar",
     "aria-orientation": dir,
@@ -50,6 +49,7 @@ export component MenubarRoot(props: MenubarRootProps) {
     "data-has-submenu-open": openMenu != undefined ? "" : undefined,
     ref: setElement,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["orientation", "loopFocus", "disabled"])
   <div {...merged}>{children}</div>
 }

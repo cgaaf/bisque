@@ -1,4 +1,4 @@
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
 import { createFieldValidation, createFormReset, setInputValue, formErrorsFor, sameValue, isFilled, isEmptyView } from "../internal/field.js"
 import { form, FormValidationMode, FormValues } from "../form/form.rx"
 import { fieldset } from "../fieldset/fieldset.rx"
@@ -86,16 +86,18 @@ export type FieldRootProps = {
   touched?: boolean
 } & DivProps
 
+fn stateAttributes(s: FieldState | undefined): PartProps => ({
+  "data-disabled": s?.disabled ? "" : undefined,
+  "data-touched": s?.touched ? "" : undefined,
+  "data-dirty": s?.dirty ? "" : undefined,
+  "data-valid": s?.valid == true ? "" : undefined,
+  "data-invalid": s?.valid == false ? "" : undefined,
+  "data-filled": s?.filled ? "" : undefined,
+  "data-focused": s?.focused ? "" : undefined,
+})
+
 export fn fieldStateAttributes(ref s: FieldState | undefined): PartProps {
-  {
-    "data-disabled": s?.disabled ? "" : undefined,
-    "data-touched": s?.touched ? "" : undefined,
-    "data-dirty": s?.dirty ? "" : undefined,
-    "data-valid": s?.valid == true ? "" : undefined,
-    "data-invalid": s?.valid == false ? "" : undefined,
-    "data-filled": s?.filled ? "" : undefined,
-    "data-focused": s?.focused ? "" : undefined,
-  }
+  stateAttributes(s)
 }
 
 // Groups a control with its label, description and error, tracks its state and validates it.
@@ -219,9 +221,9 @@ export component FieldRoot(props: FieldRootProps) {
     setErrorId: setErrorId,
   }
 
-  { name, disabled, validate, validationMode, invalid, dirty, touched, children, ...rest } = props
   attrs = fieldStateAttributes(state)
-  merged = latest mergeProps(attrs, rest)
+  { children } = props
+  merged = latest mergePropsExcept(attrs, props, ["name", "disabled", "validate", "validationMode", "invalid", "dirty", "touched"])
   <div {...merged}>{children}</div>
 }
 
@@ -231,7 +233,6 @@ export fn fieldControlProps(ref f: FieldContext | undefined): PartProps {
   action focus() { if (f) { f.setFocused(true) } }
   action blur() { if (f) { f.setFocused(false) } }
   action setControl(element: HTMLElement) { if (f) { f.setControl(element) } }
-  attrs = fieldStateAttributes(f?.state)
   f ? {
     id: f.controlId,
     "aria-describedby": f.describedBy,
@@ -239,7 +240,7 @@ export fn fieldControlProps(ref f: FieldContext | undefined): PartProps {
     ref: setControl,
     onFocus: focus,
     onBlur: blur,
-    ...attrs,
+    ...stateAttributes(f.state),
   } : {}
 }
 
@@ -258,7 +259,6 @@ export fn fieldGroupProps(ref f: FieldContext | undefined): PartProps {
     if (f && !event.currentTarget.contains(event.relatedTarget)) { f.setFocused(false) }
   }
   action setControl(element: HTMLElement) { if (f) { f.setControl(element) } }
-  attrs = fieldStateAttributes(f?.state)
   f ? {
     "aria-labelledby": f.labelId,
     "aria-describedby": f.describedBy,
@@ -266,11 +266,11 @@ export fn fieldGroupProps(ref f: FieldContext | undefined): PartProps {
     ref: setControl,
     onFocusIn: focusIn,
     onFocusOut: focusOut,
-    ...attrs,
+    ...stateAttributes(f.state),
   } : {}
 }
 
-export component FieldLabel({ children, ...rest }: LabelProps) {
+export component FieldLabel(props: LabelProps) {
   f = use field
   id = createId("field-label")
   effect () {
@@ -278,11 +278,12 @@ export component FieldLabel({ children, ...rest }: LabelProps) {
     return () => { if (f) { f.setLabelId(undefined) } }
   }
   attrs = fieldStateAttributes(f?.state)
-  merged = latest mergeProps({ id: id, for: f?.controlId, ...attrs }, rest)
+  { children } = props
+  merged = latest mergeProps({ id: id, for: f?.controlId, ...attrs }, props)
   <label {...merged}>{children}</label>
 }
 
-export component FieldDescription({ children, ...rest }: ParagraphProps) {
+export component FieldDescription(props: ParagraphProps) {
   f = use field
   id = createId("field-description")
   effect () {
@@ -290,7 +291,8 @@ export component FieldDescription({ children, ...rest }: ParagraphProps) {
     return () => { if (f) { f.removeDescription(id) } }
   }
   attrs = fieldStateAttributes(f?.state)
-  merged = latest mergeProps({ id: id, ...attrs }, rest)
+  { children } = props
+  merged = latest mergeProps({ id: id, ...attrs }, props)
   <p {...merged}>{children}</p>
 }
 
@@ -301,7 +303,8 @@ export type FieldErrorProps = {
 } & DivProps
 
 // Shows the field's error message (or messages, as a list), or its own children instead.
-export component FieldError({ match, children, ...rest }: FieldErrorProps) {
+export component FieldError(props: FieldErrorProps) {
+  { match, children } = props
   f = use field
   id = createId("field-error")
   shown = f == undefined ? false : (latest match) == true ? true : (latest match) != undefined && (latest match) != false ? f.validity.state[latest match] : f.state.valid == false
@@ -313,7 +316,7 @@ export component FieldError({ match, children, ...rest }: FieldErrorProps) {
     }
   }
   attrs = fieldStateAttributes(f?.state)
-  merged = latest mergeProps({ id: id, ...attrs }, rest)
+  merged = latest mergePropsExcept({ id: id, ...attrs }, props, ["match"])
   <div aria-live="polite" aria-atomic="true" style={{ display: "contents" }}>
     {if shown {
       <div {...merged}>

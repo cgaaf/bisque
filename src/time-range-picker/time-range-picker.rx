@@ -21,7 +21,7 @@
 // either side is. Each side's segments get the Field's description and error ids and that side's invalid state
 // through TimePickerRoot's `describedBy` / `invalid`. A form reset puts `defaultValue` back and Field starts again
 // from it (not dirty).
-import { mergeProps, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createSafeProps, guardProps } from "../internal/props.js"
 import { parseTime, isSameTime, compareTimes, timeToString, isTimeInRange } from "../internal/date.js"
 import { createLateFormReset, createTimeRangeValidity, rangeFieldValue } from "../internal/time-picker.js"
 import { setInputValue } from "../internal/field.js"
@@ -237,7 +237,7 @@ export component TimeRangePickerRoot(props: TimeRangePickerRootProps) {
     setEnd: setEnd,
   }
 
-  { value, defaultValue, onValueChange, allowOvernight, min, max, locale: _locale, granularity: _granularity, hourCycle: _hourCycle, minuteStep: _minuteStep, secondStep: _secondStep, placeholderValue, disabled, readOnly, required, name, startName: _startName, endName: _endName, form, incompleteMessage, rangeOrderMessage, children, ...rest } = safe
+  { value, min, max, disabled, required, name, form, children } = safe
   inField = fieldGroupProps(f)
   own = mergeProps(inField, {
     role: "group",
@@ -247,7 +247,7 @@ export component TimeRangePickerRoot(props: TimeRangePickerRootProps) {
     "data-invalid": invalid ? "" : undefined,
     ref: setElement,
   })
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "allowOvernight", "min", "max", "locale", "granularity", "hourCycle", "minuteStep", "secondStep", "placeholderValue", "disabled", "readOnly", "required", "name", "startName", "endName", "form", "incompleteMessage", "rangeOrderMessage"])
   <div {...merged}>{children}</div>
   {if hasInputs {
     <input type="time" hidden aria-hidden="true" tabindex="-1" name={startName} form={formId} min={minText} max={maxText} step="any" value={startText} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setStartInput} />
@@ -297,7 +297,8 @@ export component TimeRangePickerEnd(props: TimeRangePickerSideProps) {
 
 // Between the two sides (its text is yours: "–", "to"): hidden from assistive technology, which hears each field's
 // own name.
-export component TimeRangePickerSeparator({ children, ...rest }: SpanProps) {
-  merged = latest mergeProps({ "aria-hidden": "true" }, rest)
+export component TimeRangePickerSeparator(props: SpanProps) {
+  { children } = props
+  merged = latest mergeProps({ "aria-hidden": "true" }, props)
   <span {...merged}>{children}</span>
 }

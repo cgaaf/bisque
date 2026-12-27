@@ -2,7 +2,7 @@
 // (click, Enter, Space), hides the content (`::details-content`) and opens it for find-in-page. This family adds a
 // controlled `open`, `disabled`, the panel's measured size and the exit animation. Style it with `[open]`:
 // `details[open] > .panel`, and `[data-ending-style]` on the panel while it animates out.
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
 import { createDisclosure } from "../internal/disclosure.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { DetailsProps, SummaryProps, DivProps, PartProps } from "../internal/types.rx"
@@ -64,13 +64,13 @@ export component CollapsibleRoot(props: CollapsibleRootProps) {
     setPanel: setPanel,
   }
 
-  { open, defaultOpen, onOpenChange, disabled, children, ...rest } = props
   own = {
     open: initiallyOpen ? true : undefined,
     "data-disabled": isDisabled ? "" : undefined,
     ref: setDetails,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["open", "defaultOpen", "onOpenChange", "disabled"])
   <details {...merged}>{children}</details>
 }
 
@@ -94,10 +94,11 @@ export fn collapsibleTrigger(ref c: CollapsibleContext): PartProps {
   }
 }
 
-export component CollapsibleTrigger({ children, ...rest }: SummaryProps) {
+export component CollapsibleTrigger(props: SummaryProps) {
   c = use collapsible
   own = collapsibleTrigger(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <summary {...merged}>{children}</summary>
 }
 
@@ -112,9 +113,10 @@ export fn collapsiblePanel(ref c: CollapsibleContext): PartProps {
   { id: panelId, ref: setPanel }
 }
 
-export component CollapsiblePanel({ children, ...rest }: DivProps) {
+export component CollapsiblePanel(props: DivProps) {
   c = use collapsible
   own = collapsiblePanel(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }

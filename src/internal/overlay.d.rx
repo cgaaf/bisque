@@ -3,5 +3,5 @@
 // `group` is a HoverGroup from createHoverGroup; .rx types it with a local alias of ./impl/overlay.ts's HoverGroup.
 // One declaration per line: scripts/gen-dts.mjs turns this file into ./overlay.d.ts.
 export pure fn createHoverGroup(ref timeout: number): any
-export pure fn createHoverIntent(ref enabled: boolean, ref open: boolean, ref trigger: HTMLElement | undefined, ref popup: HTMLElement | undefined, ref options: { openDelay: number; closeDelay: number; hoverablePopup: boolean; focus: boolean; focusDelay: number; closeOnPress: boolean; group: any; stickOnPress?: boolean }, onOpenChange: (open: boolean, reason: "hover" | "focus" | "press" | "group") => void) instantiates
-export pure fn createManualDismiss(ref active: boolean, ref trigger: HTMLElement | undefined, ref popup: HTMLElement | undefined, onDismiss: (reason: "escape-key" | "outside-press") => void) instantiates
+export pure fn createHoverIntent(ref popover: { open: boolean; trigger: HTMLElement | undefined; popup: HTMLElement | undefined }, enabled: () => boolean, options: () => { openDelay: number; closeDelay: number; hoverablePopup: boolean; focus: boolean; focusDelay: number; closeOnPress: boolean; group: any; stickOnPress?: boolean }, onOpenChange: (open: boolean, reason: "hover" | "focus" | "press" | "group") => void) instantiates
+export pure fn createManualDismiss(ref popover: { open: boolean; trigger: HTMLElement | undefined; popup: HTMLElement | undefined }, onDismiss: (reason: "escape-key" | "outside-press") => void) instantiates

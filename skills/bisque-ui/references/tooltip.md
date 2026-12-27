@@ -64,7 +64,7 @@ Renders `<div>`. The popup: an element with `popover="manual"` and the `tooltip`
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | Which side of the trigger the popup sits on. The browser flips it when it doesn't fit. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Which edge of the trigger the popup lines up with, along the side. |
 | `sideOffset` | `number` | `0` | The gap between the trigger and the popup, in pixels. |
-| `alignOffset` | `number` | `0` | How far the popup is moved along the trigger's edge from its `align` position, in pixels. |
+| `alignOffset` | `number` |  | How far the popup is moved along the trigger's edge from its `align` position, in pixels. |
 
 | Data attribute | Meaning |
 | --- | --- |
