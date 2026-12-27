@@ -1,0 +1,46 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { NativeSelectHero } from "../../demos/native-select/hero.rx"
+import { NativeSelectLate } from "../../demos/native-select/late.rx"
+
+export default component Page() {
+  <DocsPage title="Native Select" subtitle="The browser's own select, for a short list, that works with Field.">
+    <Demo source="native-select/hero"><NativeSelectHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the component and give it your options:</p>
+    <Code file="native-select/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      <code>NativeSelect</code> is a native <code>{"<select>"}</code> and its children are your own{" "}
+      <code>{"<option>"}</code> and <code>{"<optgroup>"}</code> elements. The list, its keyboard, its typeahead, the
+      picker a phone shows and form submission are the browser's.
+    </p>
+    <p>
+      The library adds a <code>value</code> that may be controlled, <code>onValueChange</code>, and the wiring to a{" "}
+      <a href="../field/">Field</a>. Use <a href="../select/">Select</a> when an option needs more than text in every
+      browser or several can be chosen, and <a href="../combobox/">Combobox</a> when the list is long enough to
+      search.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="late">Options that arrive later</h3>
+    <p>
+      A <code>{"<select>"}</code> only knows which option is selected, so on its own it forgets a value whose option
+      isn't there, and picks another when the options change. This one keeps the value: nothing is selected until its
+      option arrives, and it is selected again after every change of the options.
+    </p>
+    <Demo source="native-select/late"><NativeSelectLate /></Demo>
+
+    <h3 id="styling">Styling the list</h3>
+    <p>
+      Chrome and Safari take <code>appearance: base-select</code>, which lets CSS style the list and its options, as
+      the first demo does. Firefox doesn't yet, and shows its own list; put those rules in{" "}
+      <code>@supports (appearance: base-select)</code>.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="native-select" />
+  </DocsPage>
+}

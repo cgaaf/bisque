@@ -1,0 +1,33 @@
+import { StepperRoot, StepperList, StepperItem, StepperTrigger, StepperPanel, StepperPrevious } from "../../../src/stepper/stepper.rx"
+import { FieldRoot, FieldLabel, FieldError } from "../../../src/field/field.rx"
+import { Input } from "../../../src/input/input.rx"
+
+// Next is a submit button: the browser checks the fields of the panel first, and the form moves on if they pass.
+export component StepperValidate() {
+  source step := "name"
+  <StepperRoot class="StepperValidate" aria-label="New project" value={step} onValueChange={(next) => { step := next }}>
+    <StepperList class="Steps">
+      <StepperItem class="Step" value="name"><StepperTrigger class="Trigger">Name</StepperTrigger></StepperItem>
+      <StepperItem class="Step" value="invite" disabled={step == "name"}><StepperTrigger class="Trigger">Invite</StepperTrigger></StepperItem>
+    </StepperList>
+    <StepperPanel value="name" keepMounted>
+      <form class="Form" onSubmit={(event) => {
+        event.preventDefault()
+        step := "invite"
+      }}>
+        <FieldRoot class="Field">
+          <FieldLabel>Project name</FieldLabel>
+          <Input class="Input" required minlength={3} />
+          <FieldError class="Error" />
+        </FieldRoot>
+        <button class="Button" type="submit">Next</button>
+      </form>
+    </StepperPanel>
+    <StepperPanel value="invite">
+      <div class="Form">
+        <p>Everyone you invite can see the project.</p>
+        <StepperPrevious class="Button">Back</StepperPrevious>
+      </div>
+    </StepperPanel>
+  </StepperRoot>
+}

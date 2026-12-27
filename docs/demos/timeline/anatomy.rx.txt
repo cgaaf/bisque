@@ -1,0 +1,9 @@
+import { TimelineRoot, TimelineItem, TimelineTitle, TimelineTime, TimelineDescription } from "./bisque/timeline/timeline.rx"
+
+<TimelineRoot aria-label="Activity">
+  <TimelineItem status="complete">
+    <TimelineTitle>Deployed to production</TimelineTitle>
+    <TimelineTime datetime="2026-11-10T14:32">Today, 2:32 PM</TimelineTime>
+    <TimelineDescription>Version 2.4.1 is live.</TimelineDescription>
+  </TimelineItem>
+</TimelineRoot>

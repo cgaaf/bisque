@@ -1,0 +1,52 @@
+.RatingHalves {
+  display: grid;
+  gap: 1rem;
+
+  .Row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .Stars {
+    display: flex;
+    border-radius: 0.25rem;
+  }
+
+  .Star {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .Stars:not([data-readonly]) .Star {
+    cursor: pointer;
+  }
+
+  /* The star is cut out of a gradient that is coloured up to `--rating-fill`. */
+  .Star::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: linear-gradient(
+      to right,
+      light-dark(#e09a0b, #f5b83d) calc(var(--rating-fill) * 100%),
+      light-dark(#d4d4dc, #3a3a43) 0
+    );
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .Star:dir(rtl)::before {
+    scale: -1 1;
+  }
+
+  .Star:has(:focus-visible) {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+  }
+
+  .Text {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+}

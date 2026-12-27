@@ -1,0 +1,3 @@
+// How .rx may use ./stepper.js (implemented in ./impl/stepper.ts): the steps of a stepper, read from the page.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./stepper.d.ts.
+export pure fn createSteps(ref list: HTMLElement | undefined): ref import("./impl/stepper.ts").StepEntry[]

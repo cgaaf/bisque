@@ -1,0 +1,63 @@
+{
+  "family": "textarea",
+  "parts": [
+    {
+      "name": "Textarea",
+      "element": "textarea",
+      "description": "A native `<textarea>`; every attribute is passed through. Inside a FieldRoot it is the field's control: labelled and described by the field's parts, named and disabled with it, and validated by it.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text. Pass it with `onValueChange` to control the textarea."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text at first, when the textarea isn't controlled, and what a form reset puts back."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new text on every input, and once when a form reset changes an uncontrolled textarea."
+        },
+        {
+          "name": "submitShortcut",
+          "type": "\"enter\" | \"mod+enter\"",
+          "default": null,
+          "required": false,
+          "description": "Which keys submit the textarea's form: `enter` (Shift+Enter starts a new line) or `mod+enter` (Command or Control with Enter). Without it, Enter always starts a new line."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Inside a FieldRoot: present while the value differs from the one it started with."
+        },
+        {
+          "name": "data-filled",
+          "description": "Inside a FieldRoot: present while the textarea isn't empty."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Inside a FieldRoot: present when the field is invalid."
+        },
+        {
+          "name": "data-touched",
+          "description": "Inside a FieldRoot: present once the textarea has been focused and left."
+        },
+        {
+          "name": "data-valid",
+          "description": "Inside a FieldRoot: present when the field has been validated and passed."
+        }
+      ],
+      "cssVariables": []
+    }
+  ]
+}

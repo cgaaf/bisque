@@ -1,0 +1,287 @@
+// A task split into steps: an ordered list of buttons, a panel for the current one, and Back and Next.
+//
+// The list is one Tab stop with the arrow keys between its steps (HTML has nothing to lean
+// on: ARIA defines `aria-current="step"` and nothing else for this). There is no part for the marker or the line
+// between steps: a CSS counter numbers the steps and the item's `::after` draws the line. Steps that only show
+// progress and can't be pressed need no component at all (docs, Recipes, Steps).
+import { mergeProps, withoutHandlers, createId, createRef } from "../internal/props.js"
+import { createRovingFocus } from "../internal/dom.js"
+import { createSteps } from "../internal/stepper.js"
+import { DivProps, ButtonProps, SpanProps, ListItemProps, ParagraphProps, PartProps } from "../internal/types.rx"
+
+export type StepperOrientation = "horizontal" | "vertical"
+export type StepStatus = "complete" | "current" | "upcoming"
+export type StepEntry = import("../internal/impl/stepper.ts").StepEntry
+
+export type StepperContext = {
+  // The current step: the `value` prop, else the chosen or default one, else the first.
+  value: string | undefined
+  // In the order they have on the page.
+  steps: StepEntry[]
+  orientation: StepperOrientation
+  linear: boolean
+  // What Next and Previous go to: the nearest step on that side that isn't disabled.
+  next: string | undefined
+  previous: string | undefined
+  rootId: string
+  select: (value: string) => void
+  setList: (element: HTMLElement) => void
+}
+
+export context stepper: StepperContext
+
+export type StepperRootProps = {
+  value?: string
+  // Without one the first step is current.
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  // Whether steps are taken in order: any step already passed can be chosen, and forward only the next one, or one
+  // past steps that are `completed` or disabled. Default: true.
+  linear?: boolean
+  // Default: horizontal (Left/Right move between the steps); vertical uses Up/Down.
+  orientation?: StepperOrientation
+  children?: View
+} & Omit<DivProps, "children">
+
+fn partId(rootId: string, part: string, value: string): string => `${rootId}-${part}-${value}`
+
+// Whether a person may choose the step at `index`.
+fn inReach(steps: StepEntry[], current: number, index: number, linear: boolean): boolean => index >= 0 && steps[index].state != "disabled" && (!linear || index <= current || steps.slice(current + 1, index).every((between) => between.state != ""))
+
+export component StepperRoot(props: StepperRootProps) {
+  source uncontrolled: string | undefined := peek(props.defaultValue)
+  source list: HTMLElement | undefined := undefined
+  steps = createSteps(list)
+  rootId = createId("stepper")
+  axis = props.orientation ?? "horizontal"
+  isLinear = props.linear ?? true
+  chosen = props.value ?? uncontrolled
+  current = chosen ?? (steps.length > 0 ? steps[0].value : undefined)
+  index = steps.findIndex((step) => step.value == current)
+  next = steps.slice(index + 1).find((step) => step.state != "disabled")?.value
+  previous = steps.slice(0, index < 0 ? 0 : index).findLast((step) => step.state != "disabled")?.value
+
+  // The app's handler runs in a change of its own (see Tabs).
+  action select(value: string) {
+    let target = steps.findIndex((step) => step.value == value)
+    if (value == current || !inReach(steps, index, target, isLinear)) { return }
+    uncontrolled := value
+    if (props.onValueChange) {
+      let report = props.onValueChange
+      onFlush(() => { report(value) })
+    }
+  }
+  action setList(element: HTMLElement) { list := element }
+
+  provide stepper = {
+    value: current,
+    steps: steps,
+    orientation: axis,
+    linear: isLinear,
+    next: next,
+    previous: previous,
+    rootId: rootId,
+    select: select,
+    setList: setList,
+  }
+
+  { value, defaultValue, onValueChange, linear, orientation, children, ...rest } = props
+  merged = mergeProps({ role: "group", "data-orientation": axis }, rest)
+  <div {...merged}>{children}</div>
+}
+
+export type StepperListProps = {
+  // Whether the arrow keys wrap around at the ends. Default: true.
+  loopFocus?: boolean
+} & import("../internal/impl/types.ts").ElementProps<"ol">
+
+export component StepperList({ loopFocus = true, children, ...rest }: StepperListProps) {
+  c = use stepper
+  source element: HTMLElement | undefined := undefined
+  axis = c.orientation
+  _roving = createRovingFocus(element, { orientation: axis, loop: loopFocus, typeahead: false, tabStop: true })
+  action writeElement(el: HTMLElement) {
+    element := el
+    c.setList(el)
+  }
+  setElement = createRef(writeElement)
+  merged = mergeProps({ "data-orientation": axis, ref: setElement }, rest)
+  <ol {...merged}>{children}</ol>
+}
+
+export type StepperItemContext = {
+  value: string
+  status: StepStatus
+  // Whether it can't be chosen now: disabled, or out of reach in a linear stepper.
+  disabled: boolean
+  titleId: string | undefined
+  descriptionId: string | undefined
+  setTitleId: (id: string | undefined) => void
+  setDescriptionId: (id: string | undefined) => void
+}
+
+export context stepperItem: StepperItemContext
+
+export type StepperItemProps = {
+  value: string
+  // Next and Previous skip it, and it can't be chosen.
+  disabled?: boolean
+  // Done, although it comes after the current step: a linear stepper lets people go past it. The steps before the
+  // current one are done without it.
+  completed?: boolean
+  children?: View
+} & Omit<ListItemProps, "value" | "children">
+
+export component StepperItem(props: StepperItemProps) {
+  c = use stepper
+  source titleId: string | undefined := undefined
+  source descriptionId: string | undefined := undefined
+  name = props.value
+  isDisabled = props.disabled ?? false
+  isCompleted = props.completed ?? false
+  index = c.steps.findIndex((step) => step.value == name)
+  currentIndex = c.steps.findIndex((step) => step.value == c.value)
+  status: StepStatus = c.value == name ? "current" : isCompleted || index < currentIndex ? "complete" : "upcoming"
+  isOut = !inReach(c.steps, currentIndex, index, c.linear)
+  action setTitleId(id: string | undefined) { titleId := id }
+  action setDescriptionId(id: string | undefined) { descriptionId := id }
+
+  provide stepperItem = {
+    value: name,
+    status: status,
+    disabled: isOut,
+    titleId: titleId,
+    descriptionId: descriptionId,
+    setTitleId: setTitleId,
+    setDescriptionId: setDescriptionId,
+  }
+
+  { value, disabled, completed, children, ...rest } = props
+  own = {
+    // What createSteps reads.
+    "data-bisque-step": isDisabled ? "disabled" : isCompleted ? "completed" : "",
+    "data-value": name,
+    "data-complete": status == "complete" ? "" : undefined,
+    "data-current": status == "current" ? "" : undefined,
+    "data-upcoming": status == "upcoming" ? "" : undefined,
+    "data-disabled": isOut ? "" : undefined,
+    "data-orientation": c.orientation,
+  }
+  merged = mergeProps(own, rest)
+  <li {...merged}>{children}</li>
+}
+
+// The step's button. One out of reach keeps its place among the arrow keys, so people still hear what is ahead.
+export fn stepperTrigger(ref c: StepperContext, ref s: StepperItemContext): PartProps {
+  action press() { c.select(s.value) }
+  {
+    type: "button",
+    id: partId(c.rootId, "step", s.value),
+    "aria-current": s.status == "current" ? "step" : undefined,
+    "aria-disabled": s.disabled ? "true" : undefined,
+    "aria-labelledby": s.titleId,
+    "aria-describedby": s.descriptionId,
+    "aria-controls": s.status == "current" ? partId(c.rootId, "panel", s.value) : undefined,
+    "data-bisque-item": "",
+    "data-focusable": "",
+    "data-bisque-current": s.status == "current" ? "" : undefined,
+    onClick: press,
+  }
+}
+
+export component StepperTrigger({ children, ...rest }: ButtonProps) {
+  c = use stepper
+  s = use stepperItem
+  own = stepperTrigger(c, s)
+  merged = mergeProps(own, withoutHandlers(rest, s.disabled))
+  <button {...merged}>{children}</button>
+}
+
+// Names the step's button, inside it or beside it.
+export component StepperTitle({ children, ...rest }: SpanProps) {
+  s = use stepperItem
+  id = createId("step-title")
+  setTitleId = s.setTitleId
+  effect () {
+    setTitleId(id)
+    return () => { setTitleId(undefined) }
+  }
+  merged = mergeProps({ id: id }, rest)
+  <span {...merged}>{children}</span>
+}
+
+export component StepperDescription({ children, ...rest }: SpanProps) {
+  s = use stepperItem
+  id = createId("step-description")
+  setDescriptionId = s.setDescriptionId
+  effect () {
+    setDescriptionId(id)
+    return () => { setDescriptionId(undefined) }
+  }
+  merged = mergeProps({ id: id }, rest)
+  <span {...merged}>{children}</span>
+}
+
+export type StepperPanelProps = {
+  value: string
+  // Keep the panel in the page, hidden, while its step isn't current, so what was typed in it stays. Default: false.
+  keepMounted?: boolean
+  children?: View
+} & Omit<DivProps, "children">
+
+// Shown while its step is current. Its content isn't built before that.
+export component StepperPanel(props: StepperPanelProps) {
+  c = use stepper
+  { value, keepMounted = false, ...rest } = props
+  isCurrent = c.value == value
+  own = {
+    id: partId(c.rootId, "panel", value),
+    role: "group",
+    "aria-labelledby": partId(c.rootId, "step", value),
+    hidden: isCurrent ? undefined : true,
+    "data-orientation": c.orientation,
+  }
+  merged = mergeProps(own, rest)
+  {if isCurrent || keepMounted {
+    <div {...merged}>{props.children}</div>
+  }}
+}
+
+// Previous and Next stay focusable with nowhere to go: disabling a button that has focus drops focus to the page.
+fn moveButton(ref c: StepperContext, forward: boolean): PartProps {
+  action press() {
+    let target = forward ? c.next : c.previous
+    if (target != undefined) { c.select(target) }
+  }
+  isOut = (forward ? c.next : c.previous) == undefined
+  {
+    type: "button",
+    "aria-disabled": isOut ? "true" : undefined,
+    "data-disabled": isOut ? "" : undefined,
+    onClick: press,
+  }
+}
+
+export fn stepperPrevious(ref c: StepperContext): PartProps {
+  own = moveButton(c, false)
+  own
+}
+export fn stepperNext(ref c: StepperContext): PartProps {
+  own = moveButton(c, true)
+  own
+}
+
+export component StepperPrevious({ children, ...rest }: ButtonProps) {
+  c = use stepper
+  own = stepperPrevious(c)
+  merged = mergeProps(own, rest)
+  <button {...merged}>{children}</button>
+}
+
+// To hold people on a step until it is right, call `preventDefaultBehavior(event)` in its `onClick`.
+export component StepperNext({ children, ...rest }: ButtonProps) {
+  c = use stepper
+  own = stepperNext(c)
+  merged = mergeProps(own, rest)
+  <button {...merged}>{children}</button>
+}

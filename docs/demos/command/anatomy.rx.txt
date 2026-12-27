@@ -1,0 +1,20 @@
+import { CommandRoot, CommandInput, CommandEmpty, CommandStatus, CommandList, CommandPage, CommandGroup, CommandGroupLabel, CommandItem, CommandShortcut, CommandSeparator } from "./bisque/command/command.rx"
+
+<CommandRoot onAction={run}>
+  <CommandInput aria-label="Search actions" />
+  <CommandStatus />
+  <CommandEmpty>No actions found.</CommandEmpty>
+  <CommandList>
+    <CommandPage>
+      <CommandGroup>
+        <CommandGroupLabel>File</CommandGroupLabel>
+        <CommandItem value="new" shortcut="mod+j">New file <CommandShortcut /></CommandItem>
+      </CommandGroup>
+      <CommandSeparator />
+      <CommandItem value="theme" page="themes">Change theme</CommandItem>
+    </CommandPage>
+    <CommandPage value="themes">
+      <CommandItem value="dark">Dark</CommandItem>
+    </CommandPage>
+  </CommandList>
+</CommandRoot>

@@ -1,0 +1,6 @@
+import { NativeSelect } from "./bisque/native-select/native-select.rx"
+
+<NativeSelect defaultValue="b">
+  <option value="a">A</option>
+  <option value="b">B</option>
+</NativeSelect>

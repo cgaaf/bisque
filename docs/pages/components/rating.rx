@@ -1,0 +1,41 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { RatingHero } from "../../demos/rating/hero.rx"
+import { RatingHalves } from "../../demos/rating/halves.rx"
+
+export default component Page() {
+  <DocsPage title="Rating" subtitle="A score picked from a row of stars, whole or half.">
+    <Demo source="rating/hero"><RatingHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Write one item for each star and put your icon in it:</p>
+    <Code file="rating/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      Every score is a native radio, so the browser provides the single Tab stop, the arrow keys,{" "}
+      <kbd>Space</kbd>, form submission, <code>required</code> and reset. The rating is a{" "}
+      <a href="../radio/">Radio Group</a>, and takes its props. It adds a number as the value, how much of each star
+      to fill, the preview under a pointer and clearing the score.
+    </p>
+
+    <h2 id="styling">Filling the stars</h2>
+    <p>
+      For whole stars, style <code>data-filled</code>. For halves and averages, colour the star up to{" "}
+      <code>--rating-fill</code>, as the next example does with a gradient behind a star-shaped mask. The radios
+      are transparent and lie over the star, so draw the focus ring with <code>:has(:focus-visible)</code>.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="halves">Half stars and averages</h3>
+    <p>
+      With <code>step={"{0.5}"}</code> each half of a star is a radio of its own. With <code>deselectable</code>, a
+      press on the checked score clears it. A <code>readOnly</code> rating is one image that can show any fraction.
+      Name it with <code>getValueLabel</code>, so that the score is in its name.
+    </p>
+    <Demo source="rating/halves"><RatingHalves /></Demo>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="rating" />
+  </DocsPage>
+}

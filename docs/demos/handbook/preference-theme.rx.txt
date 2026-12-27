@@ -1,0 +1,1 @@
+theme = createPreference({ key: "theme", values: ["system", "light", "dark"], defaultValue: "system", attribute: "data-theme" })

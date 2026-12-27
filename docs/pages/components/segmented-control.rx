@@ -1,0 +1,56 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { SegmentedControlHero } from "../../demos/segmented-control/hero.rx"
+import { SegmentedControlHover } from "../../demos/segmented-control/hover.rx"
+
+export default component Page() {
+  <DocsPage title="Segmented Control" subtitle="A row of a few options, with an indicator that slides to the chosen one.">
+    <Demo source="segmented-control/hero"><SegmentedControlHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the parts and put them together, the indicator first:</p>
+    <Code file="segmented-control/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      Each segment is a <code>{"<label>"}</code> around a native radio, and the control is a{" "}
+      <a href="../radio/">RadioGroup</a>. The single Tab stop, the arrow keys, form submission, <code>required</code>{" "}
+      and the form's reset come from there. The radio itself is transparent and takes no space.
+    </p>
+    <p>
+      The indicator is placed by CSS anchor positioning. The checked segment is its anchor, so it follows a change of
+      choice, a resize or a longer label with nothing measured in JavaScript.
+    </p>
+    <div class="note">
+      <p>
+        Chrome and Safari animate the indicator when <code>inset</code> has a transition. Firefox doesn't animate
+        between anchors yet (<a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1924226">bug 1924226</a>): there
+        the indicator moves at once.
+      </p>
+    </div>
+    <p>
+      To switch between panels of content use <a href="../tabs/">Tabs</a>, and for options that can be off, or on
+      together, a <a href="../toggle-group/">Toggle Group</a>.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="follow-hover">Following the pointer</h3>
+    <p>
+      With <code>followHover</code> the indicator goes to the segment under the pointer and back to the chosen one
+      when the pointer leaves. It passes over disabled segments. <code>orientation="vertical"</code> is for your
+      styles and for screen readers: the arrow keys of both axes move between the segments either way.
+    </p>
+    <Demo source="segmented-control/hover"><SegmentedControlHover /></Demo>
+
+    <h3 id="controlled">Controlling, naming and saving it</h3>
+    <p>
+      The root takes everything <a href="../radio/">RadioGroup</a> does: <code>value</code> and{" "}
+      <code>onValueChange</code>, <code>name</code>, <code>disabled</code>, <code>readOnly</code> and{" "}
+      <code>required</code>. Name it with <code>aria-label</code>, or put it in a <a href="../field/">Field</a>{" "}
+      whose label names it.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="segmented-control" />
+  </DocsPage>
+}

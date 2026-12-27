@@ -1,0 +1,10 @@
+import { FieldRoot, FieldLabel, FieldDescription } from "../../../src/field/field.rx"
+import { Textarea } from "../../../src/textarea/textarea.rx"
+
+export component TextareaHero() {
+  <FieldRoot class="TextareaHero" name="notes">
+    <FieldLabel class="Label">Delivery notes</FieldLabel>
+    <Textarea class="Textarea" rows={2} placeholder="Leave it with a neighbour…" />
+    <FieldDescription class="Description">Your driver sees these.</FieldDescription>
+  </FieldRoot>
+}

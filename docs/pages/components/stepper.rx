@@ -1,0 +1,58 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { StepperHero } from "../../demos/stepper/hero.rx"
+import { StepperValidate } from "../../demos/stepper/validate.rx"
+
+export default component Page() {
+  <DocsPage title="Stepper" subtitle="A task split into steps, each a button that goes back to it, with Back and Next.">
+    <Demo source="stepper/hero"><StepperHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the parts and put them together. The title and the description are optional:</p>
+    <Code file="stepper/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      The steps are an <code>{"<ol>"}</code> of buttons, and the current one has <code>aria-current="step"</code>.
+      HTML and ARIA have nothing more for a stepper, so the library adds which step is current, which ones are in
+      reach, one Tab stop for the list, and the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> between the steps.
+    </p>
+    <p>
+      There is no part for a step's number, its tick or the line to the next step. A CSS counter numbers the steps
+      and the item's <code>::after</code> draws the line, styled by <code>data-complete</code>,{" "}
+      <code>data-current</code> and <code>data-upcoming</code> on the item.
+    </p>
+    <div class="note">
+      <p>
+        If the steps only show progress and can't be pressed, you don't need a component: see{" "}
+        <a href={href("recipes/steps")}>Steps</a>. If every panel can be opened at any time, use{" "}
+        <a href="../tabs/">Tabs</a>.
+      </p>
+    </div>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="linear">What is in reach</h3>
+    <p>
+      A stepper is linear: people can go back to any step, and forward to the next one. A step marked{" "}
+      <code>completed</code> can be passed over, and a <code>disabled</code> one is skipped by Back and Next. A step
+      out of reach has <code>aria-disabled</code> but stays among the arrow keys, so people hear what is ahead. With{" "}
+      <code>linear={"{false}"}</code> any step that isn't disabled can be chosen.
+    </p>
+
+    <h3 id="validate">Checking a step before moving on</h3>
+    <p>
+      Make each panel a form and Next its submit button. The browser and the panel's <a href="../field/">Fields</a>{" "}
+      check it, and your submit handler sets the new <code>value</code>. To hold <code>StepperNext</code> itself, call{" "}
+      <code>preventDefaultBehavior(event)</code> in its <code>onClick</code>.
+    </p>
+    <Demo source="stepper/validate"><StepperValidate /></Demo>
+    <p>
+      Only the current panel is in the page. <code>keepMounted</code> keeps a panel there, hidden, so what was typed
+      in it stays, and its fields submit with a form around the stepper.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="stepper" />
+  </DocsPage>
+}

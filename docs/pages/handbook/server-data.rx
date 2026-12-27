@@ -3,6 +3,7 @@ import { href } from "../../lib/site.js"
 import { FormHero } from "../../demos/form/hero.rx"
 import { ComboboxServer } from "../../demos/combobox/server.rx"
 import { SwitchSaving } from "../../demos/switch/saving.rx"
+import { HandbookLoadMore } from "../../demos/handbook/load-more.rx"
 import { DialogServer } from "../../demos/dialog/server.rx"
 
 export default component Page() {
@@ -76,6 +77,20 @@ export default component Page() {
       the popup.
     </p>
     <Demo source="combobox/server"><ComboboxServer /></Demo>
+
+    <h2 id="more">Searching while typing, and loading more</h2>
+    <p>
+      Two functions in <code>primitives/loading.rx</code> say when to ask. <code>createDebounced(query, 200)</code> follows
+      a text once typing has paused that many milliseconds, so ask with that and not with the text itself.{" "}
+      <code>createLoadMore(enabled, load)</code> calls <code>load</code> when the end of a list is less than a
+      screen away. Spread its result on an element after the last row, and pass as <code>enabled</code> that there is
+      more and nothing is on its way. It works in a popup, in a list that scrolls and on the page.
+    </p>
+    <Demo source="handbook/load-more"><HandbookLoadMore /></Demo>
+    <p>
+      Asking for a higher <code>limit</code>, as here, keeps the list one answer. If your server gives pages, let the
+      function you await keep the pages it has and return them joined.
+    </p>
 
     <h2 id="saving-a-setting">Saving a setting</h2>
     <p>

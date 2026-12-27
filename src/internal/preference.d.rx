@@ -1,0 +1,5 @@
+// How .rx may use ./preference.js (implemented in ./impl/preference.ts): a value kept in the browser's storage.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./preference.d.ts.
+export pure fn storedValue(ref key: string): ref string | undefined
+export fn storeValue(key: string, value: string): void
+export fn setPageAttribute(attribute: string | undefined, value: string): void

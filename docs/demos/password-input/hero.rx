@@ -1,0 +1,21 @@
+import { FieldRoot, FieldLabel, FieldDescription } from "../../../src/field/field.rx"
+import { PasswordInputRoot, PasswordInputControl, PasswordInputToggle } from "../../../src/password-input/password-input.rx"
+
+export component PasswordInputHero() {
+  <form class="PasswordInputHero" onSubmit={(event) => { event.preventDefault() }}>
+    <FieldRoot class="Field" name="password">
+      <FieldLabel class="Label">New password</FieldLabel>
+      <PasswordInputRoot class="Group">
+        <PasswordInputControl class="Input" autocomplete="new-password" minlength="8" />
+        <PasswordInputToggle class="Toggle" aria-label="Show password">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1.5 9S4.5 3.75 9 3.75 16.5 9 16.5 9 13.5 14.25 9 14.25 1.5 9 1.5 9z" />
+            <circle cx="9" cy="9" r="2.25" />
+            <path class="Slash" d="M3 15 15 3" />
+          </svg>
+        </PasswordInputToggle>
+      </PasswordInputRoot>
+      <FieldDescription class="Hint">At least 8 characters.</FieldDescription>
+    </FieldRoot>
+  </form>
+}

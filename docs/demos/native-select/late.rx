@@ -1,0 +1,14 @@
+import { NativeSelect } from "../../../src/native-select/native-select.rx"
+
+export component NativeSelectLate() {
+  source city := "porto"
+  source cities: { id: string; name: string }[] := []
+  <div class="NativeSelectLate">
+    <NativeSelect class="Select" aria-label="City" value={city} onValueChange={(next) => { city := next }}>
+      {for option in cities { <option value={option.id}>{option.name}</option> }}
+    </NativeSelect>
+    <button class="Button" type="button" onClick={() => {
+      cities := [{ id: "faro", name: "Faro" }, { id: "lisbon", name: "Lisbon" }, { id: "porto", name: "Porto" }]
+    }}>Load the cities</button>
+  </div>
+}

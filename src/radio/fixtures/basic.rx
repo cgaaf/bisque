@@ -6,6 +6,7 @@ export default component Fixture() {
   source fruit := "apple"
   source submitted := ""
   source refusals := 0
+  source hasTeam: boolean := false
   source drinkChanges: string[] := []
   <div>
     <form data-testid="form">
@@ -43,10 +44,12 @@ export default component Fixture() {
         <RadioGroup required>
           <label><RadioRoot value="free" />Free</label>
           <label><RadioRoot value="pro" />Pro</label>
+          {if hasTeam { <label><RadioRoot value="team" />Team</label> }}
         </RadioGroup>
         <FieldError data-testid="plan-error">Choose a plan</FieldError>
       </FieldRoot>
       <button type="submit">Submit</button>
+      <button type="button" onClick={() => { hasTeam := !hasTeam }}>Team plan</button>
     </Form>
     <output data-testid="submitted">{submitted}</output>
   </div>

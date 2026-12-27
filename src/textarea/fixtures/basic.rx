@@ -1,0 +1,41 @@
+import { Textarea } from "../textarea.rx"
+import { FieldRoot, FieldLabel, FieldDescription, FieldError } from "../../field/field.rx"
+
+export default component Fixture() {
+  source bio := "initial"
+  source notesChanges: string[] := []
+  source submits := 0
+  source sends := 0
+  source sending: boolean := false
+  <form data-testid="form" onSubmit={(event) => { event.preventDefault(); submits := old => old + 1 }}>
+    <Textarea aria-label="Bio" name="bio" value={bio} onValueChange={(next) => { bio := next }} />
+    <output data-testid="bio">{bio}</output>
+    <Textarea aria-label="Notes" name="notes" defaultValue="draft" onValueChange={(next) => { notesChanges := [...notesChanges, next] }} />
+    <output data-testid="notes-changes">{notesChanges.join("|")}</output>
+    <FieldRoot name="message" data-testid="message-root" validationMode="onChange">
+      <FieldLabel>Message</FieldLabel>
+      <Textarea required />
+      <FieldDescription data-testid="message-description">Seen by the team</FieldDescription>
+      <FieldError data-testid="message-error">Write a message</FieldError>
+    </FieldRoot>
+    <FieldRoot disabled>
+      <FieldLabel>Reply</FieldLabel>
+      <Textarea />
+    </FieldRoot>
+    <button type="reset">Reset</button>
+    <output data-testid="submits">{submits}</output>
+    <Textarea aria-label="Chat" submitShortcut="enter" />
+    <Textarea aria-label="Comment" submitShortcut="mod+enter" />
+  </form>
+  <form onSubmit={(event) => { event.preventDefault(); sends := old => old + 1 }}>
+    <FieldRoot validate={(value) => `${value}`.length < 3 ? "Too short" : null}>
+      <FieldLabel>Short</FieldLabel>
+      <Textarea submitShortcut="enter" />
+      <FieldError data-testid="short-error" />
+    </FieldRoot>
+    <button disabled={sending}>Send</button>
+    <button type="button" onClick={() => { sending := !sending }}>Toggle sending</button>
+    <output data-testid="sends">{sends}</output>
+  </form>
+  <Textarea aria-label="Growing" style={{ "field-sizing": "content" }} />
+}

@@ -1,0 +1,60 @@
+import { NativeSelect } from "../native-select.rx"
+import { FieldRoot, FieldLabel, FieldDescription, FieldError } from "../../field/field.rx"
+
+export default component Fixture() {
+  source size := "m"
+  source sizes: string[] := ["s", "m", "l"]
+  source fruitChanges: string[] := []
+  source late: string := "ca"
+  source countries: string[] := []
+  source refused := 0
+  <form data-testid="form">
+    <NativeSelect aria-label="Size" name="size" value={size} onValueChange={(next) => { size := next }}>
+      {for option in sizes { <option value={option}>{option.toUpperCase()}</option> }}
+    </NativeSelect>
+    <output data-testid="size">{size}</output>
+    <NativeSelect aria-label="Fruit" name="fruit" defaultValue="pear" onValueChange={(next) => { fruitChanges := [...fruitChanges, next] }}>
+      <option value="apple">Apple</option>
+      <option value="pear">Pear</option>
+      <option value="plum">Plum</option>
+    </NativeSelect>
+    <output data-testid="fruit-changes">{fruitChanges.join("|")}</output>
+    <NativeSelect aria-label="Country" name="country" value={late} onValueChange={(next) => { late := next }}>
+      {for option in countries { <option value={option}>{option}</option> }}
+    </NativeSelect>
+    <NativeSelect aria-label="Locked" value="a" onValueChange={() => { refused := old => old + 1 }}>
+      <option value="a">A</option>
+      <option value="b">B</option>
+    </NativeSelect>
+    <output data-testid="refused">{refused}</output>
+    <NativeSelect aria-label="Plain" name="plain">
+      <option>One</option>
+      <option>Two</option>
+    </NativeSelect>
+    <FieldRoot name="team" data-testid="team-root" validationMode="onChange">
+      <FieldLabel>Team</FieldLabel>
+      <NativeSelect required>
+        <option value="">Choose a team</option>
+        <option value="red">Red</option>
+        <option value="blue">Blue</option>
+      </NativeSelect>
+      <FieldDescription data-testid="team-description">Who plays</FieldDescription>
+      <FieldError data-testid="team-error">Choose one</FieldError>
+    </FieldRoot>
+    <FieldRoot disabled>
+      <FieldLabel>Role</FieldLabel>
+      <NativeSelect><option>Owner</option></NativeSelect>
+    </FieldRoot>
+    <FieldRoot data-testid="late-root">
+      <FieldLabel>Arriving</FieldLabel>
+      <NativeSelect>
+        {for option in countries { <option value={option}>{option}</option> }}
+      </NativeSelect>
+    </FieldRoot>
+    <button type="reset">Reset</button>
+    <button type="button" onClick={() => { countries := ["be", "ca", "dk"] }}>Load</button>
+    <button type="button" onClick={() => { countries := ["dk", "fr"] }}>Replace</button>
+    <button type="button" onClick={() => { sizes := ["xl", "l", "m"] }}>Reorder</button>
+    <button type="button" onClick={() => { size := "l" }}>Large</button>
+  </form>
+}

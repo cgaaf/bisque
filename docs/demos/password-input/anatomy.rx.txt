@@ -1,0 +1,6 @@
+import { PasswordInputRoot, PasswordInputControl, PasswordInputToggle } from "./bisque/password-input/password-input.rx"
+
+<PasswordInputRoot>
+  <PasswordInputControl aria-label="Password" />
+  <PasswordInputToggle aria-label="Show password" />
+</PasswordInputRoot>

@@ -1,0 +1,25 @@
+import { Textarea } from "../../../src/textarea/textarea.rx"
+
+export component TextareaSubmit() {
+  source message := ""
+  source sent: string[] := ["Is the table still free?"]
+  <form class="TextareaSubmit" onSubmit={(event) => {
+    event.preventDefault()
+    let next = message
+    sent := [...sent, next]
+    message := ""
+  }}>
+    <ul class="Messages">
+      {for text in sent { <li>{text}</li> }}
+    </ul>
+    <Textarea
+      class="Textarea"
+      aria-label="Message"
+      placeholder="Enter sends, Shift+Enter starts a line"
+      required
+      submitShortcut="enter"
+      value={message}
+      onValueChange={(next) => { message := next }}
+    />
+  </form>
+}
