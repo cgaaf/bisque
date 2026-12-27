@@ -1,0 +1,86 @@
+{
+  "family": "timeline",
+  "parts": [
+    {
+      "name": "TimelineRoot",
+      "element": "div",
+      "description": "The events: an element with the `list` role, or `feed`. Name it with `aria-label`.",
+      "props": [
+        {
+          "name": "feed",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Makes it a feed: the events are articles that take focus, know their place among the others, and are moved between with <kbd>Page Down</kbd> and <kbd>Page Up</kbd>."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "The feed is loading or changing events. Screen readers wait until it is done."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-busy",
+          "description": "Present while `busy`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TimelineItem",
+      "element": "div",
+      "description": "One event: a list item, or an article named by its title in a feed.",
+      "props": [
+        {
+          "name": "status",
+          "type": "TimelineStatus",
+          "default": null,
+          "required": false,
+          "description": "Where the event stands in a process, such as an order. The current one has `aria-current=\"step\"`."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-complete",
+          "description": "Present when the status is `complete`."
+        },
+        {
+          "name": "data-current",
+          "description": "Present when the status is `current`."
+        },
+        {
+          "name": "data-upcoming",
+          "description": "Present when the status is `upcoming`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TimelineTitle",
+      "element": "div",
+      "description": "Names the event.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "TimelineTime",
+      "element": "time",
+      "description": "When it happened. Pass `datetime` when the text isn't itself a date a machine can read, such as \"Yesterday\".",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "TimelineDescription",
+      "element": "div",
+      "description": "More about the event, read after its title and time in a feed.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    }
+  ]
+}

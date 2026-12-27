@@ -1,0 +1,93 @@
+// Dated events in order. A timeline is a list, and the browser has everything a list needs: this family adds the
+// status of an event and, for one that loads more as people scroll, the feed pattern of the ARIA guide. The marker
+// and the line between events are CSS (`::before` and `::after` of an item).
+import { mergeProps, createId, createRef } from "../internal/props.js"
+import { createFeed } from "../internal/timeline.js"
+import { DivProps, TimeProps } from "../internal/types.rx"
+
+export type TimelineStatus = "complete" | "current" | "upcoming"
+
+export type TimelineContext = { feed: boolean }
+export context timeline: lane TimelineContext
+
+export type TimelineRootProps = {
+  // The events are a feed that loads more as people scroll, and not a plain list. Default: false.
+  feed?: boolean
+  // The feed is loading or changing events: screen readers wait until it is done.
+  busy?: boolean
+} & DivProps
+
+// The roles are written out, because Safari doesn't announce an <ol> whose `list-style` is none as a list.
+export component TimelineRoot(props: TimelineRootProps) {
+  source element: HTMLElement | undefined := undefined
+  isFeed = latest props.feed ?? false
+  isBusy = latest props.busy ?? false
+  feedElement = isFeed ? element : undefined
+  _feed = createFeed(feedElement)
+  action writeElement(next: HTMLElement) { element := next }
+  setElement = createRef(writeElement)
+
+  provide timeline = { feed: isFeed }
+
+  { feed, busy, ...rest } = props
+  own = {
+    role: isFeed ? "feed" : "list",
+    "aria-busy": isBusy ? "true" : undefined,
+    "data-busy": isBusy ? "" : undefined,
+    ref: setElement,
+  }
+  merged = latest mergeProps(own, rest)
+  <div {...merged}>{props.children}</div>
+}
+
+export type TimelineItemContext = { id: string }
+export context timelineItem: TimelineItemContext
+
+export type TimelineItemProps = {
+  // Where the event stands in a process, such as an order.
+  status?: TimelineStatus
+} & DivProps
+
+export component TimelineItem(props: TimelineItemProps) {
+  c = use timeline
+  id = createId("timeline")
+  provide timelineItem = { id: id }
+
+  { status, ...rest } = props
+  // An article of a feed takes focus, so it needs a name.
+  article = c.feed ? {
+    role: "article",
+    tabindex: "0",
+    "aria-labelledby": `${id}-title`,
+    "aria-describedby": `${id}-time ${id}-description`,
+    "data-bisque-article": "",
+  } : { role: "listitem" }
+  own = mergeProps(article, {
+    "aria-current": status == "current" ? "step" : undefined,
+    "data-complete": status == "complete" ? "" : undefined,
+    "data-current": status == "current" ? "" : undefined,
+    "data-upcoming": status == "upcoming" ? "" : undefined,
+  })
+  merged = latest mergeProps(own, rest)
+  <div {...merged}>{props.children}</div>
+}
+
+// Names the event.
+export component TimelineTitle({ children, ...rest }: DivProps) {
+  c = use timelineItem
+  merged = latest mergeProps({ id: `${c.id}-title` }, rest)
+  <div {...merged}>{children}</div>
+}
+
+// When it happened: a <time>. Pass `datetime` for a text that isn't itself a date.
+export component TimelineTime({ children, ...rest }: TimeProps) {
+  c = use timelineItem
+  merged = latest mergeProps({ id: `${c.id}-time` }, rest)
+  <time {...merged}>{children}</time>
+}
+
+export component TimelineDescription({ children, ...rest }: DivProps) {
+  c = use timelineItem
+  merged = latest mergeProps({ id: `${c.id}-description` }, rest)
+  <div {...merged}>{children}</div>
+}

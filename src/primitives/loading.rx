@@ -1,0 +1,23 @@
+// When to ask a server for a list: after a pause in typing, and when its end comes near. The asking itself, and
+// dropping an answer that is out of date, is the language's (`results = await search(settled)`).
+import { createDebounced as createDebouncedText, createInView } from "../internal/loading.js"
+import { createRef } from "../internal/props.js"
+import { PartProps } from "../internal/types.rx"
+
+export type LoadMoreHandler = () => void
+
+// `text`, once it hasn't changed for `delay` ms.
+export fn createDebounced(ref text: string, ref delay: number): string {
+  settled = createDebouncedText(text, delay)
+  settled
+}
+
+// Spread the result on an element after the last row. `load` is called when it comes near the view, and again
+// after each time `enabled` has been false: pass whether there is more and nothing is on its way.
+export fn createLoadMore(ref enabled: boolean, load: LoadMoreHandler): PartProps {
+  source element: HTMLElement | undefined := undefined
+  action writeElement(next: HTMLElement) { element := next }
+  setElement = createRef(writeElement)
+  _view = createInView(element, enabled, load)
+  { ref: setElement }
+}

@@ -1,0 +1,105 @@
+{
+  "family": "segmented-control",
+  "parts": [
+    {
+      "name": "SegmentedControlRoot",
+      "element": "div",
+      "description": "The row: a RadioGroup, whose props it takes. Inside a FieldRoot it is the field's control.",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "SegmentedControlOrientation",
+          "default": "\"horizontal\"",
+          "required": false,
+          "description": "Which way the segments run, for your styles and for screen readers. The arrow keys of both axes move between them either way."
+        },
+        {
+          "name": "followHover",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "The indicator goes to the segment under the pointer, and back to the chosen one when the pointer leaves."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Inside a FieldRoot: present while the value differs from its initial one."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the group is disabled, by its own prop or by its Field or Fieldset."
+        },
+        {
+          "name": "data-filled",
+          "description": "Inside a FieldRoot: present while a radio is checked."
+        },
+        {
+          "name": "data-focused",
+          "description": "Inside a FieldRoot: present while focus is on one of the radios."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Inside a FieldRoot: present when the field is invalid."
+        },
+        {
+          "name": "data-orientation",
+          "description": "The orientation: `horizontal` or `vertical`."
+        },
+        {
+          "name": "data-readonly",
+          "description": "Present when the group is read-only."
+        },
+        {
+          "name": "data-touched",
+          "description": "Inside a FieldRoot: present once focus has been in the group and left it."
+        },
+        {
+          "name": "data-valid",
+          "description": "Inside a FieldRoot: present when the field has been validated and is valid."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "SegmentedControlItem",
+      "element": "label",
+      "description": "One segment: a `<label>` around a native radio, named by its children. Draw its focus ring with `:has(:focus-visible)`.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": true,
+          "description": "The value the control holds, and the form submits, while this segment is chosen."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Disables the segment's radio natively: the arrow keys skip it."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-checked",
+          "description": "Present on the chosen segment."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the segment or the control is disabled."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "SegmentedControlIndicator",
+      "element": "span",
+      "description": "A box the browser keeps on the chosen segment. Give it a background and a `transition` of `inset`, and place it before the segments. Hidden while nothing is chosen.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    }
+  ]
+}

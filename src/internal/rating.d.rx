@@ -1,0 +1,6 @@
+// How .rx may use ./rating.js (implemented in ./impl/rating.ts): the scores of a row of stars.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./rating.d.ts.
+export pure fn asScore(text: string): number | null
+export pure fn scoresPerStar(step: number): number
+export pure fn scoresOf(star: number, parts: number): number[]
+export pure fn fillOf(star: number, score: number): number

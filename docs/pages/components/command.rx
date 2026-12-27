@@ -1,0 +1,56 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { CommandHero } from "../../demos/command/hero.rx"
+import { CommandPalette } from "../../demos/command/palette.rx"
+
+export default component Page() {
+  <DocsPage title="Command" subtitle="A search field over a list of actions, on its own or as a command palette.">
+    <Demo source="command/hero"><CommandHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the parts and put them together. Only the root, the input, the list and the items are needed:</p>
+    <Code file="command/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      The browser has no such list, so the library adds the search, the highlight and their ARIA. Focus stays in the
+      field, and the highlighted command is the one <code>aria-activedescendant</code> names. For a popup, put the
+      menu in a <a href="../dialog/">Dialog</a> or a <a href="../popover/">Popover</a>.
+    </p>
+    <p>
+      Every command stays in the document. A search hides the ones that don't match and marks the letters that do
+      with the browser's highlight API, so typing creates and removes no elements.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="palette">A palette with pages</h3>
+    <p>
+      A command with a <code>page</code> opens that page, with a search of its own. <kbd>Backspace</kbd> in an empty
+      field goes back to the page before, with what was searched there. <kbd>Escape</kbd> clears the search first,
+      then goes back, then closes the dialog. The demo controls <code>query</code> and <code>pages</code> to start
+      over each time it opens.
+    </p>
+    <Demo source="command/palette"><CommandPalette /></Demo>
+    <p>
+      For a "Go back" command, use the <code>command</code> context in a component inside the root and call its{" "}
+      <code>back()</code>.
+    </p>
+
+    <h3 id="matches">Marking what matched</h3>
+    <p>
+      Style <code>::highlight(bisque-match)</code> on your items, as the first demo does. It takes colours,{" "}
+      <code>text-decoration</code> and <code>text-shadow</code>.
+    </p>
+
+    <h3 id="server">Results from a server</h3>
+    <p>
+      Render the answer as items, with <code>filter={"{false}"}</code> to keep all of them and <code>loading</code>{" "}
+      while it is on its way. The handbook has the parts for{" "}
+      <a href={href("handbook/server-data#more")}>waiting for a pause in typing and loading more</a>.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="command" />
+  </DocsPage>
+}

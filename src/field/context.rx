@@ -5,6 +5,8 @@ import { PartProps } from "../internal/types.rx"
 // A field's validity as of its last validation (src/internal/impl/field.ts): flags as in the DOM's ValidityState,
 // `valid` null until first validated, and the messages to show.
 export type FieldValidityData = import("../internal/impl/field.ts").FieldValidity
+// The native control whose constraints count: an <input>, a <textarea> or a <select>.
+export type NativeControl = import("../internal/impl/field.ts").NativeControl
 
 // The state every part of a field carries as `data-*` attributes, and a control inside it too.
 export type FieldState = {
@@ -51,7 +53,7 @@ export type FieldContext = {
   initialValue: unknown
   setValue: (value: unknown) => void
   reset: (value: unknown) => void
-  setInput: (element: HTMLInputElement) => void
+  setInput: (element: NativeControl) => void
   setControl: (element: HTMLElement) => void
   setFocused: (focused: boolean) => void
   setLabelId: (id: string | undefined) => void

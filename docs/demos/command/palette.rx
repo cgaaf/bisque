@@ -1,0 +1,45 @@
+import { DialogRoot, DialogTrigger, DialogPopup } from "../../../src/dialog/dialog.rx"
+import { CommandRoot, CommandInput, CommandEmpty, CommandList, CommandPage, CommandItem } from "../../../src/command/command.rx"
+import { createShortcut } from "../../../src/primitives/shortcut.rx"
+
+export component CommandPalette() {
+  source open: boolean := false
+  source query := ""
+  source pages: string[] := []
+  source ran := ""
+  action show(next: boolean) {
+    open := next
+    query := ""
+    pages := []
+  }
+  action toggle() { show(!open) }
+  action run(value: string) {
+    ran := value
+    show(false)
+  }
+  keys = createShortcut("mod+k", toggle, {})
+  <div class="CommandPalette">
+    <DialogRoot open={open} onOpenChange={show}>
+      <DialogTrigger class="Button" aria-keyshortcuts={keys.aria}>Search <kbd class="Keys">{keys.text}</kbd></DialogTrigger>
+      <DialogPopup class="Popup" aria-label="Commands">
+        <CommandRoot class="Command" query={query} onQueryChange={(next) => { query := next }} pages={pages} onPagesChange={(next) => { pages := next }} onAction={run}>
+          <CommandInput class="Input" aria-label="Search commands" placeholder={pages.length == 0 ? "What do you need?" : "Choose a theme"} />
+          <CommandEmpty class="Empty">Nothing found.</CommandEmpty>
+          <CommandList class="List">
+            <CommandPage>
+              <CommandItem class="Item" value="Inbox">Go to inbox</CommandItem>
+              <CommandItem class="Item" value="Settings">Go to settings</CommandItem>
+              <CommandItem class="Item" value="theme" page="themes">Change theme…</CommandItem>
+            </CommandPage>
+            <CommandPage value="themes">
+              <CommandItem class="Item" value="Light theme">Light</CommandItem>
+              <CommandItem class="Item" value="Dark theme">Dark</CommandItem>
+              <CommandItem class="Item" value="System theme">System</CommandItem>
+            </CommandPage>
+          </CommandList>
+        </CommandRoot>
+      </DialogPopup>
+    </DialogRoot>
+    <p class="Ran" role="status">{ran == "" ? "" : `Ran “${ran}”`}</p>
+  </div>
+}

@@ -1,0 +1,17 @@
+import { createShortcut } from "../../../src/primitives/shortcut.rx"
+
+export component HandbookShortcuts() {
+  source notes: number := 0
+  source saved := ""
+  action addNote() { notes := (before) => before + 1 }
+  action save() { saved := `Saved ${notes} notes` }
+  newKey = createShortcut("n", addNote, { description: "New note" })
+  saveKey = createShortcut("mod+s", save, { description: "Save" })
+  <div class="HandbookShortcuts">
+    <div class="Actions">
+      <button class="Button" aria-keyshortcuts={newKey.aria} onClick={addNote}>New note <kbd class="Keys">{newKey.text}</kbd></button>
+      <button class="Button" aria-keyshortcuts={saveKey.aria} onClick={save}>Save <kbd class="Keys">{saveKey.text}</kbd></button>
+    </div>
+    <p class="Status" role="status">{saved == "" ? `${notes} notes` : saved}</p>
+  </div>
+}

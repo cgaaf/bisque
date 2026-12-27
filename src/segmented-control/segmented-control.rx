@@ -1,0 +1,92 @@
+// A radio group drawn as one row of segments: each segment is a <label> around a native radio, so the keyboard, the
+// form and the names are the browser's. Unlike RadioGroup it hides its radios, and it has an indicator.
+//
+// The indicator is placed by CSS anchor positioning alone: the marked segment carries the control's `anchor-name`,
+// and the indicator's four sides are that anchor's. Nothing is measured. Chrome and Safari animate a transition of
+// `inset` when the anchor moves to another segment; Firefox doesn't yet (bugzilla.mozilla.org/1924226) and moves
+// the indicator at once.
+import { mergeProps, createId } from "../internal/props.js"
+import { RadioGroup, RadioRoot, RadioGroupProps, radioGroup } from "../radio/radio.rx"
+import { LabelProps, SpanProps } from "../internal/types.rx"
+
+export type SegmentedControlOrientation = "horizontal" | "vertical"
+
+export type SegmentedControlRootProps = {
+  // Which way the segments run, for styling and screen readers. The arrow keys of both axes move between them, as
+  // between any radios. Default: horizontal.
+  orientation?: SegmentedControlOrientation
+  // The indicator goes to the segment under the pointer, and back to the checked one when the pointer leaves.
+  // Default: false.
+  followHover?: boolean
+} & RadioGroupProps
+
+export type SegmentedControlContext = {
+  // The `anchor-name` of the segment the indicator is on.
+  anchor: string
+  hovered: string | undefined
+  hover: (value: string | undefined) => void
+}
+
+export context segmentedControl: lane SegmentedControlContext
+
+export component SegmentedControlRoot(props: SegmentedControlRootProps) {
+  source hovered: string | undefined := undefined
+  id = createId("segment")
+  anchor = `--${id}`
+  follows = latest props.followHover ?? false
+  axis = latest props.orientation ?? "horizontal"
+  action hover(value: string | undefined) { if (follows) { hovered := value } }
+  action leave() { hovered := undefined }
+
+  provide segmentedControl = { anchor: anchor, hovered: hovered, hover: hover }
+
+  { orientation, followHover, ...rest } = props
+  merged = mergeProps({ "aria-orientation": axis, "data-orientation": axis, onPointerLeave: leave }, rest)
+  <RadioGroup {...merged}>{props.children}</RadioGroup>
+}
+
+export type SegmentedControlItemProps = {
+  value: string
+  // The arrow keys skip it and it can't be checked.
+  disabled?: boolean
+} & Omit<LabelProps, "value" | "disabled">
+
+// One segment. The label is the styled element and its text names the radio inside it, which is transparent and
+// takes no space, but keeps focus: draw the ring with `:has(:focus-visible)`. It is positioned, to paint over the
+// indicator.
+export component SegmentedControlItem(props: SegmentedControlItemProps) {
+  c = use segmentedControl
+  g = use radioGroup
+  isChecked = g.value == (latest props.value)
+  isDisabled = g.disabled || (latest props.disabled ?? false)
+  target = c.hovered ?? g.value
+  isMarked = target == (latest props.value)
+  action enter() { if (!isDisabled) { c.hover(props.value) } }
+  { value, disabled, children, ...rest } = props
+  own = {
+    "data-checked": isChecked ? "" : undefined,
+    "data-disabled": isDisabled ? "" : undefined,
+    style: { position: "relative", "anchor-name": isMarked ? c.anchor : undefined },
+    onPointerEnter: enter,
+  }
+  merged = latest mergeProps(own, rest)
+  <label {...merged}>
+    <RadioRoot value={value} disabled={disabled} style={{ position: "absolute", opacity: "0", "pointer-events": "none", margin: "0" }} />
+    {children}
+  </label>
+}
+
+// What slides under the checked segment. Place it first in SegmentedControlRoot, under the segments, and give
+// it a `transition` of `inset`. Hidden while nothing is checked.
+export component SegmentedControlIndicator(props: SpanProps) {
+  c = use segmentedControl
+  g = use radioGroup
+  target = c.hovered ?? g.value
+  own = {
+    "aria-hidden": "true",
+    hidden: target == undefined ? true : undefined,
+    style: { position: "absolute", "pointer-events": "none", "position-anchor": c.anchor, inset: "anchor(top) anchor(right) anchor(bottom) anchor(left)" },
+  }
+  merged = latest mergeProps(own, props)
+  <span {...merged} />
+}

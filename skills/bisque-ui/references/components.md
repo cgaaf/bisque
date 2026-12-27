@@ -14,6 +14,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Checkbox Group | A set of checkboxes that share one value: the list of the checked ones. | [checkbox-group.md](checkbox-group.md) |
 | Collapsible | A panel that its trigger shows and hides. | [collapsible.md](collapsible.md) |
 | Combobox | An input that filters a list of options to choose from. | [combobox.md](combobox.md) |
+| Command | A search field over a list of actions, on its own or as a command palette. | [command.md](command.md) |
 | Context Menu | A menu that opens at the pointer on a right-click or a long press. | [context-menu.md](context-menu.md) |
 | Date Field | A date typed or stepped one segment at a time, in the locale's order. | [date-field.md](date-field.md) |
 | Date Picker | A date field with a calendar in a popup, behind one value. | [date-picker.md](date-picker.md) |
@@ -29,28 +30,35 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Menu | A list of actions in a popup, opened from a button and driven from the keyboard. | [menu.md](menu.md) |
 | Menubar | A row of menus, as at the top of a desktop application. | [menubar.md](menubar.md) |
 | Meter | A measurement within a known range, such as disk usage or a battery level. | [meter.md](meter.md) |
+| Native Select | The browser's own select, for a short list, that works with Field. | [native-select.md](native-select.md) |
 | Navigation Menu | A site's main links, with panels of more links that open from it. | [navigation-menu.md](navigation-menu.md) |
 | Number Field | A text input for numbers, with buttons and a scrub area to step the value. | [number-field.md](number-field.md) |
 | OTP Field | A one-time code entered one character per slot. | [otp-field.md](otp-field.md) |
 | Pagination | Previous and next, numbered pages and ellipses, for moving through a long list. | [pagination.md](pagination.md) |
+| Password Input | A password field with a button that shows what was typed. | [password-input.md](password-input.md) |
 | Popover | An accessible popup anchored to a button. | [popover.md](popover.md) |
 | Preview Card | A card that previews what a link points to while the link is hovered or focused. | [preview-card.md](preview-card.md) |
 | Progress | Shows how far a task that takes a while has got. | [progress.md](progress.md) |
 | Radio | A set of native radios of which one is checked. | [radio.md](radio.md) |
+| Rating | A score picked from a row of stars, whole or half. | [rating.md](rating.md) |
 | Scroll Area | A native scroll container with scrollbars you draw yourself. | [scroll-area.md](scroll-area.md) |
+| Segmented Control | A row of a few options, with an indicator that slides to the chosen one. | [segmented-control.md](segmented-control.md) |
 | Select | A button that opens a list of options to choose a value from. | [select.md](select.md) |
 | Separator | A line that divides content, horizontally or vertically. | [separator.md](separator.md) |
 | Slider | A range input with any number of thumbs that you can style. | [slider.md](slider.md) |
 | Sortable | A list whose items can be reordered by drag and drop, with the pointer or the keyboard. | [sortable.md](sortable.md) |
 | Splitter | Panels separated by bars that resize them, with a pointer or the keyboard. | [splitter.md](splitter.md) |
+| Stepper | A task split into steps, each a button that goes back to it, with Back and Next. | [stepper.md](stepper.md) |
 | Switch | A native checkbox with the switch role, for a setting that is on or off. | [switch.md](switch.md) |
 | Table | A data table on a native table element: sorting, filtering, selection, paging, column sizing and grouping, with TanStack Table keeping the state. | [table.md](table.md) |
 | Table of Contents | A list of links to a document's sections that marks the one being read. | [table-of-contents.md](table-of-contents.md) |
 | Tabs | A set of panels on the same page, one shown at a time. | [tabs.md](tabs.md) |
 | Tags Input | A text input that turns what is typed into a list of removable tags. | [tags-input.md](tags-input.md) |
+| Textarea | A native multi-line text field that works with Field. | [textarea.md](textarea.md) |
 | Time Field | A time of day typed or stepped one segment at a time, in the locale's hour cycle. | [time-field.md](time-field.md) |
 | Time Picker | A time field with a popup of hours, minutes and AM/PM to choose from. | [time-picker.md](time-picker.md) |
 | Time Range Picker | A start and an end time, each with its own picker, in one group. | [time-range-picker.md](time-range-picker.md) |
+| Timeline | Dated events in order, such as an activity feed, a changelog or the progress of an order. | [timeline.md](timeline.md) |
 | Toast | Short messages that appear without taking focus and go away by themselves. | [toast.md](toast.md) |
 | Toggle | A button that is either pressed or not. | [toggle.md](toggle.md) |
 | Toggle Group | A set of toggles that share one state. | [toggle-group.md](toggle-group.md) |

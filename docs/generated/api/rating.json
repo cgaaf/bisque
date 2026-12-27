@@ -1,0 +1,137 @@
+{
+  "family": "rating",
+  "parts": [
+    {
+      "name": "RatingRoot",
+      "element": "div",
+      "description": "The rating: a [Radio Group](../radio/) with its props, whose value is a number. Name it with `aria-label`, `aria-labelledby` or a FieldLabel.",
+      "props": [
+        {
+          "name": "value",
+          "type": "number | null",
+          "default": null,
+          "required": false,
+          "description": "The score, or `null` for none. Pass it with `onValueChange` to control the rating."
+        },
+        {
+          "name": "defaultValue",
+          "type": "number | null",
+          "default": null,
+          "required": false,
+          "description": "The score at first, and after a form reset."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number | null) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new score, or `null` when it was cleared by a press or a form reset."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": "1",
+          "required": false,
+          "description": "The smallest difference between two scores. `0.5` splits every star in two."
+        },
+        {
+          "name": "deselectable",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Whether a press on the checked score, or <kbd>Space</kbd> on it, clears it."
+        },
+        {
+          "name": "previewOnHover",
+          "type": "boolean",
+          "default": "true",
+          "required": false,
+          "description": "Whether the stars show the score under a mouse or pen."
+        },
+        {
+          "name": "getValueLabel",
+          "type": "(value: number) => string",
+          "default": null,
+          "required": false,
+          "description": "Names the radio of each score, and the whole rating when it is read-only."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Shows the score as one image, with any fraction. There are no radios then, so nothing is submitted."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Present once the field's value has changed."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-filled",
+          "description": "Present when the field has a value."
+        },
+        {
+          "name": "data-focused",
+          "description": "Present while the field has focus."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Present when the field is invalid."
+        },
+        {
+          "name": "data-readonly",
+          "description": "Present when the field is read-only."
+        },
+        {
+          "name": "data-touched",
+          "description": "Present once the field has been focused and left."
+        },
+        {
+          "name": "data-valid",
+          "description": "Present when the field is valid."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "RatingItem",
+      "element": "span",
+      "description": "One star, a `<span>` around your icon. The radios that pick its scores lie over the icon.",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "default": null,
+          "required": true,
+          "description": "Which star this is, from 1."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-filled",
+          "description": "Present when the score shown covers the whole star."
+        },
+        {
+          "name": "data-highlighted",
+          "description": "Present on the stars up to the pointer, while it previews a score."
+        },
+        {
+          "name": "data-partial",
+          "description": "Present when the score shown ends inside the star."
+        }
+      ],
+      "cssVariables": [
+        {
+          "name": "--rating-fill",
+          "description": "How much of the star the score shown covers, from 0 to 1."
+        }
+      ]
+    }
+  ]
+}

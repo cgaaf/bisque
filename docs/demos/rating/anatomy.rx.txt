@@ -1,0 +1,7 @@
+import { RatingRoot, RatingItem } from "./bisque/rating/rating.rx"
+
+<RatingRoot aria-label="Rating">
+  {for n in [1, 2, 3, 4, 5] {
+    <RatingItem value={n}>★</RatingItem>
+  }}
+</RatingRoot>

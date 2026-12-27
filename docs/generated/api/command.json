@@ -1,0 +1,264 @@
+{
+  "family": "command",
+  "parts": [
+    {
+      "name": "CommandRoot",
+      "element": "div",
+      "description": "The command menu. It holds the search, the pages and which command is highlighted.",
+      "props": [
+        {
+          "name": "onAction",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with a command's value when it runs: by Enter, a press or its shortcut. A command that opens a page doesn't call it."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text searched for. Pass it with `onQueryChange` to control it, for example to clear it when a palette closes."
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "default": "\"\"",
+          "required": false,
+          "description": "The text searched for at first."
+        },
+        {
+          "name": "onQueryChange",
+          "type": "(query: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new text when someone types, clears it with <kbd>Escape</kbd>, or changes page."
+        },
+        {
+          "name": "pages",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "The pages that are open, the current one last. Empty on the first page."
+        },
+        {
+          "name": "defaultPages",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "The pages open at first."
+        },
+        {
+          "name": "onPagesChange",
+          "type": "(pages: string[]) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the pages when one opens, or <kbd>Backspace</kbd> or <kbd>Escape</kbd> goes back."
+        },
+        {
+          "name": "onHighlightChange",
+          "type": "(value: string | undefined) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the value of the highlighted command, or `undefined` for none."
+        },
+        {
+          "name": "filter",
+          "type": "CommandFilter",
+          "default": "\"fuzzy\"",
+          "required": false,
+          "description": "How the search narrows the commands. `\"fuzzy\"` finds the letters in order, `\"contains\"` and `\"startsWith\"` the text itself. A function returns whether a label matches, or a score, where 0 hides it and the highest is highlighted. `false` keeps all, for results a server has filtered."
+        },
+        {
+          "name": "autoHighlight",
+          "type": "boolean",
+          "default": "true",
+          "required": false,
+          "description": "Whether the best match is highlighted, so that <kbd>Enter</kbd> runs it."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "default": "true",
+          "required": false,
+          "description": "Whether the arrow keys go from the last command to the first."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Commands are on their way: CommandEmpty stays empty and the list is `aria-busy`."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-loading",
+          "description": "Present while `loading`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandInput",
+      "element": "input",
+      "description": "The search field: an `<input>` that keeps focus. Name it with `aria-label`; the list is named by it too.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandList",
+      "element": "div",
+      "description": "Holds the commands. Give it a `max-height` and `overflow-y: auto`: the highlighted command is scrolled into view.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-loading",
+          "description": "Present while the root's `loading`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandPage",
+      "element": "div",
+      "description": "The commands of one page, for a menu with more than one.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The page's name, which a command's `page` opens. Leave it out for the first page."
+        }
+      ],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandItem",
+      "element": "div",
+      "description": "One command. <kbd>Enter</kbd> and its shortcut press it, so its `onClick` runs for them too, before `onAction`.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": true,
+          "description": "What `onAction` is called with. Unique in the menu."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text to search, when it isn't the text shown."
+        },
+        {
+          "name": "keywords",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "More words that find the command. They aren't shown."
+        },
+        {
+          "name": "page",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The page that the command opens, instead of calling `onAction`."
+        },
+        {
+          "name": "shortcut",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "A keyboard shortcut that runs the command while the menu is shown, such as `mod+p`. It works while a search or another page hides the command. See [Keyboard shortcuts](../../handbook/shortcuts/)."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "The command's action is running. It can't be run again until that is over."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "The command can't run, and the arrow keys skip it."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when the command is disabled."
+        },
+        {
+          "name": "data-highlighted",
+          "description": "Present on the command that <kbd>Enter</kbd> runs."
+        },
+        {
+          "name": "data-pending",
+          "description": "Present while the command's action is running."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandShortcut",
+      "element": "kbd",
+      "description": "Shows the keys of its command's `shortcut` as this platform writes them.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandGroup",
+      "element": "div",
+      "description": "Groups commands under a label. Hidden while none of them match.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandGroupLabel",
+      "element": "div",
+      "description": "Names its group.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandSeparator",
+      "element": "div",
+      "description": "A line between groups. Hidden during a search.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandEmpty",
+      "element": "div",
+      "description": "Shows its content while no command matches, and has it announced. Place it beside the list, not in it.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-empty",
+          "description": "Present while no command matches."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "CommandStatus",
+      "element": "div",
+      "description": "A message about the list that screen readers announce, such as \"Loading…\".",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    }
+  ]
+}

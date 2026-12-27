@@ -1,0 +1,33 @@
+{
+  "TimelineRoot": {
+    "description": "The events: an element with the `list` role, or `feed`. Name it with `aria-label`.",
+    "props": {
+      "feed": "Makes it a feed: the events are articles that take focus, know their place among the others, and are moved between with <kbd>Page Down</kbd> and <kbd>Page Up</kbd>.",
+      "busy": "The feed is loading or changing events. Screen readers wait until it is done."
+    },
+    "dataAttributes": {
+      "data-busy": "Present while `busy`."
+    }
+  },
+  "TimelineItem": {
+    "description": "One event: a list item, or an article named by its title in a feed.",
+    "props": {
+      "status": "Where the event stands in a process, such as an order. The current one has `aria-current=\"step\"`."
+    },
+    "dataAttributes": {
+      "data-complete": "Present when the status is `complete`.",
+      "data-current": "Present when the status is `current`.",
+      "data-upcoming": "Present when the status is `upcoming`.",
+      "data-bisque-article": null
+    }
+  },
+  "TimelineTitle": {
+    "description": "Names the event."
+  },
+  "TimelineTime": {
+    "description": "When it happened. Pass `datetime` when the text isn't itself a date a machine can read, such as \"Yesterday\"."
+  },
+  "TimelineDescription": {
+    "description": "More about the event, read after its title and time in a feed."
+  }
+}

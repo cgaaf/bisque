@@ -1,7 +1,7 @@
 import { mergeProps, mergePropsExcept, createId } from "../internal/props.js"
 import { createFieldValidation, formErrorsFor, sameValue, isFilled, isEmptyView } from "../internal/field.js"
 import { form, FormValidationMode, FormValues } from "../form/form.rx"
-import { field, fieldStateAttributes } from "./context.rx"
+import { field, fieldStateAttributes, NativeControl } from "./context.rx"
 import { fieldControl, FieldControlProps } from "./control.rx"
 import { fieldset } from "../fieldset/fieldset.rx"
 import { DivProps, LabelProps, ParagraphProps } from "../internal/types.rx"
@@ -37,7 +37,7 @@ export component FieldRoot(props: FieldRootProps) {
   source initial: unknown := undefined
   source value: unknown := undefined
   source control: HTMLElement | undefined := undefined
-  source input: HTMLInputElement | undefined := undefined
+  source input: NativeControl | undefined := undefined
   source labelId: string | undefined := undefined
   source descriptionIds: string[] := []
   source errorId: string | undefined := undefined
@@ -122,7 +122,7 @@ export component FieldRoot(props: FieldRootProps) {
     if (mode == "onBlur") { run(value, "commit", false) }
   }
   action setControl(element: HTMLElement) { control := element }
-  action setInput(element: HTMLInputElement) { input := element }
+  action setInput(element: NativeControl) { input := element }
   action setLabelId(id: string | undefined) { labelId := id }
   action addDescription(id: string) { descriptionIds := old => [...old, id] }
   action removeDescription(id: string) { descriptionIds := old => old.filter((other) => other != id) }

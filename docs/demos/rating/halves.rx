@@ -1,0 +1,21 @@
+import { RatingRoot, RatingItem } from "../../../src/rating/rating.rx"
+
+component Stars() {
+  <>
+    {for n in [1, 2, 3, 4, 5] { <RatingItem class="Star" value={n} /> }}
+  </>
+}
+
+export component RatingHalves() {
+  source score: number | null := 2.5
+  <div class="RatingHalves">
+    <div class="Row">
+      <RatingRoot class="Stars" aria-label="Your rating" step={0.5} deselectable value={score} onValueChange={(next) => { score := next }}><Stars /></RatingRoot>
+      <span class="Text">{score == null ? "Not rated" : `${score} of 5`}</span>
+    </div>
+    <div class="Row">
+      <RatingRoot class="Stars" readOnly value={4.2} getValueLabel={(value) => `Rated ${value} out of 5`}><Stars /></RatingRoot>
+      <span class="Text" aria-hidden="true">4.2, from 128 reviews</span>
+    </div>
+  </div>
+}

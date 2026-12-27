@@ -1,0 +1,75 @@
+import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { createFormReset } from "../internal/field.js"
+import { createSelectValue } from "../internal/select-value.js"
+import { field, fieldInputProps, FieldContext } from "../field/context.rx"
+import { PartProps, SelectElementProps } from "../internal/types.rx"
+
+export type NativeSelectProps = {
+  value?: string
+  // Without it, the option the browser selects: the first, or one with `selected`.
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+} & Omit<SelectElementProps, "value" | "multiple">
+
+// A native <select>, for the app's own <option>s. Inside a FieldRoot it is the field's control: labelled and
+// described by the field's parts, disabled with it, and validated by it. The list, its keyboard and its typeahead
+// are the browser's.
+//
+// What a <select> doesn't do is hold a value whose option isn't there: createSelectValue keeps it while options
+// arrive or change. For several values, or options the browser can't show, there are Listbox and Select.
+export fn nativeSelect(ref f: FieldContext | undefined, ref controlled: string | undefined, initial: string | undefined, ref onValueChange: ((value: string) => void) | undefined, ref disabled: boolean): PartProps {
+  source uncontrolled: string | undefined := initial
+  source element: HTMLSelectElement | undefined := undefined
+  source revision := 0
+  current = controlled ?? uncontrolled
+  isDisabled = disabled || (f?.disabled ?? false)
+  shown = createSelectValue(element, current, revision)
+  known = current ?? shown
+  effect (known) { if (f && $0 != undefined) { f.setValue($0) } }
+  _reset = createFormReset(element, reset)
+  // The app's handler runs in a change of its own, as in Input.
+  action report(next: string) {
+    let handler = onValueChange
+    if (handler) { onFlush(() => { handler(next) }) }
+  }
+  action change(event: Event & { currentTarget: HTMLSelectElement }) {
+    let next = event.currentTarget.value
+    uncontrolled := next
+    report(next)
+  }
+  // The browser has selected the options it calls default. Uncontrolled, `defaultValue` goes over that, or the
+  // browser's choice stands; controlled, the owner's value is selected again.
+  action reset() {
+    let next = controlled ?? initial ?? element?.value
+    if (controlled == undefined && next != undefined && next != known) {
+      uncontrolled := next
+      report(next)
+    }
+    revision := old => old + 1
+    if (f) { f.reset(next) }
+  }
+  action writeElement(select: HTMLSelectElement) {
+    element := select
+    if (f) { f.setInput(select) }
+  }
+  setElement = createRef(writeElement)
+  base = fieldInputProps(f)
+  own = {
+    name: f?.name,
+    disabled: isDisabled ? true : undefined,
+    onChange: change,
+    ref: setElement,
+  }
+  mergeProps(base, own)
+}
+
+export component NativeSelect(props: NativeSelectProps) {
+  f = use field
+  // `value` and `disabled` are often read from an answer that can fail: that is the app's to show, not the select's.
+  safe: NativeSelectProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], ["disabled"])
+  { value, defaultValue, onValueChange, disabled, children, ...rest } = safe
+  own = nativeSelect(f, value, peek(defaultValue), onValueChange, (latest disabled) == true)
+  merged = latest mergeProps(own, rest)
+  <select {...merged}>{children}</select>
+}

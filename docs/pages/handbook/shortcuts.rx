@@ -1,0 +1,56 @@
+import { DocsPage, Demo, Code } from "../../shell.rx"
+import { HandbookShortcuts } from "../../demos/handbook/shortcuts.rx"
+
+export default component Page() {
+  <DocsPage title="Keyboard shortcuts" subtitle="Register a shortcut for the page, and show the right keys for the person's platform.">
+    <Demo source="handbook/shortcuts"><HandbookShortcuts /></Demo>
+    <p>
+      <code>createShortcut(keys, handler, options)</code>, from <code>primitives/shortcut.rx</code>, runs the handler
+      while the component is in the page. Bind the call to a name and pass it an action. It returns{" "}
+      <code>text</code> to show in a <code>{"<kbd>"}</code> and <code>aria</code> for the{" "}
+      <code>aria-keyshortcuts</code> of the button that does the same.
+    </p>
+
+    <h2 id="keys">Keys</h2>
+    <p>
+      Join keys with <code>+</code>: <code>mod+shift+k</code>. <code>mod</code> is Command on Apple's platforms and
+      Control elsewhere. Two ways to press one shortcut have a space between them, as in{" "}
+      <code>mod+shift+z mod+y</code>. <code>undefined</code> is no shortcut, so a condition can turn one off. Write{" "}
+      <code>space</code> and <code>plus</code> for those two keys.
+    </p>
+    <p>
+      A letter is matched by what it types, so shortcuts follow a Dvorak or AZERTY keyboard. On a keyboard without
+      Latin letters, the key in the same place is used.
+    </p>
+
+    <h2 id="when">When a shortcut runs</h2>
+    <ul>
+      <li>
+        While someone types in a field, only the ones with Command, Control or Alt run. Set{" "}
+        <code>allowInInput</code> to <code>true</code> for all of them or to <code>false</code> for none, as for an
+        undo that should leave the field's own undo alone.
+      </li>
+      <li>Not when the focused control has used the key itself, as an open menu does with Escape.</li>
+      <li>
+        Not while a modal dialog is open. For a shortcut of the dialog's own, pass an element in it as{" "}
+        <code>owner</code>: the shortcut runs while that element is shown.
+      </li>
+      <li>Once per press. Set <code>repeat</code> for a key that is held down, such as one that moves down a list.</li>
+      <li>If several shortcuts have the same keys, only the one registered last.</li>
+    </ul>
+
+    <h2 id="within">In one part of the page</h2>
+    <p>
+      Pass an element as <code>within</code>, and the shortcut runs only while focus is inside it, before the page's
+      shortcuts with the same keys. For a single field, the field's own <code>onKeyDown</code> is enough:
+    </p>
+    <Code file="handbook/shortcut-field.rx.txt" />
+
+    <h2 id="list">A help screen</h2>
+    <p>
+      Give shortcuts a <code>description</code>. <code>activeShortcuts()</code>, from{" "}
+      <code>internal/shortcut.js</code>, returns the ones in the page that have one, with their <code>keys</code>{" "}
+      and <code>text</code>. Call it when the help screen opens.
+    </p>
+  </DocsPage>
+}

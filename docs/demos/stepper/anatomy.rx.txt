@@ -1,0 +1,15 @@
+import { StepperRoot, StepperList, StepperItem, StepperTrigger, StepperTitle, StepperDescription, StepperPanel, StepperPrevious, StepperNext } from "./bisque/stepper/stepper.rx"
+
+<StepperRoot aria-label="Checkout">
+  <StepperList>
+    <StepperItem value="address">
+      <StepperTrigger>
+        <StepperTitle>Address</StepperTitle>
+      </StepperTrigger>
+      <StepperDescription>Where to send it</StepperDescription>
+    </StepperItem>
+  </StepperList>
+  <StepperPanel value="address" />
+  <StepperPrevious>Back</StepperPrevious>
+  <StepperNext>Next</StepperNext>
+</StepperRoot>

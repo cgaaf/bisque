@@ -1,0 +1,57 @@
+import { createShortcut } from "../shortcut.rx"
+import { activeShortcuts } from "../../internal/shortcut.js"
+import { createRef } from "../../internal/props.js"
+import { DialogRoot, DialogTrigger, DialogPopup } from "../../dialog/dialog.rx"
+
+export default component Fixture() {
+  source log: string[] := []
+  source enabled: boolean := true
+  source editor: HTMLElement | undefined := undefined
+  source help := ""
+  action note(name: string) { log := (before) => [...before, name] }
+  action savePressed() { note("save") }
+  action newPressed() { note("new") }
+  action downPressed() { note("down") }
+  action redoPressed() { note("redo") }
+  action escapePressed() { note("escape") }
+  action helpPressed() { note("help") }
+  action enterPressed() { note("enter") }
+  action innerPressed() { note("inner") }
+  source inside: HTMLElement | undefined := undefined
+  action dialogPressed() { note("dialog") }
+  action writeInside(element: HTMLElement) { inside := element }
+  setInside = createRef(writeInside)
+  _dialog = createShortcut("mod+d", dialogPressed, { owner: inside })
+  action outPressed() { note("out") }
+  action sixPressed() { note("six") }
+  _out = createShortcut("mod+-", outPressed, {})
+  _six = createShortcut("mod+6", sixPressed, {})
+  action writeEditor(element: HTMLElement) { editor := element }
+  setEditor = createRef(writeEditor)
+  save = createShortcut("mod+s", savePressed, { description: "Save" })
+  _new = createShortcut("n", newPressed, {})
+  _down = createShortcut("j", downPressed, { repeat: true })
+  _redo = createShortcut("mod+shift+z mod+y", redoPressed, { allowInInput: false, description: "Redo" })
+  _escape = createShortcut("escape", escapePressed, { allowInInput: true })
+  _help = createShortcut(enabled ? "?" : undefined, helpPressed, {})
+  _enter = createShortcut("enter", enterPressed, {})
+  _inner = createShortcut("mod+s", innerPressed, { within: editor })
+  <div>
+    <output data-testid="log">{log.join("|")}</output>
+    <output data-testid="help">{help}</output>
+    <button aria-keyshortcuts={save.aria} onClick={() => { note("button") }}>Save</button>
+    <kbd data-testid="text">{save.text}</kbd>
+    <button onClick={() => { enabled := !enabled }}>Toggle</button>
+    <button onClick={() => { help := activeShortcuts().map((item) => item.description).join("|") }}>List</button>
+    <input aria-label="Name" />
+    <div ref={setEditor}><textarea aria-label="Note"></textarea></div>
+    <DialogRoot>
+      <DialogTrigger>Open</DialogTrigger>
+      <DialogPopup aria-label="Popup"><div ref={setInside}><input aria-label="Inside" /></div></DialogPopup>
+    </DialogRoot>
+    <DialogRoot>
+      <DialogTrigger>Beneath</DialogTrigger>
+      <DialogPopup aria-label="Below">Below</DialogPopup>
+    </DialogRoot>
+  </div>
+}

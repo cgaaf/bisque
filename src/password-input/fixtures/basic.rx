@@ -1,0 +1,39 @@
+import { PasswordInputRoot, PasswordInputControl, PasswordInputToggle } from "../password-input.rx"
+import { FieldRoot, FieldLabel, FieldError } from "../../field/field.rx"
+
+export default component Fixture() {
+  source changes: string[] := []
+  source text := ""
+  source shown: boolean := true
+  source submitted := ""
+  <div>
+    <form data-testid="form" onSubmit={(event) => {
+      event.preventDefault()
+      let input = event.currentTarget.querySelector("input")
+      if (input) { submitted := `${input.type} ${input.value}` }
+    }}>
+      <FieldRoot name="password">
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInputRoot data-testid="root" onVisibleChange={(next) => { changes := [...changes, next ? "shown" : "hidden"] }}>
+          <PasswordInputControl required onValueChange={(next) => { text := next }} />
+          <PasswordInputToggle aria-label="Show password">Show</PasswordInputToggle>
+        </PasswordInputRoot>
+        <FieldError data-testid="error">Enter it</FieldError>
+      </FieldRoot>
+      <button type="submit">Sign in</button>
+      <button type="reset">Reset</button>
+    </form>
+    <output data-testid="changes">{changes.join("|")}</output>
+    <output data-testid="text">{text}</output>
+    <output data-testid="submitted">{submitted}</output>
+    <PasswordInputRoot visible={shown}>
+      <PasswordInputControl aria-label="Network key" autocomplete="off" defaultValue="amber-lantern" />
+      <PasswordInputToggle aria-label="Show key">Show</PasswordInputToggle>
+    </PasswordInputRoot>
+    <button onClick={() => { shown := false }}>Hide it</button>
+    <PasswordInputRoot disabled>
+      <PasswordInputControl aria-label="Off" />
+      <PasswordInputToggle aria-label="Show off">Show</PasswordInputToggle>
+    </PasswordInputRoot>
+  </div>
+}

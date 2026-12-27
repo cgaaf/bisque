@@ -1,0 +1,36 @@
+import { SegmentedControlRoot, SegmentedControlItem, SegmentedControlIndicator } from "../segmented-control.rx"
+import { FieldRoot, FieldLabel } from "../../field/field.rx"
+
+export default component Fixture() {
+  source view := "list"
+  source changes: string[] := []
+  <form data-testid="form">
+    <SegmentedControlRoot aria-label="View" name="view" value={view} onValueChange={(next) => { view := next }} style={{ display: "inline-flex", gap: "4px", padding: "3px" }}>
+      <SegmentedControlIndicator data-testid="view-indicator" />
+      <SegmentedControlItem value="list" style={{ padding: "4px 10.3px" }}>List</SegmentedControlItem>
+      <SegmentedControlItem value="grid" style={{ padding: "4px 20px" }}>Grid of things</SegmentedControlItem>
+      <SegmentedControlItem value="map" disabled>Map</SegmentedControlItem>
+      <SegmentedControlItem value="chart">Chart</SegmentedControlItem>
+    </SegmentedControlRoot>
+    <output data-testid="view">{view}</output>
+    <SegmentedControlRoot aria-label="Side" orientation="vertical" followHover style={{ display: "inline-grid" }}>
+      <SegmentedControlIndicator data-testid="side-indicator" />
+      <SegmentedControlItem value="top">Top</SegmentedControlItem>
+      <SegmentedControlItem value="middle" disabled>Middle</SegmentedControlItem>
+      <SegmentedControlItem value="bottom">Bottom</SegmentedControlItem>
+    </SegmentedControlRoot>
+    <FieldRoot name="theme">
+      <FieldLabel>Theme</FieldLabel>
+      <SegmentedControlRoot defaultValue="dark" onValueChange={(next) => { changes := [...changes, next] }}>
+        <SegmentedControlItem value="light">Light</SegmentedControlItem>
+        <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
+      </SegmentedControlRoot>
+    </FieldRoot>
+    <output data-testid="changes">{changes.join("|")}</output>
+    <SegmentedControlRoot aria-label="Off" name="off" defaultValue="a" disabled>
+      <SegmentedControlItem value="a">A</SegmentedControlItem>
+      <SegmentedControlItem value="b">B</SegmentedControlItem>
+    </SegmentedControlRoot>
+    <button type="reset">Reset</button>
+  </form>
+}

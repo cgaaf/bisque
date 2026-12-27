@@ -1,0 +1,26 @@
+import { TimelineRoot, TimelineItem, TimelineTitle, TimelineTime, TimelineDescription } from "../../../src/timeline/timeline.rx"
+
+export component TimelineHero() {
+  <TimelineRoot class="TimelineHero" aria-label="Your order">
+    <TimelineItem class="Item" status="complete">
+      <TimelineTitle class="Title">Order placed</TimelineTitle>
+      <TimelineTime class="Time" datetime="2026-11-01">Nov 1</TimelineTime>
+      <TimelineDescription class="Description">We received your order.</TimelineDescription>
+    </TimelineItem>
+    <TimelineItem class="Item" status="complete">
+      <TimelineTitle class="Title">Packed</TimelineTitle>
+      <TimelineTime class="Time" datetime="2026-11-02">Nov 2</TimelineTime>
+      <TimelineDescription class="Description">Both items left the shelf.</TimelineDescription>
+    </TimelineItem>
+    <TimelineItem class="Item" status="current">
+      <TimelineTitle class="Title">On its way</TimelineTitle>
+      <TimelineTime class="Time" datetime="2026-11-03">Nov 3</TimelineTime>
+      <TimelineDescription class="Description">The carrier has it.</TimelineDescription>
+    </TimelineItem>
+    <TimelineItem class="Item" status="upcoming">
+      <TimelineTitle class="Title">Delivered</TimelineTitle>
+      <TimelineTime class="Time" datetime="2026-11-05">Nov 5</TimelineTime>
+      <TimelineDescription class="Description">Expected by Thursday.</TimelineDescription>
+    </TimelineItem>
+  </TimelineRoot>
+}

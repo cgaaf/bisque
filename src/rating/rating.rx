@@ -1,0 +1,168 @@
+// A score picked from a row of stars. It is a RadioGroup, whose state, form, Field and keyboard it keeps: every
+// score is a native radio, laid transparent over the star (or the half of it) that it picks. The library adds the
+// number, how much of each star the score covers, the preview under a pointer, and clearing the score.
+import { mergeProps, createId } from "../internal/props.js"
+import { asScore, scoresPerStar, scoresOf, fillOf } from "../internal/rating.js"
+import { RadioGroup, RadioGroupProps, RadioRoot, radioGroup } from "../radio/radio.rx"
+import { field } from "../field/context.rx"
+import { SpanProps } from "../internal/types.rx"
+
+export type RatingContext = {
+  // The score the stars show: the one under the pointer, else the value, else 0.
+  shown: number
+  hovering: boolean
+  // How many scores a star has: 1, or 2 for halves.
+  parts: number
+  readOnly: boolean
+  deselectable: boolean
+  getLabel: (value: number) => string
+  hover: (value: number) => void
+}
+
+export context rating: lane RatingContext
+
+export type RatingRootProps = {
+  // The score. `null` is none.
+  value?: number | null
+  defaultValue?: number | null
+  onValueChange?: (value: number | null) => void
+  // The smallest difference between two scores: 0.5 splits every star in two. Default: 1.
+  step?: number
+  // A press on the checked score, or Space on it, clears it. Default: false.
+  deselectable?: boolean
+  // The stars show the score under the pointer. Default: true.
+  previewOnHover?: boolean
+  // Names the radio of each score, and the whole rating when it is read-only. Default: "1 star", "2.5 stars".
+  getValueLabel?: (value: number) => string
+  // Shows the score as one image, with any fraction. There are no radios, so it submits nothing.
+  readOnly?: boolean
+} & Omit<RadioGroupProps, "value" | "defaultValue" | "onValueChange" | "readOnly">
+
+// RadioGroup keeps the score as a string, and "" is no score: no radio has that value.
+fn asText(score: number | null): string => score == null ? "" : `${score}`
+fn defaultLabel(score: number): string => score == 1 ? "1 star" : `${score} stars`
+
+export component RatingRoot(props: RatingRootProps) {
+  f = use field
+  ownId = createId("rating")
+  // What RadioGroup reported last: it keeps an uncontrolled score.
+  source picked: number | null := peek(props.defaultValue ?? null)
+  source hovered: number | undefined := undefined
+  given = latest props.value
+  score = given === undefined ? picked : given
+  isReadOnly = latest props.readOnly ?? false
+  previews = latest props.previewOnHover ?? true
+  clears = latest props.deselectable ?? false
+  parts = scoresPerStar(latest props.step ?? 1)
+  getLabel = latest props.getValueLabel ?? defaultLabel
+
+  action change(value: string) {
+    let next = asScore(value)
+    picked := next
+    // Cleared, the stars show it at once, although the pointer is still on one.
+    if (next == null) { hovered := undefined }
+    if (props.onValueChange) {
+      let report = props.onValueChange
+      onFlush(() => { report(next) })
+    }
+  }
+  action hover(value: number) { if (previews && !isReadOnly) { hovered := value } }
+  action leave() { hovered := undefined }
+
+  provide rating = {
+    shown: hovered ?? score ?? 0,
+    hovering: hovered != undefined,
+    parts: parts,
+    readOnly: isReadOnly,
+    deselectable: clears,
+    getLabel: getLabel,
+    hover: hover,
+  }
+
+  { value, defaultValue, onValueChange, step, deselectable, previewOnHover, getValueLabel, readOnly, required, ...rest } = props
+  own = {
+    value: given === undefined ? undefined : asText(given),
+    defaultValue: asText(peek(props.defaultValue ?? null)),
+    onValueChange: change,
+    required: isReadOnly ? undefined : required,
+    "data-readonly": isReadOnly ? "" : undefined,
+    onPointerLeave: leave,
+  }
+  // Read-only, the score is part of the name: after the label it is given, or the field's. An element that names
+  // itself in `aria-labelledby` adds its `aria-label`.
+  id = latest props.id ?? ownId
+  givenLabel = latest props["aria-label"]
+  labelledBy = latest props["aria-labelledby"] ?? f?.labelId
+  text = isReadOnly ? getLabel(score ?? 0) : ""
+  image = isReadOnly ? {
+    id: id,
+    role: "img",
+    "aria-label": givenLabel == undefined ? text : `${givenLabel}: ${text}`,
+    "aria-labelledby": labelledBy == undefined ? undefined : `${labelledBy} ${id}`,
+  } : {}
+  merged = mergeProps(mergeProps(own, rest), image)
+  <RadioGroup {...merged}>{props.children}</RadioGroup>
+}
+
+export type RatingItemProps = {
+  // Which star this is, from 1.
+  value: number
+} & Omit<SpanProps, "value">
+
+// One star: put its icon inside. The radios that pick its scores lie over the icon, so draw the focus ring with
+// `:has(:focus-visible)`.
+export component RatingItem(props: RatingItemProps) {
+  c = use rating
+  star = latest props.value
+  fill = fillOf(star, c.shown)
+  isReadOnly = c.readOnly
+  parts = c.parts
+  scores = isReadOnly ? [] : scoresOf(star, parts)
+  { value, children, ...rest } = props
+  own = {
+    "data-filled": fill == 1 ? "" : undefined,
+    "data-partial": fill > 0 && fill < 1 ? "" : undefined,
+    "data-highlighted": c.hovering && fill > 0 ? "" : undefined,
+    style: { position: "relative", "--rating-fill": `${fill}` },
+  }
+  merged = latest mergeProps(own, rest)
+  <span {...merged}>
+    {children}
+    {for score in scores { <RatingScore score={score} star={star} /> }}
+  </span>
+}
+
+component RatingScore(props: { score: number; star: number }) {
+  c = use rating
+  g = use radioGroup
+  text = `${props.score}`
+  action enter(event: PointerEvent) {
+    if (event.pointerType != "touch" && !g.disabled) { c.hover(props.score) }
+  }
+  // The browser never unchecks a radio. A press on the checked one is still a click, but Space on it isn't in
+  // Chrome and Safari.
+  action click() { if (c.deselectable && g.value == text) { g.select("") } }
+  action keyUp(event: KeyboardEvent) {
+    if (event.key == " " && c.deselectable && g.value == text) {
+      event.preventDefault()
+      g.select("")
+    }
+  }
+  <RadioRoot
+    value={text}
+    aria-label={c.getLabel(props.score)}
+    onPointerEnter={enter}
+    onClick={click}
+    onKeyUp={keyUp}
+    style={{
+      position: "absolute",
+      "inset-block": "0",
+      "inset-inline-start": `${(props.score - props.star + 1) * 100 - 100 / c.parts}%`,
+      width: `${100 / c.parts}%`,
+      height: "100%",
+      margin: "0",
+      opacity: "0",
+      cursor: "inherit",
+    }}
+  />
+}
