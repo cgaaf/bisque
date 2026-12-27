@@ -11,9 +11,8 @@ export type Token = {
   label: string;
 };
 
-const TOKEN = String.raw`\[@((?:[^\\\]]|\\[^])*)\]\(([\w-]+):((?:[^\\)]|\\[^])*)\)`;
 /** A backslash that takes the meaning of what follows away, or a token. */
-const PIECES = new RegExp(String.raw`\\([\\[])|${TOKEN}`, "g");
+const PIECES = /\\([\\[])|\[@((?:[^\\\]]|\\[^])*)\]\(([\w-]+):((?:[^\\)]|\\[^])*)\)/g;
 
 const escaped = (text: string, end: string) => text.replaceAll("\\", "\\\\").replaceAll(end, `\\${end}`);
 const unescaped = (text: string) => text.replaceAll(/\\([^])/g, "$1");

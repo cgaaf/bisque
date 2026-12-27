@@ -240,7 +240,7 @@ export function reportFailure(error: unknown): void {
   reportError(error);
 }
 
-const NO_ERRORS: string[] = Object.freeze([]) as unknown as string[];
+const NO_ERRORS: string[] = /* @__PURE__ */ Object.freeze([]) as unknown as string[];
 // The lists already handed out, per errors object and name.
 const errorLists = new WeakMap<object, Map<string, string[]>>();
 
