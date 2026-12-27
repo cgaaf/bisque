@@ -178,7 +178,8 @@ export class Layout {
             end > start ? [Math.min(start, also.start), Math.max(end, also.end)] : [also.start, also.end];
           end = Math.min(end, items);
         }
-        if (end > start && known < start) start = 0;
+        // Also where nothing seems to be, in a row that is in view: what isn't measured may be higher, and reach into it.
+        if (known < start && (end > start || tops[row + 1] > top + overscan)) start = 0;
         const stays =
           kept?.cell === cell && kept.row === row && (kept.index < start || kept.index >= end)
             ? kept.index

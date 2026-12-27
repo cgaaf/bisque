@@ -130,6 +130,41 @@ test("nothing jumps while scrolling", async () => {
   }
 });
 
+test("nothing jumps when what comes into view is far smaller than reckoned", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.array(fc.integer({ min: 20, max: 90 }), { minLength: 5, maxLength: 5 }),
+      fc.double({ min: 0.2, max: 1, noNaN: true }),
+      fc.array(fc.integer({ min: -400, max: 200 }), { minLength: 1, maxLength: 8 }),
+      async (heights, to, steps) => {
+        // The first week is high, so all that hasn't been measured is reckoned to be.
+        const style = document.createElement("style");
+        style.textContent = [200, ...heights]
+          .map((height, week) => `.row[data-row$="w${week}"] .item { height: ${height}px }`)
+          .join("\n");
+        document.head.append(style);
+        const { scroller, seen, scroll, unmount } = setup();
+        await frame();
+        await scroll(to * (scroller.scrollHeight - scroller.clientHeight));
+        for (const by of steps) {
+          scroller.scrollTop += by;
+          const before = seen();
+          await frame();
+          await frame();
+          const after = seen();
+          const { scrollTop, scrollHeight, clientHeight } = scroller;
+          if (scrollTop <= 0 || scrollTop >= scrollHeight - clientHeight - 1) continue;
+          expect(before.size).toBeGreaterThan(0);
+          for (const [id, top] of before) expect(Math.abs((after.get(id) ?? Infinity) - top)).toBeLessThan(1);
+        }
+        unmount();
+        style.remove();
+      },
+    ),
+    { numRuns: 25, plugins: [fc.interruptAfterTimeLimit(20_000)] },
+  );
+}, 30_000);
+
 test("what is in view is where it would be with everything rendered", async () => {
   const { scroll, seen, item } = setup();
   await frame();
@@ -163,6 +198,30 @@ test("heights of labels are taken again when the width changes", async () => {
   // More labels take two lines, so there is more above; what was at the top still is.
   expect(scroller.scrollTop).toBeGreaterThan(from + 50);
   expect(seen().get(first)).toBeCloseTo(top, 0);
+});
+
+test("a day that turns out higher than reckoned is seen beside one that is higher still", async () => {
+  const { scroller, press, item, scroll } = setup();
+  await frame();
+  for (let n = 0; n < 60; n++) press("Add");
+  await scroll(1800);
+  // With another width no height is known, and by the usual one the second day ends far above the view.
+  const style = document.createElement("style");
+  style.textContent = ".row .item { height: 90px } .row .cell:first-child .item { height: 30px }";
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  scroller.style.width = "760px";
+  await frame();
+  await frame();
+  const { top, bottom } = scroller.getBoundingClientRect();
+  const day = document.querySelector('[data-items="2026-12-02"]')!.closest("[data-cell]")!;
+  const start = day.getBoundingClientRect().top + 4 + day.querySelector("h3")!.offsetHeight;
+  const inView = Array.from({ length: 21 }, (_, n) => ({ n, y: start + n * 93 })).filter(
+    ({ y }) => y + 90 > top && y < bottom,
+  );
+  expect(inView.length).toBeGreaterThan(0);
+  for (const { n, y } of inView)
+    expect(item(`2026-12-02#${n}`)?.getBoundingClientRect().top).toBeCloseTo(y, 0);
 });
 
 test("what is added above the view doesn't move it, and at the top it shows", async () => {
