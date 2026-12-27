@@ -6,7 +6,7 @@ import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, cre
 import { createOptionList } from "../internal/option-list.js"
 import { createTriggerMatch } from "../internal/trigger-menu.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
-import { createOpened } from "../internal/native.js"
+import { createOnce } from "../internal/native.js"
 import { elementText } from "../internal/listbox.js"
 import { Textarea, TextareaComponentProps } from "../textarea/textarea.rx"
 import { Input, InputComponentProps } from "../input/input.rx"
@@ -101,18 +101,19 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
   isOpen = match.open
   char = match.char
   query = match.query
+  x = match.x
+  y = match.y
+  height = match.height
   current = triggers.find((trigger) => trigger.char == char)
-  options = {
-    filter: current?.filter ?? "fuzzy",
-    autoHighlight: latest props.autoHighlight ?? true,
-    loop: latest props.loop ?? true,
-    quiet: true,
-  }
+  filter = current?.filter ?? "fuzzy"
+  autoHighlight = latest props.autoHighlight ?? true
+  loop = latest props.loop ?? true
+  options = { filter: filter, autoHighlight: autoHighlight, loop: loop, quiet: true }
   action highlighted(value: string | undefined) {}
   [count, keys] = createOptionList(field, isOpen ? popup : undefined, query, options, highlighted)
   shown = isOpen && (count > 0 || hasEmpty || isLoading)
   popover = createPopoverState(shown, false, undefined)
-  mounted = createOpened(isOpen, popup)
+  mounted = createOnce(isOpen)
 
   action keyDown(event: KeyboardEvent) {
     if (!shown || event.defaultPrevented) { return }
@@ -152,9 +153,9 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
     mounted: mounted,
     listId: `${id}-list`,
     anchorName: `--${id}`,
-    x: match.x,
-    y: match.y,
-    height: match.height,
+    x: x,
+    y: y,
+    height: height,
     setField: setField,
     setPopup: setPopup,
     setHasEmpty: setHasEmpty,
@@ -218,18 +219,23 @@ export component TriggerMenuPopup(props: TriggerMenuPopupProps) {
   setTrigger = c.popover.setTrigger
   mounted = c.mounted
   setPopup = c.setPopup
-  own = popoverPopupProps(c.popover, "manual", props, () => "bottom", "start")
+  popover = c.popover
+  anchorName = c.anchorName
+  x = c.x
+  y = c.y
+  height = c.height
+  own = popoverPopupProps(popover, "manual", props, () => "bottom", "start")
   merged = latest mergePropsExcept(mergeProps(own, { ref: setPopup }), props, ["side", "align", "sideOffset", "alignOffset"])
   <>
     <span ref={setTrigger} aria-hidden="true" style={{
       position: "fixed",
-      "position-anchor": c.anchorName,
-      left: `calc(anchor(left) + ${c.x}px)`,
-      top: `calc(anchor(top) + ${c.y}px)`,
-      height: `${c.height}px`,
+      "position-anchor": anchorName,
+      left: `calc(anchor(left) + ${x}px)`,
+      top: `calc(anchor(top) + ${y}px)`,
+      height: `${height}px`,
       "pointer-events": "none",
     }} />
-    <div {...merged}>{if mounted { {props.children} }}</div>
+    <div {...merged}>{if mounted { {loading fallback {} { {props.children} }} }}</div>
   </>
 }
 
@@ -241,13 +247,10 @@ export type TriggerMenuListProps = {
 // The items of one trigger. Name it with `aria-label`.
 export component TriggerMenuList(props: TriggerMenuListProps) {
   c = use triggerMenu
-  source element: HTMLElement | undefined := undefined
-  action write(next: HTMLElement) { element := next }
-  setElement = createRef(write)
   isCurrent = (latest props.trigger ?? c.char) == c.char
   listId = c.listId
   isLoading = c.loading
-  mounted = createOpened(isCurrent, element)
+  mounted = createOnce(isCurrent)
   { trigger, ...rest } = props
   own = {
     id: isCurrent ? listId : undefined,
@@ -256,7 +259,6 @@ export component TriggerMenuList(props: TriggerMenuListProps) {
     "aria-busy": isLoading ? "true" : undefined,
     "data-loading": isLoading ? "" : undefined,
     "data-bisque-closed": isCurrent ? undefined : "",
-    ref: setElement,
   }
   merged = latest mergeProps(own, rest)
   <div {...merged}>{if mounted { {props.children} }}</div>
