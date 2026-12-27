@@ -1,4 +1,4 @@
-import { mergeProps } from "./bisque/internal/props.js"
+import { mergeProps } from "./bisque/functions.js"
 import { button, gateButtonHandlers } from "./bisque/button/button.rx"
 
 component CardButton(props: { disabled?: boolean; onClick?: () => void; children?: View }) {

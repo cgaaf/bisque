@@ -1,7 +1,7 @@
 import { mergeProps, createRef } from "../internal/props.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { clickElement } from "../internal/dom.js"
-import { ButtonProps, PartProps } from "../internal/types.rx"
+import { ButtonProps, PartProps } from "../types.rx"
 
 export type ButtonOptions = {
   disabled?: boolean

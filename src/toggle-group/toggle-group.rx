@@ -1,6 +1,6 @@
 import { mergePropsExcept, createSafeProps, guardProps } from "../internal/props.js"
 import { createRovingFocus } from "../internal/dom.js"
-import { DivProps } from "../internal/types.rx"
+import { DivProps } from "../types.rx"
 import { toggleGroup } from "./context.rx"
 import { toolbar, toolbarGroup } from "../toolbar/context.rx"
 

@@ -1,6 +1,6 @@
 import { TimePickerRoot, TimePickerField, TimePickerTrigger, TimePickerPopup, TimePickerHours, TimePickerMinutes, TimePickerSeconds, TimePickerDayPeriod } from "../../../src/time-picker/time-picker.rx"
 import { TimeFieldInput, TimeFieldSegment, timeField } from "../../../src/time-field/time-field.rx"
-import { parseTime } from "../../../src/internal/date.js"
+import { parseTime } from "../../../src/functions.js"
 
 component Segments() {
   c = use timeField

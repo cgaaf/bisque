@@ -1,6 +1,6 @@
 import { CalendarRoot, RangeCalendarRoot, CalendarGrid, CalendarGridBody } from "../calendar.rx"
 import { parseDate, today } from "../../internal/date.js"
-import { PlainDate } from "../../internal/types.rx"
+import { PlainDate } from "../../types.rx"
 
 // Calendars in a form that can be reset: a day with a default, a range with a default and its own names, a range
 // named once, and a controlled day. Today pinned to 2030-05-15.

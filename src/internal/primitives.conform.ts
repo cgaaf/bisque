@@ -20,4 +20,6 @@ export type Checked = [
   Conforms<Implementation["createListKeys"], () => (event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, loop: boolean, list: HTMLElement | undefined) => number | undefined>,
   Conforms<Implementation["createRowFocus"], (list: Accessor<HTMLElement | undefined>, active: Accessor<import("./impl/list-data.ts").ActiveItem>) => void>,
   Conforms<Implementation["rowKey"], (target: EventTarget | null, itself: boolean) => string | undefined>,
+  Conforms<Implementation["gridMove"], (event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, list: HTMLElement | undefined) => number | undefined>,
+  Conforms<Implementation["enterList"], (event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], list: HTMLElement) => void>,
 ];

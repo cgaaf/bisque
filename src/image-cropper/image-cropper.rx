@@ -6,7 +6,7 @@ import { mergeProps, mergePropsExcept, withoutHandlers, createRef } from "../int
 import { createShownValue } from "../internal/shown-value.js"
 import { focusElement } from "../internal/dom.js"
 import { ImageCrop, CropLimits, CropDrag, CropStep, CropChanges, CropHandlePosition, firstCrop, fitCrop, isRounding, shownSize, zoomOf, furthestZoom, zoomCrop, turnCrop, flipCrop, cropText, handleName, handleEdges, fitScale, placeAt, sizeStyle, createCropChanges } from "../internal/image-cropper.js"
-import { ButtonProps, DivProps, ImageProps, InputProps } from "../internal/types.rx"
+import { ButtonProps, DivProps, ImageProps, InputProps } from "../types.rx"
 
 export type ImageCropperContext = {
   // The crop, once an image has loaded and unless the last one failed to.

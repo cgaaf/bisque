@@ -108,6 +108,39 @@ function convert(source, file) {
   return out.join("\n") + "\n";
 }
 
+// src/functions.js is what an app may call of the modules in src/internal/, one `export { name } from "…"` a line. Its
+// `.d.rx` repeats their declarations, with the type aliases those name.
+function functionsDeclaration() {
+  const types = new Map();
+  const functions = [];
+  const dir = "src/";
+  for (const [, name, module] of readFileSync(`${dir}functions.js`, "utf8").matchAll(
+    /^export \{ (\w+) \} from "\.\/(internal\/[\w-]+)\.js";$/gm,
+  )) {
+    const lines = readFileSync(`${dir}${module}.d.rx`, "utf8").split("\n");
+    const line = lines.find((text) => DECLARATION.exec(text)?.[1] === name);
+    if (!line) throw new Error(`functions.js: ${module}.d.rx doesn't declare ${name}`);
+    const add = (text) => {
+      for (const [word] of text.matchAll(/\b[A-Z]\w+/g)) {
+        const type = lines.find((other) => other.startsWith(`export type ${word} = `));
+        if (!type || types.get(word) === type) continue;
+        if (types.has(word)) throw new Error(`functions.js: two types are named ${word}`);
+        types.set(word, type);
+        add(type);
+      }
+    };
+    add(line);
+    functions.push(line);
+  }
+  return [
+    "// Generated from functions.js by scripts/gen-dts.mjs. Do not edit.",
+    ...[...types.values(), ...functions].map((line) =>
+      line.replaceAll('import("./impl/', 'import("./internal/impl/'),
+    ),
+    "",
+  ].join("\n");
+}
+
 let stale = 0;
 function emit(target, text) {
   if (text === undefined) return;
@@ -121,6 +154,7 @@ function emit(target, text) {
   }
 }
 
+emit("src/functions.d.rx", functionsDeclaration());
 for (const file of globSync("{src,docs}/**/*.d.rx")) {
   const source = readFileSync(file, "utf8");
   emit(file.replace(/\.d\.rx$/, ".d.ts"), convert(source, file));

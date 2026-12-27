@@ -7,7 +7,7 @@
 // the indicator at once.
 import { mergeProps, createId } from "../internal/props.js"
 import { RadioGroup, RadioRoot, RadioGroupProps, radioGroup } from "../radio/radio.rx"
-import { LabelProps, SpanProps } from "../internal/types.rx"
+import { LabelProps, SpanProps } from "../types.rx"
 
 export type SegmentedControlOrientation = "horizontal" | "vertical"
 

@@ -3,7 +3,7 @@
 // `combobox` context, so a custom part imports `combobox` and the `combobox*` props functions from there. The
 // popup is the same native `popover="manual"` element, anchored to the input with CSS anchor positioning.
 import { InputListRoot, ComboboxInput, ComboboxTrigger, ComboboxClear, ComboboxValue, ComboboxPopup, ComboboxArrow, ComboboxList, ComboboxItem, ComboboxGroup, ComboboxGroupLabel, ComboboxEmpty, ComboboxStatus, ComboboxSeparator, AutocompleteMode } from "../combobox/combobox.rx"
-import { DivProps, ButtonProps, SpanProps, InputProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, InputProps } from "../types.rx"
 
 export type AutocompleteRootProps = {
   // The input's text.

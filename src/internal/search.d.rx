@@ -1,0 +1,6 @@
+// How .rx may use ./search.js (implemented in ./impl/search.ts): searching a list held as data.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./search.d.ts.
+export type SearchFilter = import("./impl/text-match.ts").TextFilter
+export type MatchPart = import("./impl/search.ts").MatchPart
+export pure fn searchItems(items: any[], query: string, filter: SearchFilter): any[]
+export pure fn matchParts(text: string, query: string, filter: SearchFilter): MatchPart[]

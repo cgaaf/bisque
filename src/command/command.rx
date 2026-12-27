@@ -8,7 +8,7 @@ import { createOptionList } from "../internal/option-list.js"
 import { createInputValue } from "../internal/listbox.js"
 import { focusElement } from "../internal/dom.js"
 import { createShortcut } from "../primitives/shortcut.rx"
-import { DivProps, InputProps, KbdProps } from "../internal/types.rx"
+import { DivProps, InputProps, KbdProps } from "../types.rx"
 
 // "fuzzy": the letters in order, not necessarily together. A function returns whether a label matches, or a score,
 // where 0 is no match and the highest is highlighted. `false`: all match, for results that a server has filtered.

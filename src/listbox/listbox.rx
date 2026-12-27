@@ -28,7 +28,7 @@ import { createTypeahead, itemValue } from "../internal/listbox.js"
 import { selectionValues, enabledValues, valuesBetween, focusedValue, createSelectedTabStop } from "../internal/listbox-selection.js"
 import { createFormReset, sameValue, setInputValue } from "../internal/field.js"
 import { field, fieldGroupProps } from "../field/context.rx"
-import { DivProps, SpanProps, PartProps } from "../internal/types.rx"
+import { DivProps, SpanProps, PartProps } from "../types.rx"
 
 export type ListboxOrientation = "vertical" | "horizontal"
 

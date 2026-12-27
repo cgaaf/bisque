@@ -1,6 +1,6 @@
 import { mergeProps, mergePropsExcept, createId } from "../internal/props.js"
 import { rangeValue } from "../internal/range-format.js"
-import { DivProps, SpanProps, PartProps } from "../internal/types.rx"
+import { DivProps, SpanProps, PartProps } from "../types.rx"
 
 export type ProgressStatus = "indeterminate" | "progressing" | "complete"
 

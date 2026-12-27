@@ -6,7 +6,7 @@
 import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { WaterfallSpan, WaterfallRange, spanOf, fullRange, positionOf, barOf, stepOf, ticksOf, formatTime } from "../internal/waterfall.js"
 import { createTree, treeRoot, treeItem, treeItemToggle, tree, treeItemState, Tree, TreeOptions } from "../tree/tree.rx"
-import { DivProps, SpanProps, PartProps, TreeRow } from "../internal/types.rx"
+import { DivProps, SpanProps, PartProps, TreeRow } from "../types.rx"
 
 export type WaterfallTime = { time: number; label: string }
 

@@ -2,7 +2,7 @@ import { DateRangePickerRoot, DateRangePickerGroup, DateRangePickerStart, DateRa
 import { DateFieldInput, DateFieldSegment, dateField } from "../../date-field/date-field.rx"
 import { CalendarMonthLabel, CalendarGrid, CalendarGridBody } from "../../calendar/calendar.rx"
 import { parseDate, today } from "../../internal/date.js"
-import { DateRange } from "../../internal/types.rx"
+import { DateRange } from "../../types.rx"
 
 component Segments() {
   c = use dateField

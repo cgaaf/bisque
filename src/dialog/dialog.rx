@@ -5,7 +5,7 @@
 import { mergeProps, createId, createRef } from "../internal/props.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { createNativeDialog } from "../internal/native.js"
-import { ButtonProps, DialogElementProps, HeadingProps, ParagraphProps, PartProps } from "../internal/types.rx"
+import { ButtonProps, DialogElementProps, HeadingProps, ParagraphProps, PartProps } from "../types.rx"
 
 export type DialogContext = {
   open: boolean

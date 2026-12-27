@@ -27,7 +27,7 @@ import { createLateFormReset, createTimeRangeValidity, rangeFieldValue } from ".
 import { setInputValue } from "../internal/field.js"
 import { TimePickerRoot } from "../time-picker/time-picker.rx"
 import { field, fieldGroupProps } from "../field/context.rx"
-import { DivProps, SpanProps, PlainTime, TimeGranularity, TimeRange } from "../internal/types.rx"
+import { DivProps, SpanProps, PlainTime, TimeGranularity, TimeRange } from "../types.rx"
 
 export type TimeRangePickerContext = {
   start: PlainTime | undefined

@@ -10,7 +10,7 @@ import { createShownValue, showValue } from "../internal/shown-value.js"
 import { focusElement } from "../internal/dom.js"
 import { field, fieldGroupProps } from "../field/context.rx"
 import { Color, ColorSpace, ColorChannel, ColorFormat, ColorGamut, defaultChannel, channelRange, channelValue, channelText, channelName, withChannel, isInGamut, intoGamut, sameColor, valueOf, readColor, readColorOrBlack, channelGradient, areaGradient, startDrag, createRelease, dragPoint, areaKey, createAreaPaint, canPickFromScreen, pickFromScreen } from "../internal/color-picker.js"
-import { ButtonProps, CanvasProps, DivProps, InputProps, PartProps, SpanProps } from "../internal/types.rx"
+import { ButtonProps, CanvasProps, DivProps, InputProps, PartProps, SpanProps } from "../types.rx"
 
 export type ColorPickerContext = {
   // The value: a CSS color.

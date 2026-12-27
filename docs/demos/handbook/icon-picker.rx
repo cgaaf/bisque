@@ -1,0 +1,52 @@
+import { PopoverRoot, PopoverTrigger, PopoverPopup } from "../../../src/popover/popover.rx"
+import { createListFocus, listFocusItem } from "../../../src/primitives/list-focus.rx"
+import { searchItems, gridMove } from "../../../src/functions.js"
+
+type Icon = { key: string; label: string; keywords: string[] }
+
+export component HandbookIconPicker() {
+  icons: Icon[] = [
+    { key: "💡", label: "Lightbulb", keywords: ["idea"] },
+    { key: "🚀", label: "Rocket", keywords: ["launch", "ship"] },
+    { key: "🏠", label: "House", keywords: ["home"] },
+    { key: "⭐", label: "Star", keywords: ["favorite"] },
+    { key: "🔒", label: "Lock", keywords: ["private", "secure"] },
+    { key: "🔔", label: "Bell", keywords: ["notification"] },
+    { key: "📅", label: "Calendar", keywords: ["date"] },
+    { key: "📎", label: "Paperclip", keywords: ["attachment"] },
+    { key: "🎨", label: "Palette", keywords: ["color", "theme"] },
+    { key: "🧭", label: "Compass", keywords: ["explore"] },
+    { key: "🔥", label: "Fire", keywords: ["hot", "trending"] },
+    { key: "🌙", label: "Moon", keywords: ["night", "dark"] },
+    { key: "🎵", label: "Music", keywords: ["song"] },
+    { key: "🧪", label: "Test tube", keywords: ["experiment", "lab"] },
+    { key: "📦", label: "Package", keywords: ["box", "delivery"] },
+    { key: "🏆", label: "Trophy", keywords: ["win", "prize"] },
+  ]
+  source open := false
+  source query := ""
+  source picked := "💡"
+  shown: Icon[] = searchItems(icons, query, "fuzzy")
+  focus = createListFocus(shown, { move: gridMove })
+  action pick(icon: Icon) {
+    picked := icon.key
+    open := false
+  }
+  <div class="HandbookIconPicker">
+    <PopoverRoot open={open} onOpenChange={(next) => { open := next }}>
+      <PopoverTrigger class="Trigger" aria-label={`Icon: ${picked}`}>{picked}</PopoverTrigger>
+      <PopoverPopup class="Popup" align="start" sideOffset={8} aria-label="Pick an icon" {...focus.list}>
+        <input class="Search" aria-label="Search icons" placeholder="Search" value={query}
+          onInput={(event) => { query := event.target.value }}
+          onKeyDown={(event) => { if (event.key == "Enter" && shown.length > 0) { pick(shown[0]) } }} />
+        <div class="Grid" role="group" aria-label="Icons">
+          {for icon in shown {
+            item = listFocusItem(focus, icon)
+            <button {...item} type="button" class="Icon" aria-label={icon.label} aria-pressed={icon.key == picked ? "true" : "false"} onClick={() => { pick(icon) }}>{icon.key}</button>
+          }}
+        </div>
+        <p class="Status" role="status">{shown.length == 0 ? "No icon found" : `${shown.length} icons`}</p>
+      </PopoverPopup>
+    </PopoverRoot>
+  </div>
+}

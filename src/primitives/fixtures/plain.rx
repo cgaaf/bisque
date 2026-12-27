@@ -1,6 +1,6 @@
 import { createSelection, selectionItem, Selection } from "../selection.rx"
 import { createListFocus, listFocusItem, ListFocus } from "../list-focus.rx"
-import { ListItem } from "../../internal/types.rx"
+import { ListItem } from "../../types.rx"
 
 component Row(props: { selection: Selection, focus: ListFocus, item: ListItem }) {
   focusable = listFocusItem(props.focus, props.item)

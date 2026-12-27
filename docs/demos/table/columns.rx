@@ -1,4 +1,4 @@
-import { createTable } from "../../../src/internal/table.js"
+import { createTable } from "../../../src/functions.js"
 import { TableColumnDef, tableCell, TableColumnGroup, TableHeader, TableColumnResizer, TableRow } from "../../../src/table/table.rx"
 
 export component TableColumns() {

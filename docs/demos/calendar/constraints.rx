@@ -1,6 +1,6 @@
 import { CalendarRoot, CalendarPreviousMonth, CalendarMonthLabel, CalendarNextMonth, CalendarGrid, CalendarGridHeader, CalendarGridBody } from "../../../src/calendar/calendar.rx"
-import { today } from "../../../src/internal/date.js"
-import { PlainDate } from "../../../src/internal/types.rx"
+import { today } from "../../../src/functions.js"
+import { PlainDate } from "../../../src/types.rx"
 
 // Closed at weekends, and on the 1st of each month for stocktaking.
 fn closed(date: PlainDate): boolean => date.dayOfWeek >= 6 || date.day == 1

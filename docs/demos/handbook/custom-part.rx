@@ -1,6 +1,6 @@
 import { PopoverRoot, PopoverTrigger, PopoverPopup, PopoverTitle, PopoverContext, popover, popoverClose } from "../../../src/popover/popover.rx"
-import { mergeProps } from "../../../src/internal/props.js"
-import { AnchorProps } from "../../../src/internal/types.rx"
+import { mergeProps } from "../../../src/functions.js"
+import { AnchorProps } from "../../../src/types.rx"
 
 // A close part that renders a link instead of PopoverClose's <button>: the part's props function gives the
 // behaviour, and the element is yours.

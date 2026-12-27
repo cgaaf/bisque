@@ -1,6 +1,6 @@
 // How .rx may use ./file-upload.js (implemented in ./impl/file-upload.ts): the File Upload family's rules for
 // chosen files, a native file input kept holding the root's list, a drop zone's drag state, and image previews.
-// Types come through ../internal/types.rx (`FileRejection`, `FileRules` …), never from this module.
+// Types come through ../types.rx (`FileRejection`, `FileRules` …), never from this module.
 // One declaration per line: scripts/gen-dts.mjs turns this file into ./file-upload.d.ts.
 export pure fn checkFiles(current: File[], incoming: File[], rules: import("./impl/file-upload.ts").FileRules): import("./impl/file-upload.ts").FileCheck
 export pure fn fileLimit(rules: { multiple: boolean; maxFiles: number | undefined }): number

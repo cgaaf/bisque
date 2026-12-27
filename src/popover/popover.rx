@@ -11,7 +11,7 @@ import { mergeProps, mergePropsExcept, createId } from "../internal/props.js"
 import { createHoverIntent } from "../internal/overlay.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { createPopoverState, popoverTriggerProps, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
-import { DivProps, ButtonProps, HeadingProps, ParagraphProps, PartProps, PlacementProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, HeadingProps, ParagraphProps, PartProps, PlacementProps } from "../types.rx"
 
 export type PopoverContext = PopoverState & {
   titleId: string | undefined

@@ -9,7 +9,7 @@ import { submitByKey, setInputValue } from "../internal/field.js"
 import { createInputValue } from "../internal/listbox.js"
 import { field, fieldControlProps } from "../field/context.rx"
 import { fieldControl } from "../field/control.rx"
-import { DivProps } from "../internal/types.rx"
+import { DivProps } from "../types.rx"
 
 export type TokenInputProps = {
   // The text, with its tokens written as `[@label](type:value)`.

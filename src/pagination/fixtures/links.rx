@@ -1,7 +1,7 @@
 import { PaginationRoot, PaginationEllipsis, pagination, paginationItem, paginationPrevious, paginationNext } from "../pagination.rx"
 import { gateButtonHandlers } from "../../button/button.rx"
 import { mergeProps } from "../../internal/props.js"
-import { AnchorProps } from "../../internal/types.rx"
+import { AnchorProps } from "../../types.rx"
 import { createHashPage } from "./hash-page.js"
 
 // Link-based pagination, as a server-rendered or routed app writes it: each part's props spread on an <a>, and the

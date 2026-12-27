@@ -13,7 +13,7 @@ import { createHoverIntent } from "../internal/overlay.js"
 import { createRovingFocus } from "../internal/dom.js"
 import { activationDirection, containsTarget, focusFirstIn, createContentFocus } from "../internal/navigation-menu.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
-import { DivProps, ButtonProps, AnchorProps, NavProps, ListProps, ListItemProps, SpanProps, PartProps, PlacementProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, AnchorProps, NavProps, ListProps, ListItemProps, SpanProps, PartProps, PlacementProps } from "../types.rx"
 
 export type NavigationMenuOrientation = "horizontal" | "vertical"
 export type NavigationMenuOpenReason = "hover" | "click" | "keyboard"

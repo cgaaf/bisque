@@ -1,6 +1,6 @@
 import { mergePropsExcept, createRef } from "../internal/props.js"
 import { createFormRegistry, createSubmission, createFormReset, submitForm, focusFirstInvalid, createFormErrors, reportFailure } from "../internal/field.js"
-import { FormProps } from "../internal/types.rx"
+import { FormProps } from "../types.rx"
 
 export type FormValidationMode = "onSubmit" | "onBlur" | "onChange"
 // Errors keyed by field name (the `name` of a FieldRoot), typically returned by a server.

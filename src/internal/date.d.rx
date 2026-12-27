@@ -3,7 +3,7 @@
 // it returns at its edges (undefined in, out of range, nothing found).
 //
 // VALUES. A date is a `Temporal.PlainDate`, a time a `Temporal.PlainTime`, a visible month a
-// `Temporal.PlainYearMonth`; types for them come from ../internal/types.rx (`PlainDate`, `PlainTime`,
+// `Temporal.PlainYearMonth`; types for them come from ../types.rx (`PlainDate`, `PlainTime`,
 // `PlainYearMonth`, `DateRange`, `CalendarWeek`, `FieldSegment`, `SegmentValues` …), never from this module (a type
 // imported from a .js module leaves an import the bundler rejects). The library uses the global `Temporal` and
 // ships no polyfill; an app for Safari before 27.3 adds one. ZonedDateTime, PlainDateTime and durations are

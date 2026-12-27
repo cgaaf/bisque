@@ -2,7 +2,7 @@ import { TimePickerRoot, TimePickerField, TimePickerTrigger, TimePickerPopup, Ti
 import { TimeFieldInput, TimeFieldSegment, timeField } from "../../../src/time-field/time-field.rx"
 import { FieldRoot, FieldLabel, FieldDescription, FieldError } from "../../../src/field/field.rx"
 import { Form } from "../../../src/form/form.rx"
-import { parseTime } from "../../../src/internal/date.js"
+import { parseTime } from "../../../src/functions.js"
 
 component Segments() {
   c = use timeField

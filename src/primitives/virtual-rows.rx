@@ -6,7 +6,7 @@
 // stop at an element height of some 17 to 33 million pixels, about 500,000 rows of 32px.
 import { createViewport, createKeptRows, firstRow, endRow, renderedRows, scrollRowIntoView } from "../internal/primitives.js"
 import { createRef } from "../internal/props.js"
-import { ListItem, PartProps } from "../internal/types.rx"
+import { ListItem, PartProps } from "../types.rx"
 
 export type VirtualRowsOptions = {
   // The height of every row, in pixels.

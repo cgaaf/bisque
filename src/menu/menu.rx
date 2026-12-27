@@ -10,7 +10,7 @@ import { createRovingFocus, createTypeahead, focusElement, clickElement, focusLi
 import { createHoverIntent } from "../internal/overlay.js"
 import { createMenuFocus, adjacentItem } from "../internal/menu.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
-import { DivProps, ButtonProps, AnchorProps, PartProps, PlacementProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, AnchorProps, PartProps, PlacementProps } from "../types.rx"
 
 // Where focus goes when a menu opens: its popup, its first or last item, or nowhere (a submenu opened by hover).
 export type MenuOpenFocus = "none" | "container" | "first-item" | "last-item"

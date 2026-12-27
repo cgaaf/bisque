@@ -1,4 +1,4 @@
-import { insertToken, parseTokens, formatTokens } from "./bisque/internal/token-input.js"
+import { insertToken, parseTokens, formatTokens } from "./bisque/functions.js"
 
 // Where the caret is, or at the end:
 insertToken(element, { type: "file", value: "src/routes.ts", label: "routes.ts" })

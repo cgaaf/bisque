@@ -1,0 +1,72 @@
+.HandbookIconPicker {
+  .Trigger {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.375rem;
+    background: light-dark(#fff, #16161a);
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+
+  .Popup {
+    width: 16rem;
+    padding: 0.75rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #1c1c21);
+    color: inherit;
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.25);
+  }
+
+  .Search {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.375rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  /* As many columns as fit: the arrow keys follow what is on the screen. */
+  .Grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .Icon {
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+
+  .Icon:hover {
+    background: light-dark(#f2f2f5, #24242a);
+  }
+
+  .Icon[aria-pressed="true"] {
+    background: light-dark(#e8edfd, #22294a);
+  }
+
+  .Trigger:focus-visible,
+  .Search:focus-visible,
+  .Icon:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: -1px;
+  }
+
+  .Status {
+    margin: 0.5rem 0 0;
+    color: light-dark(#63636e, #9a9aa6);
+    font-size: 0.8125rem;
+  }
+}

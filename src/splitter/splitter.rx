@@ -12,7 +12,7 @@
 // are in ../internal/impl/splitter.ts.
 import { mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { encodePanel, isCollapsed, resolveLayout, initialLayout, sameSizes, handleLimit, keyLayout, collapseTarget, toggleCollapse, restoreSizeFor, rememberCollapsed, panelIds, panelIndex, handleBefore, roundSize, panelGrow, isRightToLeft, createSplitterRegistry, createSplitterDrag } from "../internal/splitter.js"
-import { DivProps, PartProps } from "../internal/types.rx"
+import { DivProps, PartProps } from "../types.rx"
 
 export type SplitterOrientation = "horizontal" | "vertical"
 // What changed the sizes: a handle dragged, a key on a handle (arrows, Home, End, Enter), or a double-click that

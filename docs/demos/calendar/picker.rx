@@ -1,7 +1,7 @@
 import { CalendarRoot, CalendarPreviousMonth, CalendarMonthLabel, CalendarNextMonth, CalendarGrid, CalendarGridHeader, CalendarGridBody } from "../../../src/calendar/calendar.rx"
 import { PopoverRoot, PopoverTrigger, PopoverPopup } from "../../../src/popover/popover.rx"
-import { formatDate } from "../../../src/internal/date.js"
-import { PlainDate } from "../../../src/internal/types.rx"
+import { formatDate } from "../../../src/functions.js"
+import { PlainDate } from "../../../src/types.rx"
 
 // A date picker composed from a Popover and a calendar: opening moves focus to the chosen day (`autoFocus={open}`),
 // and choosing a day closes the popup (`onSelectionComplete`).

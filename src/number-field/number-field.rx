@@ -2,7 +2,7 @@ import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, gua
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { formatNumberValue, parseNumberText, isNumberText, validateNumber, isFocused, focusInputEnd, restoreInputText, createPressAndHold, createScrub } from "../internal/number-field.js"
 import { field, FieldContext, fieldControlProps, fieldStateAttributes } from "../field/context.rx"
-import { DivProps, InputProps, ButtonProps, SpanProps, PartProps } from "../internal/types.rx"
+import { DivProps, InputProps, ButtonProps, SpanProps, PartProps } from "../types.rx"
 
 // What changed the value.
 export type NumberFieldChangeReason = "input-change" | "input-clear" | "input-blur" | "keyboard" | "increment-press" | "decrement-press" | "wheel" | "scrub"

@@ -15,7 +15,7 @@ import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { arrowStyle, createOnce } from "../internal/native.js"
 import { field, fieldControlProps } from "../field/context.rx"
-import { DivProps, ButtonProps, SpanProps, InputProps, PartProps, PlacementProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, InputProps, PartProps, PlacementProps } from "../types.rx"
 
 // A value and the text that names it: what the input and ComboboxValue show for a selected value.
 export type ComboboxItemLabel = { value: string; label: string }

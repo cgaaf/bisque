@@ -1,6 +1,7 @@
 import { ImageCropperRoot, ImageCropperViewport, ImageCropperImage, ImageCropperSelection, ImageCropperZoom, ImageCropperRotate } from "../../../src/image-cropper/image-cropper.rx"
-import { ImageCrop, cropImage } from "../../../src/internal/image-cropper.js"
-import { createObjectUrl } from "../../../src/internal/file-upload.js"
+import { cropImage } from "../../../src/functions.js"
+import { ImageCrop } from "../../../src/types.rx"
+import { createObjectUrl } from "../../../src/functions.js"
 
 export component ImageCropperAvatar() {
   sample = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='600' viewBox='0 0 900 600'><path fill='%23bcd4c8' d='M0 0h900v600H0z'/><path fill='%2394b8a6' d='M0 420 160 300l140 90 170-150 200 170 110-80 120 80v190H0z'/><path fill='%233f5d7d' d='M390 600c10-120 70-170 160-170s150 50 160 170z'/><path fill='%23e7b795' d='M515 350h70v100c0 40-70 40-70 0z'/><circle cx='550' cy='290' r='88' fill='%23f2c7a5'/><path fill='%23543b30' d='M455 300c-20-120 60-150 105-140 70-10 110 50 85 140-20-70-60-80-100-80-50 0-80 20-90 80z'/><path stroke='%23543b30' stroke-width='6' stroke-linecap='round' fill='none' d='M518 288v8M582 288v8M526 326q24 20 48 0'/></svg>"

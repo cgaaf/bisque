@@ -1,6 +1,6 @@
 import { RangeCalendarRoot, CalendarMonthLabel, CalendarPreviousMonth, CalendarNextMonth, CalendarGrid, CalendarGridHeader, CalendarGridBody, calendar } from "../calendar.rx"
 import { parseDate } from "../../internal/date.js"
-import { PlainDate } from "../../internal/types.rx"
+import { PlainDate } from "../../types.rx"
 
 // The 13th and 14th of each month are unavailable (booked).
 fn booked(date: PlainDate): boolean => date.day == 13 || date.day == 14

@@ -9,7 +9,7 @@ import { createTypeahead, elementText, itemValue, createOnShow, createLabels, cr
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { arrowStyle } from "../internal/native.js"
 import { field, fieldControlProps } from "../field/context.rx"
-import { DivProps, ButtonProps, SpanProps, PartProps, PlacementProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, PartProps, PlacementProps } from "../types.rx"
 
 // A value and the text that names it: what SelectValue shows for a value whose item isn't rendered.
 export type SelectItemLabel = { value: string; label: string }

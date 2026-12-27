@@ -1,5 +1,5 @@
 import { FileUploadRoot, FileUploadInput, FileUploadTrigger, FileUploadDropZone, FileUploadItem, FileUploadItemPreview, FileUploadItemRemove, fileUpload, fileSize } from "../../../src/file-upload/file-upload.rx"
-import { FileRejection } from "../../../src/internal/types.rx"
+import { FileRejection } from "../../../src/types.rx"
 
 fn reasonText(reason: string): string => reason == "too-large" ? "is over 5 MB" : reason == "wrong-type" ? "isn't an image" : reason == "too-many" ? "is one too many" : reason == "directory" ? "is a folder" : reason
 

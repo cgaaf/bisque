@@ -119,3 +119,16 @@ export function matchText(label: FoldedText, query: string, filter: TextFilter):
   );
   return { score: 1 + (0.9 * close.length) / places.length, ranges: rangesOf(label, places) };
 }
+
+/** `matchText` for something that also has keywords: one counts for less than the same match in the label. */
+export function matchLabel(
+  label: FoldedText,
+  keywords: FoldedText[],
+  query: string,
+  filter: TextFilter,
+): TextMatch | undefined {
+  const match = matchText(label, query, filter);
+  const others = keywords.map((keyword) => (matchText(keyword, query, filter)?.score ?? -1) * 0.9);
+  const score = Math.max(match?.score ?? -1, ...others);
+  return score < 0 ? undefined : { score, ranges: match?.ranges ?? [] };
+}

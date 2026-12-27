@@ -48,7 +48,7 @@ import { createPopoverState, popoverTriggerProps, popoverPopupProps, PopoverStat
 import { TimeFieldRoot, timeField } from "../time-field/time-field.rx"
 import { ListboxRoot, ListboxItem } from "../listbox/listbox.rx"
 import { field } from "../field/context.rx"
-import { DivProps, ButtonProps, PartProps, PlacementProps, PlainTime, TimeGranularity } from "../internal/types.rx"
+import { DivProps, ButtonProps, PartProps, PlacementProps, PlainTime, TimeGranularity } from "../types.rx"
 
 // A column of the popup.
 export type TimePickerUnit = "hour" | "minute" | "second" | "dayPeriod"

@@ -12,7 +12,7 @@ import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { field, fieldGroupProps } from "../field/context.rx"
-import { DivProps, InputProps, SpanProps } from "../internal/types.rx"
+import { DivProps, InputProps, SpanProps } from "../types.rx"
 
 export type RadioGroupContext = {
   value: string | undefined

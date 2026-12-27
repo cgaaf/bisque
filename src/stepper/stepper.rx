@@ -7,7 +7,7 @@
 import { mergeProps, withoutHandlers, createId, createRef } from "../internal/props.js"
 import { createRovingFocus } from "../internal/dom.js"
 import { createSteps } from "../internal/stepper.js"
-import { DivProps, ButtonProps, SpanProps, ListItemProps, ParagraphProps, PartProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, SpanProps, ListItemProps, ParagraphProps, PartProps } from "../types.rx"
 
 export type StepperOrientation = "horizontal" | "vertical"
 export type StepStatus = "complete" | "current" | "upcoming"

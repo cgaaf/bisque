@@ -141,6 +141,79 @@ export function createListKeys(): (
   };
 }
 
+/** The item of `all` for which `far` is least; the first of those that are as near. */
+function nearest<T>(all: T[], far: (item: T) => number): T | undefined {
+  let found: T | undefined;
+  for (const item of all) if (found === undefined || far(item) < far(found)) found = item;
+  return found;
+}
+
+/**
+ * How focus moves among items that wrap into rows, for `move` of createListFocus: the arrow keys go to the nearest
+ * item in their direction on the screen, Home and End to the ends of the row, and with Control to those of the list.
+ * It reads where the items are, so the number of columns may change, and right to left needs nothing more.
+ *
+ * Returns the index it moves to, `index` for a key it uses that leads nowhere, or undefined for any other key.
+ */
+export function gridMove(
+  event: KeyboardEvent,
+  items: ListItem[],
+  index: number,
+  list: MaybeElement,
+): number | undefined {
+  const { key } = event;
+  const isArrow = key.startsWith("Arrow");
+  const isEnd = key === "Home" || key === "End";
+  // PageUp and PageDown scroll the list, as they do without focus in it.
+  if (key.startsWith("Page")) return index;
+  if (event.altKey || event.metaKey || !(isEnd || (isArrow && !event.ctrlKey))) return undefined;
+  event.preventDefault();
+
+  const places = new Map(items.map((item, at) => [item.key, item.disabled ? -1 : at]));
+  const cells = [...(list?.querySelectorAll("[data-bisque-item]") ?? [])].flatMap((element) => {
+    const at = places.get(element.getAttribute("data-key") ?? "") ?? -1;
+    return at === -1 ? [] : [{ at, box: element.getBoundingClientRect() }];
+  });
+  const here = cells.find((cell) => cell.at === index)?.box;
+  if (!here) return index;
+  type Cell = (typeof cells)[number];
+  const inRowOf = (row: DOMRect) => (cell: Cell) =>
+    cell.box.top < row.bottom - 1 && cell.box.bottom > row.top + 1;
+  const across = ({ box }: Cell) => box.left + box.right - here.left - here.right;
+
+  let to: number | undefined;
+  if (isEnd) {
+    const row = (event.ctrlKey ? cells : cells.filter(inRowOf(here))).map((cell) => cell.at);
+    to = key === "Home" ? Math.min(...row) : Math.max(...row);
+  } else if (key === "ArrowLeft" || key === "ArrowRight") {
+    const side = key === "ArrowRight" ? 1 : -1;
+    const beside = cells.filter((cell) => inRowOf(here)(cell) && across(cell) * side > 0);
+    to = nearest(beside, (cell) => across(cell) * side)?.at;
+  } else {
+    const gap = ({ box }: Cell) => (key === "ArrowDown" ? box.top - here.bottom : here.top - box.bottom);
+    const beyond = cells.filter((cell) => gap(cell) > -1);
+    const next = nearest(beyond, gap);
+    to = next && nearest(beyond.filter(inRowOf(next.box)), (cell) => Math.abs(across(cell)))?.at;
+  }
+  return to ?? index;
+}
+
+/** ArrowDown in a search field that is inside `list` moves focus to the first of the items. */
+export function enterList(event: KeyboardEvent, items: ListItem[], list: HTMLElement): void {
+  if (event.key !== "ArrowDown" || event.defaultPrevented || !(event.target instanceof HTMLInputElement))
+    return;
+  const first = items.find((item) => !item.disabled);
+  if (!first || event.target.closest("[data-bisque-item]")) return;
+  event.preventDefault();
+  rowOf(list, first.key)?.focus();
+}
+
+function rowOf(list: HTMLElement, key: string | undefined): HTMLElement | undefined {
+  return [...list.querySelectorAll<HTMLElement>("[data-bisque-item]")].find(
+    (row) => row.getAttribute("data-key") === key,
+  );
+}
+
 const isLost = () => document.activeElement === null || document.activeElement === document.body;
 
 /**
@@ -149,12 +222,12 @@ const isLost = () => document.activeElement === null || document.activeElement =
  * focus from a row that was only moved in the document, as WebKit does. Focus that has left the list is let go.
  */
 export function createRowFocus(list: Accessor<MaybeElement>, active: Accessor<ActiveItem>): void {
-  // The row, or the control in it, that has focus.
+  // The row, or the control in it, that has focus. Not a field beside the rows: typing in one that searches them
+  // changes which is active.
   let had: Element | undefined;
+  const inRow = (target: Element | null) => (target?.closest("[data-bisque-item]") ? target : undefined);
   const focusActive = (el: HTMLElement) => {
-    const { key } = untrack(active);
-    const rows = [...el.querySelectorAll<HTMLElement>("[data-bisque-item]")];
-    const row = rows.find((candidate) => candidate.getAttribute("data-key") === key);
+    const row = rowOf(el, untrack(active).key);
     if (row && !row.contains(document.activeElement)) row.focus();
   };
 
@@ -162,9 +235,9 @@ export function createRowFocus(list: Accessor<MaybeElement>, active: Accessor<Ac
     () => list(),
     (el) => {
       if (!el) return;
-      had = el.contains(document.activeElement) ? document.activeElement! : undefined;
+      had = el.contains(document.activeElement) ? inRow(document.activeElement) : undefined;
       const onFocusIn = (event: FocusEvent) => {
-        had = event.target as Element;
+        had = inRow(event.target as Element);
       };
       const onFocusOut = (event: FocusEvent) => {
         const next = event.relatedTarget as Node | null;

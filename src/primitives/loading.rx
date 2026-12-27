@@ -2,7 +2,7 @@
 // dropping an answer that is out of date, is the language's (`results = await search(settled)`).
 import { createDebounced as createDebouncedText, createInView } from "../internal/loading.js"
 import { createRef } from "../internal/props.js"
-import { PartProps } from "../internal/types.rx"
+import { PartProps } from "../types.rx"
 
 export type LoadMoreHandler = () => void
 

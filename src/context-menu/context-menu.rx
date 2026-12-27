@@ -9,7 +9,7 @@
 import { MenuRoot, MenuPopup, MenuItem, MenuLinkItem, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuGroup, MenuGroupLabel, MenuSeparator, MenuSubmenuRoot, MenuSubmenuTrigger, MenuContext, MenuPopupProps, menu } from "../menu/menu.rx"
 import { mergeProps } from "../internal/props.js"
 import { createLongPress, elementCorner, afterRelease, afterPointerRelease } from "../internal/menu.js"
-import { DivProps, ButtonProps, AnchorProps, PartProps } from "../internal/types.rx"
+import { DivProps, ButtonProps, AnchorProps, PartProps } from "../types.rx"
 
 export type ContextMenuRootProps = {
   open?: boolean

@@ -11,7 +11,7 @@ import { elementText } from "../internal/listbox.js"
 import { Textarea, TextareaComponentProps } from "../textarea/textarea.rx"
 import { Input, InputComponentProps } from "../input/input.rx"
 import { TokenInput, TokenInputProps } from "../token-input/token-input.rx"
-import { ButtonProps, DivProps, PartProps, PlacementProps } from "../internal/types.rx"
+import { ButtonProps, DivProps, PartProps, PlacementProps } from "../types.rx"
 
 export type TriggerMenuTrigger = {
   // What opens the menu: "@", "/", "#", or a few characters.

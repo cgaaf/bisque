@@ -5,7 +5,7 @@
 import { menubar } from "../menu/menu.rx"
 import { mergePropsExcept } from "../internal/props.js"
 import { createRovingFocus } from "../internal/dom.js"
-import { DivProps } from "../internal/types.rx"
+import { DivProps } from "../types.rx"
 
 export type MenubarRootProps = {
   orientation?: "horizontal" | "vertical"

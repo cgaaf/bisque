@@ -1,6 +1,6 @@
 import { CalendarRoot, CalendarMonthLabel, CalendarPreviousMonth, CalendarNextMonth, CalendarMonthSelect, CalendarYearSelect, CalendarGrid, CalendarGridHeader, CalendarGridBody, calendar } from "../calendar.rx"
 import { parseDate } from "../../internal/date.js"
-import { PlainDate } from "../../internal/types.rx"
+import { PlainDate } from "../../types.rx"
 
 fn weekendsOff(date: PlainDate): boolean => date.dayOfWeek == 6 || date.dayOfWeek == 7
 

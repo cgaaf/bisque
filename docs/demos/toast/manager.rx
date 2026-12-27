@@ -1,5 +1,5 @@
 import { ToastProvider, ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastClose, toast } from "../../../src/toast/toast.rx"
-import { createToastManager } from "../../../src/internal/toast.js"
+import { createToastManager } from "../../../src/functions.js"
 
 component Toasts() {
   c = use toast

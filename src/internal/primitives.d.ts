@@ -14,3 +14,5 @@ export declare function createActiveItem(items: import("./impl/list-data.ts").Li
 export declare function createListKeys(): (event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, loop: boolean, list: HTMLElement | undefined) => number | undefined;
 export declare function createRowFocus(list: HTMLElement | undefined, active: import("./impl/list-data.ts").ActiveItem): void;
 export declare function rowKey(target: EventTarget | null, itself: boolean): string | undefined;
+export declare function gridMove(event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, list: HTMLElement | undefined): number | undefined;
+export declare function enterList(event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], list: HTMLElement): void;
