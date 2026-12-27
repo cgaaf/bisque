@@ -13,7 +13,7 @@ import { afterEach, beforeEach, expect } from "vitest";
 
 // `VITE_TEMPORAL=polyfill pnpm test:browser src/calendar` runs the tests on the Temporal polyfill instead of the
 // engine's own Temporal. Every test engine has Temporal natively, so this is the only way the path that a browser
-// without it takes (Safari 27.2) is exercised with the components.
+// without it takes (Safari before 27.3) is exercised with the components.
 if (import.meta.env.VITE_TEMPORAL === "polyfill") {
   delete (globalThis as { Temporal?: unknown }).Temporal;
   // oxlint-disable-next-line import/no-unassigned-import -- the polyfill is loaded for its effect

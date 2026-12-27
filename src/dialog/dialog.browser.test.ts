@@ -185,6 +185,17 @@ test("a controlled dialog stays open until its owner agrees to close it", async 
   await closed(dialog);
 });
 
+test("dismissing a file input's picker inside it leaves it open", async () => {
+  const { getByRole, user } = mount(basic);
+  await user.click(getByRole("button", { name: "Open dialog" }));
+  const dialog = getByRole("dialog") as HTMLDialogElement;
+  // The browser's `cancel` on a file input bubbles, unlike the dialog's own.
+  getByRole("button", { name: "Confirm" }).dispatchEvent(new Event("cancel", { bubbles: true }));
+  await frame();
+  expect(dialog.open).toBe(true);
+  expect(dialog.hasAttribute("data-ending-style")).toBe(false);
+});
+
 test("an alert dialog ignores a press outside but closes on Escape", async () => {
   const { getByRole, user } = mount(controlled);
   await user.click(getByRole("button", { name: "Open alert" }));

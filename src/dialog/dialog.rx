@@ -13,6 +13,7 @@ export type DialogContext = {
   // object isn't rebuilt when it changes.
   mounted: () => boolean
   modal: boolean
+  closedBy: string
   // "alertdialog" under AlertDialogRoot.
   role: "dialog" | "alertdialog"
   popupId: string
@@ -49,6 +50,8 @@ export component DialogRoot(props: DialogRootProps) {
   isOpen = props.open ?? uncontrolled
   isModal = props.modal ?? true
   popupId = createId("dialog")
+  // What the browser itself lets the reader close it with: Escape and a press outside, Escape, or neither.
+  closedBy = !(props.dismissible ?? true) ? "none" : isModal && !(props.disablePointerDismissal ?? false) ? "any" : "closerequest"
 
   // The app's handler is called in a change of its own (`onFlush`), not in the one that opens or closes the
   // dialog: a handler that writes what a loading question reads (`id := next` with `details = await load(id)`), or
@@ -63,9 +66,8 @@ export component DialogRoot(props: DialogRootProps) {
       onFlush(() => { report(next) })
     }
   }
-  action requestClose(reason: "escape-key" | "outside-press" | "close") {
-    if (reason != "close" && !(props.dismissible ?? true)) { return }
-    if (reason == "outside-press" && (props.disablePointerDismissal ?? false)) { return }
+  action requestClose(reason: "cancel" | "close") {
+    if (reason == "cancel" && closedBy == "none") { return }
     setOpen(false)
   }
   action writePopup(element: HTMLDialogElement) { popup := element }
@@ -83,6 +85,7 @@ export component DialogRoot(props: DialogRootProps) {
     open: isOpen,
     mounted: mounted,
     modal: isModal,
+    closedBy: closedBy,
     role: props.role ?? "dialog",
     popupId: popupId,
     titleId: titleId,
@@ -121,6 +124,7 @@ export fn dialogPopup(ref c: DialogContext): PartProps {
   {
     id: c.popupId,
     role: c.role == "alertdialog" ? "alertdialog" : undefined,
+    closedby: c.closedBy,
     "aria-labelledby": c.titleId,
     "aria-describedby": c.descriptionId,
     ref: c.setPopup,

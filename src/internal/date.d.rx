@@ -6,7 +6,7 @@
 // `Temporal.PlainYearMonth`; types for them come from ../internal/types.rx (`PlainDate`, `PlainTime`,
 // `PlainYearMonth`, `DateRange`, `CalendarWeek`, `FieldSegment`, `SegmentValues` …), never from this module (a type
 // imported from a .js module leaves an import the bundler rejects). The library uses the global `Temporal` and
-// ships no polyfill; an app adds one until Safari ships Temporal. ZonedDateTime, PlainDateTime and durations are
+// ships no polyfill; an app for Safari before 27.3 adds one. ZonedDateTime, PlainDateTime and durations are
 // out of scope: nothing here takes or returns them.
 //
 // WHAT .rx CAN DO WITH TEMPORAL (ReactiveScript 0.3.1, checked with rx-check, rx-tsc and in jsdom):

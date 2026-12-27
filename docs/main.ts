@@ -11,14 +11,6 @@ import.meta.glob("./demos/**/*.css", { eager: true });
 type Page = { default: (app: unknown) => unknown };
 const pages = import.meta.glob<Page>("./pages/**/*.rx");
 
-// The date and time parts use the global Temporal, which the library doesn't polyfill. Safari 27.2 lacks it, so
-// the site loads one there (and only there: it is a separate chunk) before any page runs. The full build carries
-// the non-ISO calendars the calendar demos use.
-if (globalThis.Temporal === undefined) {
-  // oxlint-disable-next-line import/no-unassigned-import -- the polyfill is loaded for its effect
-  await import("temporal-polyfill/full/global");
-}
-
 syncThemeColor();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeColor);
 // index.html takes up a theme switched in another page of the site; its listeners were added first.
