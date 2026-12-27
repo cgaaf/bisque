@@ -5,7 +5,6 @@ export pure fn enabledKeys(items: import("./impl/list-data.ts").ListItem[]): str
 export pure fn rangeBetween(keys: string[], from: string, to: string): string[]
 export pure fn withKeys(selected: string[], added: string[]): string[]
 export pure fn withoutKeys(selected: string[], removed: string[]): string[]
-export pure fn keyTest(keys: string[]): (key: string) => boolean
 export pure fn createViewport(ref scroller: HTMLElement | undefined): [ref number, ref number] instantiates
 export pure fn firstRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number
 export pure fn endRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number

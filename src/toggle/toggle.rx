@@ -27,7 +27,7 @@ export fn toggle(ref group: ToggleGroupContext, ref bar: ToolbarContext, ref o: 
   _safe = guardProps(safe, o, ["pressed", "disabled"], ["disabled"])
   givenPressed = safe.pressed
   givenDisabled = latest safe.disabled ?? false
-  isPressed = group.present ? group.value.includes(key) : (givenPressed ?? uncontrolled)
+  isPressed = group.present ? group.isPressed(key) : (givenPressed ?? uncontrolled)
   isDisabled = givenDisabled || group.disabled
   composite = group.present || bar.present
   own = button({ disabled: isDisabled, native: latest o.native ?? true, composite: composite })

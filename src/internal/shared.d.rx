@@ -1,0 +1,4 @@
+// How .rx may use ./shared.js (implemented in ./impl/shared.ts): state that many parts read.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./shared.d.ts.
+export pure fn createFields(ref whole: any): ref any instantiates
+export pure fn createKeyTest(ref keys: string[]): (key: string) => boolean instantiates

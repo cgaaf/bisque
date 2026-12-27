@@ -3,6 +3,9 @@
 // a `parent` box checks or clears them all.
 export type CheckboxGroupContext = {
   value: string[]
+  // Whether a box is checked. A box asks this rather than searching `value`, so that a change runs
+  // a few of them and not all.
+  isChecked: (value: string) => boolean
   // Every value a box in the group can have: what the parent box checks.
   allValues: string[]
   disabled: boolean

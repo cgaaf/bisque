@@ -5,6 +5,7 @@
 // (./virtual-rows.rx, given `keep: focus.index`), and disabled items are skipped. When the active item goes away,
 // the one nearest to where it was takes over, and focus with it.
 import { createActiveItem, createListKeys, createRowFocus, rowKey } from "../internal/primitives.js"
+import { createFields, createKeyTest } from "../internal/shared.js"
 import { ListItem, PartProps } from "../types.rx"
 
 export type ListMove = (event: KeyboardEvent, items: ListItem[], index: number, list: HTMLElement | undefined) => number | undefined
@@ -28,6 +29,8 @@ export type ListFocusOptions = {
 export type ListFocus = {
   // The item that is the list's Tab stop, and has focus while focus is in the list.
   active: string | undefined
+  // Whether `key` is that item. Rows ask this, so that a change runs a few of them and not all.
+  isActive: (key: string) => boolean
   // Its place in the list; -1 when no item is enabled.
   index: number
   // Makes an item the active one. Focus goes to it when focus is in the list.
@@ -68,17 +71,21 @@ export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions):
 
   // Named, so that it stays the same object while focus moves.
   list = { onFocusIn: focusIn, onKeyDown: keyDown }
-  {
+  activeKey = active.key
+  isActive = createKeyTest(activeKey == undefined ? [] : [activeKey])
+  self: ListFocus = createFields({
     active: active.key,
+    isActive: isActive,
     index: active.index,
     setActive: setActive,
     list: list,
-  }
+  })
+  self
 }
 
 // Spread on a row: its Tab stop, and what the list finds it by.
 export fn listFocusItem(ref focus: ListFocus, ref item: ListItem): PartProps {
-  isActive = focus.active == item.key
+  isActive = focus.isActive(item.key)
   {
     "data-bisque-item": "",
     "data-key": item.key,

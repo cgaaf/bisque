@@ -392,7 +392,7 @@ test("disabled and read-only", async () => {
   expect(disabled.hasAttribute("data-disabled")).toBe(true);
 
   const readOnly = getByRole("combobox", { name: "Read only" }) as HTMLInputElement;
-  // The label is read from the option once it has rendered, after the mount's flush (createItemLabels).
+  // The label is read from the option once it has rendered, after the mount's flush (createLabels).
   await expect.poll(() => readOnly.value).toBe("Y");
   expect(readOnly.readOnly).toBe(true);
   await user.click(readOnly);

@@ -15,6 +15,7 @@
 import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
 import { createDisclosure, focusAdjacentTrigger } from "../internal/disclosure.js"
 import { createKeptFocus } from "../internal/dom.js"
+import { createFields, createKeyTest } from "../internal/shared.js"
 import { DivProps, DetailsProps, SummaryProps, PartProps } from "../types.rx"
 
 export type AccordionOrientation = "vertical" | "horizontal"
@@ -22,6 +23,9 @@ export type AccordionOrientation = "vertical" | "horizontal"
 export type AccordionContext = {
   // The values of the open items.
   value: string[]
+  // Whether an item is open. An item asks this rather than searching `value`, so that a change runs
+  // a few of them and not all.
+  isOpen: (item: string) => boolean
   disabled: boolean
   orientation: AccordionOrientation
   loopFocus: boolean
@@ -45,13 +49,16 @@ export type AccordionRootProps = {
 } & Omit<DivProps, "children">
 
 export component AccordionRoot(props: AccordionRootProps) {
-  source uncontrolled: string[] := peek([...(props.defaultValue ?? [])])
-  current = props.value ?? uncontrolled
+  initial = peek([...(props.defaultValue ?? [])])
+  // Held as it is given, not seeded with a list: a list would be a store, which is read item by item.
+  source uncontrolled: string[] | undefined := undefined
+  current = props.value ?? uncontrolled ?? initial
+  isOpen = createKeyTest(current)
   isDisabled = latest props.disabled ?? false
   axis = latest props.orientation ?? "vertical"
 
   action setItemOpen(item: string, open: boolean) {
-    if (current.includes(item) == open) { return }
+    if (isOpen(item) == open) { return }
     let others = current.filter((v) => v != item)
     let next = open ? ((props.multiple ?? false) ? [...others, item] : [item]) : others
     uncontrolled := next
@@ -64,13 +71,15 @@ export component AccordionRoot(props: AccordionRootProps) {
   }
 
   {if true {
-    provide accordion = {
+    shared: AccordionContext = createFields({
       value: current,
+      isOpen: isOpen,
       disabled: isDisabled,
       orientation: axis,
       loopFocus: latest props.loopFocus ?? true,
       setItemOpen: setItemOpen,
-    }
+    })
+    provide accordion = shared
 
     own = {
       "data-bisque-accordion": "",
@@ -107,7 +116,7 @@ export type AccordionItemProps = {
 
 // The disabled and orientation attributes every part of an item carries.
 //
-// The parts read each field of the contexts through an equation of its own. The item context is one object,
+// The parts read each field of the item's context through an equation of its own. That context is one object,
 // rebuilt whenever any field changes (each open and close): a props object built straight from it would be
 // rebuilt each time with the same content, and everything spread from it would run again
 // (`UNSTABLE_MEMO_OUTPUT`). An equation of one field stops the change when that field didn't.
@@ -128,7 +137,7 @@ export component AccordionItem(props: AccordionItemProps) {
   triggerId = createId("accordion-trigger")
   panelId = createId("accordion-panel")
   itemValue = latest props.value ?? fallbackValue
-  isOpen = root.value.includes(itemValue)
+  isOpen = root.isOpen(itemValue)
   isDisabled = (latest props.disabled ?? false) || root.disabled
   // Rendered once, so an open item doesn't animate in on mount; the driver keeps it in step after that.
   initiallyOpen = peek(isOpen)

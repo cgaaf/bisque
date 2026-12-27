@@ -11,7 +11,8 @@
 import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { capturePointer } from "../internal/scroll-area.js"
 import { focusElement } from "../internal/dom.js"
-import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue, itemValueById, elementText, matchesFilter, createOnShow, createOutsidePress, createItemLabels, createItemObserver, createInputValue } from "../internal/listbox.js"
+import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue, itemValueById, elementText, matchesFilter, createOnShow, createOutsidePress, createLabels, createItemObserver, createInputValue } from "../internal/listbox.js"
+import { createFields, createKeyTest } from "../internal/shared.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { arrowStyle, createOnce } from "../internal/native.js"
 import { field, fieldControlProps } from "../field/context.rx"
@@ -33,7 +34,11 @@ export type ComboboxContext = PopoverState & {
   multiple: boolean
   // The selected values (none for an autocomplete).
   selected: string[]
-  labels: ComboboxItemLabel[]
+  // Whether a value is selected. An option asks this rather than searching `selected`, so that a change runs
+  // a few of them and not all.
+  isSelected: (value: string) => boolean
+  // What names a value: its label in the `items` prop, else the one its option last showed.
+  labelOf: (value: string) => string | undefined
   // What the input shows.
   inputValue: string
   // What the options are filtered by: "" (everything) while the input shows the selection.
@@ -42,6 +47,8 @@ export type ComboboxContext = PopoverState & {
   filter: ((label: string, query: string) => boolean) | undefined
   // The id of the highlighted option, the input's `aria-activedescendant`.
   activeId: string | undefined
+  // Whether `id` is that option, asked as `isSelected` is.
+  isHighlighted: (id: string) => boolean
   // How many options are rendered (pass the filter).
   visibleCount: number
   // The app is fetching the options (the `loading` prop).
@@ -108,13 +115,13 @@ export type InputListRootProps = {
   children?: View
 }
 
-fn labelFor(labels: ComboboxItemLabel[], value: string): string => labels.find((entry) => entry.value == value)?.label ?? value
-
 // The root ComboboxRoot and AutocompleteRoot render. Not meant to be used directly.
 export component InputListRoot(props: InputListRootProps) {
   f = use field
   source single: string | null := peek(props.defaultValue ?? null)
-  source many: string[] := peek([...(props.defaultValues ?? [])])
+  // Held as it is given, not seeded with a list: a list would be a store, which is read item by item.
+  initialMany = peek([...(props.defaultValues ?? [])])
+  source many: string[] | undefined := undefined
   // What the user typed; undefined while a single combobox's input shows its selection.
   source typed: string | undefined := peek(props.defaultInputValue)
   // Inline completion: the highlighted option's label, shown in the input until the user types again.
@@ -169,15 +176,21 @@ export component InputListRoot(props: InputListRootProps) {
   mode = isAutocomplete ? props.mode ?? "list" : "list"
   isMultiple = !isAutocomplete && (props.multiple ?? false)
   currentSingle = props.value != undefined ? props.value : single
-  selected = isAutocomplete ? [] : isMultiple ? props.values ?? many : currentSingle == null ? [] : [currentSingle]
+  selected = isAutocomplete ? [] : isMultiple ? props.values ?? many ?? initialMany : currentSingle == null ? [] : [currentSingle]
   // `items` and `loading` are often read from an answer that can fail (`items={results}`): a failure there is the
   // app's to show, in its `errored` region around the list, not a reason for the root to fail.
   safe: InputListRootProps = createSafeProps()
   _safe = guardProps(safe, props, ["items", "loading"], [])
   givenLabels = safe.items ?? []
   isLoading = safe.loading ?? false
-  labels = [...givenLabels, ...registered]
-  selectedLabel = !isAutocomplete && !isMultiple && currentSingle != null ? labelFor(labels, currentSingle) : ""
+  // Where the options are found: the popup, which stays while an app's `errored` or `loading` region replaces the
+  // list inside it; the list itself when there is no popup.
+  host = state.popup ?? list
+  [labels, registerLabel] = createLabels(givenLabels, host)
+  fn labelOf(value: string): string | undefined => labels.get(value)
+  isSelected = createKeyTest(selected)
+  isHighlighted = createKeyTest(activeId == undefined ? [] : [activeId])
+  selectedLabel = !isAutocomplete && !isMultiple && currentSingle != null ? labelOf(currentSingle) ?? currentSingle : ""
   shownText = echo ?? props.inputValue ?? typed ?? selectedLabel
   inputValue = preview ?? shownText
   filtering = mode == "list" || mode == "both"
@@ -190,15 +203,10 @@ export component InputListRoot(props: InputListRootProps) {
   loop = latest props.loopFocus ?? true
   listId = createId("combobox-list")
   hiddenName = isAutocomplete ? undefined : latest props.name ?? f?.name
-  // Where the options are found: the popup, which stays while an app's `errored` or `loading` region replaces the
-  // list inside it; the list itself when there is no popup.
-  host = state.popup ?? list
-  // What names each value, read from the options in `host` and kept after an option is gone.
-  [registered, registerLabel] = createItemLabels(host)
   // Focus renders the options, a step before the user can search them: the first key may start a request, and an
   // option first rendered in that change would wait for its answer.
   // The empty string is how an app often says that nothing is chosen: it isn't worth building every option for.
-  neededEarly = createOnce(focused || selected.some((value) => value != "" && !givenLabels.some((label) => label.value == value)))
+  neededEarly = createOnce(focused || selected.some((value) => value != "" && labelOf(value) == undefined))
   fn mounted(): boolean => state.mounted() || neededEarly
 
   action endEcho(text: string) {
@@ -302,7 +310,7 @@ export component InputListRoot(props: InputListRootProps) {
       reportInput(label)
       writeOpen(false)
     } else if (isMultiple) {
-      let next = selected.includes(value) ? selected.filter((other) => other != value) : [...selected, value]
+      let next = isSelected(value) ? selected.filter((other) => other != value) : [...selected, value]
       many := next
       notifyValues(next)
       typed := ""
@@ -318,7 +326,7 @@ export component InputListRoot(props: InputListRootProps) {
     }
   }
   action remove(value: string) {
-    if (isDisabled || isReadOnly || !selected.includes(value)) { return }
+    if (isDisabled || isReadOnly || !isSelected(value)) { return }
     let next = selected.filter((other) => other != value)
     many := next
     notifyValues(next)
@@ -384,7 +392,7 @@ export component InputListRoot(props: InputListRootProps) {
   }
 
   {if true {
-    provide combobox = {
+    shared: ComboboxContext = createFields({
       ...state,
       mounted: mounted,
       setOpen: setOpen,
@@ -393,12 +401,14 @@ export component InputListRoot(props: InputListRootProps) {
       listId: listId,
       multiple: isMultiple,
       selected: selected,
-      labels: labels,
+      isSelected: isSelected,
+      labelOf: labelOf,
       inputValue: inputValue,
       query: query,
       filtering: filtering,
       filter: props.filter,
       activeId: activeId,
+      isHighlighted: isHighlighted,
       visibleCount: visibleCount,
       loading: isLoading,
       disabled: isDisabled,
@@ -423,7 +433,8 @@ export component InputListRoot(props: InputListRootProps) {
       removeLast: removeLast,
       clear: clear,
       registerLabel: registerLabel,
-    }
+    })
+    provide combobox = shared
 
     {props.children}
     {if hiddenName != undefined || (f != undefined && !isAutocomplete) {
@@ -483,21 +494,12 @@ export component ComboboxRoot(props: ComboboxRootProps) {
 }
 
 // The state attributes the input, trigger, clear button and value share.
-//
-// The parts read each field of the context through an equation of its own. The context is one object, rebuilt
-// whenever any field changes (the highlight, every keystroke): a props object built straight from it would be
-// rebuilt each time with the same content, and everything spread from it would run again
-// (`UNSTABLE_MEMO_OUTPUT`). An equation of one field stops the change when that field didn't.
 fn comboboxState(ref c: ComboboxContext): PartProps {
-  open = c.open
-  disabled = c.disabled
-  readOnly = c.readOnly
-  required = c.required
   {
-    "data-popup-open": open ? "" : undefined,
-    "data-disabled": disabled ? "" : undefined,
-    "data-readonly": readOnly ? "" : undefined,
-    "data-required": required ? "" : undefined,
+    "data-popup-open": c.open ? "" : undefined,
+    "data-disabled": c.disabled ? "" : undefined,
+    "data-readonly": c.readOnly ? "" : undefined,
+    "data-required": c.required ? "" : undefined,
   }
 }
 
@@ -526,26 +528,19 @@ export fn comboboxInput(ref c: ComboboxContext): PartProps {
     }
   }
   state = comboboxState(c)
-  mode = c.mode
-  open = c.open
-  listId = c.listId
-  activeId = c.activeId
-  readOnly = c.readOnly
-  disabled = c.disabled
-  setInput = c.setInput
   {
     type: "text",
     role: "combobox",
     autocomplete: "off",
-    "aria-autocomplete": mode,
-    "aria-expanded": open ? "true" : "false",
+    "aria-autocomplete": c.mode,
+    "aria-expanded": c.open ? "true" : "false",
     "aria-haspopup": "listbox",
-    "aria-controls": listId,
-    "aria-activedescendant": open ? activeId : undefined,
-    "aria-readonly": readOnly ? "true" : undefined,
-    disabled: disabled ? true : undefined,
-    readonly: readOnly ? true : undefined,
-    ref: setInput,
+    "aria-controls": c.listId,
+    "aria-activedescendant": c.open ? c.activeId : undefined,
+    "aria-readonly": c.readOnly ? "true" : undefined,
+    disabled: c.disabled ? true : undefined,
+    readonly: c.readOnly ? true : undefined,
+    ref: c.setInput,
     onFocus: focus,
     onInput: input,
     onClick: click,
@@ -610,18 +605,14 @@ export fn comboboxTrigger(ref c: ComboboxContext): PartProps {
   }
   action mouseDown(event: MouseEvent) { event.preventDefault() }
   state = comboboxState(c)
-  open = c.open
-  listId = c.listId
-  disabled = c.disabled
-  setButton = c.setButton
   {
     type: "button",
     tabindex: "-1",
     "aria-haspopup": "listbox",
-    "aria-expanded": open ? "true" : "false",
-    "aria-controls": listId,
-    disabled: disabled ? true : undefined,
-    ref: setButton,
+    "aria-expanded": c.open ? "true" : "false",
+    "aria-controls": c.listId,
+    disabled: c.disabled ? true : undefined,
+    ref: c.setButton,
     onPointerDown: down,
     onPointerUp: up,
     onPointerCancel: cancel,
@@ -644,13 +635,11 @@ export fn comboboxClear(ref c: ComboboxContext): PartProps {
   action mouseDown(event: MouseEvent) { event.preventDefault() }
   action press() { c.clear() }
   state = comboboxState(c)
-  disabled = c.disabled
-  setClear = c.setClear
   {
     type: "button",
     tabindex: "-1",
-    disabled: disabled ? true : undefined,
-    ref: setClear,
+    disabled: c.disabled ? true : undefined,
+    ref: c.setClear,
     onMouseDown: mouseDown,
     onClick: press,
     ...state,
@@ -678,7 +667,7 @@ export type ComboboxValueProps = {
 export component ComboboxValue(props: ComboboxValueProps) {
   { placeholder } = props
   c = use combobox
-  text = c.kind == "autocomplete" ? c.inputValue : c.selected.map((value) => labelFor(c.labels, value)).join(", ")
+  text = c.kind == "autocomplete" ? c.inputValue : c.selected.map((value) => c.labelOf(value) ?? value).join(", ")
   isEmpty = text == ""
   state = comboboxState(c)
   merged = latest mergePropsExcept({ "data-placeholder": isEmpty ? "" : undefined, ...state }, props, ["placeholder"])
@@ -701,13 +690,12 @@ export type ComboboxPopupProps = {
 export fn comboboxPopup(ref c: ComboboxContext, ref place: PlacementProps): PartProps {
   base = popoverPopupProps(c, "manual", place, () => "bottom", "start")
   empty = c.visibleCount == 0
-  isLoading = c.loading
   action mouseDown(event: MouseEvent) { event.preventDefault() }
   {
     ...base,
     style: { ...base.style, "min-width": "anchor-size(width)" },
     "data-empty": empty ? "" : undefined,
-    "data-loading": isLoading ? "" : undefined,
+    "data-loading": c.loading ? "" : undefined,
     onMouseDown: mouseDown,
   }
 }
@@ -720,19 +708,15 @@ export component ComboboxPopup(props: ComboboxPopupProps) {
 }
 
 export fn comboboxList(ref c: ComboboxContext): PartProps {
-  listId = c.listId
-  multiple = c.multiple
-  isLoading = c.loading
   empty = c.visibleCount == 0
-  setList = c.setList
   {
-    id: listId,
+    id: c.listId,
     role: "listbox",
-    "aria-multiselectable": multiple ? "true" : undefined,
-    "aria-busy": isLoading ? "true" : undefined,
+    "aria-multiselectable": c.multiple ? "true" : undefined,
+    "aria-busy": c.loading ? "true" : undefined,
     "data-empty": empty ? "" : undefined,
-    "data-loading": isLoading ? "" : undefined,
-    ref: setList,
+    "data-loading": c.loading ? "" : undefined,
+    ref: c.setList,
   }
 }
 
@@ -767,8 +751,8 @@ export type ComboboxItemProps = {
 } & DivProps
 
 export fn comboboxItem(ref c: ComboboxContext, ref id: string, ref value: string, ref label: string, ref disabled: boolean): PartProps {
-  isSelected = c.selected.includes(value)
-  highlighted = c.activeId == id
+  isSelected = c.isSelected(value)
+  highlighted = c.isHighlighted(id)
   isAutocomplete = c.kind == "autocomplete"
   action click() { if (!disabled) { c.choose(value, label) } }
   action mouseDown(event: MouseEvent) { event.preventDefault() }
@@ -798,14 +782,13 @@ export component ComboboxItem(props: ComboboxItemProps) {
   id = createId("combobox-item")
   isDisabled = props.disabled ?? false
   label = latest props.label ?? (text != undefined && text != "" ? text : latest props.value)
-  // Booleans read straight from the context: they re-run on each of its changes, and stop there when unchanged.
   visible = !c.filtering || matchesFilter(c.filter, label, c.query)
-  isSelected = c.selected.includes(props.value)
-  highlighted = c.activeId == id
+  isSelected = c.isSelected(props.value)
+  highlighted = c.isHighlighted(id)
   action setElement(el: HTMLElement) { element := el }
   action setText(next: string) { text := next }
 
-  // The root reads the label from the option's `data-label` (createItemLabels): it isn't registered from here.
+  // The root reads the label from the option's `data-label` (createLabels): it isn't registered from here.
   effect (element) { if ($0) { setText(elementText($0)) } }
 
   // Not in a scope of its own: only the parts inside an option read this, and a scope for each option costs a tenth of
@@ -936,9 +919,7 @@ export component ComboboxChipRemove(props: ButtonProps) {
 // Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the
 // trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.
 export fn comboboxArrow(ref c: ComboboxContext): PartProps {
-  // As popoverArrowProps, from the placement alone: given the whole context, that would be rebuilt on every change.
-  placement = c.placement
-  { "aria-hidden": "true", "data-side": placement?.side, style: arrowStyle(placement) }
+  { "aria-hidden": "true", "data-side": c.placement?.side, style: arrowStyle(c.placement) }
 }
 
 export component ComboboxArrow(props: DivProps) {

@@ -61,6 +61,7 @@ import { createFormReset, setInputValue, isEmptyView } from "../internal/field.j
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { isSameDay, isSameMonth, isDateInRange, isMonthInRange, isWeekend, today, monthGrid, weekdayNames, formatDayLabel, formatDayNumber, formatWeekNumber, monthOptions, yearOptions, dateMoveForKey, moveDate, normalizeRange, isInRange, isRangeStart, isRangeEnd, previewRange, rangeHasDisabledDate, dateToString } from "../internal/date.js"
 import { visibleMonths, pageFor, tabStopDate, isRtl, createDayFocus } from "../internal/calendar.js"
+import { createFields } from "../internal/shared.js"
 import { field, FieldContext, fieldGroupProps } from "../field/context.rx"
 import { DivProps, ButtonProps, SpanProps, TableProps, TableSectionProps, TableHeaderCellProps, TableCellProps, SelectElementProps, PartProps, PlainDate, PlainYearMonth, DateRange, CalendarDay, CalendarWeek, CalendarOption, WeekdayName } from "../types.rx"
 
@@ -430,7 +431,7 @@ fn calendarRootState(ref props: CalendarCoreProps, ref f: FieldContext | undefin
   // Read through `latest` whole: a plain object below `latest` reads runs twice per action, the second time new
   // but equal, and every part below would run again (UNSTABLE_MEMO_OUTPUT, ../../.claude/skills/bisque-components/
   // references/language-notes.md).
-  self = latest {
+  self: CalendarContext = createFields(latest {
     mode: mode,
     locale: locale,
     months: months,
@@ -462,7 +463,7 @@ fn calendarRootState(ref props: CalendarCoreProps, ref f: FieldContext | undefin
     setMonth: setMonth,
     turnPage: turnPage,
     cancelRange: cancelRange,
-  }
+  })
 
   inField = fieldGroupProps(f)
   own = latest mergeProps(inField, {

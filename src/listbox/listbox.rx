@@ -25,7 +25,9 @@
 import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createRovingFocus, focusElement, focusListItem } from "../internal/dom.js"
 import { createTypeahead, itemValue } from "../internal/listbox.js"
+import { withKeys, withoutKeys } from "../internal/primitives.js"
 import { selectionValues, enabledValues, valuesBetween, focusedValue, createSelectedTabStop } from "../internal/listbox-selection.js"
+import { createFields, createKeyTest } from "../internal/shared.js"
 import { createFormReset, sameValue, setInputValue } from "../internal/field.js"
 import { field, fieldGroupProps } from "../field/context.rx"
 import { DivProps, SpanProps, PartProps } from "../types.rx"
@@ -36,6 +38,9 @@ export type ListboxContext = {
   multiple: boolean
   // The selected values: none or one, or any number when `multiple`.
   selected: string[]
+  // Whether a value is selected. An option asks this rather than searching `selected`, so that a change runs
+  // a few of them and not all.
+  isSelected: (value: string) => boolean
   disabled: boolean
   orientation: ListboxOrientation
   // A press on an option: selects it (single), toggles it (multiple), or with `extend` selects every option from
@@ -70,8 +75,9 @@ export type ListboxRootProps = {
 // whose FieldLabel then labels it.
 export component ListboxRoot(props: ListboxRootProps) {
   f = use field
-  // Seeded with a copy (selectionValues makes one): a write to a list source replaces its contents in place.
-  source uncontrolled: string[] := peek(selectionValues(props.defaultValue))
+  initial = peek(selectionValues(props.defaultValue))
+  // Held as it is given, not seeded with a list: a list would be a store, which is read item by item.
+  source uncontrolled: string[] | undefined := undefined
   // Where a range starts: the option last selected or toggled on its own.
   source anchor: string | undefined := undefined
   source element: HTMLElement | undefined := undefined
@@ -82,7 +88,8 @@ export component ListboxRoot(props: ListboxRootProps) {
   safe: ListboxRootProps = createSafeProps()
   _safe = guardProps(safe, props, ["value", "disabled"], ["disabled"])
   givenValue = safe.value
-  selected = givenValue != undefined ? selectionValues(givenValue) : uncontrolled
+  selected = givenValue != undefined ? selectionValues(givenValue) : uncontrolled ?? initial
+  isSelected = createKeyTest(selected)
   // Read through `latest`, so the list's own state doesn't wait on an app's change that one of them comes from
   // (listbox.held.browser.test.ts). `disabled` is also often computed from a request that can fail.
   isDisabled = (latest safe.disabled ?? false) || (f?.disabled ?? false)
@@ -119,11 +126,10 @@ export component ListboxRoot(props: ListboxRootProps) {
   }
   action toggle(value: string) {
     anchor := value
-    commit(selected.includes(value) ? selected.filter((other) => other != value) : [...selected, value])
+    commit(isSelected(value) ? selected.filter((other) => other != value) : [...selected, value])
   }
   action add(values: string[]) {
-    let added = values.filter((value) => !selected.includes(value))
-    if (added.length > 0) { commit([...selected, ...added]) }
+    if (!values.every(isSelected)) { commit(withKeys(selected, values)) }
   }
   action extendTo(value: string) {
     let from = anchor ?? value
@@ -144,8 +150,8 @@ export component ListboxRoot(props: ListboxRootProps) {
   }
   action selectAll() {
     let all = enabledValues(element)
-    if (all.every((value) => selected.includes(value))) {
-      commit(selected.filter((value) => !all.includes(value)))
+    if (all.every(isSelected)) {
+      commit(withoutKeys(selected, all))
     } else {
       add(all)
     }
@@ -205,7 +211,7 @@ export component ListboxRoot(props: ListboxRootProps) {
     let next = givenValue != undefined ? selectionValues(givenValue) : [...initialValue]
     setInputValue(input, next.join(","))
     anchor := undefined
-    if (givenValue == undefined && !sameValue(next, uncontrolled)) {
+    if (givenValue == undefined && !sameValue(next, selected)) {
       uncontrolled := next
       notify(next)
     }
@@ -220,7 +226,8 @@ export component ListboxRoot(props: ListboxRootProps) {
   }
 
   {if true {
-    provide listbox = { multiple: isMultiple, selected: selected, disabled: isDisabled, orientation: axis, press: press }
+    shared: ListboxContext = createFields({ multiple: isMultiple, selected: selected, isSelected: isSelected, disabled: isDisabled, orientation: axis, press: press })
+    provide listbox = shared
 
     { value, disabled, required, name, children } = safe
     inField = fieldGroupProps(f)
@@ -270,7 +277,7 @@ export type ListboxItemProps = {
 // An option. Its `tabindex` is written by the list (one option is the Tab stop), so a custom option built on this
 // must carry `data-bisque-item` inside a ListboxRoot, as this does, and not set its own.
 export fn listboxItem(ref c: ListboxContext, ref value: string, ref label: string | undefined, ref disabled: boolean): PartProps {
-  isSelected = c.selected.includes(value)
+  isSelected = c.isSelected(value)
   multiple = c.multiple
   // A disabled option doesn't take focus from a press, and Shift+click doesn't select the page's text.
   action mouseDown(event: MouseEvent) {
@@ -300,7 +307,7 @@ export fn listboxItem(ref c: ListboxContext, ref value: string, ref label: strin
 export component ListboxItem(props: ListboxItemProps) {
   c = use listbox
   isDisabled = (latest props.disabled ?? false) || c.disabled
-  isSelected = c.selected.includes(props.value)
+  isSelected = c.isSelected(props.value)
   // Not in a scope of its own: only the parts inside an option read this, and a scope for each option costs a tenth of
   // a long list's opening.
   provide listboxItemState = { selected: isSelected, disabled: isDisabled }

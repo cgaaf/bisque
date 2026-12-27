@@ -23,6 +23,7 @@ import {
   type Accessor,
 } from "solid-js";
 import { keptRows } from "./list-data.ts";
+import { createKeyTest } from "./shared.ts";
 import {
   aggregates,
   arrange,
@@ -709,6 +710,7 @@ export function createTable(input: Accessor<TableOptions>): Table {
 
   // ---- Selection ---------------------------------------------------------------------------------------------
   const selected = memo(() => new Set(state.read("selected")));
+  const isSelected = createKeyTest(() => state.read("selected"));
   const isMultiple = () => options.multiple() ?? true;
   /** Those that can be selected, of rows and all that is under them: in a tree its descendants, in a group its rows. */
   const members = (list: Iterable<number>): number[] => {
@@ -853,7 +855,7 @@ export function createTable(input: Accessor<TableOptions>): Table {
       facetRows,
       groupColumns,
       grouped,
-      selected,
+      isSelected,
       places,
       onPage,
       placeOnPage,
@@ -994,7 +996,7 @@ type Internals = {
   values: (id: string) => readonly unknown[];
   facetRows: (id: string) => Uint32Array;
   groupColumns: Accessor<string[]>;
-  selected: Accessor<Set<string>>;
+  isSelected: (id: string) => boolean;
   grouped: Accessor<{ all: Group[] } | undefined>;
   places: Accessor<Uint32Array>;
   /** Where a row is on the page, from 0; -1 when it isn't. */
@@ -1309,7 +1311,7 @@ export class Row {
   get selected(): boolean {
     const { number } = this;
     if (number < 0) return false;
-    if (this.#in.selected().has(this.id)) return true;
+    if (this.#in.isSelected(this.id)) return true;
     if (!this.hasSubRows || (!this.group && (this.#in.options.canSelect()?.(this.data) ?? true)))
       return false;
     return this.#in.selectedIn(number) === "all";

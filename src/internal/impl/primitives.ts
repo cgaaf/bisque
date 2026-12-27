@@ -16,7 +16,6 @@ export {
   enabledKeys,
   endRow,
   firstRow,
-  keyTest,
   rangeBetween,
   renderedRows,
   withKeys,

@@ -87,6 +87,14 @@ Conventions the existing families follow, and consumers will rely on:
   fields; and put expensive work behind the state that needs it (a popup's
   content behind `c.mounted`). `{ children } = props` is the exception that stays: see "Behaviour that surprises" in
   `references/language-notes.md`.
+- **A change must run only the parts it is for.** A provided object is rebuilt when any of its fields changes, and then
+  every part that reads it runs. Where many parts read one context, provide `createFields({ … })`
+  (`src/internal/shared.js`): each field is then read on its own, and a part needs no equation per field. Where each of
+  many rows asks whether it is the selected or highlighted one, answer with `createKeyTest(keys)` (`isSelected(value)`),
+  never `selected.includes(value)`: a change then runs a few rows, not all. And hold a list a component owns as
+  `source uncontrolled: string[] | undefined := undefined` beside its `initial` value: a source seeded with a list is a
+  store, and each `includes` on it subscribes to every item (2,000 options with half selected made a million
+  subscriptions). `src/internal/shared.test.ts` counts the runs.
 - Parts ship no styles. The exception is placement: a popup's anchoring declarations are written inline
   (`createPopupProps`), where a stylesheet can override them.
 

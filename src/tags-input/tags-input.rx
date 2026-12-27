@@ -32,6 +32,7 @@ import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { createInputValue } from "../internal/listbox.js"
 import { createFormReset, setInputValue, sameValue, isEmptyView } from "../internal/field.js"
 import { splitTyped, splitPasted, planEntries, leftoverText, withoutIndex, caretAtStart, textWithPaste, pastedText } from "../internal/tags-input.js"
+import { createFields } from "../internal/shared.js"
 import { field, FieldContext, fieldControlProps, fieldStateAttributes } from "../field/context.rx"
 import { DivProps, ButtonProps, SpanProps, InputProps, PartProps } from "../types.rx"
 
@@ -291,7 +292,7 @@ export component TagsInputRoot(props: TagsInputRootProps) {
   setInput = createRef(writeInput)
   setElement = createRef(writeElement)
 
-  self = {
+  self: TagsInputContext = createFields({
     value: current,
     tags: tags,
     inputValue: inputText,
@@ -310,7 +311,7 @@ export component TagsInputRoot(props: TagsInputRootProps) {
     removeAt: removeAt,
     clear: clear,
     focusInput: focusInput,
-  }
+  })
 
   {if true {
     provide tagsInput = self

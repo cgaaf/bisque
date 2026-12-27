@@ -35,12 +35,6 @@ export function withoutKeys(selected: string[], removed: string[]): string[] {
   return selected.filter((key) => !gone.has(key));
 }
 
-/** Whether a key is one of `keys`, answered without a walk of the list for each row that asks. */
-export function keyTest(keys: string[]): (key: string) => boolean {
-  const set = new Set(keys);
-  return (key) => set.has(key);
-}
-
 /** The first enabled item from `start`, going by `step` (1 or -1), or -1. */
 function enabledFrom(items: ListItem[], start: number, step: 1 | -1): number {
   for (let index = start; index >= 0 && index < items.length; index += step) {
