@@ -260,8 +260,7 @@ export component MenuPopup(props: MenuPopupProps) {
   bar = use menubar
   own = menuPopup(c, bar, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
-  mounted = c.mounted
-  <div {...merged}>{if mounted { {props.children} }}</div>
+  <div {...merged}>{if c.mounted() { {loading fallback {} { {props.children} }} }}</div>
 }
 
 // What every kind of item shares: it is a roving-focus item, highlights under the pointer, and activates on
@@ -473,7 +472,7 @@ export component MenuGroupLabel(props: DivProps) {
 
 export component MenuSeparator(props: DivProps) {
   merged = latest mergeProps({ role: "separator", "aria-orientation": "horizontal" }, props)
-  <div {...merged} />
+  <div {...merged}>{props.children}</div>
 }
 
 // Escape closes only the innermost open menu, as the browser does for nested popovers, and focus returns to the

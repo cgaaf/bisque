@@ -13,7 +13,7 @@ import { capturePointer } from "../internal/scroll-area.js"
 import { focusElement } from "../internal/dom.js"
 import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue, itemValueById, elementText, matchesFilter, createOnShow, createOutsidePress, createItemLabels, createItemObserver, createInputValue } from "../internal/listbox.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
-import { arrowStyle, createOpened } from "../internal/native.js"
+import { arrowStyle, createOnce } from "../internal/native.js"
 import { field, fieldControlProps } from "../field/field.rx"
 import { DivProps, ButtonProps, SpanProps, InputProps, PartProps, PlacementProps } from "../internal/types.rx"
 
@@ -197,7 +197,9 @@ export component InputListRoot(props: InputListRootProps) {
   [registered, registerLabel] = createItemLabels(host)
   // Focus renders the options, a step before the user can search them: the first key may start a request, and an
   // option first rendered in that change would wait for its answer.
-  mounted = createOpened(isOpen || focused || (givenLabels.length == 0 && selected.length > 0), state.popup)
+  // The empty string is how an app often says that nothing is chosen: it isn't worth building every option for.
+  neededEarly = createOnce(focused || selected.some((value) => value != "" && !givenLabels.some((label) => label.value == value)))
+  fn mounted(): boolean => state.mounted() || neededEarly
 
   action endEcho(text: string) {
     // Tested through a local: narrowing `echo` itself would type the write below as `string` (rx-tsc).
@@ -712,8 +714,7 @@ export component ComboboxPopup(props: ComboboxPopupProps) {
   c = use combobox
   own = comboboxPopup(c, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
-  mounted = c.mounted
-  <div {...merged}>{if mounted { {props.children} }}</div>
+  <div {...merged}>{if c.mounted() { {loading fallback {} { {props.children} }} }}</div>
 }
 
 export fn comboboxList(ref c: ComboboxContext): PartProps {
@@ -874,7 +875,7 @@ export component ComboboxStatus(props: DivProps) {
 
 export component ComboboxSeparator(props: DivProps) {
   merged = latest mergeProps({ role: "separator", "aria-orientation": "horizontal" }, props)
-  <div {...merged} />
+  <div {...merged}>{props.children}</div>
 }
 
 // Multiple selection: the container of the chips and the input. The popup is positioned against it.

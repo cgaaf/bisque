@@ -1,6 +1,7 @@
 // Thin drivers for the browser's own widgets. The browser does the work (top layer, focus, Escape, placement);
 // these only keep a native element in step with a component's `open` state and report what the user did to it.
-import { createEffect, createMemo, createSignal, latest, untrack, type Accessor } from "solid-js";
+import { createEffect, createMemo, createSignal, flush, latest, untrack, type Accessor } from "solid-js";
+import { actionDepth } from "solid-js/internal";
 import { lockScroll } from "./dom.ts";
 
 function nextFrame(callback: () => void): () => void {
@@ -78,13 +79,19 @@ function closesDialog(event: SubmitEvent, dialog: HTMLDialogElement): boolean {
  * A modal dialog locks the page's scroll for as long as the element is open, which includes its exit animation.
  * Releasing it when `open` turns false would bring the page's scrollbar back while the dialog is still on screen,
  * and the dialog, centred in the viewport, would jump sideways by half the scrollbar's width as it leaves.
+ *
+ * Returns the same as `createNativePopover`.
  */
 export function createNativeDialog(
   element: Accessor<HTMLDialogElement | undefined>,
   open: Accessor<boolean>,
   modal: Accessor<boolean>,
   onRequestClose: (reason: DialogCloseReason) => void,
-): void {
+): [built: Accessor<boolean>, present: () => void] {
+  const [built, build] = createContent();
+  const onBeforeToggle = (event: Event) => {
+    if ((event as ToggleEvent).newState === "open") build();
+  };
   // The return value of a native close that was asked for, given to `close()` if the owner agrees. Kept until the
   // request has been answered: past this task, a later close is not that one.
   let result: string | undefined;
@@ -105,7 +112,10 @@ export function createNativeDialog(
     unlock?.();
     unlock = undefined;
   };
-  const show = (el: HTMLDialogElement) => {
+  const present = () => {
+    build();
+    const el = untrack(element);
+    if (!el || el.open || !el.isConnected || !untrack(open)) return;
     if (untrack(modal)) {
       unlock ??= lockScroll();
       el.showModal();
@@ -160,9 +170,10 @@ export function createNativeDialog(
         onRequestClose("close");
         // The owner's answer has landed by the next microtask: if it kept the dialog open, open the element again.
         queueMicrotask(() => {
-          if (el.isConnected && !el.open && untrack(open)) show(el);
+          present();
         });
       };
+      el.addEventListener("beforetoggle", onBeforeToggle);
       el.addEventListener("cancel", onCancel);
       el.addEventListener("close", onClose);
       el.addEventListener("pointerdown", onPointerDown);
@@ -171,6 +182,7 @@ export function createNativeDialog(
       el.addEventListener("submit", onSubmit);
       el.addEventListener("command", onCommand);
       return () => {
+        el.removeEventListener("beforetoggle", onBeforeToggle);
         el.removeEventListener("cancel", onCancel);
         el.removeEventListener("close", onClose);
         el.removeEventListener("pointerdown", onPointerDown);
@@ -190,7 +202,8 @@ export function createNativeDialog(
       if (!el) return;
       if (isOpen) {
         result = undefined;
-        if (!el.open) show(el);
+        if (untrack(built)) present();
+        else queueMicrotask(present);
         return;
       }
       // Closed already, by a script calling `close()`.
@@ -207,6 +220,7 @@ export function createNativeDialog(
       });
     },
   );
+  return [built, present];
 }
 
 /**
@@ -223,15 +237,20 @@ export function createNativeDialog(
  * the engine supports it (`transition-behavior: allow-discrete` with `overlay`). `@starting-style` animates it
  * in everywhere.
  *
- * Returns whether it has ever been open (`createOpened`).
+ * Returns whether its content is to be rendered (`createContent`), and `present`: builds the content and shows the
+ * popup if it is open. The owner calls it before it reports an opening, so that a consumer's handler finds both.
  */
 export function createNativePopover(
   element: Accessor<HTMLElement | undefined>,
   open: Accessor<boolean>,
   source: Accessor<HTMLElement | undefined>,
   onOpenChange: (open: boolean) => void,
-): Accessor<boolean> {
-  const [opened, onBeforeToggle] = everOpen(open);
+): [built: Accessor<boolean>, present: () => void] {
+  const [built, build] = createContent();
+  // A `popovertarget` button opens the element before `open` follows, and a frame can be drawn in between.
+  const onBeforeToggle = (event: Event) => {
+    if ((event as ToggleEvent).newState === "open") build();
+  };
   createEffect(
     () => element(),
     (el) => {
@@ -261,48 +280,43 @@ export function createNativePopover(
 
   createEffect(
     () => [element(), open()] as const,
-    ([el]) => {
-      if (el) sync(el);
+    ([el, isOpen]) => {
+      if (!el) return;
+      if (!isOpen || untrack(built)) sync(el);
+      else queueMicrotask(present);
     },
   );
-  return opened;
+  const present = () => {
+    build();
+    const el = untrack(element);
+    if (el && untrack(open)) sync(el);
+  };
+  return [built, present];
 }
 
-function everOpen(
-  open: Accessor<boolean>,
-): [opened: Accessor<boolean>, onBeforeToggle: (event: Event) => void] {
-  const [toggled, setToggled] = createSignal(false);
+/**
+ * Whether a popup's content has been built: from its first opening on, kept when it closes. A page with a menu in each
+ * of its rows doesn't build every menu to show the page, and an exit animation still has something to animate.
+ *
+ * `build` is a change of its own, ahead of the browser showing the element: `autofocus` finds its element, and content
+ * that shows something still loading can't hold back the opening. Not to be called in an effect, where nothing flushes.
+ * Nothing can flush in an action either (one that calls `click()` on a trigger): the content then follows the action.
+ */
+function createContent(): [built: Accessor<boolean>, build: () => void] {
+  const [built, setBuilt] = createSignal(false);
   return [
-    createMemo<boolean>((opened) => opened === true || toggled() || open()),
-    (event) => {
-      // Opened by `open` itself, the memo already knows.
-      if ((event as ToggleEvent).newState === "open" && !untrack(open)) setToggled(true);
+    built,
+    () => {
+      if (untrack(built)) return;
+      setBuilt(true);
+      if (actionDepth === 0) flush();
     },
   ];
 }
 
-/**
- * Whether the popup has ever been open, by `open` or by the browser. A popup renders its content and takes its anchored
- * position from then on, and keeps them when it closes: a page with a menu in each of its rows doesn't build every menu
- * to show the page, and an exit animation still has something to animate.
- *
- * A `popovertarget` button opens the element before `open` follows, and a frame can be drawn in between. `beforetoggle`
- * comes ahead of that frame.
- */
-export function createOpened(
-  open: Accessor<boolean>,
-  element: Accessor<HTMLElement | undefined>,
-): Accessor<boolean> {
-  const [opened, onBeforeToggle] = everOpen(open);
-  createEffect(
-    () => element(),
-    (el) => {
-      if (!el) return;
-      el.addEventListener("beforetoggle", onBeforeToggle);
-      return () => el.removeEventListener("beforetoggle", onBeforeToggle);
-    },
-  );
-  return opened;
+/** Whether `when` has ever been true: for a popup that needs its content before it opens. */
+export function createOnce(when: Accessor<boolean>): Accessor<boolean> {
+  return createMemo<boolean>((was) => was === true || when());
 }
 
 export type Side = "top" | "bottom" | "left" | "right";
@@ -352,7 +366,7 @@ export type PlacementProps = { side?: Side; align?: Align; sideOffset?: number; 
 /** What the props below need of a popover's state (`PopoverState` in ../popover.rx). */
 type PopupState = {
   popupId: string;
-  mounted: boolean;
+  mounted: () => boolean;
   placement: Placement | undefined;
   setPopup: (element: HTMLElement) => void;
 };
@@ -399,7 +413,7 @@ export function createPopupProps(
           latest(() => given.align) ?? align,
           latest(() => given.sideOffset) ?? 0,
           latest(() => given.alignOffset) ?? 0,
-          mounted,
+          mounted(),
         ),
         ref: setPopup,
       };

@@ -107,6 +107,6 @@ export component TableOfContentsIndicator(props: SpanProps) {
   own = tableOfContentsIndicator(c)
   merged = latest mergeProps(own, props)
   {if c.activeId != undefined {
-    <span {...merged} />
+    <span {...merged}>{props.children}</span>
   }}
 }

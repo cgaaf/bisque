@@ -174,5 +174,5 @@ export component ToolbarSeparator(props: { orientation?: SeparatorOrientation } 
   across: SeparatorOrientation = c.orientation == "vertical" ? "horizontal" : "vertical"
   own = separator((latest orientation) ?? across)
   merged = latest mergePropsExcept(own, props, ["orientation"])
-  <div {...merged} />
+  <div {...merged}>{props.children}</div>
 }

@@ -30,10 +30,16 @@ export default component Fixture() {
         <ComboboxList><ComboboxItem value="x">X</ComboboxItem></ComboboxList>
       </ComboboxPopup>
     </ComboboxRoot>
-    <ComboboxRoot readOnly defaultValue="y">
+    <ComboboxRoot readOnly defaultValue="y" items={[{ value: "z", label: "Z" }]}>
       <ComboboxInput aria-label="Read only" />
       <ComboboxPopup>
         <ComboboxList><ComboboxItem value="y">Y</ComboboxItem><ComboboxItem value="z">Z</ComboboxItem></ComboboxList>
+      </ComboboxPopup>
+    </ComboboxRoot>
+    <ComboboxRoot value="">
+      <ComboboxInput aria-label="Nothing chosen" />
+      <ComboboxPopup data-testid="unbuilt">
+        <ComboboxList><ComboboxItem value="one">One</ComboboxItem></ComboboxList>
       </ComboboxPopup>
     </ComboboxRoot>
     <ComboboxRoot>

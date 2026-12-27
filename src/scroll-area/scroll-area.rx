@@ -280,7 +280,7 @@ export component ScrollAreaThumb(props: DivProps) {
   s = use scrollAreaScrollbarOptions
   own = scrollAreaThumb(c, s.orientation)
   merged = latest mergeProps(own, props)
-  <div {...merged} />
+  <div {...merged}>{props.children}</div>
 }
 
 // Fills the gap where the two scrollbars meet. Rendered only while both are. Sized from the scrollbars'
@@ -289,6 +289,6 @@ export component ScrollAreaCorner(props: DivProps) {
   c = use scrollArea
   merged = latest mergeProps({ style: { width: `${c.cornerWidth}px`, height: `${c.cornerHeight}px` } }, props)
   {if c.hasOverflowX && c.hasOverflowY {
-    <div {...merged} />
+    <div {...merged}>{props.children}</div>
   }}
 }
