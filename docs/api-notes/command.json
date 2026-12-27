@@ -1,0 +1,84 @@
+{
+  "CommandRoot": {
+    "description": "The command menu. It holds the search, the pages and which command is highlighted.",
+    "props": {
+      "onAction": "Called with a command's value when it runs: by Enter, a press or its shortcut. A command that opens a page doesn't call it.",
+      "query": "The text searched for. Pass it with `onQueryChange` to control it, for example to clear it when a palette closes.",
+      "defaultQuery": "The text searched for at first.",
+      "onQueryChange": "Called with the new text when someone types, clears it with <kbd>Escape</kbd>, or changes page.",
+      "pages": "The pages that are open, the current one last. Empty on the first page.",
+      "defaultPages": "The pages open at first.",
+      "onPagesChange": "Called with the pages when one opens, or <kbd>Backspace</kbd> or <kbd>Escape</kbd> goes back.",
+      "onHighlightChange": "Called with the value of the highlighted command, or `undefined` for none.",
+      "filter": "How the search narrows the commands. `\"fuzzy\"` finds the letters in order, `\"contains\"` and `\"startsWith\"` the text itself. A function returns whether a label matches, or a score, where 0 hides it and the highest is highlighted. `false` keeps all, for results a server has filtered.",
+      "autoHighlight": "Whether the best match is highlighted, so that <kbd>Enter</kbd> runs it.",
+      "loop": "Whether the arrow keys go from the last command to the first.",
+      "loading": "Commands are on their way: CommandEmpty stays empty and the list is `aria-busy`."
+    },
+    "dataAttributes": {
+      "data-loading": "Present while `loading`."
+    }
+  },
+  "CommandInput": {
+    "description": "The search field: an `<input>` that keeps focus. Name it with `aria-label`; the list is named by it too."
+  },
+  "CommandList": {
+    "description": "Holds the commands. Give it a `max-height` and `overflow-y: auto`: the highlighted command is scrolled into view.",
+    "dataAttributes": {
+      "data-loading": "Present while the root's `loading`."
+    }
+  },
+  "CommandPage": {
+    "description": "The commands of one page, for a menu with more than one.",
+    "props": {
+      "value": "The page's name, which a command's `page` opens. Leave it out for the first page."
+    },
+    "dataAttributes": {
+      "data-bisque-closed": null
+    }
+  },
+  "CommandItem": {
+    "description": "One command. <kbd>Enter</kbd> and its shortcut press it, so its `onClick` runs for them too, before `onAction`.",
+    "props": {
+      "value": "What `onAction` is called with. Unique in the menu.",
+      "label": "The text to search, when it isn't the text shown.",
+      "keywords": "More words that find the command. They aren't shown.",
+      "page": "The page that the command opens, instead of calling `onAction`.",
+      "shortcut": "A keyboard shortcut that runs the command while the menu is shown, such as `mod+p`. It works while a search or another page hides the command. See [Keyboard shortcuts](../../handbook/shortcuts/).",
+      "pending": "The command's action is running. It can't be run again until that is over.",
+      "disabled": "The command can't run, and the arrow keys skip it."
+    },
+    "dataAttributes": {
+      "data-highlighted": "Present on the command that <kbd>Enter</kbd> runs.",
+      "data-disabled": "Present when the command is disabled.",
+      "data-pending": "Present while the command's action is running.",
+      "data-bisque-item": null,
+      "data-value": null,
+      "data-label": null,
+      "data-keywords": null
+    }
+  },
+  "CommandShortcut": {
+    "description": "Shows the keys of its command's `shortcut` as this platform writes them."
+  },
+  "CommandGroup": {
+    "description": "Groups commands under a label. Hidden while none of them match.",
+    "dataAttributes": { "data-bisque-group": null }
+  },
+  "CommandGroupLabel": {
+    "description": "Names its group."
+  },
+  "CommandSeparator": {
+    "description": "A line between groups. Hidden during a search.",
+    "dataAttributes": { "data-bisque-separator": null }
+  },
+  "CommandEmpty": {
+    "description": "Shows its content while no command matches, and has it announced. Place it beside the list, not in it.",
+    "dataAttributes": {
+      "data-empty": "Present while no command matches."
+    }
+  },
+  "CommandStatus": {
+    "description": "A message about the list that screen readers announce, such as \"Loading…\"."
+  }
+}

@@ -31,7 +31,10 @@ export default component Page() {
         undo that should leave the field's own undo alone.
       </li>
       <li>Not when the focused control has used the key itself, as an open menu does with Escape.</li>
-      <li>Not while a modal dialog is open, unless the shortcut is <code>within</code> it.</li>
+      <li>
+        Not while a modal dialog is open. For a shortcut of the dialog's own, pass an element in it as{" "}
+        <code>owner</code>: the shortcut runs while that element is shown.
+      </li>
       <li>Once per press. Set <code>repeat</code> for a key that is held down, such as one that moves down a list.</li>
       <li>If several shortcuts have the same keys, only the one registered last.</li>
     </ul>

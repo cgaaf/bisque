@@ -1,0 +1,25 @@
+import { CommandRoot, CommandInput, CommandEmpty, CommandList, CommandGroup, CommandGroupLabel, CommandItem, CommandShortcut } from "../../../src/command/command.rx"
+
+export component CommandHero() {
+  source ran := ""
+  <div class="CommandHero">
+    <CommandRoot class="Command" onAction={(value) => { ran := value }}>
+      <CommandInput class="Input" aria-label="Search actions" placeholder="Search actions" />
+      <CommandEmpty class="Empty">No actions found.</CommandEmpty>
+      <CommandList class="List">
+        <CommandGroup>
+          <CommandGroupLabel class="GroupLabel">Files</CommandGroupLabel>
+          <CommandItem class="Item" value="New file" shortcut="alt+n">New file <CommandShortcut class="Shortcut" /></CommandItem>
+          <CommandItem class="Item" value="Open recent">Open recent</CommandItem>
+          <CommandItem class="Item" value="Share">Share with people</CommandItem>
+        </CommandGroup>
+        <CommandGroup>
+          <CommandGroupLabel class="GroupLabel">Settings</CommandGroupLabel>
+          <CommandItem class="Item" value="Profile">Profile</CommandItem>
+          <CommandItem class="Item" value="Billing" keywords={["invoice", "payment"]}>Billing</CommandItem>
+        </CommandGroup>
+      </CommandList>
+    </CommandRoot>
+    <p class="Ran" role="status">{ran == "" ? "" : `Ran “${ran}”`}</p>
+  </div>
+}

@@ -1,12 +1,13 @@
 // When to ask a server: after a pause in typing, and when the end of a list comes near. `../loading.d.rx` declares
 // how `.rx` may call it.
-import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
+import { createEffect, createSignal, latest, untrack, type Accessor } from "solid-js";
 
 /** `text`, once it hasn't changed for `delay` ms. */
 export function createDebounced(text: Accessor<string>, delay: Accessor<number>): Accessor<string> {
   const [settled, setSettled] = createSignal(untrack(text));
   createEffect(
-    () => text(),
+    // The latest, because a question that reads `text` too would hold it until its answer.
+    () => latest(text),
     (next) => {
       const timer = setTimeout(() => setSettled(next), untrack(delay));
       return () => clearTimeout(timer);

@@ -1,0 +1,51 @@
+import { CommandRoot, CommandInput, CommandList, CommandPage, CommandItem, CommandShortcut, CommandGroup, CommandGroupLabel, CommandSeparator, CommandEmpty, command } from "../command.rx"
+
+component State() {
+  c = use command
+  <>
+    <output data-testid="count">{c.count}</output>
+    <output data-testid="page">{c.page ?? "first"}</output>
+    <button onClick={() => { c.back() }}>Back</button>
+  </>
+}
+
+export default component Fixture() {
+  source ran: string[] := []
+  source clicks: number := 0
+  source highlight := ""
+  source more: boolean := false
+  source pending: boolean := false
+  <div>
+    <CommandRoot data-testid="root" onAction={(value) => { ran := (before) => [...before, value] }} onHighlightChange={(value) => { highlight := value ?? "none" }}>
+      <CommandInput aria-label="Search actions" />
+      <CommandEmpty data-testid="empty">Nothing found</CommandEmpty>
+      <CommandList>
+        <CommandPage>
+          <CommandGroup data-testid="files">
+            <CommandGroupLabel>Files</CommandGroupLabel>
+            <CommandItem value="new-file" shortcut="mod+j">New file <CommandShortcut /></CommandItem>
+            <CommandItem value="open" disabled>Open recent file</CommandItem>
+            <CommandItem value="save" pending={pending} onClick={() => { clicks := (before) => before + 1 }}>Save</CommandItem>
+          </CommandGroup>
+          <CommandSeparator data-testid="line" />
+          <CommandGroup data-testid="other">
+            <CommandGroupLabel>Other</CommandGroupLabel>
+            <CommandItem value="emoji" keywords={["smiley", "face"]} style={{ display: "flex" }}>Insert emoji</CommandItem>
+            <CommandItem value="theme" page="themes">Change theme</CommandItem>
+            {if more { <CommandItem value="extra">Extra</CommandItem> }}
+          </CommandGroup>
+        </CommandPage>
+        <CommandPage value="themes">
+          <CommandItem value="light">Light</CommandItem>
+          <CommandItem value="dark" shortcut="mod+shift+u">Dark</CommandItem>
+        </CommandPage>
+      </CommandList>
+      <State />
+    </CommandRoot>
+    <output data-testid="ran">{ran.join("|")}</output>
+    <output data-testid="highlight">{highlight}</output>
+    <output data-testid="clicks">{clicks}</output>
+    <button onClick={() => { more := !more }}>More</button>
+    <button onClick={() => { pending := !pending }}>Pending</button>
+  </div>
+}

@@ -14,6 +14,7 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Checkbox Group | A set of checkboxes that share one value: the list of the checked ones. | [checkbox-group.md](checkbox-group.md) |
 | Collapsible | A panel that its trigger shows and hides. | [collapsible.md](collapsible.md) |
 | Combobox | An input that filters a list of options to choose from. | [combobox.md](combobox.md) |
+| Command | A search field over a list of actions, on its own or as a command palette. | [command.md](command.md) |
 | Context Menu | A menu that opens at the pointer on a right-click or a long press. | [context-menu.md](context-menu.md) |
 | Date Field | A date typed or stepped one segment at a time, in the locale's order. | [date-field.md](date-field.md) |
 | Date Picker | A date field with a calendar in a popup, behind one value. | [date-picker.md](date-picker.md) |

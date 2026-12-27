@@ -3,7 +3,7 @@ import { matchesShortcut, shortcutAria, shortcutText } from "../internal/impl/sh
 import { mount } from "../test/browser.ts";
 import shortcut from "./fixtures/shortcut.rx";
 
-// The tests run on Linux here and on a Mac there, and Playwright's WebKit says it is a Mac everywhere.
+// The tests run on Linux and on a Mac.
 const apple = /mac/i.test(navigator.platform);
 const MOD = apple ? "Meta" : "Control";
 const press = (key: string, init: KeyboardEventInit = {}) =>

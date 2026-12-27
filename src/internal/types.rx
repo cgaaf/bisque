@@ -10,6 +10,7 @@ export type TransitionStatus = "starting" | "ending" | undefined
 export type DivProps = import("./impl/types.ts").ElementProps<"div">
 export type SpanProps = import("./impl/types.ts").ElementProps<"span">
 export type TimeProps = import("./impl/types.ts").ElementProps<"time">
+export type KbdProps = import("./impl/types.ts").ElementProps<"kbd">
 export type ButtonProps = import("./impl/types.ts").ElementProps<"button">
 export type InputProps = import("./impl/types.ts").ElementProps<"input">
 export type TextareaProps = import("./impl/types.ts").ElementProps<"textarea">

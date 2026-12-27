@@ -9,6 +9,9 @@ export type ShortcutOptions = {
   repeat?: boolean
   // It runs only while focus is in this element, and before the page's own shortcuts.
   within?: HTMLElement
+  // What it belongs to, such as a panel: it rests while this isn't shown, and still runs in an open dialog that
+  // holds it.
+  owner?: HTMLElement
   // What it does, for `activeShortcuts`.
   description?: string
 }

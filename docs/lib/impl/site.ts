@@ -29,6 +29,7 @@ const COMPONENTS = [
   "checkbox-group",
   "collapsible",
   "combobox",
+  "command",
   "context-menu",
   "date-field",
   "date-picker",

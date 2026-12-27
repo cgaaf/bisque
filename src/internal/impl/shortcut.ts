@@ -9,6 +9,8 @@ export type ShortcutOptions = {
   repeat?: boolean;
   /** It runs only while focus is in this element, and before the page's own shortcuts. */
   within?: HTMLElement;
+  /** What it belongs to: it rests while this isn't shown, and still runs in an open dialog that holds it. */
+  owner?: HTMLElement;
   /** What it does, for a list of shortcuts. */
   description?: string;
 };
@@ -122,18 +124,18 @@ const TEXT_FIELD =
 const PRESSABLE =
   "button, a[href], summary, input, [role=button], [role=menuitem], [role=option], [role=tab]";
 
-/** Whether a modal dialog, or a menu for Escape, has the keyboard: `within` an open one, a shortcut still runs. */
-function isCovered(event: KeyboardEvent, within: HTMLElement | undefined): boolean {
+/** Whether a modal dialog, or a menu for Escape, has the keyboard. A shortcut that belongs in it still runs. */
+function isCovered(event: KeyboardEvent, owner: HTMLElement | undefined): boolean {
   const open = document.querySelectorAll<HTMLElement>(
     event.key === "Escape" ? "dialog:modal, [popover]:not([popover=manual]):popover-open" : "dialog:modal",
   );
-  return [...open].some((popup) => !within || !popup.contains(within));
+  return [...open].some((popup) => !owner || !popup.contains(owner));
 }
 
 function runs({ keys, options }: Registered, event: KeyboardEvent): boolean {
   if (!matchesShortcut(event, keys)) return false;
-  const { allowInInput = "modifier", repeat = false, within } = untrack(options);
-  if (event.repeat && !repeat) return false;
+  const { allowInInput = "modifier", repeat = false, within, owner } = untrack(options);
+  if ((event.repeat && !repeat) || owner?.checkVisibility() === false) return false;
   // The first of the path, because a field in a shadow root isn't the event's target out here.
   const target = event.composedPath()[0];
   if (within && !(target instanceof Node && within.contains(target))) return false;
@@ -142,7 +144,7 @@ function runs({ keys, options }: Registered, event: KeyboardEvent): boolean {
     if (target.closest(TEXT_FIELD) && !(allowInInput === "modifier" ? modified : allowInInput)) return false;
     if ((event.key === " " || event.key === "Enter") && !modified && target.closest(PRESSABLE)) return false;
   }
-  return !isCovered(event, within);
+  return !isCovered(event, within ?? owner);
 }
 
 function onKeyDown(event: KeyboardEvent): void {

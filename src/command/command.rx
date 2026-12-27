@@ -1,0 +1,333 @@
+// A field over a list of actions: a command palette, a menu that can be searched. It is a combobox whose list is
+// always open: focus stays in the field, and `aria-activedescendant` names the highlighted command. It has no popup
+// of its own, so put it in a Dialog or a Popover for one.
+//
+// The filtering and the highlight are written to the page by createOptionList, not by the parts: see there.
+import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { createOptionList } from "../internal/option-list.js"
+import { createInputValue } from "../internal/listbox.js"
+import { focusElement } from "../internal/dom.js"
+import { createShortcut } from "../primitives/shortcut.rx"
+import { DivProps, InputProps, KbdProps } from "../internal/types.rx"
+
+// "fuzzy": the letters in order, not necessarily together. A function returns whether a label matches, or a score,
+// where 0 is no match and the highest is highlighted. `false`: all match, for results that a server has filtered.
+export type CommandFilter = "fuzzy" | "contains" | "startsWith" | false | ((label: string, query: string) => boolean | number)
+
+export type CommandContext = {
+  root: HTMLElement | undefined
+  inputId: string
+  listId: string
+  query: string
+  // How many commands match.
+  count: number
+  // The current page; undefined for the first.
+  page: string | undefined
+  loading: boolean
+  setInput: (element: HTMLInputElement) => void
+  setList: (element: HTMLElement) => void
+  search: (text: string) => void
+  keyDown: (event: KeyboardEvent) => void
+  // Presses a command, also one that the search or another page hides.
+  run: (value: string) => void
+  // What a press on a command does.
+  choose: (value: string, page: string | undefined) => void
+  // Opens a page, and goes back to the one before it with what was searched there.
+  open: (page: string) => void
+  back: () => void
+}
+
+export context command: lane CommandContext
+
+export type CommandRootProps = {
+  // Called with the value of the command that ran: by Enter, a press or its shortcut. Not for one that opens a page.
+  onAction?: (value: string) => void
+  // The text searched for.
+  query?: string
+  defaultQuery?: string
+  onQueryChange?: (query: string) => void
+  // The pages that are open, the current one last.
+  pages?: string[]
+  defaultPages?: string[]
+  onPagesChange?: (pages: string[]) => void
+  // Called with the value of the highlighted command.
+  onHighlightChange?: (value: string | undefined) => void
+  // How the search narrows the commands. Default: "fuzzy".
+  filter?: CommandFilter
+  // Highlight the best match, so that Enter runs it. Default: true.
+  autoHighlight?: boolean
+  // Whether the arrow keys go from the last command to the first. Default: true.
+  loop?: boolean
+  // Commands are on their way: CommandEmpty stays empty and the list is `aria-busy`.
+  loading?: boolean
+} & DivProps
+
+export component CommandRoot(props: CommandRootProps) {
+  source root: HTMLElement | undefined := undefined
+  source input: HTMLInputElement | undefined := undefined
+  source list: HTMLElement | undefined := undefined
+  source typed: string := peek(props.defaultQuery ?? "")
+  // Held as they are given, not seeded with a list: a list would be a store, which compares item by item.
+  initialPages = peek([...(props.defaultPages ?? [])])
+  source opened: string[] | undefined := undefined
+  // What was searched on each page before the current one.
+  source searches: string[] | undefined := undefined
+  // Often read from an answer that can fail: that is for the app's `errored` region to show, not for this root.
+  safe: CommandRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["loading"], [])
+  isLoading = safe.loading ?? false
+  query = latest props.query ?? typed
+  pages = latest props.pages ?? opened ?? initialPages
+  page: string | undefined = pages.length > 0 ? pages[pages.length - 1] : undefined
+  inputId = createId("command-input")
+  listId = createId("command-list")
+  options = {
+    filter: latest props.filter ?? "fuzzy",
+    autoHighlight: latest props.autoHighlight ?? true,
+    loop: latest props.loop ?? true,
+    quiet: false,
+  }
+
+  // The app's handlers run in a change of their own, as in Combobox.
+  action search(text: string) {
+    if (text == query) { return }
+    typed := text
+    if (props.onQueryChange) {
+      let report = props.onQueryChange
+      onFlush(() => { report(text) })
+    }
+  }
+  action setPages(next: string[]) {
+    opened := next
+    if (props.onPagesChange) {
+      let report = props.onPagesChange
+      onFlush(() => { report(next) })
+    }
+  }
+  action open(next: string) {
+    searches := [...(searches ?? []), query]
+    setPages([...pages, next])
+    search("")
+    focusElement(input)
+  }
+  action back() {
+    if (pages.length == 0) { return }
+    let before = searches ?? []
+    searches := before.slice(0, -1)
+    setPages(pages.slice(0, -1))
+    search(before.length > 0 ? before[before.length - 1] : "")
+    focusElement(input)
+  }
+  action choose(value: string, target: string | undefined) {
+    if (target != undefined) { open(target) } else if (props.onAction) {
+      let report = props.onAction
+      onFlush(() => { report(value) })
+    }
+  }
+  action highlighted(value: string | undefined) {
+    if (props.onHighlightChange) {
+      let report = props.onHighlightChange
+      onFlush(() => { report(value) })
+    }
+  }
+  [count, keys] = createOptionList(input, list, query, options, highlighted)
+  _text = createInputValue(input, query)
+
+  action keyDown(event: KeyboardEvent) {
+    if (keys.press(event) || event.isComposing) { return }
+    if (event.key == "Escape" && query != "") {
+      event.preventDefault()
+      search("")
+    } else if ((event.key == "Escape" || event.key == "Backspace") && query == "" && pages.length > 0) {
+      event.preventDefault()
+      back()
+    }
+  }
+  action run(value: string) { keys.run(value) }
+  action writeRoot(element: HTMLElement) { root := element }
+  action writeInput(element: HTMLInputElement) { input := element }
+  action writeList(element: HTMLElement) { list := element }
+  setRoot = createRef(writeRoot)
+  setInput = createRef(writeInput)
+  setList = createRef(writeList)
+
+  provide command = {
+    root: root,
+    inputId: inputId,
+    listId: listId,
+    query: query,
+    count: count,
+    page: page,
+    loading: isLoading,
+    setInput: setInput,
+    setList: setList,
+    search: search,
+    keyDown: keyDown,
+    run: run,
+    choose: choose,
+    open: open,
+    back: back,
+  }
+
+  { onAction, query: _query, defaultQuery, onQueryChange, pages: _pages, defaultPages, onPagesChange, onHighlightChange, filter, autoHighlight, loop, loading, ...rest } = props
+  merged = latest mergeProps({ "data-loading": isLoading ? "" : undefined, ref: setRoot }, rest)
+  <div {...merged}>{props.children}</div>
+}
+
+// The search field. Name it with `aria-label` or a <label>: that names the list too.
+export component CommandInput(props: InputProps) {
+  c = use command
+  inputId = c.inputId
+  listId = c.listId
+  setInput = c.setInput
+  action input(event: InputEvent & { currentTarget: HTMLInputElement }) { c.search(event.currentTarget.value) }
+  action keyDown(event: KeyboardEvent) { c.keyDown(event) }
+  own = {
+    id: inputId,
+    type: "text",
+    role: "combobox",
+    "aria-expanded": "true",
+    "aria-controls": listId,
+    "aria-autocomplete": "list",
+    autocomplete: "off",
+    autocorrect: "off",
+    spellcheck: "false",
+    ref: setInput,
+    onInput: input,
+    onKeyDown: keyDown,
+  }
+  merged = latest mergeProps(own, props)
+  <input {...merged} />
+}
+
+export component CommandList(props: DivProps) {
+  c = use command
+  inputId = c.inputId
+  listId = c.listId
+  setList = c.setList
+  isLoading = c.loading
+  own = {
+    id: listId,
+    role: "listbox",
+    "aria-labelledby": inputId,
+    "aria-busy": isLoading ? "true" : undefined,
+    "data-loading": isLoading ? "" : undefined,
+    ref: setList,
+  }
+  merged = latest mergeProps(own, props)
+  <div {...merged}>{props.children}</div>
+}
+
+export type CommandPageProps = {
+  // What a command's `page` opens. Leave it out for the first page.
+  value?: string
+} & DivProps
+
+// The commands of one page. The other pages stay in the document, hidden, so their shortcuts work.
+export component CommandPage(props: CommandPageProps) {
+  c = use command
+  isCurrent = c.page == (latest props.value)
+  { value, ...rest } = props
+  own = {
+    role: "presentation",
+    hidden: isCurrent ? undefined : true,
+    "data-bisque-closed": isCurrent ? undefined : "",
+  }
+  merged = latest mergeProps(own, rest)
+  <div {...merged}>{props.children}</div>
+}
+
+export type CommandItemProps = {
+  // What `onAction` is called with.
+  value: string
+  // What is searched, when it isn't the text shown.
+  label?: string
+  // More words that find it.
+  keywords?: string[]
+  // A page to open instead of calling `onAction`.
+  page?: string
+  // A keyboard shortcut that runs it, such as "mod+p", also while the search or another page hides it.
+  shortcut?: string
+  // Its action is running: it can't be run again until that is over.
+  pending?: boolean
+  disabled?: boolean
+} & Omit<DivProps, "value" | "disabled">
+
+export type CommandItemContext = { shortcut: string | undefined }
+export context commandItem: lane CommandItemContext | undefined = undefined
+
+// One command. Enter presses it, so an `onClick` here runs for Enter and the shortcut too.
+export component CommandItem(props: CommandItemProps) {
+  c = use command
+  { value, label, keywords, page, shortcut, pending = false, disabled = false, ...rest } = props
+  isPending = latest pending
+  isDisabled = latest disabled
+  action press() { if (!isPending && !isDisabled) { c.choose(props.value, props.page) } }
+  action runByKeys() { c.run(props.value) }
+  root = c.root
+  keys = createShortcut(latest shortcut, runByKeys, { owner: root })
+  provide commandItem = { shortcut: shortcut == undefined ? undefined : keys.text }
+  own = {
+    role: "option",
+    "aria-selected": "false",
+    "aria-disabled": isDisabled || isPending ? "true" : undefined,
+    "aria-busy": isPending ? "true" : undefined,
+    "aria-keyshortcuts": shortcut == undefined ? undefined : keys.aria,
+    "data-bisque-item": "",
+    "data-value": value,
+    "data-label": label,
+    "data-keywords": keywords == undefined ? undefined : keywords.join("\n"),
+    "data-disabled": isDisabled ? "" : undefined,
+    "data-pending": isPending ? "" : undefined,
+    onClick: press,
+  }
+  merged = latest mergeProps(own, rest)
+  <div {...merged}>{props.children}</div>
+}
+
+// The keys of its command's `shortcut`, as this platform writes them.
+export component CommandShortcut(props: KbdProps) {
+  item = use commandItem
+  merged = latest mergeProps({ "aria-hidden": "true" }, props)
+  <kbd {...merged}>{item?.shortcut}</kbd>
+}
+
+export type CommandGroupContext = { labelId: string }
+export context commandGroup: CommandGroupContext
+
+// Groups commands under a label. Hidden while none of them match.
+export component CommandGroup(props: DivProps) {
+  labelId = createId("command-group")
+  provide commandGroup = { labelId: labelId }
+  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, "data-bisque-group": "" }, props)
+  <div {...merged}>{props.children}</div>
+}
+
+export component CommandGroupLabel({ children, ...rest }: DivProps) {
+  group = use commandGroup
+  merged = latest mergeProps({ id: group.labelId }, rest)
+  <div {...merged}>{children}</div>
+}
+
+// A line between groups. Hidden during a search.
+export component CommandSeparator(props: DivProps) {
+  merged = latest mergeProps({ role: "separator", "data-bisque-separator": "" }, props)
+  <div {...merged} />
+}
+
+// Its children show while no command matches, and not while commands are `loading`. The element stays, so screen
+// readers announce the change. Place it beside the list, not in it.
+export component CommandEmpty(props: DivProps) {
+  c = use command
+  isEmpty = c.count == 0 && !c.loading
+  merged = latest mergeProps({ role: "status", "data-empty": isEmpty ? "" : undefined }, props)
+  <div {...merged}>
+    {if isEmpty { {props.children} }}
+  </div>
+}
+
+// A message about the list that screen readers announce, such as "Loading…".
+export component CommandStatus({ children, ...rest }: DivProps) {
+  merged = latest mergeProps({ role: "status" }, rest)
+  <div {...merged}>{children}</div>
+}
