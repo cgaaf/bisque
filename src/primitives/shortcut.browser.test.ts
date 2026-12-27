@@ -132,6 +132,14 @@ test("a held shortcut keeps the browser's own from running, also under the dialo
   expect(app.getByTestId("log").textContent).toBe("save");
 });
 
+test("the character that was typed goes before the place of its key", async () => {
+  const app = mount(shortcut);
+  // A French keyboard.
+  press("-", mod({ code: "Digit6" }));
+  press("§", mod({ code: "Digit6" }));
+  await expect.poll(() => app.getByTestId("log").textContent).toBe("out|six");
+});
+
 test("in the dialog on top its own shortcuts run, whatever is open beneath it", async () => {
   const app = mount(shortcut);
   // Opened first, but later in the page: the order of the page doesn't say which is on top.

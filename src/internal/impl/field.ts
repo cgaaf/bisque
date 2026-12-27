@@ -398,12 +398,14 @@ export function createFieldValidation(
     }
     if (markDirty) markedDirty = true;
     const { input: given, validate } = current();
-    // A rating that became read-only took its radios out of the page.
-    const input = given?.isConnected ? given : undefined;
+    // A group's radio can leave the page: another one answers for it, and none in a rating that became read-only.
+    const input = given?.isConnected
+      ? given
+      : (current().control?.querySelector<HTMLInputElement>("input[type=radio]") ?? undefined);
     if (how === "revalidate") {
-      if (published.state.valid !== false || !input) return;
+      if (published.state.valid !== false || !given) return;
       clearInstalled();
-      if (!input.validity.valueMissing) publish({ ...NEUTRAL, valid: true }, [], value);
+      if (!input?.validity.valueMissing) publish({ ...NEUTRAL, valid: true }, [], value);
       return;
     }
     clearInstalled();

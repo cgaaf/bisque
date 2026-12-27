@@ -22,6 +22,10 @@ export default component Fixture() {
   action writeInside(element: HTMLElement) { inside := element }
   setInside = createRef(writeInside)
   _dialog = createShortcut("mod+d", dialogPressed, { owner: inside })
+  action outPressed() { note("out") }
+  action sixPressed() { note("six") }
+  _out = createShortcut("mod+-", outPressed, {})
+  _six = createShortcut("mod+6", sixPressed, {})
   action writeEditor(element: HTMLElement) { editor := element }
   setEditor = createRef(writeEditor)
   save = createShortcut("mod+s", savePressed, { description: "Save" })

@@ -93,7 +93,7 @@ export component RatingRoot(props: RatingRootProps) {
   id = latest props.id ?? ownId
   givenLabel = latest props["aria-label"]
   labelledBy = latest props["aria-labelledby"] ?? f?.labelId
-  text = getLabel(score ?? 0)
+  text = isReadOnly ? getLabel(score ?? 0) : ""
   image = isReadOnly ? {
     id: id,
     role: "img",

@@ -47,19 +47,20 @@ function readOne(text: string): Combination {
 /** "mod+shift+z mod+y" is two ways to press one shortcut. */
 const read = (keys: string): Combination[] => keys.trim().split(/\s+/).map(readOne);
 
-function matches(event: KeyboardEvent, one: Combination): boolean {
-  if (event.ctrlKey !== one.ctrl || event.metaKey !== one.meta || event.altKey !== one.alt) return false;
+/** Whether the press is the combination: by the character it types, or else by the place of the key. */
+function matches(event: KeyboardEvent, one: Combination): "typed" | "place" | undefined {
+  if (event.ctrlKey !== one.ctrl || event.metaKey !== one.meta || event.altKey !== one.alt) return undefined;
   const key = event.key.toLowerCase();
+  const sameShift = event.shiftKey === one.shift;
   // `?` takes Shift on some keyboards and not on others, so for a punctuation mark the character that was typed
   // decides.
-  if (event.shiftKey !== one.shift) return key === one.key && !one.shift && /^[^a-z0-9 ]$/.test(key);
+  if (key === one.key && (sameShift || (!one.shift && /^[^a-z0-9 ]$/.test(key)))) return "typed";
   // Shift types `!` on the key of 1, and a French keyboard types `&` there without it: a digit is its key. Option on
   // a Mac types another character, and a Cyrillic keyboard has no `k`: there the place of the letter decides.
-  return (
-    key === one.key ||
+  const place =
     event.code === `Digit${one.key}` ||
-    (event.code === `Key${one.key.toUpperCase()}` && !/^[ -~]$/.test(key))
-  );
+    (event.code === `Key${one.key.toUpperCase()}` && !/^[ -~]$/.test(key));
+  return sameShift && place ? "place" : undefined;
 }
 
 /** Whether a key press is the shortcut: for an `onKeyDown` of your own. */
@@ -166,7 +167,10 @@ function onKeyDown(event: KeyboardEvent): void {
   // AltGr types a character and reads as Control+Alt.
   if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
   if (event.getModifierState("AltGraph")) return;
-  const candidates = [...registered].toReversed().filter((one) => runs(one, event));
+  const ready = [...registered].toReversed().filter((one) => runs(one, event));
+  // `-` on a French keyboard is also the place of 6.
+  const typed = ready.filter(({ keys }) => read(keys).some((one) => matches(event, one) === "typed"));
+  const candidates = typed.length > 0 ? typed : ready;
   const chosen = candidates.find((one) => untrack(one.options).within) ?? candidates[0];
   if (chosen) held = event.code;
   // Held a moment too long, Control+S would otherwise save the page as well.

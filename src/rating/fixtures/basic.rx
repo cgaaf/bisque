@@ -1,6 +1,9 @@
 import { RatingRoot, RatingItem } from "../rating.rx"
 import { FieldRoot, FieldLabel } from "../../field/field.rx"
 
+// It has no name for "no score", which only a read-only rating asks for.
+fn stayLabel(score: number): string => ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"][score - 1].toString()
+
 export default component Fixture() {
   source changes: string[] := []
   source sent := ""
@@ -15,7 +18,7 @@ export default component Fixture() {
     }}>
       <FieldRoot name="stay" data-testid="stay-field">
         <FieldLabel>Stay</FieldLabel>
-        <RatingRoot data-testid="stay" required readOnly={stayLocked} deselectable onValueChange={(next) => { changes := [...changes, `${next}`] }}>
+        <RatingRoot data-testid="stay" required readOnly={stayLocked} getValueLabel={stayLabel} deselectable onValueChange={(next) => { changes := [...changes, `${next}`] }}>
           {for n in [1, 2, 3, 4, 5] { <RatingItem value={n} data-testid={`stay-${n}`} style={star}>★</RatingItem> }}
         </RatingRoot>
       </FieldRoot>
