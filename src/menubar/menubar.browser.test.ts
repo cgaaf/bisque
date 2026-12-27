@@ -115,6 +115,8 @@ test("choosing an item closes the menu and returns focus to its trigger", async 
   const m = mount(basic);
   const { getByTestId, user } = m;
   const { edit } = triggers(m);
+  // An earlier test can leave the pointer where File is now, and entering it would open File instead.
+  await user.hover(getByTestId("outside"));
   edit.focus();
   await user.keyboard("{Enter}");
   await expect.poll(() => document.activeElement?.textContent).toBe("Undo");
