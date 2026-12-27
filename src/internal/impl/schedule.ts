@@ -125,6 +125,8 @@ type Flight = Start & { gone: Set<string>; scrolled: number; clock: Animation; e
 const keyOf = (value: Any, at: number) => String(value?.id ?? value?.key ?? at);
 const itemsOf = (cell: Element) => cell.querySelectorAll<HTMLElement>(":scope > [data-item]");
 const seconds = (text: string) => Number.parseFloat(text) * (text.trim().endsWith("ms") ? 1 : 1000) || 0;
+/** The first of a list such as `ease, cubic-bezier(0, 0, 1, 1)`. */
+const firstOf = (list: string) => /^(?:[^,(]|\([^)]*\))+/.exec(list)?.[0] ?? "ease";
 const sameList = (a: readonly unknown[], b: readonly unknown[]) =>
   a.length === b.length && a.every((each, at) => each === b[at]);
 const sameCell = (a: CellWindow, b: CellWindow) =>
@@ -133,6 +135,17 @@ const sameRow = (a: RowWindow, b: RowWindow) =>
   a.row === b.row &&
   a.cells.length === b.cells.length &&
   a.cells.every((cell, at) => sameCell(cell, b.cells[at]));
+/** Whether two are of the same things in the same places. */
+const sameData = (a: Data, b: Data) =>
+  sameList(a.rows, b.rows) &&
+  sameList(a.rowData, b.rowData) &&
+  sameList(a.columns, b.columns) &&
+  a.byId.size === b.byId.size &&
+  [...a.byId].every(([id, item]) => b.byId.get(id) === item) &&
+  a.rows.every((_, row) => {
+    const cells = a.cells(row);
+    return sameList(cells, b.cells(row)) && cells.every((cell) => sameList(a.items(cell), b.items(cell)));
+  });
 
 /** The same object for the same room, so that nothing is written again. */
 const makeRoom = () => {
@@ -154,12 +167,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     runWithOwner(owner, () =>
       createMemo(() => latest(compute), equals ? { lazy: true, equals } : { lazy: true }),
     );
-  // A function written where the options are is a new one each time they are read, and does the same.
-  const option = <K extends keyof ScheduleOptions>(name: K) =>
-    memo(
-      () => input()[name],
-      (a, b) => a === b || (typeof a === "function" && typeof b === "function" && String(a) === String(b)),
-    );
+  const option = <K extends keyof ScheduleOptions>(name: K) => memo(() => input()[name]);
   const options = {
     rows: option("rows"),
     columns: option("columns"),
@@ -186,6 +194,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
   // ---- What there is, and where ------------------------------------------------------------------------------
   const layouts = new Map<string, Sizes>();
   let known: Data | undefined;
+  // Functions written where the options are are new ones each time those are read. What they give is mostly the same.
   const data = memo((): Data => {
     const rowData = options.rows() ?? [];
     const columns = options.columns() ?? [];
@@ -219,7 +228,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       cells: (row) => (rowCells[row] ??= columns.map((column) => cellId(rowData[row], column))),
       items: (cell) => inCells.get(cell) ?? none,
     });
-  });
+  }, sameData);
   let last: string | undefined;
   let start: Start | undefined;
   let flight: Flight | undefined;
@@ -428,11 +437,21 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     }
     return undefined;
   };
+  /** Not in a panel that is closed, where nothing has a height. */
+  const isLaidOut = (now = element): now is HTMLElement => now !== undefined && now.clientWidth > 0;
   /** Takes the heights of what is rendered. True when one wasn't known. */
   const measure = (): boolean => {
     const now = untrack(layout);
     const { sizes: into, grid } = now;
     const { rowAt } = untrack(data);
+    // In a dialog that is still growing into place, say, boxes are smaller than they are laid out.
+    const { offsetHeight } = element!;
+    const drawnHeight = element!.getBoundingClientRect().height;
+    const scale = Math.abs(drawnHeight - offsetHeight) < 1 ? 1 : drawnHeight / offsetHeight;
+    const boxOf = (each: Element): Box => {
+      const { top, height } = each.getBoundingClientRect();
+      return { top: top / scale, height: height / scale };
+    };
     let changed = false;
     const set = (map: Map<string, number>, key: string, value: number) => {
       if (Math.abs((map.get(key) ?? -9) - value) < 0.05) return;
@@ -442,7 +461,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     const lines = [...element!.children].flatMap((line) => {
       const id = line.getAttribute("data-row");
       const row = id === null ? undefined : rowAt.get(id);
-      return row === undefined ? [] : { id: id!, row, box: line.getBoundingClientRect(), line };
+      return row === undefined ? [] : { id: id!, row, box: boxOf(line), line };
     });
     into.rowGap = Number.parseFloat(getComputedStyle(element!).rowGap) || 0;
     let [sum, count] = [0, 0];
@@ -451,10 +470,10 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
         const cell = stack.getAttribute("data-items")!;
         if (grid.items(cell).length === 0) continue;
         if (count === 0) into.gap = Number.parseFloat(getComputedStyle(stack).rowGap) || 0;
-        into.head = stack.getBoundingClientRect().top - box.top;
+        into.head = boxOf(stack).top - box.top;
         set(into.heads, cell, into.head);
         for (const item of itemsOf(stack)) {
-          const { height } = item.getBoundingClientRect();
+          const { height } = boxOf(item);
           set(into.heights, Sizes.key(cell, item.getAttribute("data-item")!), height);
           sum += height;
           count++;
@@ -474,7 +493,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
   };
   /** Renders and measures until all that is in view is there, with `anchor` where it was. */
   const settle = (anchor: Seen | undefined) => {
-    if (!element?.isConnected) return;
+    if (!isLaidOut(element)) return;
     if (flight) {
       // Where everything was goes along with the scroll.
       const by = scrolled();
@@ -523,7 +542,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
   /** Where everything is as the layout changes, which may be on the way. */
   function takeOff(): Start | undefined {
     // Changed twice before it could move: still from where it was.
-    if (!element || !settledLayout || start) return start;
+    if (!element || !settledLayout || start || !isLaidOut(element)) return start;
     const { scroller, top, bottom } = edges();
     const at = element.getBoundingClientRect().top;
     scrolledTo = (scroller ?? document.documentElement).scrollTop;
@@ -554,6 +573,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
   };
   const depart = (from: Start, jumped: boolean) => {
     const { transitionDuration, transitionTimingFunction } = getComputedStyle(element!);
+    const easing = firstOf(transitionTimingFunction);
     stopMoving();
     const duration = seconds(transitionDuration);
     if (duration === 0 || jumped) {
@@ -561,8 +581,8 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       return resettle();
     }
     // Only for its time, by which all the others go.
-    const clock = element!.animate([], { duration, easing: transitionTimingFunction });
-    const next: Flight = { ...from, gone: new Set(), scrolled: 0, clock, easing: transitionTimingFunction };
+    const clock = element!.animate([], { duration, easing });
+    const next: Flight = { ...from, gone: new Set(), scrolled: 0, clock, easing };
     flight = next;
     clock.onfinish = () => land(next);
     // It starts with a frame that is still to come. What joins before that would start with a later one.
@@ -754,6 +774,22 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     resettle();
     return target;
   };
+  /** Where the app wants to go, until there is something to scroll. */
+  let wanted: { row: string; item?: string } | undefined;
+  const goThere = () => {
+    if (!wanted || !isLaidOut()) return;
+    const { row, item } = wanted;
+    wanted = undefined;
+    // What the app has just added is there too.
+    flush();
+    const now = untrack(data);
+    const at = now.rowAt.get(row);
+    if (at === undefined) return;
+    const cell =
+      item === undefined ? undefined : now.cells(at).find((each) => now.items(each).includes(item));
+    const index = cell === undefined ? -1 : now.items(cell).indexOf(item!);
+    reveal(at, cell === undefined ? undefined : { row: at, cell, index });
+  };
   const activate = (target: EventTarget | null): Spot | undefined => {
     const item = (target as Element | null)?.closest("[data-item]");
     const cell = item?.closest("[data-items]")?.getAttribute("data-items");
@@ -767,6 +803,9 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     const target = event.target as Element;
     // A control in an item has its own keys.
     if (event.defaultPrevented || !target.matches("[data-item]")) return;
+    // The browser's own, such as Alt and Left to go back.
+    if (event.altKey || ((event.ctrlKey || event.metaKey) && event.key !== "Home" && event.key !== "End"))
+      return;
     const from = activate(target);
     const to = from && destination(from, event, target.matches(":dir(rtl)") ? -1 : 1);
     if (!to) return;
@@ -790,6 +829,11 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     const heights = new WeakMap<Element, number>();
     const resized = new ResizeObserver((entries) => {
       // It tells of what it has just been given too, which has been measured.
+      if (!isLaidOut()) {
+        // Measured again when it is shown.
+        width = 0;
+        return stopMoving();
+      }
       let any = false;
       for (const { target } of entries) any = heights.get(target) !== target.clientHeight || any;
       for (const { target } of entries) heights.set(target, target.clientHeight);
@@ -807,6 +851,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       } else if (!any) return;
       settled = undefined;
       settle(seen && { ...seen, y: seen.y - scrolled() });
+      goThere();
     });
     const observe = (each: Element) => {
       heights.set(each, each.clientHeight);
@@ -855,6 +900,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
         settle(jumped ? undefined : from ? from.anchor : seen);
         start = undefined;
         if (from) depart(from, jumped);
+        goThere();
       });
     },
   );
@@ -880,14 +926,10 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       return room();
     },
     ref: (now) => void setBody(now),
-    scrollTo: ({ row, item }) => {
-      const now = untrack(data);
-      const at = now.rowAt.get(row);
-      if (!element || at === undefined) return;
-      const cell =
-        item === undefined ? undefined : now.cells(at).find((each) => now.items(each).includes(item));
-      const spot = cell === undefined ? undefined : { row: at, cell, index: now.items(cell).indexOf(item!) };
-      reveal(at, spot);
+    scrollTo: (to) => {
+      wanted = to;
+      // Before the browser paints, but after what the app does now: nothing can be rendered in an action or an effect.
+      queueMicrotask(goThere);
     },
   };
 }

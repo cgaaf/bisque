@@ -1,12 +1,19 @@
+import { PopoverRoot, PopoverTriggerGroup, popoverGroupTrigger, PopoverPopup } from "../../popover/popover.rx"
+import { focusFirst } from "./focus.js"
 import { TooltipProvider, TooltipRoot, TooltipTriggerGroup, tooltipGroupTrigger, TooltipPopup } from "../tooltip.rx"
 
 export default component Fixture() {
   source shown := ""
+  source count := 0
   names = ["Mira", "Otto", "Ines"]
+  action focusFrom(event: MouseEvent) {
+    count := count + 1
+    focusFirst(event)
+  }
   <main style="padding: 60px">
     <TooltipProvider delay={200} timeout={400}>
-      <TooltipRoot>
-        <TooltipTriggerGroup onValueChange={(value) => { shown := value }}>
+      <TooltipRoot onOpenChange={(isOpen) => { if (!isOpen) { shown := "" } }}>
+        <TooltipTriggerGroup closeDelay={100} onValueChange={(value) => { shown := value }}>
           {for name in names {
             <button type="button" {...tooltipGroupTrigger(name)} style="display: block; width: 100px; height: 30px; margin: 0 0 40px">{name}</button>
           }}
@@ -14,6 +21,18 @@ export default component Fixture() {
         <TooltipPopup data-testid="popup" side="right" sideOffset={8}>About {shown}</TooltipPopup>
       </TooltipRoot>
     </TooltipProvider>
+    <button type="button" onClick={(event) => { focusFrom(event) }}>Focus it, {count}</button>
+    <PopoverRoot>
+      <TooltipRoot>
+        <TooltipTriggerGroup>
+          <PopoverTriggerGroup>
+            <button type="button" aria-describedby="hint" {...popoverGroupTrigger("both")} {...tooltipGroupTrigger("both")}>Both</button>
+          </PopoverTriggerGroup>
+        </TooltipTriggerGroup>
+        <TooltipPopup>Tip</TooltipPopup>
+      </TooltipRoot>
+      <PopoverPopup side="right">Popup</PopoverPopup>
+    </PopoverRoot>
     <p data-testid="outside">Outside</p>
   </main>
 }

@@ -53,7 +53,8 @@ export default component Page() {
     <p>
       Give the items one popover or tooltip between them, with <a href="../popover/#many-triggers">PopoverTriggerGroup</a>{" "}
       or <a href="../tooltip/#many-triggers">TooltipTriggerGroup</a>, as the first demo does. A popup for each would cost
-      more than everything else in the month. An item stays in the page while its popup is open, wherever you scroll.
+      more than everything else in the month. An item whose popover is open stays in the page,
+      wherever you scroll; a tooltip closes when its item goes.
     </p>
 
     <h3 id="people">People by date</h3>

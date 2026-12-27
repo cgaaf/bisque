@@ -1,0 +1,49 @@
+import { ScheduleRoot, ScheduleBody, scheduleRow, scheduleCell, scheduleItems, scheduleItem } from "../schedule.rx"
+import { createSchedule } from "../../internal/schedule.js"
+import { columns, weeksOf, shiftsOf, cellId, keyBy, newShifts } from "./shifts.js"
+
+/** Opens on its fourth week, and goes elsewhere in the ways an app may ask it to. */
+export default component Fixture() {
+  source month := "2026-12"
+  source more := 0
+  source hidden := false
+  source field := "day"
+  source opened := true
+  weeks = weeksOf(month)
+  shifts = [...shiftsOf(month, 60), ...newShifts(more)]
+  schedule = createSchedule({ rows: weeks, columns: columns(), items: shifts, cellId: cellId, cellOf: keyBy(field) })
+  effect (opened) { schedule.scrollTo({ row: "2026-12-w3" }) }
+  action goInAction() {
+    more := more + 1
+    schedule.scrollTo({ row: "2026-12-w4" })
+  }
+  <main>
+    <button type="button" onClick={() => { month := "2027-02"; schedule.scrollTo({ row: "2027-02-w3" }) }}>Other month</button>
+    <button type="button" onClick={() => { more := 1; schedule.scrollTo({ row: "2026-12-w1", item: "new" }) }}>Add</button>
+    <button type="button" onClick={() => { goInAction() }}>In an action</button>
+    <button type="button" onClick={() => { hidden := !hidden }}>Hide</button>
+    <button type="button" onClick={() => { field := "other" }}>By the other day</button>
+    <div style={{ display: hidden ? "none" : "block" }}>
+      <div data-testid="scroller" class="scroller">
+        <ScheduleRoot schedule={schedule} aria-label="Shifts">
+          <ScheduleBody schedule={schedule} data-testid="body">
+            {for row in schedule.rows {
+              <div {...scheduleRow(row)} class="row">
+                {for cell in row.cells {
+                  <div {...scheduleCell(cell)} class="cell">
+                    <h3>{cell.id.slice(8)} <small>{cell.count}</small></h3>
+                    <div {...scheduleItems(cell)} class="items">
+                      {for item in cell.items {
+                        <button type="button" {...scheduleItem(item)} class="item"><b>{item.data.name}</b></button>
+                      }}
+                    </div>
+                  </div>
+                }}
+              </div>
+            }}
+          </ScheduleBody>
+        </ScheduleRoot>
+      </div>
+    </div>
+  </main>
+}

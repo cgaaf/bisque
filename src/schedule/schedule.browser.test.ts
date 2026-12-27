@@ -5,6 +5,7 @@ import { within } from "@testing-library/dom";
 import * as fc from "fast-check";
 import { expect, onTestFinished, test } from "vitest";
 import { flush, frame, mount } from "../test/browser.ts";
+import going from "./fixtures/going.rx";
 import month from "./fixtures/month.rx";
 
 const CSS = `
@@ -21,12 +22,12 @@ const CSS = `
   .moving { transition: 150ms linear }
 `;
 
-function setup() {
+function setup(fixture = month) {
   const style = document.createElement("style");
   style.textContent = CSS;
   document.head.append(style);
   onTestFinished(() => style.remove());
-  const view = mount(month);
+  const view = mount(fixture);
   const scroller = view.container.querySelector<HTMLElement>("[data-testid=scroller]")!;
   const body = view.container.querySelector<HTMLElement>("[data-testid=body]")!;
   let added = 0;
@@ -364,6 +365,91 @@ test("a scroll by the app counts, also when it changes the items at once", async
   await frame();
   await frame();
   expect(scroller.scrollTop).toBe(0);
+});
+
+/** Where a row starts in what scrolls. */
+const topOf = (row: string, { body, scroller }: { body: HTMLElement; scroller: HTMLElement }) =>
+  body.querySelector(`[data-row="${row}"]`)!.getBoundingClientRect().top -
+  scroller.getBoundingClientRect().top;
+
+test("goes to a row or an item: as it opens, with what was just added, and from an action", async () => {
+  const view = setup(going);
+  await frame();
+  expect(Math.abs(topOf("2026-12-w3", view))).toBeLessThan(1);
+  view.press("In an action");
+  await expect.poll(() => view.body.querySelector('[data-row="2026-12-w4"]')).not.toBeNull();
+  await frame();
+  expect(Math.abs(topOf("2026-12-w4", view))).toBeLessThan(1);
+  view.press("Add");
+  await frame();
+  expect(view.seen().has("new")).toBe(true);
+  view.press("Other month");
+  await frame();
+  expect(Math.abs(topOf("2027-02-w3", view))).toBeLessThan(1);
+});
+
+test("hidden, it renders no more than before, and shown again it is where it was", async () => {
+  const { press, items, seen } = setup(going);
+  await frame();
+  const [count, before] = [items().length, [...seen().keys()]];
+  press("Hide");
+  await frame();
+  await frame();
+  expect(items().length).toBeLessThanOrEqual(count + 50);
+  press("Hide");
+  await frame();
+  await frame();
+  expect([...seen().keys()]).toEqual(before);
+});
+
+test("another function with the same text is another function", async () => {
+  const { press, body } = setup(going);
+  await frame();
+  const first = () =>
+    body.querySelector<HTMLElement>('[data-items="2026-12-22"] > *')!.dataset.item!.split("#")[0];
+  expect(first()).toBe("2026-12-22");
+  press("By the other day");
+  await frame();
+  expect(first()).toBe("2026-12-15");
+});
+
+test("moves with the first of several transitions", async () => {
+  const { body, press } = setup();
+  body.style.transition = "color 150ms cubic-bezier(0, 0, 1, 1), opacity 150ms ease";
+  await frame();
+  press("Compact");
+  await settled();
+  expect(document.getAnimations().length).toBeGreaterThan(20);
+});
+
+test("measured while it is drawn smaller, nothing jumps later", async () => {
+  const { body, scroller, seen, scroll } = setup();
+  scroller.style.transform = "scale(0.9)";
+  await frame();
+  await scroll(1);
+  scroller.style.transform = "";
+  await frame();
+  const before = seen();
+  await scroll(201);
+  const moves = [...before].flatMap(([id, top]) => (seen().has(id) ? [seen().get(id)! - top] : []));
+  expect(moves.length).toBeGreaterThan(20);
+  for (const move of moves) expect(move).toBeCloseTo(-200, 0);
+  expect(body.isConnected).toBe(true);
+});
+
+test("the browser's own shortcuts are left to it", async () => {
+  const { item } = setup();
+  await frame();
+  item("2026-12-02#0")!.focus();
+  for (const keys of [
+    { key: "ArrowLeft", altKey: true },
+    { key: "ArrowLeft", metaKey: true },
+  ]) {
+    const event = new KeyboardEvent("keydown", { ...keys, bubbles: true, cancelable: true });
+    document.activeElement!.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(at()).toBe("2026-12-02#0");
+  }
 });
 
 test("whatever is done in whatever order, no item is missing from the view", async () => {

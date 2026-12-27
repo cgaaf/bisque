@@ -29,3 +29,5 @@ With a schedule:
 - Backgrounds and borders of cells and items on `::before` (`position: absolute; inset: 0`), if `layout` changes: that is what
   grows and shrinks on the way. `transition: 200ms ease` on `ScheduleBody` is the duration, none is no movement.
 - Never put a schedule, row, cell or item in a `source` or a keyed equation.
+- `schedule.scrollTo({ row, item })` works from anywhere: an `effect` that runs as the page opens, or right after the change
+  that adds the item.

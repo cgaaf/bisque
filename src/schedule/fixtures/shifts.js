@@ -38,3 +38,11 @@ export const addedShifts = (count) =>
     name: "Added",
     time: "00:00",
   }));
+/** A last shift on the 8th, when there is one. */
+export const newShifts = (count) =>
+  count > 0 ? [{ id: "new", day: "2026-12-08", name: "New", time: "09:00" }] : [];
+/** By one field of a shift: `other` is a week later. Each function it makes reads the same. */
+export const keyBy = (field) => {
+  const by = field === "day" ? 0 : 7;
+  return ({ day }) => day.slice(0, 8) + pad(Number(day.slice(8)) + by);
+};

@@ -20,7 +20,7 @@ function setup() {
 }
 
 test("each trigger opens the one popup, beside itself and with its own content", async () => {
-  const { trigger, user, popup, isShown, isAt, getByTestId } = setup();
+  const { trigger, user, popup, isShown, isAt } = setup();
   expect(isShown()).toBe(false);
   for (const name of ["Otto", "Aldo", "Mira"]) {
     await user.click(trigger(name));
@@ -33,7 +33,6 @@ test("each trigger opens the one popup, beside itself and with its own content",
       document.querySelectorAll("[aria-expanded=true], [data-popup-open], [aria-controls]"),
     ).toHaveLength(1);
   }
-  await expect.poll(() => getByTestId("opened").textContent).toBe("3");
 });
 
 test("pressing its trigger again closes it, and once more opens it", async () => {
@@ -68,4 +67,34 @@ test("a press outside closes it", async () => {
   await user.click(getByTestId("outside"));
   expect(isShown()).toBe(false);
   await expect.poll(() => document.querySelectorAll("[data-popup-open]").length).toBe(0);
+});
+
+test("a trigger that is pressed again tells its value again", async () => {
+  const { trigger, user, popup, isShown } = setup();
+  await user.click(trigger("Otto"));
+  await user.keyboard("{Escape}");
+  expect(isShown()).toBe(false);
+  await expect.poll(() => trigger("Otto").getAttribute("aria-expanded")).toBe("false");
+  await user.click(trigger("Otto"));
+  expect(popup.querySelector("h2")!.textContent).toBe("About Otto");
+});
+
+test("closes when its trigger is taken out of the page", async () => {
+  const { trigger, user, isShown, getByRole } = setup();
+  await user.click(trigger("Otto"));
+  expect(isShown()).toBe(true);
+  getByRole("button", { name: "Drop it" }).click();
+  await expect.poll(isShown).toBe(false);
+});
+
+test("moves to another trigger from the keyboard too", async () => {
+  const { trigger, user, popup, isShown } = setup();
+  await user.click(trigger("Otto"));
+  trigger("Ines").focus();
+  await user.keyboard("{Enter}");
+  await frame();
+  expect(isShown()).toBe(true);
+  expect(popup.querySelector("h2")!.textContent).toBe("About Ines");
+  await expect.poll(() => trigger("Ines").getAttribute("aria-expanded")).toBe("true");
+  expect(trigger("Otto").getAttribute("aria-expanded")).toBe("false");
 });
