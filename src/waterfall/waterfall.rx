@@ -134,6 +134,7 @@ export component WaterfallRow(props: WaterfallRowProps) {
   bar = barOf(row.item, w.range)
   own = mergeProps(item, {
     role: "row",
+    "data-outside": bar.isOutside ? "" : undefined,
     style: { "--waterfall-start": `${bar.start}%`, "--waterfall-size": `${bar.size}%` },
   })
   merged = mergePropsExcept(own, props, ["row"])

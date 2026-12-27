@@ -41,6 +41,7 @@
       "data-expanded": "Present while they show.",
       "data-selected": "Present while the span is selected.",
       "data-disabled": "Present when the span is disabled.",
+      "data-outside": "Present when none of the span is in the range. Hide its bar then, if bars have a least width.",
       "data-key": "The span's key."
     },
     "cssVariables": {

@@ -109,6 +109,10 @@
           "description": "The span's key."
         },
         {
+          "name": "data-outside",
+          "description": "Present when none of the span is in the range. Hide its bar then, if bars have a least width."
+        },
+        {
           "name": "data-selected",
           "description": "Present while the span is selected."
         }

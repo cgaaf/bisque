@@ -37,6 +37,10 @@ test("bars, ticks and marks are placed as a share of the range", async () => {
   await frame();
   expect(bar(app, "script")).toEqual(["10%", "90%"]);
   expect(bar(app, "icon")).toEqual(["100%", "0%"]);
+  expect(["script", "icon"].map((key) => app.getByTestId(key).hasAttribute("data-outside"))).toEqual([
+    false,
+    true,
+  ]);
   expect(ticks(app)).toEqual(["100 ms", "150 ms", "200 ms", "250 ms", "300 ms"]);
   expect(app.getByTestId("mark").hidden).toBe(true);
 });
