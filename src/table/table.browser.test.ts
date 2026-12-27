@@ -268,6 +268,9 @@ test("a double click fits the column to its widest cell", async () => {
   expect(fitted).toBeLessThan(300);
   const cells = [...container.querySelectorAll("td[data-column=name]")];
   expect(cells.filter((cell) => cell.scrollWidth > cell.clientWidth)).toEqual([]);
+  // The same from a column that is too wide.
+  await user.keyboard("{Shift>}{ArrowRight}{/Shift}{Enter}");
+  expect(name.getAttribute("aria-valuenow")).toBe(`${fitted}`);
 });
 
 test("a column that can't be resized has a disabled handle, and a pinned column says where it is pinned", () => {

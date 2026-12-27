@@ -4,6 +4,9 @@ source page := 1
 // The server sorts and pages: the request is a question of the table's state.
 answer = await fetchOrders(sort, page)
 
+action setSort(next: Sort[]) { sort := next }
+action setPage(next: number) { page := next }
+
 table = createTable({
   rows: answer.rows,
   columns: columns,
@@ -11,6 +14,6 @@ table = createTable({
   manual: ["sort", "page"],
   rowCount: answer.total,
   state: { sort: sort, page: page, pageSize: 20 },
-  onSortChange: next => { sort := next },
-  onPageChange: next => { page := next },
+  onSortChange: setSort,
+  onPageChange: setPage,
 })

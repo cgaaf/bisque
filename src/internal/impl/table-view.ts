@@ -318,20 +318,14 @@ export function fitColumn(column: Column, from: Element): void {
   const element = from.closest("table");
   if (!element || !untrack(() => column.canResize)) return;
   fixWidths(column.table, element);
-  let widest = 0;
-  const content = new Range();
-  for (const cell of element.querySelectorAll<HTMLElement>(`[data-column="${CSS.escape(column.id)}"]`)) {
-    const { paddingInlineStart, paddingInlineEnd, borderInlineEndWidth } = getComputedStyle(cell);
-    const around = [paddingInlineStart, paddingInlineEnd, borderInlineEndWidth];
-    // A range is as wide as its text, where the cell cuts it off.
-    content.selectNodeContents(cell);
-    widest = Math.max(
-      widest,
-      content.getBoundingClientRect().width +
-        around.reduce((sum, value) => sum + Number.parseFloat(value), 0),
-    );
-  }
-  column.setWidth(Math.ceil(widest) + 1);
+  const id = `[data-column="${CSS.escape(column.id)}"]`;
+  const cells = Array.from(element.querySelectorAll<HTMLElement>(`:is(th, td)${id}`));
+  const styles = cells.map((cell) => cell.style.cssText);
+  // Out of the table for a moment, where nothing holds a cell to the column's width or cuts its content off.
+  for (const { style } of cells) Object.assign(style, { position: "absolute", width: "max-content" });
+  const widest = Math.max(...cells.map((cell) => cell.getBoundingClientRect().width));
+  cells.forEach((cell, at) => (cell.style.cssText = styles[at]));
+  column.setWidth(Math.ceil(widest));
 }
 
 export type CheckboxState = { checked: boolean; mixed: boolean };
