@@ -1096,9 +1096,9 @@ export function ComboboxItem(props: ComboboxItemProps) {
   const label = createMemo(
     () =>
       latest(() => props.label) ??
-      (text() !== undefined && text() !== "" ? text() : latest(() => props.value)),
+      (text() !== undefined && text() !== "" ? text()! : latest(() => props.value)),
   );
-  const visible = createMemo(() => !c().filtering || matchesFilter(c().filter, label()!, c().query));
+  const visible = createMemo(() => !c().filtering || matchesFilter(c().filter, label(), c().query));
   const isSelected = createMemo(() => c().isSelected(props.value));
   const highlighted = createMemo(() => c().isHighlighted(id));
   const own = comboboxItem(

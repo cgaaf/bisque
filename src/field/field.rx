@@ -1,7 +1,7 @@
 import { mergeProps, mergePropsExcept, createId } from "../internal/props.js"
 import { createFieldValidation, formErrorsFor, sameValue, isFilled, isEmptyView } from "../internal/field.js"
 import { form, FormValidationMode, FormValues } from "../form/form.rx"
-import { field, fieldStateAttributes, NativeControl } from "./context.rx"
+import { field, fieldStateAttributes, FieldContext, NativeControl } from "./context.rx"
 import { fieldControl, FieldControlProps } from "./control.rx"
 import { fieldset } from "../fieldset/fieldset.rx"
 import { DivProps, LabelProps, ParagraphProps } from "../types.rx"
@@ -188,12 +188,16 @@ export type FieldErrorProps = {
   match?: boolean | ValidityKey
 } & DivProps
 
+fn isMatch(match: boolean | ValidityKey | undefined, field: FieldContext): boolean {
+  match == true ? true : match == undefined || match == false ? field.state.valid == false : field.validity.state[match]
+}
+
 // Shows the field's error message (or messages, as a list), or its own children instead.
 export component FieldError(props: FieldErrorProps) {
   { match, children } = props
   f = use field
   id = createId("field-error")
-  shown = f == undefined ? false : (latest match) == true ? true : (latest match) != undefined && (latest match) != false ? f.validity.state[latest match] : f.state.valid == false
+  shown = f != undefined && isMatch(latest match, f)
   messages = f?.validity.errors ?? []
   effect (shown) {
     if ($0 && f) {

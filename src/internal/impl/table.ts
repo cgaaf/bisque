@@ -14,17 +14,14 @@ import {
   createMemo,
   createSignal,
   deep,
-  createRoot,
-  getOwner,
   isPending,
   latest,
-  runWithOwner,
   snapshot,
   untrack,
   type Accessor,
 } from "solid-js";
 import { keptRows } from "./list-data.ts";
-import { createKeyTest } from "./shared.ts";
+import { createKeyTest, createOwned } from "./shared.ts";
 import {
   aggregates,
   arrange,
@@ -344,16 +341,14 @@ const perColumn = <T>(make: (id: string) => Accessor<T>) => {
 
 /** Makes a table. `options` stays live: new rows, columns or state reach whatever was computed from them. */
 export function createTable(input: Accessor<TableOptions>): Table {
-  const owner = createRoot(() => getOwner());
+  const owned = createOwned();
   // Under the table's owner, not whichever computation first asked; idle until read, and again once nothing reads it.
   // `latest`: what the app computed from a write it is still saving is read as it will be. Read plainly it would hold
   // the table's own state with it, and the table would stop answering until the app's server did. In every one, and
   // not only where the options come in: a computation that reads `latest` through another runs again in each action,
   // and one that asks for itself doesn't.
   const memo: Memo = (compute, equals) =>
-    runWithOwner(owner, () =>
-      createMemo(() => latest(compute), equals ? { lazy: true, equals } : { lazy: true }),
-    );
+    owned(() => createMemo(() => latest(compute), equals ? { lazy: true, equals } : { lazy: true }));
   const option = <K extends keyof TableOptions>(name: K) =>
     memo(
       () => input()[name],

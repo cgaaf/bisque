@@ -21,7 +21,7 @@ import {
   isEmptyView,
 } from "../../src/internal/impl/field.ts";
 import { form, type FormValidationMode, type FormValues } from "../form/form.tsx";
-import { field, fieldStateAttributes, type NativeControl } from "./context.tsx";
+import { field, fieldStateAttributes, type FieldContext, type NativeControl } from "./context.tsx";
 import { fieldControl, type FieldControlProps } from "./control.tsx";
 import { fieldset } from "../fieldset/fieldset.tsx";
 import { type DivProps, type LabelProps, type ParagraphProps } from "../types.tsx";
@@ -286,20 +286,26 @@ export type FieldErrorProps = {
   match?: boolean | ValidityKey;
 } & DivProps;
 
+function isMatch(match: boolean | ValidityKey | undefined, field: FieldContext): boolean {
+  return match === true
+    ? true
+    : match === undefined || match === false
+      ? field.state.valid === false
+      : field.validity.state[match];
+}
+
 // Shows the field's error message (or messages, as a list), or its own children instead.
 export function FieldError(props: FieldErrorProps) {
-  const match = createMemo(() => props.match);
   const children = createMemo(() => props.children);
   const f = useContext(field);
   const id = createId("field-error");
-  const shown = createMemo(() =>
-    f() === undefined
-      ? false
-      : latest(() => match()) === true
-        ? true
-        : latest(() => match()) !== undefined && latest(() => match()) !== false
-          ? f()!.validity.state[latest(() => match())!]
-          : f()!.state.valid === false,
+  const shown = createMemo(
+    () =>
+      f() !== undefined &&
+      isMatch(
+        latest(() => props.match),
+        f()!,
+      ),
   );
   const messages = createMemo(() => f()?.validity.errors ?? []);
   const attrs = fieldStateAttributes(createMemo(() => f()?.state));

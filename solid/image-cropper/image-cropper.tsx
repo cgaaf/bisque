@@ -158,7 +158,7 @@ export function ImageCropperRoot(props: ImageCropperRootProps) {
   const minHeight = createMemo(() => props.minHeight ?? 1);
   const maxZoom = createMemo(() => props.maxZoom ?? 10);
   const current = createMemo(() => props.crop ?? uncontrolled());
-  const given = createMemo(() => (current() !== undefined && current() !== old() ? current() : undefined));
+  const given = createMemo(() => (current() !== undefined && current() !== old() ? current()! : undefined));
   const limits = createMemo<CropLimits | undefined>(() =>
     size()
       ? {

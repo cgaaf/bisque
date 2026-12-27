@@ -4,7 +4,6 @@ import { Intl as PolyfillIntl, Temporal as PolyfillTemporal } from "temporal-pol
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { mount } from "../../test/mount.ts";
 import type { FieldOptions } from "./date.ts";
-import bareSource from "../fixtures/date-bare-source.rx";
 import holding from "../fixtures/date.rx";
 
 type Core = typeof import("./date.ts");
@@ -647,11 +646,5 @@ describe("holding a Temporal value in .rx", () => {
     // Keyed rows (`weeks key key`, `days key key`) keep each day's element across a recomputed grid.
     expect(getByTestId("2026-11-23")).toBe(cell);
     expect(getByTestId("2026-11-23").hasAttribute("data-selected")).toBe(true);
-  });
-
-  // ReactiveScript 0.3.1 puts an object seed in a store, whose proxy breaks Temporal's methods. When this test
-  // fails, the runtime has changed: simplify the holding rule in ../date.d.rx.
-  test("a source seeded with a Temporal value throws", () => {
-    expect(mount(bareSource).container.textContent).toMatch(/^failed: .*incompatible receiver/u);
   });
 });

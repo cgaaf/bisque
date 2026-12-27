@@ -1,7 +1,7 @@
 # Bisque
 
 Headless, unstyled, accessible components for [ReactiveScript](https://reactivescript.dev/) (`.rx`), the
-language from the Solid team that compiles to Solid 2.0, with the component families, ARIA and keyboard
+language from the Solid team that compiles to Solid 2.0, and for [SolidJS](#use-it-from-solidjs), with the component families, ARIA and keyboard
 behaviour you would expect from a headless library.
 
 Experimental, like ReactiveScript 0.4 itself: expect the API to change.
@@ -70,6 +70,27 @@ all it imports, in well under a second, and prints the compiler's errors.
 Add `"exclude": ["**/*.d.rx"]` to the tsconfig that `rx-tsc` reads. Style parts with ordinary CSS: `[open]`,
 `:popover-open`, `:checked`, `::backdrop`, `@starting-style`, and a `data-*` attribute where the platform has no
 selector.
+
+## Use it from SolidJS
+
+Until ReactiveScript has the tools an app needs, the same components are there as plain SolidJS, in `solid/`: TSX that
+needs only Solid (2.0.5 or later), imported from the package with nothing to copy.
+
+```bash
+pnpm add github:cgaaf/bisque solid-js @solidjs/web
+```
+
+```tsx
+import { DialogRoot, DialogTrigger, DialogPopup } from "bisque-ui/solid/dialog/dialog";
+import { createTable } from "bisque-ui/solid/functions";
+```
+
+The parts, their props and what they do are the same, so an app that moves to `.rx` later changes its import paths and
+keeps its CSS. [The guide](skills/bisque-ui/guides/solidjs.md) has the rest.
+
+`solid/` is generated from `src/` by `pnpm gen:solid`, and never edited. `pnpm check` fails when it is out of date, and
+runs the library's tests on it too. `pnpm exec bisque solid <from> <to>` converts other `.rx`, which is how
+[Glaze](https://github.com/cgaaf/glaze) makes its own.
 
 ## Agent skill
 

@@ -10,21 +10,51 @@
 //   pnpm exec bisque copy [directory]     default: src/bisque
 // Run it again after upgrading the package to refresh the copy. Tests and fixtures are left out.
 //
+//   pnpm exec bisque solid <from> <to>    writes the SolidJS version of a folder of `.rx`. Its options are in
+//                                         ../scripts/solid/generate.ts. It needs `typescript` and `oxfmt` in the app.
+//
 // The directory is replaced only when every file in it is one this package ships or one the last copy wrote
 // (listed in .bisque-copy.json), so a copy is refreshed but a folder holding anything else (the app's own source,
 // a file added to the copy) is never deleted.
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire, registerHooks, stripTypeScriptTypes } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [command, ...args] = process.argv.slice(2);
 if (command === "check" && args.length > 0) process.exit(checkFiles(args));
+if (command === "solid") {
+  await toSolid();
+  process.exit();
+}
 if (command !== "copy") {
-  console.log("usage: bisque copy [directory]   (default: src/bisque)\n       bisque check <file.rx…>");
+  console.log(
+    "usage: bisque copy [directory]   (default: src/bisque)\n       bisque check <file.rx…>\n       bisque solid <from> <to>",
+  );
   process.exit(command ? 1 : 0);
 }
 const [target = "src/bisque"] = args;
+
+/** Node doesn't run TypeScript inside node_modules, and the converter is TypeScript. */
+async function toSolid() {
+  const scripts = new URL("../scripts/solid/", import.meta.url).href;
+  registerHooks({
+    resolve: (name, context, next) =>
+      name === "typescript"
+        ? next(name, { ...context, parentURL: pathToFileURL(path.resolve("package.json")).href })
+        : next(name, context),
+    load: (url, context, next) =>
+      url.startsWith(scripts) && url.endsWith(".ts")
+        ? {
+            format: "module",
+            shortCircuit: true,
+            source: stripTypeScriptTypes(readFileSync(fileURLToPath(url), "utf8")),
+          }
+        : next(url, context),
+  });
+  process.argv.splice(2, 1);
+  await import(`${scripts}generate.ts`);
+}
 
 function checkFiles(files) {
   const emit = files.indexOf("--emit");
@@ -114,3 +144,15 @@ const families = readdirSync(destination, { withFileTypes: true }).filter(
 console.log(`Copied ${families.length} component families to ${target}.`);
 console.log(`Import them by relative path, e.g. import { DialogRoot } from "./bisque/dialog/dialog.rx"`);
 console.log(`The app needs "exclude": ["**/*.d.rx"] in the tsconfig rx-tsc reads.`);
+
+// The package itself takes any Solid 2, for the SolidJS version (../solid).
+let solid;
+try {
+  solid = createRequire(path.resolve("package.json"))("@solidjs/signals/package.json").version;
+} catch {
+  // Not installed yet.
+}
+if (solid && solid !== "2.0.4")
+  console.warn(
+    `This app has @solidjs/signals ${solid}. ReactiveScript 0.4.0 needs 2.0.4: with a newer one an \`effect\` over a list or an object stops running.`,
+  );

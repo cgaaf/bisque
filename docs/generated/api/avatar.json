@@ -39,7 +39,7 @@
         },
         {
           "name": "referrerpolicy",
-          "type": "string",
+          "type": "Exclude<ReferrerPolicy, \"\">",
           "default": null,
           "required": false,
           "description": "The referrer policy for loading the picture, as on an `<img>`."

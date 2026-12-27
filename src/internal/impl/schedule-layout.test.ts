@@ -178,11 +178,11 @@ test("everything in view is rendered, where it would be if nothing were left out
             }
           });
         for (const [is, should] of places) expect(is).toBeCloseTo(should, 4);
-        // And there is no room in view that a row left out should fill.
+        // And there is no room in view that a row left out should fill: only the gap beside one that ends at the edge.
         const rows = page.window.rows.map(({ row }) => drawn.get(`row ${row}`)!);
         const inView = rows.filter(({ top, bottom }) => bottom > 0 && top < page.height);
         const all = shape.days.length;
-        expect(inView[0].top <= 0 || page.window.rows[0].row === 0).toBe(true);
+        expect(inView[0].top - shape.rowGap <= 0 || page.window.rows[0].row === 0).toBe(true);
         expect(
           inView.at(-1)!.bottom + shape.rowGap >= page.height || page.window.rows.at(-1)!.row === all - 1,
         ).toBe(true);

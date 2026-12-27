@@ -397,7 +397,7 @@ export function TagsInputRoot(props: TagsInputRootProps) {
   const inputText = createMemo(() => echo() ?? props.inputValue ?? typed());
   // A highlight past the end (the value shrank from outside) is no highlight.
   const activeIndex = createMemo(() =>
-    highlighted() !== undefined && highlighted()! < current().length ? highlighted() : undefined,
+    highlighted() !== undefined && highlighted()! < current().length ? highlighted()! : undefined,
   );
   const isDisabled = createMemo(() => givenDisabled() || (f()?.disabled ?? false));
   const isReadOnly = createMemo(() => givenReadOnly());

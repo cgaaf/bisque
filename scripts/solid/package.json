@@ -1,0 +1,11 @@
+{
+  "name": "bisque-solid",
+  "private": true,
+  "description": "Makes and tests the SolidJS version, on a newer Solid than ReactiveScript can run on.",
+  "type": "module",
+  "devDependencies": {
+    "@solidjs/signals": "2.0.6",
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6"
+  }
+}

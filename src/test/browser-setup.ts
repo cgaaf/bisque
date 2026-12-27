@@ -28,7 +28,15 @@ const TIMED = /^\[?HOT_SCOPE_[A-Z_]+\b/;
 // for as long as the test takes; anywhere else it is a component keeping the screen waiting, and a failure.
 const LONG_HOLD = /^\[?LONG_HOLD\b/;
 const holdsOnPurpose = () => /\.(held|async)\.browser\.test\.ts$/.test(expect.getState().testPath ?? "");
-const ignored = (code: string) => TIMED.test(code) || (LONG_HOLD.test(code) && holdsOnPurpose());
+// What depends on a held change runs again as it moves on, and often gives what it gave before. Solid 2.0.6, which the
+// SolidJS version is tested on, reports that; it says nothing about a component that isn't held.
+const REPEATED = /^\[?UNSTABLE_MEMO_OUTPUT\b/;
+// How a fixture writes its own state, as an app may: also from Solid 2.0.6.
+const FIXTURE = /^\[?IMMUTABLE_UPDATE_IN_STORE\b/;
+const ignored = (code: string) =>
+  TIMED.test(code) ||
+  FIXTURE.test(code) ||
+  ((LONG_HOLD.test(code) || REPEATED.test(code)) && holdsOnPurpose());
 const reported: string[] = [];
 
 for (const level of ["warn", "error"] as const) {

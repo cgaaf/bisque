@@ -3,10 +3,10 @@
 // The difference from ./mount.ts is `user`: here it is Vitest's, which drives the real browser, so its key
 // presses and clicks are trusted events. Native behaviour (Escape closing a <dialog>, a popover's light dismiss,
 // focus moving on Tab) only responds to those; synthetic events from a DOM library do nothing to it.
-import { createApp, flush } from "@reactivescript/runtime";
 import { getQueriesForElement, type BoundFunctions, type queries } from "@testing-library/dom";
 import { afterEach } from "vitest";
 import { userEvent } from "vitest/browser";
+import { flush, render, type Fixture } from "./render.ts";
 
 type Mounted = BoundFunctions<typeof queries> & {
   /** The element the fixture is rendered into. */
@@ -17,12 +17,10 @@ type Mounted = BoundFunctions<typeof queries> & {
 
 const mounted = new Set<() => void>();
 
-export function mount(fixture: (app: unknown) => () => unknown): Mounted {
+export function mount(fixture: Fixture): Mounted {
   const container = document.createElement("div");
   document.body.append(container);
-  const app = createApp({ root: container });
-  const dispose = app.mount(fixture(app)) as () => void;
-  flush();
+  const dispose = render(fixture, container);
   const unmount = () => {
     mounted.delete(unmount);
     dispose();

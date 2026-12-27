@@ -26,14 +26,14 @@ export function createPreference(options: Accessor<PreferenceOptions>): Accessor
   const key = createMemo(() => options().key);
   const stored = storedValue(key);
   const value = createMemo(() =>
-    stored() !== undefined && options().values.includes(stored()!) ? stored() : options().defaultValue,
+    stored() !== undefined && options().values.includes(stored()!) ? stored()! : options().defaultValue,
   );
   const attribute = createMemo(() => options().attribute);
   watch(
     () => [attribute(), value()] as const,
     ([$0, $1]) => {
-      return setPageAttribute($0, $1!);
+      return setPageAttribute($0, $1);
     },
   );
-  return createMemo<Preference>(() => ({ value: value()!, set: set }));
+  return createMemo<Preference>(() => ({ value: value(), set: set }));
 }

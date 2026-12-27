@@ -32,7 +32,7 @@ Props type: `AvatarImageProps`
 | `src` | `string` |  | The picture's URL. Without `src` or `srcset` the fallback shows. |
 | `srcset` | `string` |  | Candidate sources for the picture, as on an `<img>`. |
 | `crossorigin` | `"anonymous" \| "use-credentials" \| ""` |  | The CORS mode for loading the picture, as on an `<img>`. |
-| `referrerpolicy` | `string` |  | The referrer policy for loading the picture, as on an `<img>`. |
+| `referrerpolicy` | `Exclude<ReferrerPolicy, "">` |  | The referrer policy for loading the picture, as on an `<img>`. |
 | `onLoadingStatusChange` | `(status: ImageLoadingStatus) => void` |  | Called with `"loading"`, then `"loaded"` or `"error"`, each time the source is loaded. It is called from an effect, after the status has changed on screen. |
 
 | Data attribute | Meaning |

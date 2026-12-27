@@ -139,7 +139,7 @@ class Printer {
     const header = /^(\s*\/\/[^\n]*\n)+/.exec(this.src)?.[0].trim() ?? "";
     const base = this.file.split("/").pop()!.replace(/\.rx$/, "");
     const spec = (s: Set<string>, alias = true) =>
-      [...s].sort().map((n) => (alias && this.names.has(n) ? `${n} as solid${cap(n)}` : n));
+      [...s].toSorted().map((n) => (alias && this.names.has(n) ? `${n} as solid${cap(n)}` : n));
     const values = [...spec(this.solid), ...spec(this.solidTypes, false).map((n) => `type ${n}`)];
     const cssName = `${base}.module.css`;
     const head = [
@@ -151,9 +151,7 @@ class Printer {
       this.css.length
         ? `import ${new RegExp(`\\b${this.cssVar}\\b`).test(body) ? `${this.cssVar} from ` : ""}"./${cssName}";`
         : "",
-      ...decls
-        .filter((d) => d.k === "import")
-        .map((d) => this.importLine(d as Extract<Decl, { k: "import" }>)),
+      ...decls.filter((d) => d.k === "import").map((d) => this.importLine(d)),
     ]
       .filter(Boolean)
       .join("\n");
@@ -294,7 +292,7 @@ class Printer {
             if (sh && typeof sh === "object" && "fields" in sh) {
               const p = d.e.p;
               env.vars.set(d.name, {
-                kind: sh.fields.find((f) => f[0] === p)?.[1] === "ref" ? "acc" : "val",
+                kind: sh.fields.find(([field]) => field === p)?.[1] === "ref" ? "acc" : "val",
                 js: name,
               });
               break;
@@ -359,7 +357,7 @@ class Printer {
     const lines = this.src.slice(0, d.pos).split("\n");
     const first = !lines.pop()!.trim(); // not one of several on a line
     const lead: string[] = [];
-    while (first && lines.length && /^\s*(\/\/.*)?$/.test(lines.at(-1)!)) lead.unshift(lines.pop()!.trim());
+    if (first) while (lines.length && /^\s*(\/\/.*)?$/.test(lines.at(-1)!)) lead.unshift(lines.pop()!.trim());
     if (first && !lines.length) {
       const i = lead.indexOf("");
       lead.splice(0, i < 0 ? lead.length : i);
@@ -379,8 +377,6 @@ class Printer {
       seen.add((d as any).pos);
       out.push(`${top ? "\n" : ""}${c.lead}${code}${c.tail}`);
     };
-    const exp = (d: Decl) =>
-      (d as any).isDefault ? "export default " : (d as any).exported ? "export " : "";
     const rest: Decl[] = [];
     for (const d of decls)
       switch (d.k) {
@@ -415,13 +411,13 @@ class Printer {
     for (const d of rest) if (d.k === "fn") emit(d, this.fn(d, env));
     for (const d of rest) if (d.k === "action") emit(d, exp(d) + this.action(d, env));
     const temps = new Set<string>();
-    for (const d of order(rest.filter((d) => d.k === "source" || d.k === "eq"))) {
+    for (const d of order(rest.filter(({ k }) => k === "source" || k === "eq"))) {
       if (d.k !== "source" && d.k !== "eq") continue;
       const b = env.vars.get(d.name)!;
       if (b.kind === "inline" || temps.has(d.name)) continue;
       if (
         d.k === "eq" &&
-        /^\$\$/.test(d.name) &&
+        d.name.startsWith("$$") &&
         b.shape &&
         typeof b.shape === "object" &&
         "items" in b.shape
@@ -510,7 +506,7 @@ class Printer {
   action(d: Extract<Decl, { k: "action" }>, env: Env): string {
     const inner = new Env(env);
     for (const p of d.params) inner.vars.set(p, { kind: "val", js: p });
-    const ps = d.params.map((p, i) => `${p}: ${d.ptypes?.[i] ? this.type(d.ptypes[i]!) : "any"}`).join(", ");
+    const ps = d.params.map((p, i) => `${p}: ${d.ptypes?.[i] ? this.type(d.ptypes[i]) : "any"}`).join(", ");
     return `const ${d.name} = ${this.use("action")}(function* (${ps}): Generator<unknown, void, any> {\n${this.stmts(d.body, inner, { imp: true, gen: true })}\n});`;
   }
 
@@ -632,7 +628,7 @@ class Printer {
       const w = view();
       v = w.startsWith("<") ? w : `{${w}}`;
     }
-    for (const p of [...provide].reverse())
+    for (const p of provide.toReversed())
       v = `<${this.provider(env.get(p.name)!.js)} value={${this.accessor(p.e, env)}}>${v}</${this.provider(env.get(p.name)!.js)}>`;
     return v;
   }
@@ -646,7 +642,7 @@ class Printer {
   // ---- expressions
   /** A fixture prints lists and objects as ReactiveScript does (JSON). A component never puts one in a string. */
   text(x: string): string {
-    return !this.options.show || /^"/.test(x) ? x : `${this.help("asText")}(${x})`;
+    return !this.options.show || x.startsWith('"') ? x : `${this.help("asText")}(${x})`;
   }
   expr(e: Expr, env: Env, ctx: Ctx): string {
     const go = (x: Expr) => this.expr(x, env, ctx);
@@ -665,11 +661,8 @@ class Printer {
         return `(${go(e.c)} ? ${go(e.t)} : ${go(e.f)})`;
       case "tpl":
         return `\`${e.parts.map((p) => (typeof p === "string" ? p.replace(/[\\`]|\$\{/g, "\\$&") : `\${${this.text(go(p))}}`)).join("")}\``;
-      case "member": {
-        const b = e.o.k === "id" ? env.get(e.o.name) : undefined;
-        void b;
+      case "member":
         return `${go(e.o)}${e.opt ? "?." : "."}${e.p}`;
-      }
       case "index": {
         return `${go(e.o)}${e.opt ? "?." : ""}[${go(e.i)}]`;
       }
@@ -870,7 +863,7 @@ class Printer {
         const name = (m.c as any).name as string;
         const narrowed = b?.kind === "acc" && uses([m.t, m.tDecls], name) > 0;
         const inner = new Env(env);
-        if (narrowed) inner.vars.set(name, { ...b!, kind: "acc", js: name });
+        if (narrowed) inner.vars.set(name, { ...b, kind: "acc", js: name });
         const body = narrowed
           ? `{${this.region(m.tDecls, m.t, inner, "").replace(/^\(\)/, `(${name})`)}}`
           : m.tDecls.length
@@ -996,9 +989,10 @@ function flatten(d: { decls: Decl[]; view: Markup[] }): {
   return {
     decls: decls.filter((x) => x.k !== "provide"),
     view,
-    provide: decls.filter((x) => x.k === "provide") as Extract<Decl, { k: "provide" }>[],
+    provide: decls.filter((x) => x.k === "provide"),
   };
 }
+const exp = (d: Decl) => ((d as any).isDefault ? "export default " : (d as any).exported ? "export " : "");
 /** Equations are unordered in .rx; a `const` has to come after what it reads. */
 function order(decls: Decl[]): Decl[] {
   const by = new Map(decls.map((d) => [(d as { name: string }).name, d]));
