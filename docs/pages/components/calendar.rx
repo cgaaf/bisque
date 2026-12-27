@@ -35,8 +35,8 @@ export default component Page() {
       </li>
       <li>The month and year pickers are native <code>{"<select>"}</code> elements, with the browser's list and keyboard.</li>
       <li>
-        Dates are <code>Temporal.PlainDate</code> values. Safari doesn't ship Temporal yet, so an app loads a polyfill
-        until it does. The library never imports one.
+        Dates are <code>Temporal.PlainDate</code> values. Safari has Temporal since 27.3; an app for older versions
+        loads a polyfill, which the library never imports.
       </li>
     </ul>
     <p>

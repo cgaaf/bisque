@@ -47,7 +47,7 @@ import { focusElement } from "../internal/dom.js"
 import { createPopoverState, popoverTriggerProps, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { TimeFieldRoot, timeField } from "../time-field/time-field.rx"
 import { ListboxRoot, ListboxItem } from "../listbox/listbox.rx"
-import { field } from "../field/field.rx"
+import { field } from "../field/context.rx"
 import { DivProps, ButtonProps, PartProps, PlacementProps, PlainTime, TimeGranularity } from "../internal/types.rx"
 
 // A column of the popup.

@@ -27,7 +27,7 @@ export default component Page() {
 
     <h2 id="first-component">Render a component</h2>
     <p>
-      Each family is one file, and its parts are named exports: <code>DialogRoot</code>,{" "}
+      Each family has a file, and its parts are named exports: <code>DialogRoot</code>,{" "}
       <code>DialogTrigger</code>, <code>DialogPopup</code>. Import the parts you use and nest them.
     </p>
     <Code file="overview/first.rx.txt" />

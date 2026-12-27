@@ -1,10 +1,10 @@
 import { createTable } from "../../../src/internal/table.js"
-import { TableColumnHeader, TableSortTrigger, TableRow, TableCell, TableSelectRow, TableSelectAll, TableGlobalFilter, TableColumnToggle, TablePagination } from "../../../src/table/table.rx"
-import { PaginationPrevious, PaginationNext, PaginationItem, PaginationEllipsis, pagination } from "../../../src/pagination/pagination.rx"
+import { TableColumnDef, tableCell, TableHeader, TableSortTrigger, TableRow, TableSelectRow, TableSelectAll, TableSearch, TableColumnToggle } from "../../../src/table/table.rx"
+import { PaginationRoot, PaginationPrevious, PaginationNext, PaginationItem, PaginationEllipsis, pagination } from "../../../src/pagination/pagination.rx"
 
 type Order = { id: string; customer: string; status: string; placed: string; total: number }
 
-// The page numbers, from the pagination context TablePagination provides.
+// The page numbers, from the pagination context PaginationRoot provides.
 component Pages() {
   c = use pagination
   <ul class="Pages">
@@ -44,38 +44,30 @@ export component TableHero() {
     { id: "A-1061", customer: "Larkspur Supply", status: "Delivered", placed: "2026-11-17", total: 264.15 },
   ]
   // Column definitions hold values. A cell with markup of its own is a branch on the column's id, below.
-  columns = [
-    { id: "select", header: "", enableSorting: false, enableHiding: false, enableGlobalFilter: false },
-    { accessorKey: "id", header: "Order", enableHiding: false },
-    { accessorKey: "customer", header: "Customer" },
-    { accessorKey: "status", header: "Status" },
-    { accessorKey: "placed", header: "Placed", enableGlobalFilter: false },
-    { accessorKey: "total", header: "Total", enableGlobalFilter: false },
+  columns: TableColumnDef[] = [
+    { id: "select", sort: false, hide: false, search: false },
+    { key: "id", header: "Order", hide: false },
+    { key: "customer", header: "Customer" },
+    { key: "status", header: "Status" },
+    { key: "placed", header: "Placed", search: false },
+    { key: "total", header: "Total", align: "end", search: false, text: value => `$${value.toFixed(2)}` },
   ]
   table = createTable({
-    data: orders,
+    rows: orders,
     columns: columns,
-    getRowId: row => row.id,
-    initialState: { pagination: { pageIndex: 0, pageSize: 5 }, sorting: [{ id: "placed", desc: true }] },
+    defaultState: { pageSize: 5, sort: [{ id: "placed", desc: true }] },
   })
-  // Ids, so a row's element is kept wherever sorting and paging put it.
-  ids = table.getRowModel().rows.map(row => row.id)
-  selected = table.getSelectedRowModel().rows.length
-  matching = table.getFilteredRowModel().rows.length
+  selected = table.selectedRows.length
+  matching = table.filteredCount
   sizes = [5, 10, 20]
-
-  action setPageSize(event: Event & { currentTarget: HTMLSelectElement }) {
-    let size = sizes.find(n => `${n}` == event.currentTarget.value)
-    if (size != undefined) { table.setPageSize(size) }
-  }
 
   <div class="TableHero">
     <div class="Toolbar">
-      <TableGlobalFilter class="Search" table={table} placeholder="Search orders, customers, status…" aria-label="Search orders" />
+      <TableSearch class="Search" table={table} placeholder="Search orders, customers, status…" aria-label="Search orders" />
       <fieldset class="Columns">
         <legend>Columns</legend>
-        {for column in table.getAllLeafColumns().filter(column => column.getCanHide()) {
-          <label class="Toggle"><TableColumnToggle column={column} />{column.columnDef.header}</label>
+        {for column in table.allColumns.filter(column => column.canHide) {
+          <label class="Toggle"><TableColumnToggle column={column} />{column.header}</label>
         }}
       </fieldset>
     </div>
@@ -83,41 +75,38 @@ export component TableHero() {
     <div class="Scroller">
       <table class="Table">
         <thead>
-          {for group in table.getHeaderGroups() {
+          {for line in table.headers {
             <tr>
-              {for header in group.headers {
-                <TableColumnHeader class="Head" header={header}>
-                  {if header.column.id == "select" {
+              {for cell in line.cells {
+                <TableHeader class="Head" cell={cell}>
+                  {if cell.key == "select" {
                     <TableSelectAll class="Checkbox" table={table} scope="page" aria-label="Select all orders on this page" />
                   } else {
-                    <TableSortTrigger class="Sort" column={header.column}>{header.column.columnDef.header}</TableSortTrigger>
+                    <TableSortTrigger class="Sort" column={table.column(cell.key)}>{cell.header}</TableSortTrigger>
                   }}
-                </TableColumnHeader>
+                </TableHeader>
               }}
             </tr>
           }}
         </thead>
         <tbody>
-          {for id in ids {
-            row = table.getRow(id)
+          {for row in table.rows {
             <TableRow class="Row" row={row}>
-              {for cell in row.getVisibleCells() {
-                <TableCell class="Cell" cell={cell}>
-                  {if cell.column.id == "select" {
-                    <TableSelectRow class="Checkbox" row={row} aria-label={`Select order ${row.original.id}`} />
-                  } else if cell.column.id == "status" {
-                    <span class="Badge" data-status={cell.getValue()}>{cell.getValue()}</span>
-                  } else if cell.column.id == "total" {
-                    {`$${cell.getValue().toFixed(2)}`}
+              {for column in table.columns {
+                <td class="Cell" {...tableCell(column)}>
+                  {if column.id == "select" {
+                    <TableSelectRow class="Checkbox" row={row} aria-label={`Select order ${row.data.id}`} />
+                  } else if column.id == "status" {
+                    <span class="Badge" data-status={row.data.status}>{row.data.status}</span>
                   } else {
-                    {cell.getValue()}
+                    {column.text(row)}
                   }}
-                </TableCell>
+                </td>
               }}
             </TableRow>
           }}
-          {if ids.length == 0 {
-            <tr><td class="Empty" colspan={table.getVisibleLeafColumns().length}>No orders match the search.</td></tr>
+          {if table.count == 0 {
+            <tr><td class="Empty" colspan={table.columns.length}>No orders match the search.</td></tr>
           }}
         </tbody>
       </table>
@@ -127,19 +116,19 @@ export component TableHero() {
       <output class="Summary">{selected > 0 ? `${selected} selected · ${matching} orders` : `${matching} orders`}</output>
       <label class="PageSize">
         Rows
-        <select onChange={setPageSize}>
+        <select onChange={event => { table.set("pageSize", sizes.find(size => `${size}` == event.currentTarget.value)) }}>
           {for size in sizes {
-            <option value={size} selected={table.store.state.pagination.pageSize == size}>{size}</option>
+            <option value={size} selected={table.state.pageSize == size}>{size}</option>
           }}
         </select>
       </label>
-      <TablePagination table={table}>
+      <PaginationRoot page={table.page} pageCount={table.pageCount} onPageChange={page => { table.set("page", page) }}>
         <div class="Pagination">
           <PaginationPrevious class="Step" aria-label="Previous page">‹</PaginationPrevious>
           <Pages />
           <PaginationNext class="Step" aria-label="Next page">›</PaginationNext>
         </div>
-      </TablePagination>
+      </PaginationRoot>
     </div>
   </div>
 }

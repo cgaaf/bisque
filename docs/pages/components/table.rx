@@ -1,170 +1,193 @@
 import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
 import { TableHero } from "../../demos/table/hero.rx"
+import { TableScrolling } from "../../demos/table/scrolling.rx"
 import { TableColumns } from "../../demos/table/columns.rx"
 import { TableGrouped } from "../../demos/table/grouped.rx"
 
 export default component Page() {
-  <DocsPage title="Table" subtitle="A data table on a native table element: sorting, filtering, selection, paging, column sizing and grouping, with TanStack Table keeping the state.">
+  <DocsPage title="Table" subtitle="Sorting, filtering, selection, pages, groups, column layout and a hundred thousand rows, on a native table element.">
     <Demo source="table/hero"><TableHero /></Demo>
 
     <h2 id="anatomy">Anatomy</h2>
     <p>
-      <code>createTable</code> makes the table: an object that holds the state and works out the rows. You loop
-      over its header groups, rows and cells and write the elements; each part takes the object it is about
-      as a prop.
+      <code>createTable</code> makes the table: an object that holds its state and works out its rows. You write the
+      elements and loop over its header lines, rows and columns, and each part takes the one it is about as a prop.
     </p>
     <Code file="table/anatomy.rx.txt" />
     <p>
-      The table needs one package that the rest of Bisque doesn't. Install it, then copy Bisque again:{" "}
-      <code>bisque copy</code> leaves Table out of an app that doesn't have the package.
+      The parts don't depend on each other. A table with nothing to sort or filter is the plain elements and nothing
+      from here; one that needs a single sortable column takes <code>createTable</code>, <code>TableHeader</code> and{" "}
+      <code>TableSortTrigger</code>.
     </p>
-    <Code file="table/install.sh.txt" />
 
     <h2 id="platform">What the browser does</h2>
     <p>
       The table itself. <code>{"<table>"}</code>, <code>{"<thead>"}</code>, <code>{"<tr>"}</code>,{" "}
       <code>{"<th>"}</code> and <code>{"<td>"}</code> give assistive technology the rows, the columns and which
-      header belongs to which cell, so there is no Root part and no context, and the row and cell parts add
-      only <code>data-*</code> attributes to style by. The controls are native too: a sort trigger and an expand
-      trigger are buttons, selection and column visibility are checkboxes, the filters are inputs.
+      header belongs to which cell. The controls are native too: a sort trigger and an expand trigger are buttons,
+      selection and column visibility are checkboxes, the filters are inputs. Sticky headers and pinned columns are{" "}
+      <code>position: sticky</code>, and column widths are <code>{"<col>"}</code> elements.
     </p>
     <p>
-      What a data table needs beyond that is state and the rows computed from it. That is{" "}
-      <a href="https://tanstack.com/table">TanStack Table</a>'s core, version 9, which is headless and
-      framework-agnostic. Version 9 lets its host supply the reactivity, and here every piece of table state
-      is a Solid signal: an equation or a piece of markup that reads <code>column.getIsSorted()</code> depends
-      on the sorting and on nothing else. Everything the core can do is available on the table object; its{" "}
-      <a href="https://tanstack.com/table/latest/docs">documentation</a> is the reference for the options and
-      methods.
+      What a data table needs beyond that is state and the rows worked out from it. Each step (sorting, filtering,
+      grouping, paging) is worked out when something first reads it, and again only when what it depends on changes:
+      a second sort doesn't filter again, and a keystroke in the search doesn't sort again. Reading{" "}
+      <code>column.sorted</code> or <code>row.selected</code> depends on that and nothing else.
     </p>
     <p>
-      There is no grid navigation: the table is a <code>table</code>, not a <code>grid</code>, and each control
-      in it is an ordinary <kbd>Tab</kbd> stop.
+      There is no part for a cell. A component around each one makes a table about three times slower to create, so
+      a cell is a <code>{"<td>"}</code> with <code>{"{...tableCell(column)}"}</code>.
     </p>
 
-    <h2 id="differences">What differs from TanStack Table elsewhere</h2>
+    <h2 id="columns-and-rows">Columns, rows and state</h2>
+    <p>
+      A column definition names a property of your rows (<code>key</code>), or works out a value from one (
+      <code>value</code>, with an <code>id</code>). That value is what the table sorts, filters, groups and adds up;{" "}
+      <code>text</code> says how it reads, in the cell and to the search. Definitions hold values, not markup: branch
+      on <code>column.id</code> for a cell with markup of its own, as the demo above does for the status. Written as an
+      equation of their own, give them their type: <code>{"columns: TableColumnDef[] = […]"}</code>.
+    </p>
+    <p>
+      Everything a user can change is plain data in <code>table.state</code>: <code>sort</code>, <code>filters</code>,{" "}
+      <code>search</code>, <code>group</code>, <code>expanded</code>, <code>selected</code>, <code>page</code>,{" "}
+      <code>pageSize</code>, <code>order</code>, <code>hidden</code>, <code>pinned</code>, <code>widths</code> and{" "}
+      <code>pinnedRows</code>. Change one with <code>{"table.set(\"page\", 2)"}</code>, start with{" "}
+      <code>defaultState</code>, and go back to it with <code>table.reset()</code>. Save <code>table.state</code> and
+      give it back as <code>defaultState</code> to keep a user's layout.
+    </p>
     <ul>
       <li>
-        <strong>Column definitions hold values, not markup.</strong> ReactiveScript has no markup outside a view,
-        so there is no <code>flexRender</code>. Render <code>column.columnDef.header</code> and{" "}
-        <code>cell.getValue()</code>, and branch on <code>cell.column.id</code> for a cell with markup of its
-        own, as the demo above does for the status and the checkbox.
+        <strong>Rows are followed by id</strong>: <code>row.id</code> of your data, or what the <code>rowId</code>{" "}
+        option returns. A row keeps its element, focus and selection wherever sorting puts it. Without an id, the
+        selection follows positions.
       </li>
       <li>
-        <strong>An <code>on…Change</code> option receives the new value</strong>, never an updater function, in a
-        change of its own.
+        <strong>Never keep a table, row or column in a <code>source</code> or a keyed equation.</strong> Both wrap the
+        object in a store, and its methods fail on the copy. Your rows and the table's state can be held in a{" "}
+        <code>source</code>; a write to one field of a row changes that text in the page and nothing else.
       </li>
       <li>
-        <strong>Loop over row ids.</strong> A <code>for</code> keeps a row's element while the thing it loops
-        over stays the same, and the core makes new row objects whenever the data changes. An id is the same
-        string before and after, so the row's element, and focus inside it, survive.
-      </li>
-      <li>
-        <strong>Never keep a table, row, column or cell in a <code>source</code> or a keyed equation.</strong>{" "}
-        Both wrap the object in a store, and the core's methods fail on the copy. Data and state can be held in
-        a <code>source</code>: <code>createTable</code> hands the core a plain copy when one changes.
-      </li>
-      <li>
-        <strong>Rows are not typed by your data.</strong> ReactiveScript has no generics, so{" "}
-        <code>row.original</code> and <code>cell.getValue()</code> are <code>any</code>.
+        <strong>Rows are not typed by your data.</strong> ReactiveScript has no generics, so <code>row.data</code> and
+        a cell's value are <code>any</code>.
       </li>
     </ul>
 
     <h2 id="examples">Examples</h2>
 
-    <h3 id="sorting">Sorting</h3>
+    <h3 id="scrolling">A hundred thousand rows</h3>
     <p>
-      <code>TableSortTrigger</code> is a button for the column's header. A press sorts ascending, then
-      descending, then not at all; a column of numbers starts descending. With <kbd>Shift</kbd> held it adds the
-      column to the sort. The header cell carries <code>aria-sort</code> while its column is sorted, and both
-      carry <code>data-sorted</code> to draw the arrow from. Set <code>enableSorting: false</code> on a column
-      definition and its trigger is disabled.
+      <code>createTableWindow</code> renders only the rows in view, inside whatever scrolls the table: an element or
+      the page. Loop over its <code>rows</code> and put them in a <code>TableBody</code>, which keeps the height of
+      the others, so the scrollbar is that of the whole table. <code>rowHeight</code> is what most rows have; a row
+      that turns out taller, because it wraps or shows its details, is measured. The row that holds focus stays in the
+      document wherever the table is scrolled to. Assistive technology gets the full count from{" "}
+      <code>aria-rowcount</code> and <code>aria-rowindex</code>.
+    </p>
+    <Demo source="table/scrolling"><TableScrolling /></Demo>
+    <p>
+      The browser's own find-in-page sees only rendered rows, so give a table like this a search. Up to a few hundred
+      rows, render them all and let the browser scroll.
     </p>
 
-    <h3 id="filtering">Filtering</h3>
+    <h3 id="cells">Selecting cells</h3>
     <p>
-      <code>TableGlobalFilter</code> is a search input over every column; <code>TableColumnFilter</code> filters
-      by one. Both write the table's state on every keystroke, and a filter returns the table to its first page.
-      Leave a column out of the search with <code>enableGlobalFilter: false</code>. For a filter that isn't a
-      text input (a select of statuses, a range), call <code>column.setFilterValue(value)</code> from a control
-      of your own and give the column a <code>filterFn</code>.
+      The same demo selects cells, as a spreadsheet does: drag over them, or use the arrow keys, with{" "}
+      <kbd>Shift</kbd> to select and <kbd>Ctrl</kbd> or <kbd>⌘</kbd> to go to the end. <kbd>Ctrl</kbd> with a press
+      adds a range, <kbd>Ctrl</kbd> <kbd>A</kbd> selects everything, and <kbd>Ctrl</kbd> <kbd>C</kbd> copies the
+      selection as a spreadsheet pastes it. <code>createTableCells</code> holds the selection; spread{" "}
+      <code>tableGrid</code> on the table and <code>tableGridCell</code> on the cells. The table is then a{" "}
+      <code>grid</code>, one <kbd>Tab</kbd> stop beside the controls in it. Without it the table stays a{" "}
+      <code>table</code>, which is easier to read with a screen reader: use a grid only when selecting cells is the
+      point.
+    </p>
+
+    <h3 id="sorting">Sorting</h3>
+    <p>
+      <code>TableSortTrigger</code> is a button for the column's header. A press sorts ascending, then descending,
+      then not at all; <code>{"sortFirst: \"desc\""}</code> turns that around for a column where large comes first.
+      With <kbd>Shift</kbd> held it adds the column to the sort. Text is ordered as people do it (
+      <code>file 9</code> before <code>file 10</code>, whatever the case), numbers and dates by size, and empty values
+      go last in both directions. Give a column a <code>sort</code> function for an order of its own, or{" "}
+      <code>false</code> for none. The header cell carries <code>aria-sort</code> while its column is sorted, and both
+      carry <code>data-sorted</code> to draw the arrow from.
+    </p>
+
+    <h3 id="filtering">Filtering and search</h3>
+    <p>
+      <code>TableSearch</code> looks for each word in any column; <code>TableColumnFilter</code> filters by one. For a
+      filter that isn't a text input, call <code>column.setFilter(value)</code> from a control of your own. The kind of
+      value says what it means: text is looked for, a list matches any of its values, and{" "}
+      <code>{"{ min, max }"}</code> is a range; a <code>filter</code> function on the column decides otherwise.{" "}
+      <code>column.counts</code> has the column's values with how often each occurs, for a list of choices, and{" "}
+      <code>column.range</code> its ends. Both follow the other filters.
     </p>
 
     <h3 id="selection">Selecting rows</h3>
     <p>
-      <code>TableSelectRow</code> and <code>TableSelectAll</code> are Bisque checkboxes wired to the table.
-      Select-all is mixed while only some rows are selected, and stands for every row or, with{" "}
-      <code>scope="page"</code>, for the rows on the current page. <kbd>Shift</kbd> with a press selects the
-      range from the last row pressed. The selection is{" "}
-      <code>table.getSelectedRowModel().rows</code>; it is kept by row id, so pass <code>getRowId</code> or it
-      follows row positions.
+      <code>TableSelectRow</code> and <code>TableSelectAll</code> are native checkboxes. Select-all is mixed while only
+      some rows are selected, and stands for every row that passes the filters or, with <code>scope="page"</code>, for
+      those on the page. <kbd>Shift</kbd> with a press selects the range from the last row pressed. The selected rows'
+      data is <code>table.selectedRows</code>, their ids <code>table.state.selected</code>.
     </p>
 
-    <h3 id="pagination">Pagination</h3>
+    <h3 id="pagination">Pages</h3>
     <p>
-      <code>TablePagination</code> is a <a href="/components/pagination/">Pagination</a> root whose page is the
-      table's: put Pagination's own parts inside it. The page size is{" "}
-      <code>table.setPageSize(n)</code>, from a native select in the demo.
+      Set <code>pageSize</code> in the state and the table has pages. Its page numbers are a{" "}
+      <a href="/components/pagination/">Pagination</a> with <code>page</code>, <code>pageCount</code> and{" "}
+      <code>onPageChange</code> from the table, as in the first demo. A new sort, search or filter starts at the first
+      page.
     </p>
 
-    <h3 id="columns">Column sizes, pinning and visibility</h3>
+    <h3 id="columns">Column widths, pinning and visibility</h3>
     <p>
-      Each header and body cell carries its column's size as <code>--column-size</code>, and a pinned column's
-      offset as <code>--column-start</code> or <code>--column-end</code>. The parts set no layout: a stylesheet
-      that wants sized columns uses <code>table-layout: fixed</code> and <code>width: var(--column-size)</code>,
-      and one that wants pinned columns makes <code>[data-pinned]</code> cells sticky at the offset.
-    </p>
-    <p>
-      <code>TableColumnResizer</code> is a handle to drag. It is also a focusable separator: the arrow keys
-      resize by 10 pixels, <kbd>Home</kbd> and <kbd>End</kbd> go to the column's smallest and largest size, and
-      a double click puts the size back. <code>TableColumnToggle</code>, in the first demo, is a checkbox that
-      shows and hides a column.
+      Give the table <code>table-layout: fixed</code> and a <code>TableColumnGroup</code>, and its columns have the
+      widths the table holds; a column without one shares what the others leave.{" "}
+      <code>TableColumnResizer</code> is a handle to drag, which is also a focusable separator with the arrow keys, and
+      a double click fits the column to its cells. <code>column.pin("start")</code> pins a column: make{" "}
+      <code>[data-pinned]</code> cells sticky at <code>--column-offset</code>. <code>column.move(1)</code> and{" "}
+      <code>column.toggle()</code> move and hide it, and <code>table.allColumns</code> lists them all.
     </p>
     <Demo source="table/columns"><TableColumns /></Demo>
-    <div class="note">
-      Pinning state needs both sides: <code>{"columnPinning: { start: [\"name\"], end: [] }"}</code>. The core
-      reads <code>end</code> without checking that it is there.
-    </div>
-
-    <h3 id="grouping">Grouping, aggregation and expanding</h3>
     <p>
-      Group by one or more columns and the table's rows become group rows with their rows under them.{" "}
-      <code>TableExpandTrigger</code> shows and hides what is under a row, and says so with{" "}
-      <code>aria-expanded</code>; it does the same for a tree (<code>getSubRows</code>) and for a detail row you
-      render while <code>row.getIsExpanded()</code>. A column with an <code>aggregationFn</code> shows the
-      group's aggregate in the group's row.
+      A definition with <code>columns</code> of its own is a heading over them; <code>table.headers</code> then has a
+      line for each level, with the spans worked out.
+    </p>
+
+    <h3 id="grouping">Groups, totals and trees</h3>
+    <p>
+      Name columns in <code>group</code> and the body has a row for each of their values, with the rows under it. A
+      group's row has <code>row.group</code> instead of <code>row.data</code>, and shows what each column's{" "}
+      <code>aggregate</code> makes of its values: a <code>sum</code>, <code>mean</code>, <code>median</code>,{" "}
+      <code>count</code>, <code>min</code>, <code>max</code>, <code>range</code>, <code>unique</code> or a function.{" "}
+      <code>column.total</code> is the same over every row, for a footer; in a tree, over the top level.
     </p>
     <Demo source="table/grouped"><TableGrouped /></Demo>
+    <p>
+      <code>TableExpandTrigger</code> shows and hides what is under a row, and says so with{" "}
+      <code>aria-expanded</code>. It does the same for a tree (the <code>subRows</code> option) and for details:
+      return true from <code>canExpand</code>, and render a <code>{"<tr data-details={row.id}>"}</code> after the row
+      while <code>row.expanded</code>.
+    </p>
+
+    <h3 id="joined-cells">Joined cells</h3>
+    <p>
+      With <code>span: true</code> on a column, <code>column.span(row)</code> is how many rows its cell covers when the
+      rows after it hold the same value, and 0 for those. Pass it as the cell's <code>rowspan</code>, and render no
+      cell for 0.
+    </p>
 
     <h3 id="controlled">Controlling state, and data from a server</h3>
     <p>
-      Every piece of state can be held by the app: pass it in <code>state</code> with its{" "}
-      <code>on…Change</code>. The table then shows what it is given, so an owner that doesn't write the new value
-      keeps the table where it was. With an <code>on…Change</code> and no <code>state</code>, the table keeps the
-      state and the handler only listens.
-    </p>
-    <p>
-      That is how a server does the sorting and paging: the request is a question of the state, and the{" "}
-      <code>manual…</code> options turn the table's own stages off.
+      Any piece of the state can be held by the app: pass it in <code>state</code> with its <code>on…Change</code>,
+      which gets the new value. The table then shows what it is given, so an app that doesn't write the new value keeps
+      the table where it was. A handler without the state only listens. That is how a server does the sorting and
+      paging: the request is a question of the state, and <code>manual</code> names the steps the table leaves alone.
     </p>
     <Code file="table/controlled.rx.txt" />
     <p>
-      While a page is loading, the table's own controls show the new state at once (the sorted header, the
-      current page) and the rows stay until the answer arrives. The table reads its options ahead of a change
-      that is still in flight, so an app action that is saving never freezes it.
+      While a page is loading, the table's own controls show the new state at once (the sorted header, the current
+      page) and the rows stay until the answer arrives. An app action that is still saving never freezes the table.
     </p>
-
-    <h3 id="features">A smaller bundle</h3>
-    <p>
-      <code>createTable</code> registers every feature the core has, so that any option works without setup,
-      and the bundle carries all of them. The core is tree-shakeable by feature: build a <code>features</code>{" "}
-      set in a JavaScript module, pass it as the <code>features</code> option (it is read once), and only those
-      features are bundled. The row, cell and header parts leave out what a missing feature would say; a
-      control needs its feature registered, and so does a method you call yourself:{" "}
-      <code>row.getVisibleCells()</code> is the column visibility feature's, and without it the cells are{" "}
-      <code>row.getAllCells()</code>.
-    </p>
-    <Code file="table/features.js.txt" />
 
     <h2 id="api-reference">API reference</h2>
     <ApiReference family="table" />

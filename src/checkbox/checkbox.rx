@@ -10,8 +10,8 @@ import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } 
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
-import { field, fieldInputProps } from "../field/field.rx"
-import { checkboxGroup } from "../checkbox-group/checkbox-group.rx"
+import { field, fieldInputProps } from "../field/context.rx"
+import { checkboxGroup } from "../checkbox-group/context.rx"
 import { InputProps, SpanProps } from "../internal/types.rx"
 
 // For a custom indicator that renders differently per state (CheckboxRoot provides it to its children).

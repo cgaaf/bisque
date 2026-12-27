@@ -52,7 +52,7 @@
     white-space: nowrap;
   }
 
-  [data-column="hours"] {
+  [data-align="end"] {
     text-align: end;
   }
 
@@ -85,7 +85,7 @@
   }
 
   /* A group's own row. */
-  .Row[data-grouped] {
+  .Row[data-group] {
     background: light-dark(#fafafb, #1a1a1f);
   }
 
@@ -118,10 +118,6 @@
 
   .Expand[aria-expanded="true"] svg {
     rotate: 90deg;
-  }
-
-  .Muted {
-    color: light-dark(#63636e, #9a9aa6);
   }
 
   :is(.Sort, .Expand, .Button, select):focus-visible {

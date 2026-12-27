@@ -122,7 +122,8 @@ export component DeleteProject() {
   `children` explicitly: a self-closing part with a spread passes none.
 - Every part with behaviour is also a props function, named like the part in camelCase (`PopoverClose` →
   `popoverClose`), that takes the family's context and returns the props the part spreads on its element. Read
-  the context with `use` (the context export is the family name in camelCase: `popover`, `dialog`) and combine
+  the context with `use` (the context export is the family name in camelCase: `popover`, `dialog`; Field, Toolbar, Toggle Group and
+  Checkbox Group keep theirs in `<family>/context.rx`) and combine
   props with `mergeProps` from the copy's `internal/props.js`. Check the function's signature in the family file:
   some take more arguments.
 
@@ -142,6 +143,17 @@ component CloseLink({ children, ...rest }: AnchorProps) {
   for something else. Some only work on one element because the platform feature does: `popovertarget` needs a
   `<button>`, a disclosure trigger must be the `<summary>` of its `<details>`. The reference says which element
   each part renders.
+
+## Text with suggestions or tokens
+
+- Suggestions while typing `@` or `/` in a text are Trigger Menu, around a TextareaRoot or a TokenInputRoot. A
+  Combobox is for choosing a value, and Command for a menu of commands of its own.
+- Token Input is a text that holds tokens, such as mentions; Tags Input is a list of values with no text between.
+
+## Images
+
+`cropImage(src, crop, options)` from `internal/image-cropper.js` makes a `Blob` of what Image Cropper's `onCropChange`
+last gave. Call it in an action, inside `try`: an image from another origin without CORS headers can't be read.
 
 ## A widget that isn't a component here
 
@@ -185,9 +197,10 @@ Other primitives, for behaviour a page needs rather than a part:
 
 ## Forms
 
-- Checkbox, Switch, Radio, Rating, Input, Textarea, Password Input and Native Select render real controls: give one a `name` and it submits with its form, the
-  browser enforces `required`, `pattern`, `min`, and `:user-invalid` styles it. Select, Slider, Number Field and
-  other custom controls also submit through `name`.
+- Checkbox, Switch, Radio, Rating, Input, Textarea, Password Input and Native Select render real
+  controls: give one a `name` and it submits with its form, the browser enforces `required`, `pattern`, `min`, and
+  `:user-invalid` styles it. Select, Slider, Number Field, Token Input, Color Picker and other custom controls also
+  submit through `name`.
 - `FieldRoot name="…"` connects a control to its `FieldLabel`, `FieldDescription` and `FieldError`, and runs the
   native constraints, then your `validate` (return a message or `null`).
 - A dialog's, menu's or popover's content is rendered when it first opens (a combobox's options when its input is first
@@ -263,39 +276,41 @@ searching = results == null || pending? results
 
 ## Table
 
-Table is the one family with a dependency, TanStack Table 9's headless core, and `bisque copy` leaves it out
-unless the app has the package: `pnpm add @tanstack/table-core`, then `pnpm exec bisque copy <dir>` again.
-It has no Root and no context. `createTable` from `bisque/internal/table.js` makes the table object; the app
-loops over its header groups, rows and cells and writes native `<table>` elements, and each part takes the
-object it is about as a prop. [references/table.md](references/table.md) has the parts; TanStack Table's docs
-are the reference for the table's options and methods.
+`createTable` from `bisque/internal/table.js` holds a table's state and works out its rows; the app writes native
+`<table>` elements and loops over them, and each part takes the table, column or row it is about as a prop. There
+is no Root to nest in and no part for a cell. A table with nothing to sort, filter or select needs none of this:
+write the elements. [references/table.md](references/table.md) has the parts, and the docs' Table page the options.
 
 ```rx
-table = createTable({ data: people, columns: columns, getRowId: row => row.id })
-ids = table.getRowModel().rows.map(row => row.id)
+columns: TableColumnDef[] = [{ key: "name", header: "Name" }, { key: "total", header: "Total", align: "end", text: n => n.toFixed(2) }]
+table = createTable({ rows: orders, columns: columns, defaultState: { pageSize: 20 } })
 
 <tbody>
-  {for id in ids {
-    row = table.getRow(id)
+  {for row in table.rows {
     <TableRow row={row}>
-      {for cell in row.getVisibleCells() {
-        <TableCell cell={cell}>{cell.getValue()}</TableCell>
+      {for column in table.columns {
+        <td {...tableCell(column)}>{column.text(row)}</td>
       }}
     </TableRow>
   }}
 </tbody>
 ```
 
-- Loop over row ids, as above, not over the row objects: the core makes new rows whenever the data changes,
-  and a `for` would rebuild every row's elements.
-- Column definitions hold values, never markup, and there is no `flexRender`: branch on `cell.column.id` for a
-  cell with markup of its own.
-- An `on…Change` option (`onSortingChange`) receives the new value, never an updater function. Hold controlled
-  state in a `source` and pass it in `state`.
-- Never put a table, row, column or cell in a `source` or a keyed equation (`x key id = …`): the core's methods
-  fail on the wrapped copy. Data and state may be held in a `source`.
-- Pinning state needs both sides: `columnPinning: { start: ["name"], end: [] }`.
-- Rows are untyped: `row.original` and `cell.getValue()` are `any`.
+- State is plain data under one name each: `sort`, `filters`, `search`, `group`, `expanded`, `selected`, `page` (from
+  1), `pageSize`, `order`, `hidden`, `pinned`, `widths`, `pinnedRows`. Read `table.state.sort`, write
+  `table.set("sort", …)`, start with `defaultState`, or hold one in the app with `state` and its `on…Change`, which
+  gets the new value. `table.reset()` goes back to the start.
+- Column definitions hold values, never markup: branch on `column.id` for a cell with markup of its own.
+- `row.data` is your row, undefined in a group's row, which has `row.group`. Both are untyped (`any`).
+- Rows are followed by id: `row.id`, or what `rowId` returns. Without either, selection follows positions.
+- More than a few hundred rows: `createTableWindow(table, { rowHeight })`, loop over `window.rows` and wrap them in
+  `<TableBody window={window}>`. A wrapping row is measured; `rowHeight` is what most rows have.
+- Don't make a component for each cell: a `<td>` with `{...tableCell(column)}` is about three times faster to create.
+  With many rows on the page at once, `<tr {...tableRow(row)}>` in place of `TableRow` saves a component a row too.
+- Never put a table, row or column in a `source` or a keyed equation (`x key id = …`): both wrap it, and its methods
+  fail. The rows and the state may be held in a `source`.
+- Pages are a Pagination:
+  `<PaginationRoot page={table.page} pageCount={table.pageCount} onPageChange={page => { table.set("page", page) }}>`.
 
 ## Browsers
 

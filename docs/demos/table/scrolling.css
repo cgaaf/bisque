@@ -1,0 +1,93 @@
+.TableScrolling {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  font-size: 0.875rem;
+
+  .Scroller {
+    height: 22rem;
+    overflow: auto;
+    /* So that a cell reached with the arrow keys isn't left under the header. */
+    scroll-padding-top: 2.25rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #16161a);
+  }
+
+  .Table {
+    /* Fixed layout: the browser needs only the <col>s, so a new row never moves a column. */
+    table-layout: fixed;
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .Head,
+  .Cell {
+    height: 33px;
+    padding: 0 0.75rem;
+    overflow: hidden;
+    border-bottom: 1px solid light-dark(#ececf0, #2a2a31);
+    box-sizing: border-box;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-align="end"] {
+    text-align: end;
+  }
+
+  .Head {
+    background: light-dark(#f7f7f9, #1c1c21);
+    color: light-dark(#63636e, #9a9aa6);
+    font-weight: 500;
+  }
+
+  .Sort {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .Sort[data-sorted="asc"]::after {
+    content: " ↑";
+  }
+
+  .Sort[data-sorted="desc"]::after {
+    content: " ↓";
+  }
+
+  .Cell {
+    cursor: cell;
+  }
+
+  .Cell[data-selected] {
+    background: light-dark(#e3ecfd, #1a2542);
+  }
+
+  .Cell:focus {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: -2px;
+  }
+
+  .Sort:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 1px;
+  }
+
+  .Summary {
+    color: light-dark(#63636e, #9a9aa6);
+  }
+}

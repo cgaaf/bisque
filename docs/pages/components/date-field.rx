@@ -61,8 +61,8 @@ export default component Page() {
     </p>
     <div class="note">
       <p>
-        Temporal is not in Safari 27.2. The library uses the global <code>Temporal</code> and ships no polyfill: an
-        app loads one (<code>temporal-polyfill/global</code>) until Safari has it.
+        The library uses the global <code>Temporal</code>, which Safari has since 27.3, and ships no polyfill: an app
+        for older versions loads one (<code>temporal-polyfill/global</code>).
       </p>
     </div>
 

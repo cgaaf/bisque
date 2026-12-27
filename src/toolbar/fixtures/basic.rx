@@ -1,4 +1,5 @@
-import { ToolbarRoot, ToolbarButton, ToolbarLink, ToolbarInput, ToolbarGroup, ToolbarSeparator, toolbar, toolbarGroup, toolbarButton } from "../toolbar.rx"
+import { ToolbarRoot, ToolbarButton, ToolbarLink, ToolbarInput, ToolbarGroup, ToolbarSeparator, toolbarButton } from "../toolbar.rx"
+import { toolbar, toolbarGroup } from "../context.rx"
 import { ToggleGroup } from "../../toggle-group/toggle-group.rx"
 import { Toggle } from "../../toggle/toggle.rx"
 

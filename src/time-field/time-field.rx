@@ -26,7 +26,7 @@
 import { mergeProps, mergePropsExcept, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { parseTime, timeToString } from "../internal/date.js"
 import { SegmentedFieldState, segmentedFieldState, segmentedFieldRoot, segmentedFieldInput, segmentedFieldSegment } from "../internal/segmented-field.rx"
-import { field } from "../field/field.rx"
+import { field } from "../field/context.rx"
 import { DivProps, SpanProps, PartProps, PlainTime, TimeGranularity, FieldOptions, KeyedSegment } from "../internal/types.rx"
 
 export type TimeFieldContext = SegmentedFieldState & {

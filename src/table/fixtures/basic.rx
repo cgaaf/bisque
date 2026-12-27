@@ -1,6 +1,6 @@
 import { createTable } from "../../internal/table.js"
-import { TableColumnHeader, TableSortTrigger, TableRow, TableCell, TableSelectRow, TableSelectAll, TableGlobalFilter, TableColumnFilter, TableColumnToggle, TablePagination } from "../table.rx"
-import { PaginationPrevious, PaginationNext } from "../../pagination/pagination.rx"
+import { tableCell, TableHeader, TableSortTrigger, TableRow, TableSelectRow, TableSelectAll, TableSearch, TableColumnFilter, TableColumnToggle } from "../table.rx"
+import { PaginationRoot, PaginationPrevious, PaginationNext } from "../../pagination/pagination.rx"
 
 type Person = { id: string; name: string; team: string; age: number }
 
@@ -13,60 +13,53 @@ export default component Fixture() {
     { id: "e", name: "Bea", team: "north", age: 29 },
   ]
   columns = [
-    { id: "select", header: "", enableSorting: false, enableHiding: false },
-    { accessorKey: "name", header: "Name" },
-    { accessorKey: "team", header: "Team" },
-    { accessorKey: "age", header: "Age", enableGlobalFilter: false },
+    { id: "select", header: "", sort: false, hide: false },
+    { key: "name", header: "Name" },
+    { key: "team", header: "Team" },
+    { key: "age", header: "Age", search: false },
   ]
-  table = createTable({
-    data: people,
-    columns: columns,
-    getRowId: row => row.id,
-    initialState: { pagination: { pageIndex: 0, pageSize: 3 } },
-  })
-  ids = table.getRowModel().rows.map(row => row.id)
+  table = createTable({ rows: people, columns: columns, defaultState: { pageSize: 3 } })
   <main>
-    <TableGlobalFilter table={table} aria-label="Search" />
-    <TableColumnFilter column={table.getColumn("team")} aria-label="Team filter" />
-    <label><TableColumnToggle column={table.getColumn("age")} />Show age</label>
+    <TableSearch table={table} aria-label="Search" />
+    <TableColumnFilter column={table.column("team")} aria-label="Team filter" />
+    <label><TableColumnToggle column={table.column("age")} />Show age</label>
     <table>
       <thead>
-        {for group in table.getHeaderGroups() {
+        {for line in table.headers {
           <tr>
-            {for header in group.headers {
-              <TableColumnHeader header={header}>
-                {if header.column.id == "select" {
+            {for cell in line.cells {
+              <TableHeader cell={cell}>
+                {if cell.key == "select" {
                   <TableSelectAll table={table} />
                 } else {
-                  <TableSortTrigger column={header.column}>{header.column.columnDef.header}</TableSortTrigger>
+                  <TableSortTrigger column={table.column(cell.key)}>{cell.header}</TableSortTrigger>
                 }}
-              </TableColumnHeader>
+              </TableHeader>
             }}
           </tr>
         }}
       </thead>
       <tbody>
-        {for id in ids {
-          row = table.getRow(id)
-          <TableRow row={row} data-testid={id}>
-            {for cell in row.getVisibleCells() {
-              <TableCell cell={cell}>
-                {if cell.column.id == "select" {
-                  <TableSelectRow row={row} aria-label={`Select ${row.original.name}`} />
+        {for row in table.rows {
+          <TableRow row={row} data-testid={row.id}>
+            {for column in table.columns {
+              <td {...tableCell(column)}>
+                {if column.id == "select" {
+                  <TableSelectRow row={row} aria-label={`Select ${row.data.name}`} />
                 } else {
-                  {cell.getValue()}
+                  {column.text(row)}
                 }}
-              </TableCell>
+              </td>
             }}
           </TableRow>
         }}
       </tbody>
     </table>
-    <TablePagination table={table} class="pager" aria-label="Pages of people">
+    <PaginationRoot page={table.page} pageCount={table.pageCount} onPageChange={page => { table.set("page", page) }} class="pager" aria-label="Pages of people">
       <PaginationPrevious>Previous</PaginationPrevious>
       <PaginationNext>Next</PaginationNext>
-    </TablePagination>
-    <output data-testid="count">{table.getSelectedRowModel().rows.length}</output>
+    </PaginationRoot>
+    <output data-testid="count">{table.selectedRows.length}</output>
     <button onClick={() => { people := ps => ps.filter(p => p.id != "a") }}>Remove Mira</button>
     <button onClick={() => { people[1].age := 99 }}>Age Otto</button>
   </main>

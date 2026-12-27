@@ -1,0 +1,60 @@
+import { createTable, createTableWindow, createTableCells } from "../../internal/table.js"
+import { tableCell, tableGrid, tableGridCell, TableRoot, TableHeader, TableSortTrigger, TableBody, TableRow, TableExpandTrigger } from "../table.rx"
+import { items } from "./items.js"
+
+// Ten thousand rows in a box that scrolls, with selectable cells, joined cells and details under a row.
+export default component Fixture() {
+  source rows: { id: string; name: string; shelf: string; count: number }[] := items(10000)
+  columns = [
+    { id: "open", header: "", sort: false },
+    { key: "shelf", header: "Shelf", span: true },
+    { key: "name", header: "Name" },
+    { key: "count", header: "Count" },
+  ]
+  table = createTable({ rows: rows, columns: columns, canExpand: () => true })
+  window = createTableWindow(table, { rowHeight: 30 })
+  cells = createTableCells(table, { window: window, canSelect: column => column.id != "open" })
+  <main>
+    <button>Before</button>
+    <div data-testid="scroller" style={{ height: "300px", "overflow-y": "auto" }}>
+      <TableRoot table={table} aria-label="Items" {...tableGrid(cells)} style={{ "border-collapse": "collapse", width: "600px", "table-layout": "fixed" }}>
+        <thead style={{ position: "sticky", top: "0", background: "white" }}>
+          {for line in table.headers {
+            <tr style={{ height: "30px" }}>
+              {for cell in line.cells {
+                <TableHeader cell={cell} style={{ padding: "0" }}>
+                  <TableSortTrigger column={table.column(cell.key)}>{cell.header}</TableSortTrigger>
+                </TableHeader>
+              }}
+            </tr>
+          }}
+        </thead>
+        <TableBody window={window}>
+          {for row in window.rows {
+            <TableRow row={row} style={{ height: "30px" }}>
+              {for column in table.columns {
+                {if column.span(row) > 0 {
+                  <td {...tableCell(column)} {...tableGridCell(cells, row, column)} rowspan={column.span(row)} style={{ padding: "0" }}>
+                    {if column.id == "open" {
+                      <TableExpandTrigger row={row} style={{ "white-space": "nowrap" }}>{`Details of ${row.data.name}`}</TableExpandTrigger>
+                    } else {
+                      {column.text(row)}
+                    }}
+                  </td>
+                }}
+              }}
+            </TableRow>
+            {if row.expanded {
+              <tr data-details={row.id}><td colspan="4" style={{ height: "120px", padding: "0" }}>{`About ${row.data.name}`}</td></tr>
+            }}
+          }}
+        </TableBody>
+      </TableRoot>
+    </div>
+    <button>After</button>
+    <output data-testid="count">{cells.count}</output>
+    <output data-testid="text">{cells.text}</output>
+    <button onClick={() => { rows := rs => rs.slice(0, 20) }}>Keep twenty</button>
+    <button onClick={() => { window.scrollTo("item-5000") }}>Show 5000</button>
+  </main>
+}

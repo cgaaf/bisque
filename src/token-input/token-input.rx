@@ -7,7 +7,8 @@ import { mergeProps, createRef } from "../internal/props.js"
 import { createTokenInput } from "../internal/token-input.js"
 import { submitByKey } from "../internal/field.js"
 import { createInputValue } from "../internal/listbox.js"
-import { field, fieldControl, fieldControlProps } from "../field/field.rx"
+import { field, fieldControlProps } from "../field/context.rx"
+import { fieldControl } from "../field/control.rx"
 import { DivProps } from "../internal/types.rx"
 
 export type TokenInputProps = {

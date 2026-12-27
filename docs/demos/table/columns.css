@@ -13,7 +13,7 @@
   }
 
   .Table {
-    /* Fixed layout: a column is as wide as its header cell says, whatever its content. */
+    /* Fixed layout: a column is as wide as its <col> says, whatever its cells hold. */
     table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
@@ -22,8 +22,6 @@
 
   .Head,
   .Cell {
-    /* The size the table holds for the column, written by the part. */
-    width: var(--column-size);
     padding: 0.5rem 0.75rem;
     overflow: hidden;
     background: light-dark(#fff, #16161a);
@@ -47,8 +45,12 @@
   /* A pinned column sticks at the offset the part works out from the columns pinned before it. */
   [data-pinned="start"] {
     position: sticky;
-    inset-inline-start: var(--column-start);
+    inset-inline-start: var(--column-offset);
     z-index: 1;
+  }
+
+  /* The last of them, which the others scroll under. */
+  [data-edge] {
     box-shadow: inset -1px 0 light-dark(#d4d4dc, #3a3a43);
   }
 

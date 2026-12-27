@@ -1,23 +1,8 @@
 import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset, sameValue } from "../internal/field.js"
-import { field, fieldGroupProps } from "../field/field.rx"
+import { field, fieldGroupProps } from "../field/context.rx"
 import { DivProps } from "../internal/types.rx"
-
-// Read optionally by CheckboxRoot: a box with a `value` inside a group is checked while the group's value holds it;
-// a `parent` box checks or clears them all.
-export type CheckboxGroupContext = {
-  value: string[]
-  // Every value a box in the group can have: what the parent box checks.
-  allValues: string[]
-  disabled: boolean
-  // Counts form resets, so every box is set back to the group's value after one.
-  revision: number
-  setChecked: (value: string, checked: boolean) => void
-  // What pressing the parent box does: mixed, then all, then none, then the mixed selection again.
-  pressParent: () => void
-}
-
-export context checkboxGroup: lane CheckboxGroupContext | undefined = undefined
+import { checkboxGroup } from "./context.rx"
 
 export type CheckboxGroupProps = {
   value?: string[]

@@ -1,0 +1,23 @@
+import { createTable, createTableCells } from "../../internal/table.js"
+import { tableCell, tableGrid, tableGridCell, TableRoot, TableRow } from "../table.rx"
+
+// Selectable cells, with a row kept at the top.
+export default component Fixture() {
+  table = createTable({
+    rows: ["a", "b", "c"].map(id => ({ id: id, name: `Name ${id}` })),
+    columns: [{ key: "id" }, { key: "name" }],
+    defaultState: { pinnedRows: { top: ["b"] } },
+  })
+  cells = createTableCells(table, {})
+  <TableRoot table={table} aria-label="Names" {...tableGrid(cells)}>
+    {for list in [table.topRows, table.rows] {
+      <tbody>
+        {for row in list {
+          <TableRow row={row}>
+            {for column in table.columns { <td {...tableCell(column)} {...tableGridCell(cells, row, column)}>{column.text(row)}</td> }}
+          </TableRow>
+        }}
+      </tbody>
+    }}
+  </TableRoot>
+}

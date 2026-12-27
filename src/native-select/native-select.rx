@@ -1,7 +1,7 @@
 import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createSelectValue } from "../internal/select-value.js"
-import { field, fieldInputProps, FieldContext } from "../field/field.rx"
+import { field, fieldInputProps, FieldContext } from "../field/context.rx"
 import { PartProps, SelectElementProps } from "../internal/types.rx"
 
 export type NativeSelectProps = {

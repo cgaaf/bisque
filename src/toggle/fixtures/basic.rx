@@ -1,6 +1,6 @@
 import { Toggle, toggle } from "../toggle.rx"
-import { toggleGroup } from "../../toggle-group/toggle-group.rx"
-import { toolbar } from "../../toolbar/toolbar.rx"
+import { toggleGroup } from "../../toggle-group/context.rx"
+import { toolbar } from "../../toolbar/context.rx"
 
 component SpanToggle() {
   own = toggle(use toggleGroup, use toolbar, { native: false })

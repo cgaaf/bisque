@@ -32,7 +32,7 @@ import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { createInputValue } from "../internal/listbox.js"
 import { createFormReset, setInputValue, sameValue, isEmptyView } from "../internal/field.js"
 import { splitTyped, splitPasted, planEntries, leftoverText, withoutIndex, caretAtStart, textWithPaste, pastedText } from "../internal/tags-input.js"
-import { field, FieldContext, fieldControlProps, fieldStateAttributes } from "../field/field.rx"
+import { field, FieldContext, fieldControlProps, fieldStateAttributes } from "../field/context.rx"
 import { DivProps, ButtonProps, SpanProps, InputProps, PartProps } from "../internal/types.rx"
 
 // Why an entry was refused: it is already a tag ("duplicate"), there are `max` tags ("max"), or `validate`

@@ -1,0 +1,46 @@
+import { createTable, createTableWindow, createTableCells } from "../../../src/internal/table.js"
+import { TableColumnDef, tableCell, tableGrid, tableGridCell, TableRoot, TableColumnGroup, TableHeader, TableSortTrigger, TableBody, TableRow } from "../../../src/table/table.rx"
+import { makeReadings } from "./readings.js"
+
+export component TableScrolling() {
+  readings = makeReadings()
+  columns: TableColumnDef[] = [
+    { key: "id", header: "No.", width: 90, align: "end" },
+    { key: "station", header: "Station", width: 150 },
+    { key: "day", header: "Day", width: 120 },
+    { key: "low", header: "Low °C", align: "end", text: value => value.toFixed(1) },
+    { key: "high", header: "High °C", align: "end", text: value => value.toFixed(1) },
+    { key: "rain", header: "Rain mm", align: "end", text: value => value.toFixed(1) },
+  ]
+  table = createTable({ rows: readings, columns: columns })
+  // Only the rows in view are in the page: loop over the window's rows instead of the table's.
+  window = createTableWindow(table, { rowHeight: 33 })
+  cells = createTableCells(table, { window: window })
+
+  <div class="TableScrolling">
+    <div class="Scroller">
+      <TableRoot class="Table" table={table} aria-label="Weather readings" {...tableGrid(cells)}>
+        <TableColumnGroup table={table} />
+        <thead>
+          <tr>
+            {for cell in table.headers[0].cells {
+              <TableHeader class="Head" cell={cell}>
+                <TableSortTrigger class="Sort" column={table.column(cell.key)}>{cell.header}</TableSortTrigger>
+              </TableHeader>
+            }}
+          </tr>
+        </thead>
+        <TableBody window={window}>
+          {for row in window.rows {
+            <TableRow row={row}>
+              {for column in table.columns {
+                <td class="Cell" {...tableCell(column)} {...tableGridCell(cells, row, column)}>{column.text(row)}</td>
+              }}
+            </TableRow>
+          }}
+        </TableBody>
+      </TableRoot>
+    </div>
+    <output class="Summary">{cells.count > 1 ? `${cells.count} cells selected` : `${table.count.toLocaleString()} rows`}</output>
+  </div>
+}
