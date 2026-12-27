@@ -49,10 +49,12 @@ const COMPONENTS = [
   "number-field",
   "otp-field",
   "pagination",
+  "password-input",
   "popover",
   "preview-card",
   "progress",
   "radio",
+  "rating",
   "scroll-area",
   "segmented-control",
   "select",
@@ -112,10 +114,7 @@ const GROUPS: { title: string; pages: [title: string, path: string][] }[] = [
     // Things that are not component families here, because the platform already supplies their behaviour: how to
     // compose them from what exists.
     title: "Recipes",
-    pages: [
-      ["Rating", "recipes/rating"],
-      ["Steps", "recipes/steps"],
-    ],
+    pages: [["Steps", "recipes/steps"]],
   },
   { title: "Components", pages: COMPONENTS.map((slug) => [titled(slug), `components/${slug}`]) },
 ];

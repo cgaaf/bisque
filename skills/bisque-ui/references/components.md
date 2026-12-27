@@ -34,10 +34,12 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Number Field | A text input for numbers, with buttons and a scrub area to step the value. | [number-field.md](number-field.md) |
 | OTP Field | A one-time code entered one character per slot. | [otp-field.md](otp-field.md) |
 | Pagination | Previous and next, numbered pages and ellipses, for moving through a long list. | [pagination.md](pagination.md) |
+| Password Input | A password field with a button that shows what was typed. | [password-input.md](password-input.md) |
 | Popover | An accessible popup anchored to a button. | [popover.md](popover.md) |
 | Preview Card | A card that previews what a link points to while the link is hovered or focused. | [preview-card.md](preview-card.md) |
 | Progress | Shows how far a task that takes a while has got. | [progress.md](progress.md) |
 | Radio | A set of native radios of which one is checked. | [radio.md](radio.md) |
+| Rating | A score picked from a row of stars, whole or half. | [rating.md](rating.md) |
 | Scroll Area | A native scroll container with scrollbars you draw yourself. | [scroll-area.md](scroll-area.md) |
 | Segmented Control | A row of a few options, with an indicator that slides to the chosen one. | [segmented-control.md](segmented-control.md) |
 | Select | A button that opens a list of options to choose a value from. | [select.md](select.md) |
