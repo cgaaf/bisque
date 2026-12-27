@@ -6,9 +6,10 @@
 import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
+import { createShownValue, showValue } from "../internal/shown-value.js"
 import { focusElement } from "../internal/dom.js"
 import { field, fieldGroupProps } from "../field/field.rx"
-import { Color, ColorSpace, ColorChannel, ColorFormat, ColorGamut, defaultChannel, channelRange, channelValue, channelText, channelName, withChannel, isInGamut, intoGamut, sameColor, valueOf, readColor, readColorOrBlack, channelGradient, areaGradient, createShownValue, showValue, startDrag, dragPoint, areaKey, createAreaPaint, canPickFromScreen, pickFromScreen } from "../internal/color-picker.js"
+import { Color, ColorSpace, ColorChannel, ColorFormat, ColorGamut, defaultChannel, channelRange, channelValue, channelText, channelName, withChannel, isInGamut, intoGamut, sameColor, valueOf, readColor, readColorOrBlack, channelGradient, areaGradient, startDrag, dragPoint, areaKey, createAreaPaint, canPickFromScreen, pickFromScreen } from "../internal/color-picker.js"
 import { ButtonProps, CanvasProps, DivProps, InputProps, PartProps, SpanProps } from "../internal/types.rx"
 
 export type ColorPickerContext = {

@@ -1,4 +1,4 @@
-// ColorPicker's parts at the DOM: what the inputs show, a press in the area, the canvas and the eye dropper. What a
+// ColorPicker's parts at the DOM: a press in the area, the canvas and the eye dropper. What a
 // color is, is in ./color.ts. `../color-picker.d.rx` declares how `.rx` may call both.
 import { createEffect, createMemo, type Accessor } from "solid-js";
 import {
@@ -26,25 +26,6 @@ export {
   valueOf,
   withChannel,
 } from "./color.ts";
-
-/**
- * Writes `text` in an input when it changes, and again after each `revision`: the input holds what is dragged or typed
- * until then, which the picker may not have taken.
- */
-export function createShownValue(
-  input: Accessor<HTMLInputElement | undefined>,
-  text: Accessor<string>,
-  revision: Accessor<number>,
-): void {
-  createEffect(
-    () => [input(), text(), revision()] as const,
-    ([element, shown]) => showValue(element, shown),
-  );
-}
-
-export function showValue(input: HTMLInputElement | undefined, text: string): void {
-  if (input && input.value !== text) input.value = text;
-}
 
 /** Follows the pointer from a press on `area`, unless the picker is disabled (a `<fieldset>` does that too). */
 export function startDrag(event: PointerEvent, area: HTMLElement): boolean {

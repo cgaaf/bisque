@@ -1,0 +1,238 @@
+{
+  "family": "image-cropper",
+  "parts": [
+    {
+      "name": "ImageCropperRoot",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "crop",
+          "type": "ImageCrop",
+          "default": null,
+          "required": false,
+          "description": "The crop, in the image's own pixels, from the top left of the image as it shows."
+        },
+        {
+          "name": "defaultCrop",
+          "type": "ImageCrop",
+          "default": "in the middle, four fifths of the largest, or all of it in a frame",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onCropChange",
+          "type": "(crop: ImageCrop) => void",
+          "default": null,
+          "required": false,
+          "description": "Every change, while dragging too, and what the crop is once an image has loaded."
+        },
+        {
+          "name": "onCropCommitted",
+          "type": "(crop: ImageCrop) => void",
+          "default": null,
+          "required": false,
+          "description": "When a change is final: once a drag, a pinch or the wheel ends, and on each key and button press."
+        },
+        {
+          "name": "mode",
+          "type": "\"box\" | \"frame\"",
+          "default": null,
+          "required": false,
+          "description": "\"box\" moves and resizes a selection over the image. \"frame\" pans and zooms the image under a still one."
+        },
+        {
+          "name": "aspectRatio",
+          "type": "number",
+          "default": null,
+          "required": false,
+          "description": "Keeps the crop's width over its height, such as 1 or 16 / 9."
+        },
+        {
+          "name": "minWidth",
+          "type": "number",
+          "default": "1",
+          "required": false,
+          "description": "The smallest the crop gets, in the image's pixels."
+        },
+        {
+          "name": "minHeight",
+          "type": "number",
+          "default": "1",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "maxZoom",
+          "type": "number",
+          "default": "10",
+          "required": false,
+          "description": "How far it zooms."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "getCropLabel",
+          "type": "(crop: ImageCrop) => string",
+          "default": "such as \"300 by 200 pixels, at 50, 0\"",
+          "required": false,
+          "description": "What the crop is in words, for screen readers."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-dragging",
+          "description": ""
+        },
+        {
+          "name": "data-error",
+          "description": ""
+        },
+        {
+          "name": "data-loading",
+          "description": ""
+        },
+        {
+          "name": "data-mode",
+          "description": ""
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperViewport",
+      "element": "div",
+      "description": "The area the image shows in: all of it in a box, and as much as the frame leaves around the crop in a frame. Give it a size.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-dragging",
+          "description": ""
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperImage",
+      "element": "img",
+      "description": "The image: a native <img>, with your `src` and `alt`.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperSelection",
+      "element": "div",
+      "description": "The crop. The arrow keys move it, plus and minus zoom, and R turns the image.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-dragging",
+          "description": ""
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperHandle",
+      "element": "div",
+      "description": "Moves an edge or a corner of the selection, with a drag or the arrow keys. It has a place only: give it a size, and center it there with `translate: -50% -50%`.",
+      "props": [
+        {
+          "name": "position",
+          "type": "CropHandlePosition",
+          "default": null,
+          "required": true,
+          "description": "The edge or corner it moves, by compass: \"n\" is the top edge, \"se\" the bottom right corner."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-dragging",
+          "description": ""
+        },
+        {
+          "name": "data-position",
+          "description": ""
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperZoom",
+      "element": "input",
+      "description": "Zooms, from the largest crop to `maxZoom`: a native range input, in no form.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperRotate",
+      "element": "button",
+      "description": "Turns the image, and the crop with it.",
+      "props": [
+        {
+          "name": "angle",
+          "type": "90 | 180 | -90",
+          "default": "90",
+          "required": false,
+          "description": "How far it turns the image, clockwise."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperFlip",
+      "element": "button",
+      "description": "Mirrors the image, and the crop with it.",
+      "props": [
+        {
+          "name": "direction",
+          "type": "\"horizontal\" | \"vertical\"",
+          "default": "\"horizontal\"",
+          "required": false,
+          "description": "Left to right, or top to bottom."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-direction",
+          "description": ""
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        }
+      ],
+      "cssVariables": []
+    }
+  ]
+}

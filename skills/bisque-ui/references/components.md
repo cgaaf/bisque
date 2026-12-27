@@ -27,6 +27,7 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Fieldset | A native fieldset that groups fields under a legend and disables them together. | [fieldset.md](fieldset.md) |
 | File Upload | Choosing files through the browser's picker or by dropping them, with a list of what was chosen. | [file-upload.md](file-upload.md) |
 | Form | A native form that validates its fields, waits for the server and shows the errors it returns. | [form.md](form.md) |
+| image-cropper |  | [image-cropper.md](image-cropper.md) |
 | Input | A native text input that works with Field. | [input.md](input.md) |
 | Listbox | An always-visible list of options to select one or several from. | [listbox.md](listbox.md) |
 | Menu | A list of actions in a popup, opened from a button and driven from the keyboard. | [menu.md](menu.md) |

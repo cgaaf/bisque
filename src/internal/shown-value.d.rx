@@ -1,0 +1,4 @@
+// How .rx may use ./shown-value.js (implemented in ./impl/shown-value.ts): the text of a native input.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./shown-value.d.ts.
+export pure fn createShownValue(ref input: HTMLInputElement | undefined, ref text: string, ref revision: number) instantiates
+export fn showValue(input: HTMLInputElement | undefined, text: string): void

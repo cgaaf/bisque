@@ -19,8 +19,6 @@ export pure fn readColor(text: string, space: ColorSpace, gamut: ColorGamut, pre
 export pure fn readColorOrBlack(text: string, space: ColorSpace, gamut: ColorGamut, previous: Color | undefined): Color
 export pure fn channelGradient(color: Color, channel: ColorChannel, gamut: ColorGamut, direction: string): string
 export pure fn areaGradient(color: Color, x: ColorChannel, y: ColorChannel): string | undefined
-export pure fn createShownValue(ref input: HTMLInputElement | undefined, ref text: string, ref revision: number) instantiates
-export fn showValue(input: HTMLInputElement | undefined, text: string): void
 export fn startDrag(event: PointerEvent, area: HTMLElement): boolean
 export pure fn dragPoint(event: PointerEvent, area: HTMLElement): { x: number; y: number } | undefined
 export pure fn areaKey(event: KeyboardEvent, x: ColorChannel, y: ColorChannel): { channel: ColorChannel; by: number } | undefined
