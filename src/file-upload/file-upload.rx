@@ -14,7 +14,7 @@
 // rejections with their reasons, a drop zone's drag state, removal buttons that keep focus in the list, and the
 // Field wiring. Uploading is not in scope: the family hands the app `File` objects through `onFilesChange`, and
 // the app sends them, tracks progress and retries.
-import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { clickElement } from "../internal/dom.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
@@ -170,12 +170,12 @@ export component FileUploadRoot(props: FileUploadRootProps) {
     setInput: setInput,
   }
 
-  { files, onFilesChange, onFilesReject, accept, multiple, maxFiles, maxFileSize, minFileSize, validate, disabled, required, name, children, ...rest } = safe
   own = {
     "data-bisque-file-upload": "",
     "data-disabled": isDisabled ? "" : undefined,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = safe
+  merged = latest mergePropsExcept(own, safe, ["files", "onFilesChange", "onFilesReject", "accept", "multiple", "maxFiles", "maxFileSize", "minFileSize", "validate", "disabled", "required", "name"])
   <div {...merged}>{children}</div>
 }
 
@@ -233,7 +233,7 @@ export fn fileUploadTrigger(ref c: FileUploadContext): PartProps {
   }
 }
 
-export component FileUploadTrigger({ children, ...rest }: ButtonProps) {
+export component FileUploadTrigger(props: ButtonProps) {
   c = use fileUpload
   source element: HTMLElement | undefined := undefined
   action writeElement(button: HTMLElement) { element := button }
@@ -242,14 +242,15 @@ export component FileUploadTrigger({ children, ...rest }: ButtonProps) {
   _focus = createFocusKeeper(element, c.disabled)
   base = fileUploadTrigger(c)
   own = { ...base, ref: setElement }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
 // An area files can be dropped on. Only a drag that carries files is the zone's: text and links dragged over it
 // are left to the page. It is not focusable and has no role: put a FileUploadTrigger in it (or beside it) for
 // everyone who doesn't drag. Dropped files go through the root's rules like picked ones.
-export component FileUploadDropZone({ children, ...rest }: DivProps) {
+export component FileUploadDropZone(props: DivProps) {
   c = use fileUpload
   source element: HTMLElement | undefined := undefined
   action writeElement(zone: HTMLElement) { element := zone }
@@ -269,7 +270,8 @@ export component FileUploadDropZone({ children, ...rest }: DivProps) {
     "data-disabled": isDisabled ? "" : undefined,
     ref: setElement,
   }
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -322,11 +324,12 @@ export fn fileUploadItemRemove(ref c: FileUploadContext, ref item: FileUploadIte
   }
 }
 
-export component FileUploadItemRemove({ children, ...rest }: ButtonProps) {
+export component FileUploadItemRemove(props: ButtonProps) {
   c = use fileUpload
   item = use fileUploadItem
   own = fileUploadItemRemove(c, item)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 

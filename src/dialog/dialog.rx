@@ -105,10 +105,11 @@ export fn dialogTrigger(ref c: DialogContext): PartProps {
   }
 }
 
-export component DialogTrigger({ children, ...rest }: ButtonProps) {
+export component DialogTrigger(props: ButtonProps) {
   c = use dialog
   own = dialogTrigger(c)
-  merged = mergeProps(own, rest)
+  { children } = props
+  merged = mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
@@ -131,25 +132,27 @@ export component DialogPopup(props: DialogElementProps) {
   <dialog {...merged}>{if mounted { {props.children} }}</dialog>
 }
 
-export component DialogTitle({ children, ...rest }: HeadingProps) {
+export component DialogTitle(props: HeadingProps) {
   c = use dialog
   id = createId("dialog-title")
   effect () {
     c.setTitleId(id)
     return () => { c.setTitleId(undefined) }
   }
-  merged = mergeProps({ id: id }, rest)
+  { children } = props
+  merged = mergeProps({ id: id }, props)
   <h2 {...merged}>{children}</h2>
 }
 
-export component DialogDescription({ children, ...rest }: ParagraphProps) {
+export component DialogDescription(props: ParagraphProps) {
   c = use dialog
   id = createId("dialog-description")
   effect () {
     c.setDescriptionId(id)
     return () => { c.setDescriptionId(undefined) }
   }
-  merged = mergeProps({ id: id }, rest)
+  { children } = props
+  merged = mergeProps({ id: id }, props)
   <p {...merged}>{children}</p>
 }
 
@@ -158,9 +161,10 @@ export fn dialogClose(ref c: DialogContext): PartProps {
   { type: "button", onClick: press }
 }
 
-export component DialogClose({ children, ...rest }: ButtonProps) {
+export component DialogClose(props: ButtonProps) {
   c = use dialog
   own = dialogClose(c)
-  merged = mergeProps(own, rest)
+  { children } = props
+  merged = mergeProps(own, props)
   <button {...merged}>{children}</button>
 }

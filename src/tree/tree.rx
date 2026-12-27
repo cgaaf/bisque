@@ -4,7 +4,7 @@
 // The tree is data, and what is rendered is the flat list of its visible rows, each saying its level and its place
 // among its siblings (`aria-level`, `aria-posinset`, `aria-setsize`). So a tree is a list to the primitives it is
 // made of: ../primitives/selection.rx and list-focus.rx here, and virtual-rows.rx for one that is long.
-import { mergeProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { treeRows, ancestorKeys, treeKey } from "../internal/tree.js"
 import { createKeptRows, withKeys, withoutKeys, rowKey } from "../internal/primitives.js"
 import { createSelection, selectionItem, Selection } from "../primitives/selection.rx"
@@ -96,9 +96,9 @@ export type TreeRootProps = {
 
 export component TreeRoot(props: TreeRootProps) {
   provide tree = props.tree
-  { tree: given, children, ...rest } = props
+  { tree: given, children } = props
   own = treeRoot(given)
-  merged = mergeProps(own, rest)
+  merged = mergePropsExcept(own, props, ["tree"])
   <div {...merged}>{children}</div>
 }
 
@@ -136,9 +136,9 @@ export component TreeItem(props: TreeItemProps) {
   t = use tree
   toggle = t.toggle
   provide treeItemState = { row: props.row, toggle: toggle }
-  { row, children, ...rest } = props
+  { row, children } = props
   own = treeItem(t, row)
-  merged = mergeProps(own, rest)
+  merged = mergePropsExcept(own, props, ["row"])
   <div {...merged}>{children}</div>
 }
 
@@ -158,9 +158,10 @@ export fn treeItemToggle(ref c: TreeItemContext): PartProps {
   }
 }
 
-export component TreeItemToggle({ children, ...rest }: SpanProps) {
+export component TreeItemToggle(props: SpanProps) {
   c = use treeItemState
   own = treeItemToggle(c)
-  merged = mergeProps(own, rest)
+  { children } = props
+  merged = mergeProps(own, props)
   <span {...merged}>{children}</span>
 }

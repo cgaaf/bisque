@@ -1,7 +1,7 @@
 // Prop helpers for parts. `.rx` spreads are last-wins, so a consumer's `onClick` or `ref` would replace a part's
 // own: `mergeProps` is what lets both run.
 
-import { $PROXY, latest, untrack, type Accessor } from "solid-js";
+import { $PROXY, getOwner, latest, runWithOwner, untrack, type Accessor } from "solid-js";
 import { createErrorBoundary } from "solid-js/internal";
 import type { PartProps } from "./types.ts";
 
@@ -45,11 +45,20 @@ function chain(internal: Handler, external: Handler): Handler {
  * It reads every other field when called, so an equation `p = mergeProps(own, rest)` re-runs when any of them changes.
  */
 export function mergeProps(internal: Source, external: Source): PartProps {
+  return mergePropsExcept(internal, external, []);
+}
+
+/**
+ * `mergeProps` without the consumer's props named in `except`: the ones the part gives a meaning of its own. It is
+ * much cheaper than taking them out with `{ value, …, ...rest } = props`, where the compiler makes a memo of every
+ * name and a proxy of the rest.
+ */
+export function mergePropsExcept(internal: Source, external: Source, except: string[]): PartProps {
   const out: Props = { ...internal };
   if (!external) return out;
   const given = external as Props;
   for (const key of Object.keys(given)) {
-    if (key === "children") continue;
+    if (key === "children" || except.includes(key)) continue;
     const theirs = given[key];
     if (theirs === undefined) continue;
     const ours = out[key];
@@ -71,8 +80,9 @@ export function mergeProps(internal: Source, external: Source): PartProps {
  */
 export function withoutHandlers(external: Source, disabled: boolean): Source {
   if (!disabled || !external) return external;
+  const given = external as Props;
   const out: Props = {};
-  for (const [key, value] of Object.entries(external)) if (!isHandler(key)) out[key] = value;
+  for (const key of Object.keys(given)) if (key !== "children" && !isHandler(key)) out[key] = given[key];
   return out;
 }
 
@@ -142,16 +152,24 @@ const BIND = Symbol("bisque.bind");
  * (`guess code := next` on every keystroke, and the first save ends).
  *
  * ReactiveScript 0.4 catches only on an `await`, so this can't be written in `.rx`. It also takes the result of a
- * call to fail when an argument can, and `...rest` to fail when any prop can: hence two calls, and a part takes its
- * `rest` from `safe` too. The compiler therefore doesn't see that one of those other attributes can fail.
+ * call to fail when an argument can: hence two calls, and a part merges the consumer's attributes from `safe` too. The compiler therefore doesn't see that one of those other attributes can fail.
  */
 export function createSafeProps(): any {
   let props: Accessor<Props> | undefined;
-  const guarded = new Map<PropertyKey, Accessor<unknown>>();
+  // How to guard each guarded prop. A boundary is three reactive nodes, so a prop the app never passes gets none: it is
+  // made when the prop is first there, which for a spread can be later.
+  const guards = new Map<PropertyKey, () => Accessor<unknown>>();
+  const made = new Map<PropertyKey, Accessor<unknown>>();
   const read = (key: PropertyKey) => {
     if (!props) throw new Error("Bisque: createSafeProps() is read before guardProps(…).");
-    const guard = guarded.get(key);
-    return guard ? guard() : Reflect.get(props(), key);
+    const guard = guards.get(key);
+    if (!guard) return Reflect.get(props(), key);
+    let value = made.get(key);
+    if (!value) {
+      if (!Reflect.has(props(), key)) return undefined;
+      made.set(key, (value = guard()));
+    }
+    return value();
   };
   return new Proxy<Record<PropertyKey, unknown>>(
     {},
@@ -160,11 +178,12 @@ export function createSafeProps(): any {
         if (key === BIND) {
           return (next: Accessor<Props>, keys: string[], ahead: string[]) => {
             props = next;
+            const owner = getOwner();
             for (const name of keys) {
               const value = () => Reflect.get(next(), name);
-              guarded.set(
-                name,
-                createErrorBoundary(ahead.includes(name) ? () => latest(value) : value, () => undefined),
+              const guarded = ahead.includes(name) ? () => latest(value) : value;
+              guards.set(name, () =>
+                untrack(() => runWithOwner(owner, () => createErrorBoundary(guarded, () => undefined))),
               );
             }
           };

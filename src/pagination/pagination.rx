@@ -17,7 +17,7 @@
 // on Next's last step, removed).
 //
 // No List part: a `<ul>` around the items carries no behaviour, so the app writes its own.
-import { mergeProps, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createSafeProps, guardProps } from "../internal/props.js"
 import { paginate } from "../internal/pagination.js"
 import { ButtonProps, NavProps, SpanProps, PartProps } from "../internal/types.rx"
 import { button, gateButtonHandlers } from "../button/button.rx"
@@ -89,9 +89,9 @@ export component PaginationRoot(props: PaginationRootProps) {
 
   provide pagination = { page: current, pageCount: total, items: items, setPage: setPage }
 
-  { page, defaultPage, onPageChange, count, pageSize, pageCount, siblingCount, boundaryCount, children, ...rest } = safe
+  { page, children } = safe
   own = { "aria-label": "Pagination" }
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["page", "defaultPage", "onPageChange", "count", "pageSize", "pageCount", "siblingCount", "boundaryCount"])
   <nav {...merged}>{children}</nav>
 }
 
@@ -125,10 +125,11 @@ export type PaginationItemProps = {
   value: number
 } & Omit<ButtonProps, "value">
 
-export component PaginationItem({ value, children, ...rest }: PaginationItemProps) {
+export component PaginationItem(props: PaginationItemProps) {
+  { value, children } = props
   c = use pagination
   own = paginationItem(c, { value: latest value })
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["value"])
   <button {...merged}>{children}</button>
 }
 
@@ -137,9 +138,10 @@ export fn paginationEllipsis(): PartProps => { "aria-hidden": "true" }
 
 export type PaginationEllipsisProps = SpanProps
 
-export component PaginationEllipsis({ children, ...rest }: PaginationEllipsisProps) {
+export component PaginationEllipsis(props: PaginationEllipsisProps) {
   own = paginationEllipsis()
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <span {...merged}>{children}</span>
 }
 

@@ -1,7 +1,7 @@
 // A native <fieldset> named by its native <legend>. The browser provides the group role, the name (from the
 // fieldset's first <legend> child), and disabling: a disabled fieldset disables every form control inside it, and
 // `:disabled` matches the fieldset and those controls. This family tells the Fields inside that they are disabled.
-import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { FieldsetProps, LegendProps } from "../internal/types.rx"
 
@@ -31,8 +31,8 @@ export component FieldsetRoot(props: FieldsetRootProps) {
 
   provide fieldset = { disabled: isDisabled }
 
-  { disabled, children, ...rest } = safe
-  merged = latest mergeProps({ disabled: isDisabled ? true : undefined, ref: setElement }, rest)
+  { children } = safe
+  merged = latest mergePropsExcept({ disabled: isDisabled ? true : undefined, ref: setElement }, safe, ["disabled"])
   <fieldset {...merged}>{children}</fieldset>
 }
 

@@ -8,7 +8,7 @@
 //
 // There is no Portal, Positioner, Popup, Viewport or Backdrop part: content stays where it is declared
 // and is the positioned element, styled with `:popover-open` and `@starting-style`.
-import { mergeProps, withoutHandlers, createId } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId } from "../internal/props.js"
 import { createHoverIntent } from "../internal/overlay.js"
 import { createCompositeFocus } from "../internal/composite-focus.js"
 import { activationDirection, containsTarget, focusFirstIn, createContentFocus } from "../internal/navigation-menu.js"
@@ -93,8 +93,8 @@ export component NavigationMenuRoot(props: NavigationMenuRootProps) {
     setValue: setValue,
   }
 
-  { value, defaultValue, onValueChange, orientation, delay, closeDelay, children, ...rest } = props
-  merged = latest mergeProps({ "data-orientation": dir }, rest)
+  { value, children } = props
+  merged = latest mergePropsExcept({ "data-orientation": dir }, props, ["value", "defaultValue", "onValueChange", "orientation", "delay", "closeDelay"])
   <nav {...merged}>{children}</nav>
 }
 
@@ -105,13 +105,14 @@ export fn navigationMenuList(ref nav: NavigationMenuContext, ref setElement: Ele
   { "data-orientation": nav.orientation, ref: setElement }
 }
 
-export component NavigationMenuList({ children, ...rest }: ListProps) {
+export component NavigationMenuList(props: ListProps) {
   nav = use navigationMenu
   source element: HTMLElement | undefined := undefined
   action setElement(el: HTMLElement) { element := el }
   _focus = createCompositeFocus(element, { orientation: nav.orientation, loop: false, homeEnd: true })
   own = navigationMenuList(nav, setElement)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <ul {...merged}>{children}</ul>
 }
 
@@ -214,18 +215,20 @@ export fn navigationMenuTrigger(ref nav: NavigationMenuContext, ref item: Naviga
   }
 }
 
-export component NavigationMenuTrigger({ disabled = false, children, ...rest }: NavigationMenuTriggerProps) {
+export component NavigationMenuTrigger(props: NavigationMenuTriggerProps) {
+  { disabled = false, children } = props
   nav = use navigationMenu
   item = use navigationMenuItem
   own = navigationMenuTrigger(nav, item, latest disabled)
-  merged = latest mergeProps(own, withoutHandlers(rest, disabled))
+  merged = latest mergePropsExcept(own, withoutHandlers(props, disabled), ["disabled"])
   <button {...merged}>{children}</button>
 }
 
 // Shows whether its item is open (a chevron, say), with `data-popup-open`. Hidden from assistive technology.
-export component NavigationMenuIcon({ children, ...rest }: SpanProps) {
+export component NavigationMenuIcon(props: SpanProps) {
   item = use navigationMenuItem
-  merged = latest mergeProps({ "aria-hidden": "true", "data-popup-open": item.active ? "" : undefined }, rest)
+  { children } = props
+  merged = latest mergeProps({ "aria-hidden": "true", "data-popup-open": item.active ? "" : undefined }, props)
   <span {...merged}>{children}</span>
 }
 
@@ -276,9 +279,9 @@ export component NavigationMenuContent(props: NavigationMenuContentProps) {
   nav = use navigationMenu
   item = use navigationMenuItem
   provide navigationMenuContentScope = { inside: true }
-  { side = "bottom", align = "center", sideOffset = 0, alignOffset = 0, children, ...rest } = props
+  { side = "bottom", align = "center", sideOffset = 0, alignOffset = 0, children } = props
   own = navigationMenuContent(nav, item, latest side, latest align, latest sideOffset, latest alignOffset)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   <div {...merged}>{children}</div>
 }
 
@@ -301,11 +304,12 @@ export fn navigationMenuLink(ref nav: NavigationMenuContext, ref content: Naviga
   }
 }
 
-export component NavigationMenuLink({ active = false, closeOnClick = false, children, ...rest }: NavigationMenuLinkProps) {
+export component NavigationMenuLink(props: NavigationMenuLinkProps) {
+  { active = false, closeOnClick = false, children } = props
   nav = use navigationMenu
   content = use navigationMenuContentScope
   own = navigationMenuLink(nav, content, latest active, latest closeOnClick)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["active", "closeOnClick"])
   <a {...merged}>{children}</a>
 }
 
@@ -316,9 +320,10 @@ export fn navigationMenuArrow(ref c: NavigationMenuItemContext): PartProps {
   base
 }
 
-export component NavigationMenuArrow({ children, ...rest }: DivProps) {
+export component NavigationMenuArrow(props: DivProps) {
   c = use navigationMenuItem
   own = navigationMenuArrow(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }

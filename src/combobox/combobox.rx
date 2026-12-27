@@ -8,7 +8,7 @@
 // exempt), so this family closes it itself, on Escape, on Tab and on a press outside. There is no Portal or
 // Positioner part. The options are rendered once the input has been focused, or from the start while a selected value has
 // no label but theirs, and stay in the document while it is closed.
-import { mergeProps, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { capturePointer } from "../internal/scroll-area.js"
 import { focusElement } from "../internal/dom.js"
 import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue, itemValueById, elementText, matchesFilter, createOnShow, createOutsidePress, createItemLabels, createItemObserver, createInputValue } from "../internal/listbox.js"
@@ -628,10 +628,11 @@ export fn comboboxTrigger(ref c: ComboboxContext): PartProps {
   }
 }
 
-export component ComboboxTrigger({ children, ...rest }: ButtonProps) {
+export component ComboboxTrigger(props: ButtonProps) {
   c = use combobox
   own = comboboxTrigger(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
@@ -653,10 +654,11 @@ export fn comboboxClear(ref c: ComboboxContext): PartProps {
 }
 
 // Clears the selection and the input. Rendered only while there is something to clear, unless `keepMounted`.
-export component ComboboxClear({ keepMounted = false, children, ...rest }: { keepMounted?: boolean } & ButtonProps) {
+export component ComboboxClear(props: { keepMounted?: boolean } & ButtonProps) {
+  { keepMounted = false, children } = props
   c = use combobox
   own = comboboxClear(c)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["keepMounted"])
   shown = latest keepMounted || c.selected.length > 0 || c.inputValue != ""
   {if shown {
     <button {...merged}>{children}</button>
@@ -669,12 +671,13 @@ export type ComboboxValueProps = {
 } & SpanProps
 
 // The selected option's label (labels joined by ", " when `multiple`); an autocomplete's input text.
-export component ComboboxValue({ placeholder, children, ...rest }: ComboboxValueProps) {
+export component ComboboxValue(props: ComboboxValueProps) {
+  { placeholder } = props
   c = use combobox
   text = c.kind == "autocomplete" ? c.inputValue : c.selected.map((value) => labelFor(c.labels, value)).join(", ")
   isEmpty = text == ""
   state = comboboxState(c)
-  merged = latest mergeProps({ "data-placeholder": isEmpty ? "" : undefined, ...state }, rest)
+  merged = latest mergePropsExcept({ "data-placeholder": isEmpty ? "" : undefined, ...state }, props, ["placeholder"])
   <span {...merged}>{isEmpty ? placeholder ?? "" : text}</span>
 }
 
@@ -706,10 +709,10 @@ export fn comboboxPopup(ref c: ComboboxContext, ref side: "top" | "bottom" | "le
 }
 
 export component ComboboxPopup(props: ComboboxPopupProps) {
-  { side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, ...rest } = props
+  { side = "bottom", align = "start", sideOffset = 0, alignOffset = 0 } = props
   c = use combobox
   own = comboboxPopup(c, latest side, latest align, latest sideOffset, latest alignOffset)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   mounted = c.mounted
   <div {...merged}>{if mounted { {props.children} }}</div>
 }
@@ -731,10 +734,11 @@ export fn comboboxList(ref c: ComboboxContext): PartProps {
   }
 }
 
-export component ComboboxList({ children, ...rest }: DivProps) {
+export component ComboboxList(props: DivProps) {
   c = use combobox
   own = comboboxList(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -804,19 +808,20 @@ export component ComboboxItem(props: ComboboxItemProps) {
 
   provide comboboxItemState = { selected: isSelected, highlighted: highlighted, disabled: isDisabled }
 
-  { value, label: _label, disabled, children, ...rest } = props
+  { value, children } = props
   own = comboboxItem(c, id, latest value, label, isDisabled)
   withRef = mergeProps(own, { ref: setElement })
-  merged = latest mergeProps(withRef, withoutHandlers(rest, isDisabled))
+  merged = latest mergePropsExcept(withRef, withoutHandlers(props, isDisabled), ["value", "label", "disabled"])
   {if visible {
     <div {...merged}>{children}</div>
   }}
 }
 
 // Shown while its option is selected, unless `keepMounted`.
-export component ComboboxItemIndicator({ keepMounted = false, children, ...rest }: { keepMounted?: boolean } & SpanProps) {
+export component ComboboxItemIndicator(props: { keepMounted?: boolean } & SpanProps) {
+  { keepMounted = false, children } = props
   item = use comboboxItemState
-  merged = latest mergeProps({ "aria-hidden": "true", "data-selected": item.selected ? "" : undefined }, rest)
+  merged = latest mergePropsExcept({ "aria-hidden": "true", "data-selected": item.selected ? "" : undefined }, props, ["keepMounted"])
   {if item.selected || keepMounted {
     <span {...merged}>{children}</span>
   }}
@@ -833,25 +838,27 @@ export component ComboboxGroup(props: DivProps) {
   setElement = createRef(writeElement)
   _items = createItemObserver(element, setCount)
   provide comboboxGroup = { labelId: labelId, setLabelId: setLabelId }
-  { children, ...rest } = props
-  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, hidden: count == 0 ? true : undefined, ref: setElement }, rest)
+  { children } = props
+  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, hidden: count == 0 ? true : undefined, ref: setElement }, props)
   <div {...merged}>{children}</div>
 }
 
-export component ComboboxGroupLabel({ children, ...rest }: DivProps) {
+export component ComboboxGroupLabel(props: DivProps) {
   group = use comboboxGroup
   id = createId("combobox-group-label")
   // No cleanup: a label removed with a `for` row can't call an action from a cleanup, and its group goes with it.
   effect () { if (group) { group.setLabelId(id) } }
-  merged = latest mergeProps({ id: id }, rest)
+  { children } = props
+  merged = latest mergeProps({ id: id }, props)
   <div {...merged}>{children}</div>
 }
 
 // Its children show while no option matches, except while the options are `loading`: "no results" isn't shown
 // for an answer that hasn't come. The element stays, so screen readers announce the change.
-export component ComboboxEmpty({ children, ...rest }: DivProps) {
+export component ComboboxEmpty(props: DivProps) {
   c = use combobox
-  merged = latest mergeProps({ role: "status", "aria-live": "polite", "aria-atomic": "true" }, rest)
+  { children } = props
+  merged = latest mergeProps({ role: "status", "aria-live": "polite", "aria-atomic": "true" }, props)
   <div {...merged}>
     {if c.visibleCount == 0 && !c.loading {
       {children}
@@ -860,8 +867,9 @@ export component ComboboxEmpty({ children, ...rest }: DivProps) {
 }
 
 // A polite live region for a message about the list ("3 results", "Loading…").
-export component ComboboxStatus({ children, ...rest }: DivProps) {
-  merged = latest mergeProps({ role: "status", "aria-live": "polite", "aria-atomic": "true" }, rest)
+export component ComboboxStatus(props: DivProps) {
+  { children } = props
+  merged = latest mergeProps({ role: "status", "aria-live": "polite", "aria-atomic": "true" }, props)
   <div {...merged}>{children}</div>
 }
 
@@ -871,10 +879,11 @@ export component ComboboxSeparator(props: DivProps) {
 }
 
 // Multiple selection: the container of the chips and the input. The popup is positioned against it.
-export component ComboboxChips({ children, ...rest }: DivProps) {
+export component ComboboxChips(props: DivProps) {
   c = use combobox
   action setChips(element: HTMLElement) { c.setChips(element) }
-  merged = latest mergeProps({ ref: setChips }, rest)
+  { children } = props
+  merged = latest mergeProps({ ref: setChips }, props)
   <div {...merged}>{children}</div>
 }
 
@@ -886,10 +895,10 @@ export context comboboxChip: ComboboxChipContext
 export component ComboboxChip(props: { value: string } & DivProps) {
   c = use combobox
   provide comboboxChip = { value: props.value }
-  { value, children, ...rest } = props
   disabled = c.disabled
   readOnly = c.readOnly
-  merged = latest mergeProps({ "data-disabled": disabled ? "" : undefined, "data-readonly": readOnly ? "" : undefined }, rest)
+  { children } = props
+  merged = latest mergePropsExcept({ "data-disabled": disabled ? "" : undefined, "data-readonly": readOnly ? "" : undefined }, props, ["value"])
   <div {...merged}>{children}</div>
 }
 
@@ -907,11 +916,12 @@ export fn comboboxChipRemove(ref c: ComboboxContext, ref value: string): PartPro
 }
 
 // Removes its chip's value from the selection.
-export component ComboboxChipRemove({ children, ...rest }: ButtonProps) {
+export component ComboboxChipRemove(props: ButtonProps) {
   c = use combobox
   chip = use comboboxChip
   own = comboboxChipRemove(c, chip.value)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
@@ -923,9 +933,10 @@ export fn comboboxArrow(ref c: ComboboxContext): PartProps {
   { "aria-hidden": "true", "data-side": placement?.side, style: arrowStyle(placement) }
 }
 
-export component ComboboxArrow({ children, ...rest }: DivProps) {
+export component ComboboxArrow(props: DivProps) {
   c = use combobox
   own = comboboxArrow(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }

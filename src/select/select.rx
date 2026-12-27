@@ -3,7 +3,7 @@
 // `popover`: the trigger opens and closes it with `popovertarget`, and the browser provides the top layer,
 // closing on Escape and on a press outside, and the placement against the trigger (CSS anchor positioning). There
 // is no Portal, Positioner, Backdrop or Arrow part, and the items stay in the document while it is closed.
-import { mergeProps, withoutHandlers, createId, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { createRovingFocus, focusElement, focusListItem, clickElement } from "../internal/dom.js"
 import { createTypeahead, elementText, itemValue, createOnShow, createLabels, createItemObserver, hasFocus } from "../internal/listbox.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
@@ -290,7 +290,7 @@ export fn selectTrigger(ref c: SelectContext): PartProps {
   }
 }
 
-export component SelectTrigger({ children, ...rest }: ButtonProps) {
+export component SelectTrigger(props: ButtonProps) {
   c = use select
   f = use field
   // The field's focus handlers are left out: the trigger reports focus through the select, which counts the
@@ -299,7 +299,8 @@ export component SelectTrigger({ children, ...rest }: ButtonProps) {
   inField = withoutHandlers(fieldProps, true)
   own = selectTrigger(c)
   withField = mergeProps(inField, own)
-  merged = latest mergeProps(withField, rest)
+  { children } = props
+  merged = latest mergeProps(withField, props)
   <button {...merged}>{children}</button>
 }
 
@@ -309,19 +310,21 @@ export type SelectValueProps = {
 } & SpanProps
 
 // The selected item's label (labels joined by ", " when `multiple`), or the placeholder.
-export component SelectValue({ placeholder, children, ...rest }: SelectValueProps) {
+export component SelectValue(props: SelectValueProps) {
+  { placeholder } = props
   c = use select
   text = c.selected.length == 0 ? latest placeholder ?? "" : c.selected.map((value) => nameFor(c.labels, value, c.loading)).filter((name) => name != "").join(", ")
   state = selectState(c)
-  merged = latest mergeProps(state, rest)
+  merged = latest mergePropsExcept(state, props, ["placeholder"])
   <span {...merged}>{text}</span>
 }
 
 // A decoration beside the value (a chevron), hidden from assistive technology.
-export component SelectIcon({ children, ...rest }: SpanProps) {
+export component SelectIcon(props: SpanProps) {
   c = use select
   state = selectState(c)
-  merged = latest mergeProps({ "aria-hidden": "true", ...state }, rest)
+  { children } = props
+  merged = latest mergeProps({ "aria-hidden": "true", ...state }, props)
   <span {...merged}>{children}</span>
 }
 
@@ -373,10 +376,11 @@ export fn selectPopup(ref c: SelectContext, ref side: "top" | "bottom" | "left" 
 
 // The items stay in the document while it is closed: they name the selected value and answer typeahead on the
 // closed trigger.
-export component SelectPopup({ side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, children, ...rest }: SelectPopupProps) {
+export component SelectPopup(props: SelectPopupProps) {
+  { side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, children } = props
   c = use select
   own = selectPopup(c, latest side, latest align, latest sideOffset, latest alignOffset)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   <div {...merged}>{children}</div>
 }
 
@@ -451,25 +455,27 @@ export component SelectItem(props: SelectItemProps) {
 
   provide selectItemState = { selected: isSelected, disabled: isDisabled, highlighted: highlighted, setText: setText }
 
-  { value, label, disabled, children, ...rest } = props
+  { value, label, children } = props
   own = selectItem(c, latest value, latest label, isDisabled, highlighted, highlight)
   withRef = mergeProps(own, { ref: setElement })
-  merged = latest mergeProps(withRef, withoutHandlers(rest, isDisabled))
+  merged = latest mergePropsExcept(withRef, withoutHandlers(props, isDisabled), ["value", "label", "disabled"])
   <div {...merged}>{children}</div>
 }
 
 // The item's text: what SelectValue shows for it, when the item holds more than its label (an indicator).
-export component SelectItemText({ children, ...rest }: SpanProps) {
+export component SelectItemText(props: SpanProps) {
   item = use selectItemState
   action setText(element: HTMLElement) { item.setText(element) }
-  merged = latest mergeProps({ ref: setText }, rest)
+  { children } = props
+  merged = latest mergeProps({ ref: setText }, props)
   <span {...merged}>{children}</span>
 }
 
 // Shown while its item is selected, unless `keepMounted`.
-export component SelectItemIndicator({ keepMounted = false, children, ...rest }: { keepMounted?: boolean } & SpanProps) {
+export component SelectItemIndicator(props: { keepMounted?: boolean } & SpanProps) {
+  { keepMounted = false, children } = props
   item = use selectItemState
-  merged = latest mergeProps({ "aria-hidden": "true", "data-selected": item.selected ? "" : undefined }, rest)
+  merged = latest mergePropsExcept({ "aria-hidden": "true", "data-selected": item.selected ? "" : undefined }, props, ["keepMounted"])
   {if item.selected || keepMounted {
     <span {...merged}>{children}</span>
   }}
@@ -486,17 +492,18 @@ export component SelectGroup(props: DivProps) {
   source labelId: string | undefined := undefined
   action setLabelId(id: string | undefined) { labelId := id }
   provide selectGroup = { labelId: labelId, setLabelId: setLabelId }
-  { children, ...rest } = props
-  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, rest)
+  { children } = props
+  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, props)
   <div {...merged}>{children}</div>
 }
 
-export component SelectGroupLabel({ children, ...rest }: DivProps) {
+export component SelectGroupLabel(props: DivProps) {
   group = use selectGroup
   id = createId("select-group-label")
   // No cleanup: a label removed with a `for` row can't call an action from a cleanup, and its group goes with it.
   effect () { group.setLabelId(id) }
-  merged = latest mergeProps({ id: id }, rest)
+  { children } = props
+  merged = latest mergeProps({ id: id }, props)
   <div {...merged}>{children}</div>
 }
 
@@ -513,9 +520,10 @@ export fn selectArrow(ref c: SelectContext): PartProps {
   { "aria-hidden": "true", "data-side": placement?.side, style: arrowStyle(placement) }
 }
 
-export component SelectArrow({ children, ...rest }: DivProps) {
+export component SelectArrow(props: DivProps) {
   c = use select
   own = selectArrow(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }

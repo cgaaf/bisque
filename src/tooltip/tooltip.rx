@@ -4,7 +4,7 @@
 // every engine yet, so this family keeps the hover intent, the delay group, and closing on Escape and on a press
 // outside, which the browser does only for `popover="auto"`. There is no Portal or Positioner part: the
 // popup is the positioned element, styled with `:popover-open` and `@starting-style`.
-import { mergeProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { createHoverGroup, createHoverIntent, createManualDismiss } from "../internal/overlay.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
 import { DivProps, ButtonProps, PartProps } from "../internal/types.rx"
@@ -118,11 +118,12 @@ export fn tooltipTrigger(ref c: TooltipContext, ref provider: TooltipProviderCon
   }
 }
 
-export component TooltipTrigger({ delay, closeDelay, closeOnClick = true, children, ...rest }: TooltipTriggerProps) {
+export component TooltipTrigger(props: TooltipTriggerProps) {
+  { delay, closeDelay, closeOnClick = true, children } = props
   c = use tooltip
   provider = use tooltipProvider
   own = tooltipTrigger(c, provider, latest delay ?? provider.delay ?? 600, latest closeDelay ?? provider.closeDelay ?? 0, latest closeOnClick)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["delay", "closeDelay", "closeOnClick"])
   <button {...merged}>{children}</button>
 }
 
@@ -142,10 +143,10 @@ export fn tooltipPopup(ref c: TooltipContext, ref side: "top" | "bottom" | "left
 }
 
 export component TooltipPopup(props: TooltipPopupProps) {
-  { side = "top", align = "center", sideOffset = 0, alignOffset = 0, ...rest } = props
+  { side = "top", align = "center", sideOffset = 0, alignOffset = 0 } = props
   c = use tooltip
   own = tooltipPopup(c, latest side, latest align, latest sideOffset, latest alignOffset)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   mounted = c.mounted
   <div {...merged}>{if mounted { {props.children} }}</div>
 }
@@ -157,9 +158,10 @@ export fn tooltipArrow(ref c: TooltipContext): PartProps {
   base
 }
 
-export component TooltipArrow({ children, ...rest }: DivProps) {
+export component TooltipArrow(props: DivProps) {
   c = use tooltip
   own = tooltipArrow(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }

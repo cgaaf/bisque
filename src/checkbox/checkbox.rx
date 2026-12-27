@@ -6,7 +6,7 @@
 // An <input> can't have children, so CheckboxRoot renders its children right after the box: CheckboxIndicator, or
 // any element of the consumer's, is the box's next sibling and is styled from it (`input:checked + span`), or the
 // box draws its own mark (`input:checked::before`).
-import { mergeProps, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
@@ -135,7 +135,7 @@ export component CheckboxRoot(props: CheckboxRootProps) {
 
   provide checkbox = self
 
-  { checked, defaultChecked, onCheckedChange, indeterminate, disabled, readOnly, required, name, value, parent, children, ...rest } = safe
+  { value, children } = safe
   inField = fieldInputProps(fieldOf)
   own = mergeProps(inField, {
     type: "checkbox",
@@ -151,7 +151,7 @@ export component CheckboxRoot(props: CheckboxRootProps) {
     onChange: change,
     onClick: click,
   })
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["checked", "defaultChecked", "onCheckedChange", "indeterminate", "disabled", "readOnly", "required", "name", "value", "parent"])
   <input {...merged} />
   {children}
 }
@@ -159,7 +159,8 @@ export component CheckboxRoot(props: CheckboxRootProps) {
 // A mark beside the box, always in the document: place it in CheckboxRoot, where it is the box's next sibling,
 // and show it with `input:checked + *` and `input:indeterminate + *`. Hidden from assistive technology, which
 // hears the box's own state.
-export component CheckboxIndicator({ children, ...rest }: SpanProps) {
-  merged = latest mergeProps({ "aria-hidden": "true" }, rest)
+export component CheckboxIndicator(props: SpanProps) {
+  { children } = props
+  merged = latest mergeProps({ "aria-hidden": "true" }, props)
   <span {...merged}>{children}</span>
 }

@@ -58,9 +58,7 @@ for (const [what, id] of cases) {
   });
 }
 
-// Options first rendered while the action is out join its hold, when one of them is computed from the held write: they
-// show once the server has answered.
-test.fails("options first rendered while an app action holds a prop of a suggestion show at once", async () => {
+test("options first rendered while an app action holds a prop of a suggestion show at once", async () => {
   const { getByRole, getByTestId, user } = mount(held);
   const input = getByRole<HTMLInputElement>("combobox", { name: "item-prop" });
   await user.click(getByRole("button", { name: "Next" }));

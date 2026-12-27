@@ -43,7 +43,7 @@
 // and popup spread its props. A controlled `open` goes straight to it: an owner that keeps `open` true through
 // Escape or a press outside has the popup shown again. Not a PopoverRoot: the picker's own context
 // carries the popup's state, so its parts need no second context.
-import { mergeProps, createId, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { focusElement, createKeptFocus } from "../internal/dom.js"
 import { parseDate, dateToString, isDateInRange } from "../internal/date.js"
 import { isVisible, pageFor } from "../internal/calendar.js"
@@ -353,12 +353,13 @@ export fn datePickerTrigger(ref p: DatePickerShared, ref id: string): PartProps 
 }
 
 // The button that opens the popup. Pass `aria-label` to translate "Calendar".
-export component DatePickerTrigger({ id, children, ...rest }: ButtonProps) {
+export component DatePickerTrigger(props: ButtonProps) {
+  { id, children } = props
   p = use datePicker
   generatedId = createId("date-picker-trigger")
   triggerId: string = idRef(id) ?? generatedId
   own = datePickerTrigger(p, triggerId)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["id"])
   <button {...merged}>{children}</button>
 }
 
@@ -385,13 +386,14 @@ export fn datePickerPopup(ref p: DatePickerShared, ref side: "top" | "bottom" | 
 }
 
 // The popover holding the calendar. Style it with `:popover-open` and `@starting-style`.
-export component DatePickerPopup({ side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, children, ...rest }: DatePickerPopupProps) {
+export component DatePickerPopup(props: DatePickerPopupProps) {
+  { side = "bottom", align = "start", sideOffset = 0, alignOffset = 0, children } = props
   p = use datePicker
   pop = p.popover
   // Focus left on the closed popup goes back to the trigger (WebKit, after a press opened it).
   _focus = createFocusReturn(pop.popup, pop.trigger, pop.open)
   own = datePickerPopup(p, side, align, sideOffset, alignOffset)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   <div {...merged}>{children}</div>
 }
 

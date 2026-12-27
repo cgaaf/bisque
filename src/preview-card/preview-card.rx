@@ -6,7 +6,7 @@
 // (`interestfor`, `popover="hint"`) aren't shipped in every engine yet, so this family keeps the hover intent and
 // closes on Escape and on a press outside itself. There is no Portal or Positioner part: the popup is the
 // positioned element, styled with `:popover-open` and `@starting-style`.
-import { mergeProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { createHoverIntent, createManualDismiss } from "../internal/overlay.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
@@ -64,10 +64,11 @@ export fn previewCardTrigger(ref c: PreviewCardContext, ref delay: number, ref c
   { "data-popup-open": c.open ? "" : undefined, ref: c.setTrigger }
 }
 
-export component PreviewCardTrigger({ delay = 600, closeDelay = 300, children, ...rest }: PreviewCardTriggerProps) {
+export component PreviewCardTrigger(props: PreviewCardTriggerProps) {
+  { delay = 600, closeDelay = 300, children } = props
   c = use previewCard
   own = previewCardTrigger(c, latest delay, latest closeDelay)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["delay", "closeDelay"])
   <a {...merged}>{children}</a>
 }
 
@@ -87,10 +88,10 @@ export fn previewCardPopup(ref c: PreviewCardContext, ref side: "top" | "bottom"
 }
 
 export component PreviewCardPopup(props: PreviewCardPopupProps) {
-  { side = "bottom", align = "center", sideOffset = 0, alignOffset = 0, ...rest } = props
+  { side = "bottom", align = "center", sideOffset = 0, alignOffset = 0 } = props
   c = use previewCard
   own = previewCardPopup(c, latest side, latest align, latest sideOffset, latest alignOffset)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   mounted = c.mounted
   <div {...merged}>{if mounted { {props.children} }}</div>
 }
@@ -102,9 +103,10 @@ export fn previewCardArrow(ref c: PreviewCardContext): PartProps {
   base
 }
 
-export component PreviewCardArrow({ children, ...rest }: DivProps) {
+export component PreviewCardArrow(props: DivProps) {
   c = use previewCard
   own = previewCardArrow(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }

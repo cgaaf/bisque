@@ -1,4 +1,4 @@
-import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { isRangeValue, sliderValues, formatSliderValue, valueToPercent, sameValues, hasMinDistance, moveThumb, thumbKeyValue, createSliderPointer } from "../internal/slider.js"
 import { field, FieldContext, fieldControlProps, fieldStateAttributes } from "../field/field.rx"
@@ -198,14 +198,14 @@ export component SliderRoot(props: SliderRootProps) {
 
   provide slider = self
 
-  { value, defaultValue, onValueChange, onValueCommitted, min, max, step, largeStep, minStepsBetweenValues, orientation, disabled, name, form, format, locale, children, ...rest } = safe
+  { value, children } = safe
   state = sliderState(self)
   own = {
     role: "group",
     "aria-labelledby": f?.labelId,
     ...state,
   }
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onValueCommitted", "min", "max", "step", "largeStep", "minStepsBetweenValues", "orientation", "disabled", "name", "form", "format", "locale"])
   <div {...merged}>{children}</div>
 }
 
@@ -216,10 +216,11 @@ export fn sliderControl(ref c: SliderContext): PartProps {
   { ...state, style: { "touch-action": "none" }, ref: c.setControl }
 }
 
-export component SliderControl({ children, ...rest }: DivProps) {
+export component SliderControl(props: DivProps) {
   c = use slider
   own = sliderControl(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -229,10 +230,11 @@ export fn sliderTrack(ref c: SliderContext): PartProps {
   { ...state, style: { position: "relative" } }
 }
 
-export component SliderTrack({ children, ...rest }: DivProps) {
+export component SliderTrack(props: DivProps) {
   c = use slider
   own = sliderTrack(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -248,10 +250,11 @@ export fn sliderIndicator(ref c: SliderContext): PartProps {
   }
 }
 
-export component SliderIndicator({ children, ...rest }: DivProps) {
+export component SliderIndicator(props: DivProps) {
   c = use slider
   own = sliderIndicator(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 

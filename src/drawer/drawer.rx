@@ -123,8 +123,9 @@ export component DrawerPopup(props: DialogElementProps) {
 }
 
 // Holds the drawer's content. A mouse press inside it selects text instead of starting a swipe.
-export component DrawerContent({ children, ...rest }: DivProps) {
-  merged = latest mergeProps({ "data-drawer-content": "" }, rest)
+export component DrawerContent(props: DivProps) {
+  { children } = props
+  merged = latest mergeProps({ "data-drawer-content": "" }, props)
   <div {...merged}>{children}</div>
 }
 

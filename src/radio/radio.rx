@@ -7,7 +7,7 @@
 //
 // An <input> can't have children, so RadioRoot renders its children right after the radio: RadioIndicator is the
 // radio's next sibling, styled from it (`input:checked + span`), or the radio draws its own mark (`::before`).
-import { mergeProps, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
@@ -116,7 +116,7 @@ export component RadioGroup(props: RadioGroupProps) {
     setInput: setInput,
   }
 
-  { value, defaultValue, onValueChange, disabled, readOnly, required, name, children, ...rest } = safe
+  { value, children } = safe
   inField = fieldGroupProps(f)
   own = mergeProps(inField, {
     role: "radiogroup",
@@ -126,7 +126,7 @@ export component RadioGroup(props: RadioGroupProps) {
     "data-disabled": isDisabled ? "" : undefined,
     "data-readonly": isReadOnly ? "" : undefined,
   })
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "disabled", "readOnly", "required", "name"])
   <div {...merged}>{children}</div>
 }
 
@@ -182,7 +182,7 @@ export component RadioRoot(props: RadioRootProps) {
 
   provide radio = self
 
-  { value, disabled, readOnly, children, ...rest } = props
+  { value, children } = props
   own = {
     type: "radio",
     name: groupName,
@@ -195,14 +195,15 @@ export component RadioRoot(props: RadioRootProps) {
     onChange: change,
     onClick: click,
   }
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["value", "disabled", "readOnly"])
   <input {...merged} />
   {children}
 }
 
 // A mark beside the radio, always in the document: place it in RadioRoot, where it is the radio's next sibling,
 // and show it with `input:checked + *`. Hidden from assistive technology.
-export component RadioIndicator({ children, ...rest }: SpanProps) {
-  merged = latest mergeProps({ "aria-hidden": "true" }, rest)
+export component RadioIndicator(props: SpanProps) {
+  { children } = props
+  merged = latest mergeProps({ "aria-hidden": "true" }, props)
   <span {...merged}>{children}</span>
 }

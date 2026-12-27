@@ -5,7 +5,7 @@
 // kinds and their activation, moving focus into the menu on open and back to the trigger on close, and the ARIA
 // roles. There is no Portal, Positioner or Backdrop part: the popup is the positioned element, styled with
 // `:popover-open` and `@starting-style`. It stays in the document while closed, its content from the first opening on.
-import { mergeProps, withoutHandlers, createId } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId } from "../internal/props.js"
 import { createRovingFocus, focusElement, clickElement, focusListItem } from "../internal/dom.js"
 import { createHoverIntent } from "../internal/overlay.js"
 import { createMenuFocus, adjacentItem } from "../internal/menu.js"
@@ -203,11 +203,12 @@ export fn menuTrigger(ref c: MenuContext, ref bar: MenubarContext): PartProps {
   }
 }
 
-export component MenuTrigger({ children, ...rest }: ButtonProps) {
+export component MenuTrigger(props: ButtonProps) {
   c = use menu
   bar = use menubar
   own = menuTrigger(c, bar)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <button {...merged}>{children}</button>
 }
 
@@ -254,12 +255,12 @@ export fn menuPopup(ref c: MenuContext, ref bar: MenubarContext, ref side: "top"
 }
 
 export component MenuPopup(props: MenuPopupProps) {
-  { side, align = "start", sideOffset = 0, alignOffset = 0, ...rest } = props
+  { side, align = "start", sideOffset = 0, alignOffset = 0 } = props
   c = use menu
   bar = use menubar
   usedSide = latest side ?? (c.isSubmenu || (bar.present && bar.orientation == "vertical") ? "right" : "bottom")
   own = menuPopup(c, bar, usedSide, latest align, latest sideOffset, latest alignOffset)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
   mounted = c.mounted
   <div {...merged}>{if mounted { {props.children} }}</div>
 }
@@ -309,15 +310,16 @@ export fn menuItem(ref c: MenuContext, ref disabled: boolean, ref closeOnClick: 
   { role: "menuitem", ...base, onClick: click }
 }
 
-export component MenuItem({ disabled = false, closeOnClick = true, children, ...rest }: MenuItemProps) {
+export component MenuItem(props: MenuItemProps) {
+  { disabled = false, closeOnClick = true, children } = props
   c = use menu
   own = menuItem(c, latest disabled, latest closeOnClick)
-  merged = latest mergeProps(own, withoutHandlers(rest, disabled))
+  merged = latest mergePropsExcept(own, withoutHandlers(props, disabled), ["disabled", "closeOnClick"])
   <div {...merged}>{children}</div>
 }
 
 export type MenuLinkItemProps = {
-  // Whether following the link closes the menu. Default: false (the page usually changes anyway).
+  // Whether following the link closes the menu; the page usually changes anyway. Default: false.
   closeOnClick?: boolean
 } & AnchorProps
 
@@ -332,10 +334,11 @@ export fn menuLinkItem(ref c: MenuContext, ref closeOnClick: boolean): PartProps
   { role: "menuitem", ...base, onClick: click }
 }
 
-export component MenuLinkItem({ closeOnClick = false, children, ...rest }: MenuLinkItemProps) {
+export component MenuLinkItem(props: MenuLinkItemProps) {
+  { closeOnClick = false, children } = props
   c = use menu
   own = menuLinkItem(c, latest closeOnClick)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["closeOnClick"])
   <a {...merged}>{children}</a>
 }
 
@@ -368,7 +371,6 @@ export component MenuCheckboxItem(props: MenuCheckboxItemProps) {
     }
     if (props.closeOnClick ?? false) { onFlush(() => { close() }) }
   }
-  { checked, defaultChecked, onCheckedChange, disabled, closeOnClick, children, ...rest } = props
   own = {
     role: "menuitemcheckbox",
     "aria-checked": isChecked ? "true" : "false",
@@ -377,7 +379,8 @@ export component MenuCheckboxItem(props: MenuCheckboxItemProps) {
     ...base,
     onClick: click,
   }
-  merged = latest mergeProps(own, withoutHandlers(rest, isDisabled))
+  { children } = props
+  merged = latest mergePropsExcept(own, withoutHandlers(props, isDisabled), ["checked", "defaultChecked", "onCheckedChange", "disabled", "closeOnClick"])
   <div {...merged}>{children}</div>
 }
 
@@ -406,8 +409,8 @@ export component MenuRadioGroup(props: MenuRadioGroupProps) {
     }
   }
   provide menuRadioGroup = { value: current, select: select }
-  { value, defaultValue, onValueChange, children, ...rest } = props
-  merged = latest mergeProps({ role: "group" }, rest)
+  { value, children } = props
+  merged = latest mergePropsExcept({ role: "group" }, props, ["value", "defaultValue", "onValueChange"])
   <div {...merged}>{children}</div>
 }
 
@@ -417,7 +420,8 @@ export type MenuRadioItemProps = {
   closeOnClick?: boolean
 } & DivProps
 
-export component MenuRadioItem({ value, disabled = false, closeOnClick = false, children, ...rest }: MenuRadioItemProps) {
+export component MenuRadioItem(props: MenuRadioItemProps) {
+  { value, disabled = false, closeOnClick = false, children } = props
   c = use menu
   group = use menuRadioGroup
   base = itemBase(latest disabled)
@@ -437,7 +441,7 @@ export component MenuRadioItem({ value, disabled = false, closeOnClick = false, 
     ...base,
     onClick: click,
   }
-  merged = latest mergeProps(own, withoutHandlers(rest, disabled))
+  merged = latest mergePropsExcept(own, withoutHandlers(props, disabled), ["value", "disabled", "closeOnClick"])
   <div {...merged}>{children}</div>
 }
 
@@ -452,18 +456,19 @@ export component MenuGroup(props: DivProps) {
   source labelId: string | undefined := undefined
   action setLabelId(id: string | undefined) { labelId := id }
   provide menuGroup = { labelId: labelId, setLabelId: setLabelId }
-  { children, ...rest } = props
-  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, rest)
+  { children } = props
+  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, props)
   <div {...merged}>{children}</div>
 }
 
-export component MenuGroupLabel({ children, ...rest }: DivProps) {
+export component MenuGroupLabel(props: DivProps) {
   group = use menuGroup
   id = createId("menu-group-label")
   // No cleanup: a label removed with its `for` row (items replaced by a new answer) can't call an action from a
   // cleanup (ACTION_CALLED_IN_OWNED_SCOPE), and its group goes with it.
   effect () { group.setLabelId(id) }
-  merged = latest mergeProps({ id: id, role: "presentation" }, rest)
+  { children } = props
+  merged = latest mergeProps({ id: id, role: "presentation" }, props)
   <div {...merged}>{children}</div>
 }
 
@@ -595,11 +600,12 @@ export fn menuSubmenuTrigger(ref c: MenuContext, ref disabled: boolean, ref open
   }
 }
 
-export component MenuSubmenuTrigger({ disabled = false, openOnHover = true, delay = 100, closeDelay = 0, children, ...rest }: MenuSubmenuTriggerProps) {
+export component MenuSubmenuTrigger(props: MenuSubmenuTriggerProps) {
+  { disabled = false, openOnHover = true, delay = 100, closeDelay = 0, children } = props
   c = use menu
   isDisabled = disabled || c.disabled
   own = menuSubmenuTrigger(c, isDisabled, latest openOnHover, latest delay, latest closeDelay)
-  merged = latest mergeProps(own, withoutHandlers(rest, isDisabled))
+  merged = latest mergePropsExcept(own, withoutHandlers(props, isDisabled), ["disabled", "openOnHover", "delay", "closeDelay"])
   <button {...merged}>{children}</button>
 }
 
@@ -610,9 +616,10 @@ export fn menuArrow(ref c: MenuContext): PartProps {
   base
 }
 
-export component MenuArrow({ children, ...rest }: DivProps) {
+export component MenuArrow(props: DivProps) {
   c = use menu
   own = menuArrow(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }

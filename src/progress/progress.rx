@@ -1,4 +1,4 @@
-import { mergeProps, createId } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId } from "../internal/props.js"
 import { rangeValue } from "../internal/range-format.js"
 import { DivProps, SpanProps, PartProps } from "../internal/types.rx"
 
@@ -58,7 +58,7 @@ export component ProgressRoot(props: ProgressRootProps) {
 
   provide progress = self
 
-  { value, min, max, format, locale, getAriaValueText, children, ...rest } = props
+  { value, getAriaValueText, children } = props
   valueText = getAriaValueText ? getAriaValueText(range.formatted, latest value) : range.clamped == null ? "indeterminate progress" : range.formatted
   state = progressState(self)
   own = {
@@ -70,7 +70,7 @@ export component ProgressRoot(props: ProgressRootProps) {
     "aria-labelledby": labelId,
     ...state,
   }
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["value", "min", "max", "format", "locale", "getAriaValueText"])
   <div {...merged}>{children}</div>
 }
 
@@ -79,10 +79,11 @@ export fn progressTrack(ref c: ProgressContext): PartProps {
   state
 }
 
-export component ProgressTrack({ children, ...rest }: DivProps) {
+export component ProgressTrack(props: DivProps) {
   c = use progress
   own = progressTrack(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -95,10 +96,11 @@ export fn progressIndicator(ref c: ProgressContext): PartProps {
   }
 }
 
-export component ProgressIndicator({ children, ...rest }: DivProps) {
+export component ProgressIndicator(props: DivProps) {
   c = use progress
   own = progressIndicator(c)
-  merged = latest mergeProps(own, rest)
+  { children } = props
+  merged = latest mergeProps(own, props)
   <div {...merged}>{children}</div>
 }
 
@@ -126,10 +128,11 @@ export fn progressLabel(ref c: ProgressContext, ref id: string): PartProps {
   { ...state, id: id, role: "presentation" }
 }
 
-export component ProgressLabel({ id, children, ...rest }: SpanProps) {
+export component ProgressLabel(props: SpanProps) {
+  { id, children } = props
   c = use progress
   generated = createId("progress-label")
   own = progressLabel(c, (latest id) || generated)
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["id"])
   <span {...merged}>{children}</span>
 }

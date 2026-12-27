@@ -1,6 +1,6 @@
 // A separator is an <hr>, which has the separator role and is horizontal by default; `aria-orientation` is written
 // only when it is vertical. Style it with `hr`, and a vertical one with `[aria-orientation="vertical"]`.
-import { mergeProps } from "../internal/props.js"
+import { mergePropsExcept } from "../internal/props.js"
 import { PartProps } from "../internal/types.rx"
 
 export type SeparatorOrientation = "horizontal" | "vertical"
@@ -21,8 +21,9 @@ export fn separator(ref orientation: SeparatorOrientation): PartProps {
   }
 }
 
-export component Separator({ orientation = "horizontal", ...rest }: SeparatorProps) {
+export component Separator(props: SeparatorProps) {
+  { orientation = "horizontal" } = props
   own = { "aria-orientation": (latest orientation) == "vertical" ? "vertical" : undefined }
-  merged = latest mergeProps(own, rest)
+  merged = latest mergePropsExcept(own, props, ["orientation"])
   <hr {...merged} />
 }
