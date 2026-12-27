@@ -1,0 +1,17 @@
+import { QuestionRoot, QuestionChoice, QuestionControl, QuestionLabel } from "../../../src/question/question.rx"
+import { FieldRoot, FieldLabel, FieldDescription } from "../../../src/field/field.rx"
+
+export component QuestionSeveral() {
+  <FieldRoot class="QuestionSeveral" name="market">
+    <FieldLabel class="Title">What should the Saturday market have more of?</FieldLabel>
+    <FieldDescription class="Hint">Choose up to two.</FieldDescription>
+    <QuestionRoot class="Choices" multiple max={2} exclusive={["Nothing, it's fine"]}>
+      {for text in ["Fruit and vegetables", "Bread", "Plants", "Live music", "Nothing, it's fine"] {
+        <QuestionChoice class="Choice" value={text}>
+          <QuestionControl class="Control" />
+          <QuestionLabel class="Label">{text}</QuestionLabel>
+        </QuestionChoice>
+      }}
+    </QuestionRoot>
+  </FieldRoot>
+}

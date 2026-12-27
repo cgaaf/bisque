@@ -47,6 +47,9 @@ export { weekdayNames } from "../src/internal/impl/date.ts";
 // A list of ids with one moved to an index, counted without it: for a Sortable's buttons that move an item.
 export { moveInOrder } from "../src/internal/impl/sortable.ts";
 
+// Whether the chosen answers are the right ones, in any order: for the score of a quiz.
+export { matchesAnswer } from "../src/internal/impl/question.ts";
+
 // For `<ToastProvider toastManager={manager}>`, so that code outside of the components can show a toast.
 export { createToastManager } from "../src/internal/impl/toast.ts";
 

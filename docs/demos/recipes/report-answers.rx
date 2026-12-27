@@ -1,0 +1,24 @@
+// The answers to a question as bars that lie flat. A list says it all to a screen reader: the bar is only a picture of
+// the number beside it.
+export component RecipeReportAnswers() {
+  answers = [
+    { text: "Live music", count: 86 },
+    { text: "A longer route", count: 41 },
+    { text: "More places to sit along the way", count: 27 },
+    { text: "Something else", count: 9 },
+  ]
+  asked = 124
+  <figure class="RecipeReportAnswers">
+    <figcaption class="Title">What would you like next year?</figcaption>
+    <p class="Hint">{asked} people answered, and could choose more than one.</p>
+    <ul class="Bars">
+      {for each in answers {
+        <li class="Row">
+          <span>{each.text}</span>
+          <span class="Value"><b>{(each.count / asked).toLocaleString(undefined, { style: "percent" })}</b>, {each.count}</span>
+          <span class="Track" aria-hidden="true"><span class="Bar" style={{ width: `${each.count * 100 / asked}%` }}></span></span>
+        </li>
+      }}
+    </ul>
+  </figure>
+}

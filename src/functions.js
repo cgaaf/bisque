@@ -49,6 +49,9 @@ export { weekdayNames } from "./internal/date.js";
 // A list of ids with one moved to an index, counted without it: for a Sortable's buttons that move an item.
 export { moveInOrder } from "./internal/sortable.js";
 
+// Whether the chosen answers are the right ones, in any order: for the score of a quiz.
+export { matchesAnswer } from "./internal/question.js";
+
 // For `<ToastProvider toastManager={manager}>`, so that code outside of the components can show a toast.
 export { createToastManager } from "./internal/toast.js";
 

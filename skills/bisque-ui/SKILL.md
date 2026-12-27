@@ -24,7 +24,7 @@ ReactiveScript and Bisque are both newer than what you remember. Read, don't gue
 | style or animate                          | [guides/styling.md](guides/styling.md)                                                            |
 | wrap a part, or change its element        | [guides/composition.md](guides/composition.md)                                                    |
 | build a widget that isn't a family        | [guides/custom-widgets.md](guides/custom-widgets.md)                                              |
-| build a form                              | [guides/forms.md](guides/forms.md)                                                                |
+| build a form, a survey or a quiz          | [guides/forms.md](guides/forms.md)                                                                |
 | load, save or search on a server          | [guides/server-data.md](guides/server-data.md)                                                    |
 | build a table that sorts or filters       | [guides/table.md](guides/table.md)                                                                |
 | build a calendar, or hundreds of anything | [guides/busy-screens.md](guides/busy-screens.md)                                                  |

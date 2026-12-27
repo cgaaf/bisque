@@ -84,3 +84,8 @@ export type TreeRow = import("./internal/impl/tree.ts").TreeRow
 // Image Cropper (functions.js has `cropImage`).
 export type ImageCrop = import("./internal/impl/crop.ts").ImageCrop
 export type CropHandlePosition = import("./internal/impl/image-cropper.ts").CropHandlePosition
+
+// Chart (internal/chart.d.rx).
+export type ChartSeries = import("./internal/impl/chart.ts").ChartSeries
+export type ChartScale = import("./internal/impl/chart.ts").ChartScale
+export type ChartReading = import("./internal/impl/chart.ts").ChartReading

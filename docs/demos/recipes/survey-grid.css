@@ -1,0 +1,93 @@
+.RecipeSurveyGrid {
+  container-type: inline-size;
+  width: 100%;
+  font-size: 0.9375rem;
+
+  .Head,
+  .Row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) repeat(5, 2.5rem) 4.5rem;
+    align-items: center;
+  }
+
+  .Head {
+    padding-bottom: 0.5rem;
+  }
+
+  .Title {
+    font-weight: 600;
+  }
+
+  .Number {
+    font-size: 0.8125rem;
+    text-align: center;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Row {
+    border-top: 1px solid light-dark(#e4e4e8, #2c2c33);
+  }
+
+  /* The label fills the cell, so a press anywhere in it counts. */
+  .Cell {
+    display: grid;
+    place-items: center;
+    height: 2.75rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+  }
+
+  .Cell:hover {
+    background: light-dark(#f2f2f5, #222228);
+  }
+
+  .Radio {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: light-dark(#17171a, #ededf0);
+  }
+
+  .Radio:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 2px;
+  }
+
+  .Short {
+    display: none;
+    font-size: 0.75rem;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Ends {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  /* Without room for the columns, each statement has its scale below it, with the numbers under the radios. */
+  @container (width < 30rem) {
+    .Number {
+      display: none;
+    }
+
+    .Row {
+      grid-template-columns: repeat(5, 1fr) 1.5fr;
+      padding-block: 0.75rem 0.25rem;
+    }
+
+    .Text {
+      grid-column: 1 / -1;
+    }
+
+    .Cell {
+      align-content: center;
+      gap: 0.25rem;
+      height: 3.25rem;
+    }
+
+    .Short {
+      display: block;
+    }
+  }
+}

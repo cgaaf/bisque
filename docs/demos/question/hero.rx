@@ -1,0 +1,29 @@
+import { QuestionRoot, QuestionChoice, QuestionControl, QuestionLabel, QuestionRuleOut, QuestionVerdict } from "../../../src/question/question.rx"
+import { FieldRoot, FieldLabel } from "../../../src/field/field.rx"
+
+export component QuestionHero() {
+  source chosen: string[] := []
+  source shown: boolean := false
+  action check() { shown := true }
+  action restart() { shown := false; chosen := [] }
+  <FieldRoot class="QuestionHero">
+    <FieldLabel class="Title">Which metal is liquid at room temperature?</FieldLabel>
+    <QuestionRoot class="Choices" value={chosen} onValueChange={(next) => { chosen := next }} answer={shown ? ["Mercury"] : undefined}>
+      {for text in ["Tin", "Mercury", "Zinc", "Lead"] {
+        <QuestionChoice class="Choice" value={text}>
+          <QuestionControl class="Control" />
+          <QuestionLabel class="Label">{text}</QuestionLabel>
+          <QuestionVerdict class="Verdict" />
+          <QuestionRuleOut class="RuleOut">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+          </QuestionRuleOut>
+        </QuestionChoice>
+      }}
+    </QuestionRoot>
+    {if shown {
+      <button class="Button" type="button" onClick={restart}>Try again</button>
+    } else {
+      <button class="Button" type="button" disabled={chosen.length == 0} onClick={check}>Check</button>
+    }}
+  </FieldRoot>
+}

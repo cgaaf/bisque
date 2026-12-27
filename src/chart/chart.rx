@@ -1,0 +1,307 @@
+// Charts for reports: lines, areas and columns over the same labels, drawn from plain data.
+//
+// The browser does the layout. Lines are an SVG stretched over the plot (`preserveAspectRatio="none"` with strokes that
+// don't scale), and everything else is an element placed in percent, so nothing is measured and a resize costs no
+// JavaScript. It is styled with CSS alone: each mark has its series' color in `--chart-color`.
+//
+// Reading a value is the native range input's work: ChartSlider is one over the labels, which gives the arrow keys, Home
+// and End, and a screen reader hears the values of each label. A pointer over the plot reads the label under it.
+// ChartTable says all of it as a table.
+//
+// Bars that lie flat, as for the answers to a question, need none of this: a list with a `width` in percent (the
+// Reports recipe).
+import { mergeProps, mergePropsExcept } from "../internal/props.js"
+import { createFields } from "../internal/shared.js"
+import { chartScale, chartPosition, chartMiddle, linePath, areaPath, chartBars, chartFormat, readChart, describeReading, indexAtPointer } from "../internal/chart.js"
+import { ChartReading, ChartScale, ChartSeries, DivProps, InputProps, PartProps, TableProps } from "../types.rx"
+
+export type ChartContext = {
+  labels: string[]
+  // The places of the labels, from 0: a mark is drawn for each.
+  places: number[]
+  series: ChartSeries[]
+  scale: ChartScale
+  stacked: boolean
+  // Writes a number as the axis and the readings do.
+  format: (value: number) => string
+  // The label that is being read, by the pointer or the keyboard.
+  active: number | undefined
+  // What the chart says there.
+  reading: ChartReading | undefined
+  // Reads a label from the keyboard, or from controls of the app's own, until it is told otherwise.
+  setActive: (index: number | undefined) => void
+  // Reads the one under the pointer for as long as it is there.
+  setPointed: (index: number | undefined) => void
+  // The chart's own `aria-label` and `aria-labelledby`, which name its slider and table too.
+  names: PartProps
+}
+
+export context chart: lane ChartContext
+
+export type ChartRootProps = {
+  // What is along the bottom, such as months.
+  labels: string[]
+  // The values: `{ key, label, values, color }` each. `values` has one for each label, and `null` where there is none.
+  series: ChartSeries[]
+  // Where the axis starts, for values that are never near 0. It is moved for a value below it. Default: 0.
+  min?: number
+  // Where the axis ends. It is moved for a value above it. Default: a round number.
+  max?: number
+  // About how many steps the axis has. Default: 4.
+  tickCount?: number
+  // The columns of a label are stacked, not side by side. Default: false.
+  stacked?: boolean
+  // How numbers are written. Default: as the locale does.
+  format?: Intl.NumberFormatOptions
+  locale?: string | string[]
+} & DivProps
+
+// The chart's data and what is being read of it. Name it with `aria-label` or `aria-labelledby`. It runs from left to
+// right in every language, as its lines do.
+export component ChartRoot(props: ChartRootProps) {
+  source chosen: number | undefined := undefined
+  source pointed: number | undefined := undefined
+  labels = props.labels
+  series = props.series
+  isStacked = props.stacked ?? false
+  scale = chartScale(series, isStacked, props.min, props.max, props.tickCount ?? 4)
+  format = chartFormat(props.locale, props.format)
+  // Data can get shorter while its end is being read.
+  asked = pointed ?? chosen
+  active = asked == undefined || labels.length == 0 ? undefined : asked < labels.length ? asked : labels.length - 1
+  reading = readChart(labels, series, active, format)
+  names = { "aria-label": props["aria-label"], "aria-labelledby": props["aria-labelledby"] }
+  action setActive(index: number | undefined) {
+    chosen := index
+    if (index != undefined) { pointed := undefined }
+  }
+  action setPointed(index: number | undefined) { pointed := index }
+
+  {if true {
+    shared: ChartContext = createFields({
+      labels: labels,
+      places: labels.map((_, index) => index),
+      series: series,
+      scale: scale,
+      stacked: isStacked,
+      format: format,
+      active: active,
+      reading: reading,
+      setActive: setActive,
+      setPointed: setPointed,
+      names: names,
+    })
+    provide chart = shared
+
+    { children } = props
+    merged = mergePropsExcept({ role: "group", dir: "ltr" }, props, ["labels", "series", "min", "max", "tickCount", "stacked", "format", "locale"])
+    <div {...merged}>{children}</div>
+  }}
+}
+
+// The box the marks are drawn in. Give it a height. A pointer in it reads the label it is over; on a touch screen, a
+// finger that moves sideways does.
+export component ChartPlot(props: DivProps) {
+  c = use chart
+  { children } = props
+  action read(event: PointerEvent) { if (c.labels.length > 0) { c.setPointed(indexAtPointer(event, c.labels.length)) } }
+  action leave() { c.setPointed(undefined) }
+  own = {
+    "data-reading": c.active == undefined ? undefined : "",
+    style: { position: "relative", "touch-action": "pan-y" },
+    onPointerMove: read,
+    onPointerDown: read,
+    onPointerLeave: leave,
+  }
+  merged = mergeProps(own, props)
+  <div {...merged}>{children}</div>
+}
+
+// A line across the plot for each step of the axis.
+export component ChartGrid(props: DivProps) {
+  c = use chart
+  {for tick in c.scale.ticks {
+    own = { "aria-hidden": "true", "data-zero": tick == 0 ? "" : undefined, style: { position: "absolute", "inset-inline": "0", bottom: `${chartPosition(c.scale, tick)}%` } }
+    merged = mergeProps(own, props)
+    <div {...merged} />
+  }}
+}
+
+// The numbers of the axis, each a `<span>` whose bottom is at its step: move it down by half its height with
+// `translate`. Put it in the ChartPlot, beside it with a negative inset, or in a column of the same height.
+export component ChartYAxis(props: Omit<DivProps, "children">) {
+  c = use chart
+  merged = mergeProps({ "aria-hidden": "true" }, props)
+  <div {...merged}>
+    {for tick in c.scale.ticks {
+      <span style={{ position: "absolute", bottom: `${chartPosition(c.scale, tick)}%` }}>{c.format(tick)}</span>
+    }}
+  </div>
+}
+
+export type ChartXAxisProps = {
+  // Show every so many labels, where they don't all fit. The last is always one of them. Default: 1.
+  every?: number
+} & Omit<DivProps, "children">
+
+// The labels along the bottom, each a `<span>` as wide as its share of the plot. Text may stick out of it.
+export component ChartXAxis(props: ChartXAxisProps) {
+  c = use chart
+  every = props.every ?? 1
+  merged = mergePropsExcept({ "aria-hidden": "true", style: { display: "grid", "grid-template-columns": `repeat(${c.labels.length}, minmax(0, 1fr))` } }, props, ["every"])
+  <div {...merged}>
+    {for index in c.places {
+      <span data-active={c.active == index ? "" : undefined}>{(c.labels.length - 1 - index) % every == 0 ? c.labels[index] : ""}</span>
+    }}
+  </div>
+}
+
+export type ChartMarkProps = {
+  // The key of the series it draws.
+  series: string
+} & Omit<PartProps, "series">
+
+fn colorOf(series: ChartSeries | undefined): PartProps => series?.color == undefined ? {} : { "--chart-color": series.color }
+
+// A series as a line. Style its `stroke`. A missing value is a gap.
+export component ChartLine(props: ChartMarkProps) {
+  c = use chart
+  mine = c.series.find((each) => each.key == props.series)
+  own = { "aria-hidden": "true", viewBox: "0 0 100 100", preserveAspectRatio: "none", "data-series": props.series, style: { position: "absolute", inset: "0", width: "100%", height: "100%", overflow: "visible", ...colorOf(mine) } }
+  merged = mergePropsExcept(own, props, ["series"])
+  <svg {...merged}>
+    <path d={linePath(mine?.values ?? [], c.labels.length, c.scale)} fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+  </svg>
+}
+
+// The area between a series and 0. Style its `fill`, and put it before the ChartLine.
+export component ChartArea(props: ChartMarkProps) {
+  c = use chart
+  mine = c.series.find((each) => each.key == props.series)
+  own = { "aria-hidden": "true", viewBox: "0 0 100 100", preserveAspectRatio: "none", "data-series": props.series, style: { position: "absolute", inset: "0", width: "100%", height: "100%", ...colorOf(mine) } }
+  merged = mergePropsExcept(own, props, ["series"])
+  <svg {...merged}>
+    <path d={areaPath(mine?.values ?? [], c.labels.length, c.scale)} stroke="none" />
+  </svg>
+}
+
+// A dot on a series' line at the label that is being read, or at the last value while none is. It is centred on the point.
+export component ChartDot(props: ChartMarkProps) {
+  c = use chart
+  mine = c.series.find((each) => each.key == props.series)
+  values = mine?.values ?? []
+  index = c.active ?? values.findLastIndex((each) => each != null)
+  value = values[index]
+  own = { "aria-hidden": "true", "data-series": props.series, style: { position: "absolute", translate: "-50% 50%", left: `${chartMiddle(index, c.labels.length)}%`, bottom: value == null ? "0" : `${chartPosition(c.scale, value)}%`, ...colorOf(mine) } }
+  merged = mergePropsExcept(own, props, ["series"])
+  {if value != null { <div {...merged} /> }}
+}
+
+export type ChartColumnsProps = {
+  // The keys of the series it draws. Default: all of them.
+  series?: string[]
+} & Omit<DivProps, "children">
+
+// A column for each label, with a `<span>` for each series: side by side, or on top of each other with `stacked`. The
+// element is a grid with a column for each bar: pad it with a length for the room between two labels, `column-gap` parts the
+// bars, and `grid-auto-columns` limits their width.
+export component ChartColumns(props: ChartColumnsProps) {
+  c = use chart
+  drawn = props.series == undefined ? c.series : c.series.filter((each) => props.series?.includes(each.key))
+  {for index in c.places {
+    bars = chartBars(drawn, index, c.stacked, c.scale)
+    own = { "aria-hidden": "true", style: { position: "absolute", "inset-block": "0", left: `${index * 100 / c.labels.length}%`, width: `${100 / c.labels.length}%`, "box-sizing": "border-box", display: "grid", "grid-auto-flow": "column" } }
+    merged = mergePropsExcept(own, props, ["series"])
+    <div {...merged}>
+      {for bar in bars {
+        <span
+          data-series={bar.key}
+          data-negative={bar.negative ? "" : undefined}
+          data-outer={bar.outer ? "" : undefined}
+          style={{ position: "relative", "grid-row": "1", "grid-column": c.stacked ? "1" : undefined, "align-self": "end", height: `${bar.height}%`, bottom: `${bar.bottom}%`, "--chart-color": bar.color }}
+        ></span>
+      }}
+    </div>
+  }}
+}
+
+// Marks the label that is being read: an element as wide as the label's share of the plot and as tall as the plot. Draw a
+// hairline in the middle of it for lines, or fill it behind columns.
+export component ChartCursor(props: DivProps) {
+  c = use chart
+  { children } = props
+  own = { "aria-hidden": "true", style: { position: "absolute", "inset-block": "0", width: `${100 / c.labels.length}%`, left: `${(c.active ?? 0) * 100 / c.labels.length}%` } }
+  merged = mergeProps(own, props)
+  {if c.reading != undefined { <div {...merged}>{children}</div> }}
+}
+
+// Beside the label that is being read, on the side with more room. Its children say what the values are there: take them
+// from the context's `reading`.
+export component ChartTooltip(props: DivProps) {
+  c = use chart
+  after = ((c.active ?? 0) + 0.5) * 2 <= c.labels.length
+  middle = chartMiddle(c.active ?? 0, c.labels.length)
+  own = {
+    "aria-hidden": "true",
+    "data-side": after ? "right" : "left",
+    style: { position: "absolute", top: "0", left: after ? `${middle}%` : undefined, right: after ? undefined : `${100 - middle}%`, "pointer-events": "none" },
+  }
+  merged = mergeProps(own, props)
+  {if c.reading != undefined { <div {...merged}>{props.children}</div> }}
+}
+
+export type ChartSliderProps = {
+  // What a screen reader hears for a missing value. Default: "no value".
+  noValueText?: string
+} & Omit<InputProps, "type" | "min" | "max" | "step" | "value" | "children">
+
+// Reads the chart from the keyboard: a native range input over the labels, transparent over the whole plot. Its arrow keys go
+// from label to label, and a screen reader hears each one's values. It starts at the last label. Draw the focus ring
+// on the ChartPlot, with `:has(:focus-visible)`.
+export component ChartSlider(props: ChartSliderProps) {
+  c = use chart
+  last = c.labels.length - 1
+  at = c.active ?? last
+  spoken = describeReading(readChart(c.labels, c.series, at, c.format), props.noValueText ?? "no value")
+  action input(event: InputEvent & { currentTarget: HTMLInputElement }) { c.setActive(event.currentTarget.valueAsNumber) }
+  action focus() { c.setActive(at) }
+  action blur() { c.setActive(undefined) }
+  own = {
+    ...c.names,
+    type: "range",
+    min: 0,
+    max: last,
+    step: 1,
+    value: at,
+    "aria-valuetext": spoken,
+    style: { position: "absolute", inset: "0", width: "100%", height: "100%", margin: "0", opacity: "0", "pointer-events": "none" },
+    onInput: input,
+    onFocus: focus,
+    onBlur: blur,
+  }
+  merged = mergePropsExcept(own, props, ["noValueText"])
+  {if last >= 0 { <input {...merged} /> }}
+}
+
+// The same numbers as a table: a row for each label and a column for each series. Show it, put it in a `<details>`, or
+// hide it from view and leave it to screen readers.
+export component ChartTable(props: Omit<TableProps, "children">) {
+  c = use chart
+  merged = mergeProps(c.names, props)
+  <table {...merged}>
+    <thead>
+      <tr>
+        <td></td>
+        {for each in c.series { <th scope="col">{each.label}</th> }}
+      </tr>
+    </thead>
+    <tbody>
+      {for index in c.places {
+        <tr>
+          <th scope="row">{c.labels[index]}</th>
+          {for each in c.series { <td>{each.values[index] == null ? "–" : c.format(each.values[index] ?? 0)}</td> }}
+        </tr>
+      }}
+    </tbody>
+  </table>
+}

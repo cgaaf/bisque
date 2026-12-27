@@ -1,0 +1,50 @@
+.QuestionSeveral {
+  display: grid;
+  gap: 0.25rem;
+  width: min(100%, 22rem);
+
+  .Title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .Hint {
+    margin: 0;
+    font-size: 0.875rem;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Choices {
+    display: grid;
+    margin-top: 0.5rem;
+  }
+
+  .Choice {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Two are chosen, so the others can't be. "Nothing" stays open: choosing it clears the two. */
+  .Choice[data-disabled] {
+    color: light-dark(#8e8e99, #6e6e7a);
+  }
+
+  .Control {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: light-dark(#17171a, #ededf0);
+  }
+
+  .Control:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 2px;
+  }
+
+  .Label {
+    flex: 1;
+    padding-block: 0.5rem;
+  }
+}

@@ -1,0 +1,27 @@
+import { RadioGroup, RadioRoot } from "../../../src/radio/radio.rx"
+
+// Several statements on one scale: a radio group for each, named by its statement. The numbers above the columns are for
+// the eye. Each radio has its own name, which says what the ends mean.
+export component RecipeSurveyGrid() {
+  steps = [
+    { value: "1", label: "1, poor" },
+    { value: "2", label: "2" },
+    { value: "3", label: "3" },
+    { value: "4", label: "4" },
+    { value: "5", label: "5, excellent" },
+    { value: "none", label: "I didn't see this" },
+  ]
+  <div class="RecipeSurveyGrid" role="group" aria-label="How were these?">
+    <div class="Head" aria-hidden="true">
+      <span class="Title">How were these?</span>
+      {for step in steps { <span class="Number">{step.value == "none" ? "Not seen" : step.value}</span> }}
+    </div>
+    {for row in ["The lanterns", "The music", "The food stalls"] {
+      <RadioGroup class="Row" aria-label={row} name={row}>
+        <span class="Text" aria-hidden="true">{row}</span>
+        {for step in steps { <label class="Cell"><RadioRoot class="Radio" value={step.value} aria-label={step.label} /><span class="Short" aria-hidden="true">{step.value == "none" ? "Not seen" : step.value}</span></label> }}
+      </RadioGroup>
+    }}
+    <p class="Ends">1 is poor, 5 is excellent.</p>
+  </div>
+}

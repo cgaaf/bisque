@@ -1,0 +1,70 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { ChartHero } from "../../demos/chart/hero.rx"
+import { ChartStacked } from "../../demos/chart/stacked.rx"
+
+export default component Page() {
+  <DocsPage title="Chart" subtitle="Lines, areas and columns from plain numbers, readable with a pointer, the keyboard and a screen reader.">
+    <Demo source="chart/hero"><ChartHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <Code file="chart/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      The browser does the layout. A line is an SVG path stretched over the plot, and everything else is an element placed in
+      percent, so nothing is measured and a new width costs no JavaScript. How it all looks is your CSS.
+    </p>
+    <p>
+      The library works out the axis, in round steps that take in every value, and the shapes. Reading a value from the
+      keyboard is a native range input over the labels: the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> go from one to the
+      next, and a screen reader hears its values.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="columns">Columns</h3>
+    <p>
+      <code>ChartColumns</code> draws a bar for each series, side by side, or on top of each other with{" "}
+      <code>stacked</code>. An axis with columns should start at 0, or their lengths mislead, so leave <code>min</code>{" "}
+      away. The end of a stack is <code>data-outer</code>, for its rounded corners.
+    </p>
+    <Demo source="chart/stacked"><ChartStacked /></Demo>
+
+    <h3 id="reading">What is read</h3>
+    <p>
+      <code>ChartCursor</code> and <code>ChartTooltip</code> are there while a label is being read. What the tooltip says is
+      yours: a component that takes it from the context.
+    </p>
+    <Code file="chart/reading.rx.txt" />
+
+    <h3 id="colors">Colors</h3>
+    <p>
+      The <code>color</code> of a series is on its marks as <code>--chart-color</code>. Or leave it away, and set{" "}
+      <code>--chart-color</code> from your CSS by <code>[data-series]</code>. With two series or more, show a legend, and
+      write names and numbers in the color of text.
+    </p>
+
+    <h3 id="missing">Missing values</h3>
+    <p>
+      A <code>null</code> is a gap in a line, no bar, and "no value" to a screen reader; <code>noValueText</code> says it in
+      another language.
+    </p>
+
+    <h3 id="bars">Flat bars</h3>
+    <p>
+      The answers to a question, with their long names, are easier to read as bars that lie flat. Those need no chart: see
+      the <a href={href("recipes/reports")}>Reports</a> recipe.
+    </p>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>
+      Name the chart, and its slider and its table have that name too. The marks are hidden from a screen reader, which has
+      the slider and <code>ChartTable</code> instead. Keep the table in the page: shown, in a <code>{"<details>"}</code>, or
+      hidden from view.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="chart" />
+  </DocsPage>
+}

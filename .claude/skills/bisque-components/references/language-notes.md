@@ -76,6 +76,10 @@ mount and cleanup, an action calling another action, and method calls on DOM obj
   With `{props.children}` the children are created inside the insert, and a child holding `{if a && b { … }}` then
   stopped updating: no error, just a frozen view (Solid 2.0.4, runtime 0.4.0; Number Field's scrub area and cursor).
   A popup reads `{if mounted { {props.children} }}`, which isn't affected and builds nothing until it opens.
+- **An `{if}` on something read with `latest`, or on a context that is `lane`, around a part whose `ref` writes to a field, freezes that field**: no label, no
+  error, and no diagnostic. With `createFields` one field read with `latest` makes the whole context so. Read the
+  condition with `peek` where it can't change while the part is there (Question's `multiple`, which chooses between a
+  radio and a checkbox).
 - **A `createEffect` in `impl/` runs its callback again even when its compute returns the same value.** Reading
   `popover().open` off a state object therefore needs `watch` (`impl/watch.ts`), or a rebuilt state tears down
   timers and listeners.

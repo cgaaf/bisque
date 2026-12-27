@@ -25,6 +25,7 @@ export declare function createSchedule(options: import("./internal/impl/schedule
 export declare function monthGrid(month: Temporal.PlainYearMonth, options: MonthGridOptions | undefined): CalendarWeek[];
 export declare function weekdayNames(locale: Locale, width: "narrow" | "short" | "long", firstDayOfWeek: number | undefined): WeekdayName[];
 export declare function moveInOrder(order: string[], id: string, index: number): string[];
+export declare function matchesAnswer(chosen: string[], answer: string[]): boolean;
 export declare function createToastManager(): import("./internal/impl/toast.ts").ToastManager;
 export declare function cropImage(source: string | HTMLImageElement, crop: ImageCrop, options: CropImageOptions): Promise<Blob>;
 export declare function createObjectUrl(file: Blob | undefined): string | undefined;

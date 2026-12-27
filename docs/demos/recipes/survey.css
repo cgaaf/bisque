@@ -1,0 +1,139 @@
+.RecipeSurvey {
+  width: min(100%, 26rem);
+
+  .Form {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .Field {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .Title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .Hint {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Error {
+    font-size: 0.8125rem;
+    color: light-dark(#c4314b, #ff8a9a);
+  }
+
+  .Row {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .Choice {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  .Control {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: light-dark(#17171a, #ededf0);
+  }
+
+  .ChoiceLabel {
+    flex: 1;
+    padding-block: 0.375rem;
+  }
+
+  .Scale {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #16161a);
+  }
+
+  /* The radio itself is the box, and its number lies over it. */
+  .Step {
+    display: grid;
+    place-items: center;
+    height: 2.5rem;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .Step + .Step {
+    border-left: 1px solid light-dark(#d4d4dc, #3a3a43);
+  }
+
+  .StepRadio {
+    appearance: none;
+    position: absolute;
+    width: 0;
+    height: 0;
+    margin: 0;
+  }
+
+  .Step:hover {
+    background: light-dark(#f2f2f5, #222228);
+  }
+
+  .Step:has(:checked) {
+    background: light-dark(#17171a, #ededf0);
+    color: light-dark(#fff, #17171a);
+  }
+
+  .Step:first-child {
+    border-radius: 0.4375rem 0 0 0.4375rem;
+  }
+
+  .Step:last-child {
+    border-radius: 0 0.4375rem 0.4375rem 0;
+  }
+
+  .Input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.375rem;
+    background: light-dark(#fff, #16161a);
+    color: inherit;
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+
+  .Control:focus-visible,
+  .Input:focus-visible,
+  .Send:focus-visible,
+  .Step:has(:focus-visible) {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 2px;
+  }
+
+  .Send {
+    justify-self: start;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: light-dark(#17171a, #ededf0);
+    color: light-dark(#fff, #17171a);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .Thanks {
+    margin: 0;
+    text-align: center;
+  }
+}

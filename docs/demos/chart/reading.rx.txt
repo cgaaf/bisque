@@ -1,0 +1,5 @@
+component Reading() {
+  c = use chart
+  <p>{c.reading?.label}</p>
+  {for item in c.reading?.items ?? [] { <p><b>{item.text}</b> {item.label}</p> }}
+}

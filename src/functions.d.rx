@@ -25,6 +25,7 @@ export pure fn createSchedule(ref options: import("./internal/impl/schedule.ts")
 export pure fn monthGrid(month: Temporal.PlainYearMonth, options: MonthGridOptions | undefined): CalendarWeek[]
 export pure fn weekdayNames(locale: Locale, width: "narrow" | "short" | "long", firstDayOfWeek: number | undefined): WeekdayName[]
 export pure fn moveInOrder(order: string[], id: string, index: number): string[]
+export pure fn matchesAnswer(chosen: string[], answer: string[]): boolean
 export pure fn createToastManager(): import("./internal/impl/toast.ts").ToastManager
 export pure fn cropImage(source: string | HTMLImageElement, crop: ImageCrop, options: CropImageOptions): Promise<Blob>
 export pure fn createObjectUrl(ref file: Blob | undefined): ref string | undefined

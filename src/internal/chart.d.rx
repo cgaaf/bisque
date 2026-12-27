@@ -1,0 +1,12 @@
+// How .rx may use ./chart.js (implemented in ./impl/chart.ts): a chart's axis, positions and shapes, in percent.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./chart.d.ts.
+export pure fn chartScale(series: import("./impl/chart.ts").ChartSeries[], stacked: boolean, min: number | undefined, max: number | undefined, count: number): import("./impl/chart.ts").ChartScale
+export pure fn chartPosition(scale: import("./impl/chart.ts").ChartScale, value: number): number
+export pure fn chartMiddle(index: number, length: number): number
+export pure fn linePath(values: (number | null)[], length: number, scale: import("./impl/chart.ts").ChartScale): string
+export pure fn areaPath(values: (number | null)[], length: number, scale: import("./impl/chart.ts").ChartScale): string
+export pure fn chartBars(series: import("./impl/chart.ts").ChartSeries[], index: number, stacked: boolean, scale: import("./impl/chart.ts").ChartScale): import("./impl/chart.ts").ChartBar[]
+export pure fn chartFormat(locale: string | string[] | undefined, options: Intl.NumberFormatOptions | undefined): (value: number) => string
+export pure fn readChart(labels: string[], series: import("./impl/chart.ts").ChartSeries[], index: number | undefined, format: (value: number) => string): import("./impl/chart.ts").ChartReading | undefined
+export pure fn describeReading(reading: import("./impl/chart.ts").ChartReading | undefined, noValue: string): string
+export fn indexAtPointer(event: PointerEvent, length: number): number

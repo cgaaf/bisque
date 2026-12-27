@@ -1,0 +1,274 @@
+{
+  "family": "question",
+  "parts": [
+    {
+      "name": "QuestionRoot",
+      "type": "QuestionRootProps",
+      "element": "div",
+      "description": "Holds the choices of one question and which are chosen. A `<div role=\"radiogroup\">`, or a group of checkboxes with `multiple`. Inside a FieldRoot it is the field's control: the FieldLabel is the question, and the field's value is a string, or a list with `multiple`.",
+      "props": [
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Several answers may be chosen: the choices are checkboxes, not radios."
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "The chosen answers, always a list. Without `multiple` it holds one at most. Pass it with `onValueChange` to control the question."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "The answers chosen at first, when the question isn't controlled. A form reset goes back to them."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string[]) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the chosen answers when they change."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "default": null,
+          "required": false,
+          "description": "With `multiple`, how many may be chosen. The other choices are disabled once that many are."
+        },
+        {
+          "name": "exclusive",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "With `multiple`, the answers that stand alone, such as \"None of these\". Choosing one clears the others, and choosing another clears it."
+        },
+        {
+          "name": "ruledOut",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "The answers that were ruled out. Pass it with `onRuledOutChange` to control them."
+        },
+        {
+          "name": "defaultRuledOut",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "The answers ruled out at first."
+        },
+        {
+          "name": "onRuledOutChange",
+          "type": "(ruledOut: string[]) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the ruled-out answers when they change, also when choosing one rules it in again."
+        },
+        {
+          "name": "answer",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "The right answers. Once they are given, each choice has its verdict and nothing can be changed."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Disables every choice."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "The choices can be focused and read, but not changed."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "An answer must be chosen for the form, or the Field, to be valid."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The inputs' name in a form. A named FieldRoot gives its own."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Present once the field's value has changed."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-filled",
+          "description": "Present when the field has a value."
+        },
+        {
+          "name": "data-focused",
+          "description": "Present while the field has focus."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Present when the field is invalid."
+        },
+        {
+          "name": "data-readonly",
+          "description": "Present when the answers can't be changed: with `readOnly`, or once `answer` is given."
+        },
+        {
+          "name": "data-touched",
+          "description": "Present once the field has been focused and left."
+        },
+        {
+          "name": "data-valid",
+          "description": "Present when the field is valid."
+        },
+        {
+          "name": "data-verdict",
+          "description": "Once `answer` is given: `correct` if exactly the right answers are chosen, else `incorrect`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "QuestionChoice",
+      "type": "QuestionChoiceProps",
+      "element": "div",
+      "description": "One answer: its control, its label and what else belongs to it. For a choice that is pressed anywhere, stretch the label's `::after` over it.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": true,
+          "description": "The answer's value."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "This answer can't be chosen."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-checked",
+          "description": "Present when the answer is chosen."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when it can't be chosen: it or the question is disabled, or `max` others are chosen."
+        },
+        {
+          "name": "data-ruled-out",
+          "description": "Present when it was ruled out."
+        },
+        {
+          "name": "data-verdict",
+          "description": "Once the question's `answer` is given: `correct` or `incorrect` for a chosen answer, `missed` for a right one that wasn't chosen. Absent for the others."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "QuestionControl",
+      "type": "QuestionControlProps",
+      "element": "input",
+      "description": "The choice's native radio, or its checkbox with `multiple`. It takes the attributes of an input. Its children are rendered after it, for a RadioIndicator or a CheckboxIndicator.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Present once the field's value has changed."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-filled",
+          "description": "Present when the field has a value."
+        },
+        {
+          "name": "data-focused",
+          "description": "Present while the field has focus."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Present when the field is invalid."
+        },
+        {
+          "name": "data-readonly",
+          "description": "Present when the field is read-only."
+        },
+        {
+          "name": "data-touched",
+          "description": "Present once the field has been focused and left."
+        },
+        {
+          "name": "data-valid",
+          "description": "Present when the field is valid."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "QuestionLabel",
+      "type": null,
+      "element": "label",
+      "description": "The answer's text. A press on it chooses the answer.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "QuestionRuleOut",
+      "type": null,
+      "element": "button",
+      "description": "A button that rules the answer out, or in again. Its name is its `aria-label`, \"Rule out\" by default, followed by the answer's text. It is disabled with the answer or the question, and gone once the question can't be changed.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "QuestionVerdict",
+      "type": "QuestionVerdictProps",
+      "element": "span",
+      "description": "Says how the choice was marked, and describes its input. Nothing is rendered before `answer` is given, or for a wrong answer that wasn't chosen.",
+      "props": [
+        {
+          "name": "getVerdictLabel",
+          "type": "(verdict: QuestionVerdictKind) => string",
+          "default": "\"Your answer, correct\", \"Your answer, incorrect\" and \"Correct answer\"",
+          "required": false,
+          "description": "The words for `correct`, `incorrect` and `missed`."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-verdict",
+          "description": "`correct`, `incorrect` or `missed`."
+        }
+      ],
+      "cssVariables": []
+    }
+  ],
+  "functions": []
+}

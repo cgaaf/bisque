@@ -1,0 +1,41 @@
+import { ChartRoot, ChartPlot, ChartGrid, ChartYAxis, ChartXAxis, ChartLine, ChartArea, ChartDot, ChartCursor, ChartTooltip, ChartSlider, ChartTable, chart } from "../../../src/chart/chart.rx"
+
+component Reading() {
+  c = use chart
+  <p class="When">{c.reading?.label}</p>
+  {for item in c.reading?.items ?? [] {
+    <p class="Item"><span class="Key" style={{ "--chart-color": item.color }}></span><b>{item.text}</b> {item.label}</p>
+  }}
+}
+
+export component ChartHero() {
+  labels = ["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]
+  series = [
+    { key: "visits", label: "Visits", values: [820, 940, 1180, 1460, 1720, 1810, 1390, 1120], color: "light-dark(#257de0, #338ced)" },
+    { key: "loans", label: "Loans", values: [410, 430, 520, 610, 890, 960, 640, 580], color: "light-dark(#f47230, #e76624)" },
+  ]
+  <div class="ChartHero">
+    <div class="Head">
+      <h3 class="Title" id="chart-hero-title">A year at the library</h3>
+      <ul class="Legend">
+        {for each in series { <li><span class="Key" style={{ "--chart-color": each.color }}></span>{each.label}</li> }}
+      </ul>
+    </div>
+    <ChartRoot class="Chart" aria-labelledby="chart-hero-title" labels={labels} series={series}>
+      <ChartPlot class="Plot">
+        <ChartGrid class="Grid" />
+        <ChartYAxis class="YAxis" />
+        <ChartArea class="Area" series="visits" />
+        <ChartCursor class="Cursor" />
+        <ChartLine class="Line" series="visits" />
+        <ChartLine class="Line" series="loans" />
+        <ChartDot class="Dot" series="visits" />
+        <ChartDot class="Dot" series="loans" />
+        <ChartTooltip class="Tooltip"><Reading /></ChartTooltip>
+        <ChartSlider />
+      </ChartPlot>
+      <ChartXAxis class="XAxis" />
+      <details class="Numbers"><summary>Show as a table</summary><ChartTable class="Table" /></details>
+    </ChartRoot>
+  </div>
+}

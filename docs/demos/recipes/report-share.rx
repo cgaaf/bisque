@@ -1,0 +1,36 @@
+// How ratings are spread over a scale: one bar in parts for each thing that was rated. The steps have an order, so their
+// colors are one hue from light to dark, not five.
+export component RecipeReportShare() {
+  rows = [
+    { name: "The lanterns", counts: [1, 3, 11, 38, 71] },
+    { name: "The music", counts: [4, 12, 30, 42, 22] },
+    { name: "The food stalls", counts: [14, 26, 31, 19, 8] },
+  ]
+  steps = [1, 2, 3, 4, 5]
+  <table class="RecipeReportShare">
+    <caption class="Title">How were these?</caption>
+    <thead class="VisuallyHidden"><tr><th scope="col">Rated</th><th scope="col">Answers, from 1 to 5</th><th scope="col">Average</th></tr></thead>
+    <tbody>
+      {for row in rows {
+        total = row.counts.reduce((sum, count) => sum + count, 0)
+        average = steps.reduce((sum, step) => sum + step * (row.counts[step - 1] ?? 0), 0) / total
+        <tr>
+          <th scope="row">{row.name}<span class="Hint">{total} answers</span></th>
+          <td class="Bar">
+            <ul class="Parts">
+              {for step in steps {
+                <li class="Part" data-step={step} style={{ "flex-grow": row.counts[step - 1] }} title={`${step}: ${row.counts[step - 1]} answers`}>
+                  <span class="VisuallyHidden">{step}: {row.counts[step - 1]} answers</span>
+                </li>
+              }}
+            </ul>
+          </td>
+          <td class="Average">{average.toFixed(1)}</td>
+        </tr>
+      }}
+    </tbody>
+    <tfoot aria-hidden="true">
+      <tr><td></td><td><span class="Legend">1 {for step in steps { <span class="Key" data-step={step}></span> }} 5</span></td><td></td></tr>
+    </tfoot>
+  </table>
+}

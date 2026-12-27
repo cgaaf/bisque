@@ -1,0 +1,53 @@
+.RecipeReportAnswers {
+  width: min(100%, 28rem);
+  margin: 0;
+  font-size: 0.9375rem;
+
+  .Title {
+    font-weight: 600;
+  }
+
+  .Hint {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Bars {
+    display: grid;
+    gap: 0.875rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The name and the number on one line, and the bar below them, where a long name takes nothing from it. */
+  .Row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.375rem 1rem;
+  }
+
+  .Value {
+    font-variant-numeric: tabular-nums;
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Value b {
+    color: light-dark(#17171a, #ededf0);
+  }
+
+  .Track {
+    grid-column: 1 / -1;
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: light-dark(#ececf0, #26262c);
+  }
+
+  .Bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: light-dark(#257de0, #338ced);
+  }
+}

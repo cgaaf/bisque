@@ -1,0 +1,17 @@
+import { ChartRoot, ChartPlot, ChartGrid, ChartYAxis, ChartXAxis, ChartArea, ChartLine, ChartDot, ChartColumns, ChartCursor, ChartTooltip, ChartSlider, ChartTable, chart } from "./bisque/chart/chart.rx"
+
+<ChartRoot aria-label="Visits" labels={["May", "June"]} series={[{ key: "visits", label: "Visits", values: [12, 30], color: "teal" }]}>
+  <ChartPlot>                      // give it a height
+    <ChartGrid />
+    <ChartYAxis />
+    <ChartCursor />
+    <ChartArea series="visits" />
+    <ChartLine series="visits" />
+    <ChartDot series="visits" />
+    <ChartColumns />               // instead of a line, or with one
+    <ChartTooltip>…</ChartTooltip> // your own component that reads the `chart` context
+    <ChartSlider />                // the keyboard and screen readers
+  </ChartPlot>
+  <ChartXAxis />
+  <ChartTable />
+</ChartRoot>
