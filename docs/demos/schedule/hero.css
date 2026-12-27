@@ -36,7 +36,7 @@
     text-align: center;
   }
 
-  /* How long rows and shifts take to their places when `layout` changes. */
+  /* How long rows and events take to their places when `layout` changes. */
   .Body {
     transition: 220ms cubic-bezier(0.2, 0, 0, 1);
   }
@@ -49,15 +49,15 @@
     padding: 0.25rem;
   }
 
-  /* What a day and a shift are drawn on is their `::before`, which can grow and shrink without a new layout. */
+  /* What a day and a event are drawn on is their `::before`, which can grow and shrink without a new layout. */
   .Day,
-  .Shift {
+  .Event {
     position: relative;
     isolation: isolate;
   }
 
   .Day::before,
-  .Shift::before {
+  .Event::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -75,13 +75,13 @@
     color: light-dark(#63636e, #9a9aa6);
   }
 
-  /* The space between shifts is its gap, and never their margins. */
-  .Shifts {
+  /* The space between events is its gap, and never their margins. */
+  .Events {
     display: grid;
     gap: 0.1875rem;
   }
 
-  .Shift {
+  .Event {
     display: grid;
     width: 100%;
     padding: 0.25rem 0.375rem;
@@ -96,37 +96,37 @@
     cursor: pointer;
   }
 
-  .Shift::before {
+  .Event::before {
     border-radius: inherit;
     background: light-dark(#e3f0ef, #1f3836);
   }
 
-  .Shift[data-kind="evening"]::before {
+  .Event[data-kind="food"]::before {
     background: light-dark(#f7ecd9, #3b301c);
   }
 
-  .Shift[data-kind="night"]::before {
+  .Event[data-kind="music"]::before {
     background: light-dark(#ebe7fb, #2d2847);
   }
 
-  .Shift:focus-visible,
-  .Shift[data-popup-open] {
+  .Event:focus-visible,
+  .Event[data-popup-open] {
     outline: 2px solid light-dark(#3b5bdb, #91a7ff);
   }
 
-  .Shift b {
+  .Event b {
     font-weight: 600;
   }
 
-  .Shift span {
+  .Event span {
     color: light-dark(#63636e, #9a9aa6);
   }
 
-  .Compact .Shift {
+  .Compact .Event {
     padding-block: 0.0625rem;
   }
 
-  .Compact .Shift span {
+  .Compact .Event span {
     display: none;
   }
 

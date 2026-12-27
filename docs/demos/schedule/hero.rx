@@ -1,7 +1,7 @@
 import { createSchedule, monthGrid, weekdayNames, parseDate } from "../../../src/functions.js"
 import { ScheduleRoot, ScheduleHeader, ScheduleBody, scheduleRow, scheduleCell, scheduleItems, scheduleItem } from "../../../src/schedule/schedule.rx"
 import { PopoverRoot, PopoverTriggerGroup, popoverGroupTrigger, PopoverPopup, PopoverTitle, PopoverDescription } from "../../../src/popover/popover.rx"
-import { makeShifts, dayOf, dayKey } from "./shifts.js"
+import { makeEvents, dayOf, dayKey } from "./events.js"
 
 export component ScheduleHero() {
   source compact := false
@@ -9,22 +9,22 @@ export component ScheduleHero() {
   first = parseDate("2027-03-01", undefined)
   weeks = first == undefined ? [] : monthGrid(first.toPlainYearMonth(), { locale: "en-US" })
   weekdays = weekdayNames("en-US", "short", 7)
-  shifts = makeShifts(weeks)
+  events = makeEvents(weeks)
   schedule = createSchedule({
     rows: weeks,
     columns: weekdays,
-    items: shifts,
+    items: events,
     cellId: dayKey,
     cellOf: dayOf,
     layout: compact ? "compact" : "expanded",
   })
-  shift = shifts.find((each) => each.id == picked)
+  event = events.find((each) => each.id == picked)
 
   <div class="ScheduleHero">
     <label class="Density"><input type="checkbox" checked={compact} onChange={() => { compact := !compact }} /> Compact</label>
     <PopoverRoot>
       <PopoverTriggerGroup class="Scroller" onValueChange={(value) => { picked := value }}>
-        <ScheduleRoot schedule={schedule} aria-label="Shifts in March">
+        <ScheduleRoot schedule={schedule} aria-label="Events in March">
           <ScheduleHeader class="Header">
             {for day in schedule.columns { <div role="columnheader" aria-label={day.name}>{day.label}</div> }}
           </ScheduleHeader>
@@ -34,11 +34,11 @@ export component ScheduleHero() {
                 {for cell in week.cells {
                   <div {...scheduleCell(cell)} class="Day">
                     <span class="Number">{week.data.days[cell.index].outsideMonth ? "" : week.data.days[cell.index].date.day}</span>
-                    <div {...scheduleItems(cell)} class="Shifts">
+                    <div {...scheduleItems(cell)} class="Events">
                       {for item in cell.items {
-                        <button {...scheduleItem(item)} {...popoverGroupTrigger(item.id)} class="Shift" data-kind={item.data.kind}>
-                          <b>{item.data.person}</b>
-                          <span>{item.data.site}</span>
+                        <button {...scheduleItem(item)} {...popoverGroupTrigger(item.id)} class="Event" data-kind={item.data.kind}>
+                          <b>{item.data.title}</b>
+                          <span>{item.data.place}</span>
                         </button>
                       }}
                     </div>
@@ -50,8 +50,8 @@ export component ScheduleHero() {
         </ScheduleRoot>
       </PopoverTriggerGroup>
       <PopoverPopup class="Popup" side="right" align="start" sideOffset={6}>
-        <PopoverTitle class="Title">{shift?.person}</PopoverTitle>
-        <PopoverDescription class="Description">{shift?.time} at {shift?.site}</PopoverDescription>
+        <PopoverTitle class="Title">{event?.title}</PopoverTitle>
+        <PopoverDescription class="Description">{event?.time} at the {event?.place}</PopoverDescription>
       </PopoverPopup>
     </PopoverRoot>
   </div>

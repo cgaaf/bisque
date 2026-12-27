@@ -1,6 +1,6 @@
 import { ScheduleRoot, ScheduleBody, scheduleRow, scheduleCell, scheduleItems, scheduleItem } from "../schedule.rx"
 import { createSchedule } from "../../internal/schedule.js"
-import { columns, weeksOf, shiftsOf, cellId, cellOf, addedShifts } from "./shifts.js"
+import { columns, weeksOf, eventsOf, cellId, cellOf, addedEvents } from "./events.js"
 
 export default component Fixture() {
   source month := "2026-12"
@@ -8,11 +8,11 @@ export default component Fixture() {
   source compact := false
   source extra := 0
   weeks = weeksOf(month)
-  shifts = [...addedShifts(extra), ...shiftsOf(month, per)]
+  events = [...addedEvents(extra), ...eventsOf(month, per)]
   schedule = createSchedule({
     rows: weeks,
     columns: columns(),
-    items: shifts,
+    items: events,
     cellId: cellId,
     cellOf: cellOf,
     layout: compact ? "compact" : "expanded",
@@ -23,7 +23,7 @@ export default component Fixture() {
     <button type="button" onClick={() => { extra := extra + 1 }}>Add</button>
     <button type="button" onClick={() => { per := 2 }}>Few</button>
     <div data-testid="scroller" class="scroller">
-      <ScheduleRoot schedule={schedule} aria-label="Shifts">
+      <ScheduleRoot schedule={schedule} aria-label="Events">
         <ScheduleBody schedule={schedule} class={{ compact: compact }} data-testid="body">
           {for row in schedule.rows {
             <div {...scheduleRow(row)} class="row">

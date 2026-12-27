@@ -1,0 +1,33 @@
+import { ScheduleRoot, ScheduleBody, scheduleRow, scheduleCell, scheduleItems, scheduleItem } from "../schedule.rx"
+import { createSchedule } from "../../internal/schedule.js"
+import { columns, weeksOf, eventsOf, firstOf, cellId, cellOf } from "./events.js"
+
+// Three items a day, and one day that opens to show all of its.
+export default component Fixture() {
+  source open := ""
+  weeks = weeksOf("2026-12")
+  events = eventsOf("2026-12", 20)
+  shown = firstOf(events, open)
+  schedule = createSchedule({ rows: weeks, columns: columns(), items: shown, cellId: cellId, cellOf: cellOf, layout: open })
+  <main>
+    <button type="button" onClick={() => { open := open == "" ? "2026-12-10" : "" }}>Open</button>
+    <div data-testid="scroller" class="scroller">
+      <ScheduleRoot schedule={schedule} aria-label="Events">
+        <ScheduleBody schedule={schedule} data-testid="body">
+          {for row in schedule.rows {
+            <div {...scheduleRow(row)} class="row">
+              {for cell in row.cells {
+                <div {...scheduleCell(cell)} class="cell">
+                  <h3>{cell.id.slice(8)} <small>{cell.count}</small></h3>
+                  <div {...scheduleItems(cell)} class="items">
+                    {for item in cell.items { <button type="button" {...scheduleItem(item)} class="item">{item.data.name}</button> }}
+                  </div>
+                </div>
+              }}
+            </div>
+          }}
+        </ScheduleBody>
+      </ScheduleRoot>
+    </div>
+  </main>
+}

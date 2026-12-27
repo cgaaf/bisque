@@ -1,11 +1,11 @@
 source picked := ""
-shift = shifts.find((each) => each.id == picked)
+event = events.find((each) => each.id == picked)
 
 <PopoverRoot>
   <PopoverTriggerGroup onValueChange={(value) => { picked := value }}>
-    {for each in shifts { <button {...popoverGroupTrigger(each.id)}>{each.name}</button> }}
+    {for each in events { <button {...popoverGroupTrigger(each.id)}>{each.name}</button> }}
   </PopoverTriggerGroup>
   <PopoverPopup>
-    <PopoverTitle>{shift?.name}</PopoverTitle>
+    <PopoverTitle>{event?.name}</PopoverTitle>
   </PopoverPopup>
 </PopoverRoot>

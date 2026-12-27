@@ -1,0 +1,32 @@
+import { createSchedule } from "../../../src/functions.js"
+import { ScheduleRoot, ScheduleHeader, ScheduleBody, scheduleRow, scheduleCell, scheduleItems, scheduleItem } from "../../../src/schedule/schedule.rx"
+import { makeRooms, makeDates, makeBookings, cellOf, cellId } from "./events.js"
+
+export component ScheduleRooms() {
+  schedule = createSchedule({ rows: makeRooms(), columns: makeDates(), items: makeBookings(), cellId: cellId, cellOf: cellOf })
+
+  <div class="ScheduleRooms">
+    <ScheduleRoot schedule={schedule} aria-label="Bookings by room">
+      <ScheduleHeader class="Header">
+        <div role="columnheader">Room</div>
+        {for date in schedule.columns { <div role="columnheader">{date.day}</div> }}
+      </ScheduleHeader>
+      <ScheduleBody schedule={schedule}>
+        {for room in schedule.rows {
+          <div {...scheduleRow(room)} class="Room">
+            <div role="rowheader" class="Name">{room.data.name}</div>
+            {for cell in room.cells {
+              <div {...scheduleCell(cell)} class="Day">
+                <div {...scheduleItems(cell)} class="Bookings">
+                  {for item in cell.items {
+                    <button type="button" {...scheduleItem(item)} class="Booking" data-kind={item.data.kind}>{item.data.time}</button>
+                  }}
+                </div>
+              </div>
+            }}
+          </div>
+        }}
+      </ScheduleBody>
+    </ScheduleRoot>
+  </div>
+}
