@@ -1,0 +1,5 @@
+spans = [
+  { key: "page", label: "index.html", start: 0, duration: 180, children: [
+    { key: "css", label: "app.css", start: 95, duration: 110 },
+  ] },
+]

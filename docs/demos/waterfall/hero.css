@@ -1,0 +1,104 @@
+.WaterfallHero {
+  --columns: 9.5rem 3.5rem 1fr;
+
+  position: relative;
+  width: 100%;
+  border: 1px solid light-dark(#d4d4dc, #3a3a43);
+  border-radius: 0.5rem;
+  background: light-dark(#fff, #16161a);
+  font-size: 0.8125rem;
+  overflow: clip;
+
+  .Row {
+    display: grid;
+    grid-template-columns: var(--columns);
+    align-items: center;
+    height: 1.875rem;
+    padding-inline: 0.5rem 1rem;
+    cursor: default;
+  }
+
+  .Header {
+    border-bottom: 1px solid light-dark(#e4e4e8, #2a2a31);
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Axis {
+    height: 1rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .Tick {
+    translate: -50%;
+    white-space: nowrap;
+  }
+
+  .Row:not(.Header):hover {
+    background: light-dark(#f7f7f9, #1c1c21);
+  }
+
+  .Row[data-selected] {
+    background: light-dark(#e5ecff, #232f52);
+  }
+
+  .Row:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: -2px;
+  }
+
+  .Name {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-inline-start: calc((var(--tree-item-level) - 1) * 0.875rem);
+    white-space: nowrap;
+  }
+
+  .Toggle {
+    display: grid;
+    width: 0.75rem;
+    visibility: hidden;
+    transition: rotate 120ms;
+  }
+
+  .Toggle[data-branch] {
+    visibility: visible;
+  }
+
+  .Toggle[data-expanded] {
+    rotate: 90deg;
+  }
+
+  .Kind {
+    color: light-dark(#63636e, #9a9aa6);
+  }
+
+  .Bar {
+    height: 0.75rem;
+  }
+
+  .Bar::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--waterfall-start);
+    width: var(--waterfall-size);
+    min-width: 2px;
+    border-radius: 0.1875rem;
+    background: light-dark(#6d8df5, #5b7be0);
+  }
+
+  /* Over the time column of every row, for the lines across them. */
+  .Marks {
+    position: absolute;
+    inset-block: 1.875rem 0;
+    inset-inline: 13.5rem 1rem;
+    pointer-events: none;
+  }
+
+  .Mark {
+    inset-block: 0;
+    border-inline-start: 1px dashed light-dark(#d9468f, #f472b6);
+  }
+}

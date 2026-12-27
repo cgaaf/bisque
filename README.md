@@ -26,7 +26,7 @@ Drawer, Field, Fieldset, File Upload, Form, Input, Listbox, Menu, Menubar, Meter
 Menu, Number Field, OTP Field, Pagination, Password Input, Popover, Preview Card, Progress, Radio, Rating,
 Scroll Area, Segmented Control, Select, Separator, Slider, Sortable, Splitter, Stepper, Switch, Table, Table of
 Contents, Tabs, Tags Input, Textarea, Time Field, Time Picker, Time Range Picker, Timeline, Toast, Toggle,
-Toggle Group, Token Input, Toolbar, Tooltip, Tree, Trigger Menu.
+Toggle Group, Token Input, Toolbar, Tooltip, Tree, Trigger Menu, Waterfall.
 
 For a widget that isn't one of these, `src/primitives/` has selection, list focus and long lists (rendering only the
 rows in view) as separate functions that work on your data. It also has keyboard shortcuts, stored

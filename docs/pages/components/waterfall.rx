@@ -1,0 +1,55 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { WaterfallHero } from "../../demos/waterfall/hero.rx"
+
+export default component Page() {
+  <DocsPage title="Waterfall" subtitle="Spans of time on a shared axis, such as a trace, a page's requests or the steps of a build.">
+    <Demo source="waterfall/hero"><WaterfallHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Give your spans to <code>createWaterfall</code>, and loop over the rows it returns:</p>
+    <Code file="waterfall/anatomy.rx.txt" />
+    <p>
+      The spans are nested data, with times in milliseconds and keys that are unique in the whole waterfall. Their clock
+      can start anywhere: what is read counts from the earliest start.
+    </p>
+    <Code file="waterfall/spans.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      CSS places the bars, from two variables that each row sets. The rest is a <a href="../tree/">Tree</a> with columns,
+      with the same options, keyboard, selection and opening and closing.
+    </p>
+    <Code file="waterfall/bar.css.txt" />
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="tree">Opening and selecting</h3>
+    <p>
+      <code>defaultExpanded</code> and <code>defaultValue</code> are the keys that are open and selected at first. To
+      hold them yourself, pass <code>expanded</code> or <code>value</code> with its callback. From elsewhere, use{" "}
+      <code>trace.tree</code>: <code>trace.tree.setExpanded([])</code> closes every span.
+    </p>
+
+    <h3 id="zoom">Zooming</h3>
+    <p>
+      Pass <code>range</code>, as <code>[start, end]</code>, for the stretch of time to show, and change it to zoom or
+      pan. The bars and ticks follow. A span outside of it has no bar, and a mark or a tick outside of it is hidden.
+    </p>
+
+    <h3 id="long">A long trace</h3>
+    <p>
+      The rows are a list like a tree's, so <code>createVirtualRows</code> can render only those in view: see{" "}
+      <a href="../tree/#long">A long tree</a>.
+    </p>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>
+      It is a <code>treegrid</code> whose focus moves by row. A bar is read as its times, such as "Starts at 120 ms,
+      lasts 340 ms": write that in another language with <code>getBarLabel</code>. The axis and the marks are hidden from
+      screen readers.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="waterfall" />
+  </DocsPage>
+}

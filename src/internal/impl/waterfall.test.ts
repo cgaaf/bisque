@@ -1,0 +1,69 @@
+import { describe, expect, test } from "vitest";
+import { barOf, formatTime, fullRange, positionOf, ticksOf } from "./waterfall.ts";
+
+let seed = 11;
+const random = () => {
+  seed = (seed * 16_807) % 2_147_483_647;
+  return seed / 2_147_483_647;
+};
+
+describe("a waterfall's axis", () => {
+  test("runs from the earliest start to the latest end, of nested spans too", () => {
+    const inner = { key: "b", start: 5, duration: 100 };
+    expect(fullRange([{ key: "a", start: 10, duration: 20, children: [inner] }])).toEqual([5, 105]);
+    expect(fullRange([])).toEqual([0, 0]);
+  });
+
+  test("a bar is the part of its span that the axis shows", () => {
+    for (let i = 0; i < 3000; i++) {
+      const range: [number, number] = [random() * 100, 100 + random() * 100];
+      const span = { key: "a", start: random() * 300 - 50, duration: random() * 200 };
+      const { start, size } = barOf(span, range);
+      expect({ range, span, inside: start >= 0 && size >= 0 && start + size <= 100 + 1e-9 }).toMatchObject({
+        inside: true,
+      });
+      const shown = Math.min(span.start + span.duration, range[1]) - Math.max(span.start, range[0]);
+      expect(size).toBeCloseTo((Math.max(0, shown) / (range[1] - range[0])) * 100, 6);
+      const at = positionOf(Math.max(span.start, range[0]), range);
+      expect(start).toBeCloseTo(Math.min(100, at), 6);
+    }
+    expect(barOf({ key: "a", start: 0, duration: 0 } as never, [0, 0])).toEqual({ start: 0, size: 0 });
+  });
+
+  test("ticks are round times inside it, evenly apart, no more than asked for and at least a few", () => {
+    for (let i = 0; i < 5000; i++) {
+      const origin = random() < 0.5 ? 0 : Math.floor(random() * 1e12);
+      const length = 10 ** (random() * 10 - 1);
+      const start = origin + (random() < 0.3 ? 0 : random() * length);
+      const most = 2 + Math.floor(random() * 9);
+      const ticks = ticksOf([start, start + length], origin, most);
+      const step = ticks.length > 1 ? ticks[1] - ticks[0] : 0;
+      const slack = length * 1e-6 + 1e-3;
+      expect({
+        input: { start, length, origin, most, ticks },
+        count: ticks.length <= most && ticks.length >= Math.floor((most - 1) / 3),
+        inside: ticks.every((tick) => tick >= start - slack && tick <= start + length + slack),
+        even: ticks.every((tick, at) => Math.abs(tick - ticks[0] - at * step) < slack),
+        complete:
+          ticks.length < 2 ||
+          (ticks[0] - step < start + slack && ticks.at(-1)! + step > start + length - slack),
+      }).toMatchObject({ count: true, inside: true, even: true, complete: true });
+    }
+    expect(ticksOf([0, 1000], 0, 6)).toEqual([0, 200, 400, 600, 800, 1000]);
+    expect(ticksOf([0, 170_000], 0, 6)).toEqual([0, 60_000, 120_000]);
+    expect(ticksOf([1130, 1700], 1100, 4)).toEqual(
+      [1200, 1300, 1400, 1500, 1600, 1700].filter((t) => t % 200 === 100),
+    );
+    expect(ticksOf([5, 5], 0, 6)).toEqual([]);
+  });
+
+  test("a time reads in the largest unit it has one of", () => {
+    expect([340, 1200, 90_000, 5_400_000, 0].map((time) => formatTime(time, "en"))).toEqual([
+      "340 ms",
+      "1.2 sec",
+      "1.5 min",
+      "1.5 hr",
+      "0 ms",
+    ]);
+  });
+});

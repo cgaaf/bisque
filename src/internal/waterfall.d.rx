@@ -1,0 +1,10 @@
+// How .rx may use ./waterfall.js (implemented in ./impl/waterfall.ts): the time axis of a waterfall.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./waterfall.d.ts.
+export type WaterfallSpan = import("./impl/waterfall.ts").WaterfallSpan
+export type WaterfallRange = import("./impl/waterfall.ts").WaterfallRange
+export pure fn spanOf(item: import("./impl/tree.ts").TreeNode): WaterfallSpan
+export pure fn fullRange(spans: WaterfallSpan[]): WaterfallRange
+export pure fn positionOf(time: number, range: WaterfallRange): number
+export pure fn barOf(span: import("./impl/tree.ts").TreeNode, range: WaterfallRange): { start: number; size: number }
+export pure fn ticksOf(range: WaterfallRange, origin: number, most: number): number[]
+export pure fn formatTime(milliseconds: number, locale: string | undefined): string

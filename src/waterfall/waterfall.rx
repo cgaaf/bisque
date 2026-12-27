@@ -1,0 +1,168 @@
+// Spans of time on a shared axis: a trace, a page's requests, the steps of a build. The WAI-ARIA Authoring Practices
+// treegrid pattern, moving by row.
+//
+// It is a Tree (../tree/tree.rx) with columns: the spans are the tree's items, and selection, focus, the keyboard and
+// opening and closing are the tree's. This adds the grid's roles and where each bar is on the axis, for CSS to place.
+import { mergeProps, mergePropsExcept } from "../internal/props.js"
+import { WaterfallSpan, WaterfallRange, spanOf, fullRange, positionOf, barOf, ticksOf, formatTime } from "../internal/waterfall.js"
+import { createTree, treeRoot, treeItem, treeItemToggle, tree, treeItemState, Tree, TreeOptions } from "../tree/tree.rx"
+import { DivProps, SpanProps, PartProps, TreeRow } from "../internal/types.rx"
+
+export type WaterfallTime = { time: number; label: string }
+
+export type WaterfallOptions = {
+  // The stretch of time the axis shows, in milliseconds. Default: from the earliest start to the latest end.
+  range?: [start: number, end: number]
+  // The most ticks there can be. They are at round times, so there may be fewer. Default: 6.
+  maxTicks?: number
+  // How a time reads, in milliseconds since the earliest start, or a duration. Default: "340 ms", "1.2 sec".
+  format?: (milliseconds: number) => string
+  // The locale of the default format. Default: the browser's.
+  locale?: string
+  // What screen readers hear for a bar. Default: "Starts at 120 ms, lasts 340 ms".
+  getBarLabel?: (span: WaterfallSpan, start: string, duration: string) => string
+} & TreeOptions
+
+export type Waterfall = {
+  // The spans as a tree: `tree.toggle(key)`, `tree.setExpanded(keys)`, `tree.selection`.
+  tree: Tree
+  // The spans that show, in order. Loop over a keyed equation of them: `rows key key = waterfall.rows`.
+  rows: TreeRow[]
+  range: WaterfallRange
+  // The round times on the axis.
+  ticks: WaterfallTime[]
+  // The earliest start, which the times that are read count from.
+  origin: number
+  barLabel: (row: TreeRow) => string
+}
+
+fn defaultBarLabel(span: WaterfallSpan, start: string, duration: string): string => `Starts at ${start}, lasts ${duration}`
+
+// The state of a waterfall, for WaterfallRoot. `spans` is nested data: `{ key, label, start, duration, children }`.
+export fn createWaterfall(ref spans: WaterfallSpan[], ref options: WaterfallOptions): Waterfall {
+  spanTree = createTree(spans, options)
+  whole = fullRange(spans)
+  origin = whole[0]
+  range = options.range ?? whole
+  fn format(milliseconds: number): string => options.format ? options.format(milliseconds) : formatTime(milliseconds, options.locale)
+  getBarLabel = options.getBarLabel ?? defaultBarLabel
+  ticks = ticksOf(range, origin, options.maxTicks ?? 6).map((time) => ({ time: time, label: format(time - origin) }))
+  fn barLabel(row: TreeRow): string => getBarLabel(spanOf(row.item), format(spanOf(row.item).start - origin), format(spanOf(row.item).duration))
+  { tree: spanTree, rows: spanTree.rows, range: range, ticks: ticks, origin: origin, barLabel: barLabel }
+}
+
+export context waterfall: Waterfall
+
+export type WaterfallRootProps = {
+  // The waterfall, from `createWaterfall`.
+  waterfall: Waterfall
+} & DivProps
+
+// The grid. Name it with `aria-label`.
+export component WaterfallRoot(props: WaterfallRootProps) {
+  given = props.waterfall
+  provide waterfall = given
+  provide tree = given.tree
+  list = treeRoot(given.tree)
+  own = mergeProps(list, { role: "treegrid" })
+  merged = mergePropsExcept(own, props, ["waterfall"])
+  <div {...merged}>{props.children}</div>
+}
+
+// The row of column headers. It is no Tab stop.
+export component WaterfallHeader(props: DivProps) {
+  merged = mergeProps({ role: "row" }, props)
+  <div {...merged}>{props.children}</div>
+}
+
+export component WaterfallColumnHeader(props: DivProps) {
+  merged = mergeProps({ role: "columnheader" }, props)
+  <div {...merged}>{props.children}</div>
+}
+
+// Holds the ticks. Screen readers hear each bar's own times instead.
+export component WaterfallAxis(props: DivProps) {
+  merged = mergeProps({ "aria-hidden": "true", style: { position: "relative" } }, props)
+  <div {...merged}>{props.children}</div>
+}
+
+export type WaterfallTickProps = {
+  // When it is, in milliseconds, on the spans' clock.
+  time: number
+} & SpanProps
+
+fn atTime(ref w: Waterfall, ref time: number): PartProps {
+  position = positionOf(time, w.range)
+  {
+    "aria-hidden": "true",
+    hidden: position < 0 || position > 100 ? true : undefined,
+    style: { position: "absolute", "inset-inline-start": `${position}%` },
+  }
+}
+
+// One time on the axis, from `waterfall.ticks` or your own. It is placed at that time.
+export component WaterfallTick(props: WaterfallTickProps) {
+  w = use waterfall
+  own = atTime(w, props.time)
+  merged = mergePropsExcept(own, props, ["time"])
+  <span {...merged}>{props.children}</span>
+}
+
+// A moment across the rows, such as when the page was ready: a line, placed at that time in the element around it.
+export component WaterfallMark(props: WaterfallTickProps) {
+  w = use waterfall
+  own = atTime(w, props.time)
+  merged = mergePropsExcept(own, props, ["time"])
+  <span {...merged}>{props.children}</span>
+}
+
+export type WaterfallRowProps = {
+  // The row to render, from `waterfall.rows`.
+  row: TreeRow
+} & DivProps
+
+// One span. A press selects it, and Right and Left open and close it.
+export component WaterfallRow(props: WaterfallRowProps) {
+  w = use waterfall
+  t = use tree
+  toggle = t.toggle
+  provide treeItemState = { row: props.row, toggle: toggle }
+  row = props.row
+  item = treeItem(t, row)
+  bar = barOf(row.item, w.range)
+  own = mergeProps(item, {
+    role: "row",
+    style: { "--waterfall-start": `${bar.start}%`, "--waterfall-size": `${bar.size}%` },
+  })
+  merged = mergePropsExcept(own, props, ["row"])
+  <div {...merged}>{props.children}</div>
+}
+
+// The cell that names the span.
+export component WaterfallRowHeader(props: DivProps) {
+  merged = mergeProps({ role: "rowheader" }, props)
+  <div {...merged}>{props.children}</div>
+}
+
+// Opens and closes its span with a press, without selecting it. For the pointer only, as TreeItemToggle is.
+export component WaterfallToggle(props: SpanProps) {
+  c = use treeItemState
+  own = treeItemToggle(c)
+  merged = mergeProps(own, props)
+  <span {...merged}>{props.children}</span>
+}
+
+// Any other column.
+export component WaterfallCell(props: DivProps) {
+  merged = mergeProps({ role: "gridcell" }, props)
+  <div {...merged}>{props.children}</div>
+}
+
+// The cell on the axis. Draw the bar in it with `--waterfall-start` and `--waterfall-size`, in a `::before`.
+export component WaterfallBar(props: DivProps) {
+  w = use waterfall
+  c = use treeItemState
+  label = w.barLabel(c.row)
+  merged = mergeProps({ role: "gridcell", "aria-label": label, style: { position: "relative" } }, props)
+  <div {...merged}>{props.children}</div>
+}

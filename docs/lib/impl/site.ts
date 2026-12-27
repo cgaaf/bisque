@@ -84,6 +84,7 @@ const COMPONENTS = [
   "tooltip",
   "tree",
   "trigger-menu",
+  "waterfall",
 ];
 
 // Words that aren't written with only their first letter capital.

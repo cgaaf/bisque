@@ -69,3 +69,4 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Tooltip | A short label that appears when a button is hovered or focused. | [tooltip.md](tooltip.md) |
 | Tree | Items inside items, opened and closed in place, to browse and select from. | [tree.md](tree.md) |
 | Trigger Menu | Suggestions while someone writes: people after an @, commands after a slash. | [trigger-menu.md](trigger-menu.md) |
+| Waterfall | Spans of time on a shared axis, such as a trace, a page's requests or the steps of a build. | [waterfall.md](waterfall.md) |

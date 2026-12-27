@@ -1,0 +1,35 @@
+import { createWaterfall, WaterfallRoot, WaterfallHeader, WaterfallColumnHeader, WaterfallAxis, WaterfallTick, WaterfallMark, WaterfallRow, WaterfallRowHeader, WaterfallToggle, WaterfallCell, WaterfallBar } from "../waterfall.rx"
+
+export default component App() {
+  source range: [number, number] | undefined := undefined
+  source picked: string[] := []
+  action pick(next: string[]) { picked := next }
+  spans = [
+    { key: "page", label: "index.html", start: 1000, duration: 200, children: [
+      { key: "style", label: "app.css", start: 1100, duration: 50 },
+      { key: "script", label: "app.js", start: 1120, duration: 280, children: [{ key: "data", label: "films.json", start: 1400, duration: 100 }] },
+    ] },
+    { key: "icon", label: "icon.svg", start: 1450, duration: 550 },
+  ]
+  trace = createWaterfall(spans, { range: range, defaultExpanded: ["page"], locale: "en", maxTicks: 6, onValueChange: pick })
+  rows key key = trace.rows
+  <WaterfallRoot waterfall={trace} aria-label="Requests">
+    <WaterfallHeader>
+      <WaterfallColumnHeader>Name</WaterfallColumnHeader>
+      <WaterfallColumnHeader>Type</WaterfallColumnHeader>
+      <WaterfallColumnHeader aria-label="Time">
+        <WaterfallAxis data-testid="axis">{for tick in trace.ticks { <WaterfallTick time={tick.time}>{tick.label}</WaterfallTick> }}</WaterfallAxis>
+      </WaterfallColumnHeader>
+    </WaterfallHeader>
+    {for row in rows {
+      <WaterfallRow row={row} data-testid={row.key}>
+        <WaterfallRowHeader><WaterfallToggle data-testid={`toggle-${row.key}`}>+</WaterfallToggle>{row.label}</WaterfallRowHeader>
+        <WaterfallCell>{row.key}</WaterfallCell>
+        <WaterfallBar />
+      </WaterfallRow>
+    }}
+    <WaterfallMark data-testid="mark" time={1500} />
+  </WaterfallRoot>
+  <button onClick={() => { range := [1100, 1300] }}>zoom</button>
+  <output data-testid="picked">{picked.join(" ")}</output>
+}
