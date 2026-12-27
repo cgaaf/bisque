@@ -42,7 +42,7 @@ const released = Object.fromEntries(
     browser,
     new Set(
       Object.entries(bcd.browsers[browser].releases)
-        .filter(([, release]) => release.status === "current" || release.status === "retired")
+        .filter(([, release]) => ["current", "esr", "retired"].includes(release.status))
         .map(([version]) => version),
     ),
   ]),

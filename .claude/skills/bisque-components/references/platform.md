@@ -2,7 +2,7 @@
 
 The rule: a feature shipped in the latest Chrome, Firefox and Safari is used natively, with no JavaScript
 standing in for it. `pnpm baseline` reports which features qualify (`pnpm baseline <web-features-id>` for any
-other). The lists below were true for Chrome 157, Firefox 160 and Safari 27.2; re-run the command before relying
+other). The lists below were true for Chrome 159, Firefox 162 and Safari 27.3; re-run the command before relying
 on the "not yet" list, because features move off it with each release.
 
 ## Use natively
@@ -33,11 +33,15 @@ on the "not yet" list, because features move off it with each release.
   before its exit animation can start (only Chrome can keep closed `::details-content` visible for a
   transition), so it snapped shut and the items below jumped. Accordion items don't share a `name`: the root
   closes the other item, which animates out. Find-in-page still opens an item, and the root closes the rest.
-- **Hover-triggered popups** (`interestfor`: Chrome only; `popover="hint"`: not in Safari). Tooltip and
-  PreviewCard use `popover="manual"` with the library's hover-intent logic, and since a manual popover gets no
-  Escape or light dismiss from the browser, the library closes those two itself.
-- **Closing a dialog on a press outside** (`<dialog closedby>`: not in Safari). Detected from a click on the
-  dialog's own backdrop area.
+- **Hover-triggered popups** (`interestfor`: Chrome only). Tooltip and PreviewCard use `popover="manual"` with the
+  library's hover-intent logic, and since a manual popover gets no Escape or light dismiss from the browser, the
+  library closes those two itself. `popover="hint"` is in all three and would do that, but a press on the trigger
+  closes it too: a tooltip with `closeOnClick={false}` couldn't stay open, and a press on a card's link would close it.
+- **Closing a dialog on a press outside, and a non-modal one on Escape.** `<dialog closedby>` is in all three since
+  Safari 27.3, and was tried: it closes a dialog opened during a press as the button is released, ignores a press on
+  a modal's backdrop while a non-modal dialog is open inside it, sends Escape to the last opened dialog instead of the
+  one with focus, and Chrome doesn't let a second Escape be refused. Detected from a click on the dialog's own
+  backdrop area, and a `keydown` inside it.
 - **A popup opened from something other than a button.** Only a `popovertarget` button is exempt from light
   dismiss; an element passed as `showPopover({ source })` is not, so a press on a combobox's input would close
   an `auto` popup. Combobox and Autocomplete use `popover="manual"` and close themselves.
@@ -61,14 +65,10 @@ on the "not yet" list, because features move off it with each release.
   showing it again raises it (`createToastLayer`). It is still inert: toasts can't be pressed under a modal.
 - **Returning focus from a nested popover.** After Escape closes a nested popover, no engine puts focus back on
   the item that opened it. Menu does.
-- **Temporal** (`pnpm baseline temporal`: not in Safari 27.2; in the 27.3 beta). The date and time parts use it
-  anyway: values are `Temporal.PlainDate` / `PlainTime` / `PlainYearMonth`, and `src/internal/date.*` is the shared
-  core. `src/` uses the global `Temporal` and never imports a polyfill, so the library still has no runtime
-  dependency; an app loads one (`temporal-polyfill/global`, or `/full/global` for non-ISO calendars) until Safari
-  ships. The docs site does, from `docs/main.ts`, only when `globalThis.Temporal` is undefined (a separate chunk).
-  The browser tests load none: Playwright's Chromium, Firefox and WebKit all have it natively (its WebKit reports
-  Safari 27.2 yet has Temporal, so no test engine exercises the polyfill). `src/internal/impl/date.test.ts` runs
-  the core on the polyfill as well as on Node's own Temporal. `Intl.Locale#getWeekInfo` is in all three and gives
+- **Temporal in Safari before 27.3.** The date and time parts use the global `Temporal`: values are
+  `Temporal.PlainDate` / `PlainTime` / `PlainYearMonth`, and `src/internal/date.*` is the shared core. `src/` never
+  imports a polyfill; an app for older versions loads one (`temporal-polyfill/global`, or `/full/global` for non-ISO
+  calendars). `src/internal/impl/date.test.ts` runs the core on the polyfill as well as on Node's own Temporal. `Intl.Locale#getWeekInfo` is in all three and gives
   the first day of the week. `src/internal/date.d.rx` says how `.rx` must hold a Temporal value: never as a
   source's seed.
 

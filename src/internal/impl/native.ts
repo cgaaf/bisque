@@ -103,6 +103,8 @@ export function createNativeDialog(
     onRequestClose("close");
   };
   const onCancel = (event: Event) => {
+    // A file input's bubbles: its picker was dismissed, not the dialog.
+    if (event.target !== event.currentTarget) return;
     event.preventDefault();
     onRequestClose("escape-key");
   };
