@@ -156,7 +156,7 @@
     },
     {
       "name": "TableRow",
-      "element": null,
+      "element": "tr",
       "description": "A body row, a `<tr>`, with its state as `data-*` attributes to style by.",
       "props": [
         {

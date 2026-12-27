@@ -281,6 +281,7 @@ table = createTable({ rows: orders, columns: columns, defaultState: { pageSize: 
 - More than a few hundred rows: `createTableWindow(table, { rowHeight })`, loop over `window.rows` and wrap them in
   `<TableBody window={window}>`. A wrapping row is measured; `rowHeight` is what most rows have.
 - Don't make a component for each cell: a `<td>` with `{...tableCell(column)}` is about three times faster to create.
+  With many rows on the page at once, `<tr {...tableRow(row)}>` in place of `TableRow` saves a component a row too.
 - Never put a table, row or column in a `source` or a keyed equation (`x key id = …`): both wrap it, and its methods
   fail. The rows and the state may be held in a `source`.
 - Pages are a Pagination:

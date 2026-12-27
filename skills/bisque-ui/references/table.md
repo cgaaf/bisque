@@ -118,7 +118,7 @@ Renders `<tbody>`. A `<tbody>` that renders the rows in view and keeps the heigh
 
 ## TableRow
 
-Renders no element of its own. A body row, a `<tr>`, with its state as `data-*` attributes to style by.
+Renders `<tr>`. A body row, a `<tr>`, with its state as `data-*` attributes to style by.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

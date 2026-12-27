@@ -209,6 +209,17 @@ export component TableBody({ window, children, ...rest }: TableBodyProps) {
   </tbody>
 }
 
+// A body row's attributes, for a `<tr>` of your own: what `TableRow` renders, without a component for each row.
+export fn tableRow(row: TableRowInstance): PartProps => {
+  "aria-rowindex": row.rowIndex,
+  "data-row": row.id,
+  "data-selected": row.selected ? "" : undefined,
+  "data-expanded": row.expanded ? "" : undefined,
+  "data-group": row.group == undefined ? undefined : "",
+  "data-depth": row.depth > 0 ? row.depth : undefined,
+  "data-pinned": row.pinned,
+}
+
 export type TableRowComponentProps = {
   row: TableRowInstance
 } & TableRowProps
@@ -217,16 +228,7 @@ export type TableRowComponentProps = {
 // row's checkbox and expansion from its expand trigger. Details under a row go in a `<tr>` of their own right
 // after it, with the row's id in `data-details` so that a windowed table counts their height.
 export component TableRow({ row, children, ...rest }: TableRowComponentProps) {
-  <tr
-    aria-rowindex={row.rowIndex}
-    data-row={row.id}
-    data-selected={row.selected ? "" : undefined}
-    data-expanded={row.expanded ? "" : undefined}
-    data-group={row.group == undefined ? undefined : ""}
-    data-depth={row.depth > 0 ? row.depth : undefined}
-    data-pinned={row.pinned}
-    {...rest}
-  >{children}</tr>
+  <tr {...tableRow(row)} {...rest}>{children}</tr>
 }
 
 export type TableSelectRowProps = {
