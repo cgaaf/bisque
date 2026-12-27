@@ -437,6 +437,32 @@ test("measured while it is drawn smaller, nothing jumps later", async () => {
   expect(body.isConnected).toBe(true);
 });
 
+test("opened far down while it is drawn smaller, or not at all, nothing is missing once it has grown", async () => {
+  for (const size of ["0.8", "0"]) {
+    const view = setup();
+    const { scroller, scroll, gaps, seen, unmount } = view;
+    scroller.style.transform = `scale(${size})`;
+    await frame();
+    await scroll(6000);
+    scroller.style.transform = "";
+    await frame();
+    expect(seen().size).toBeGreaterThan(20);
+    expect(gaps()).toEqual([]);
+    unmount();
+  }
+});
+
+test("gone elsewhere as the layout changes, it is there at once", async () => {
+  const { press, body, gaps } = setup(going);
+  body.classList.add("moving");
+  await frame();
+  await frame();
+  press("Compact and up");
+  await frame();
+  expect(document.getAnimations()).toEqual([]);
+  expect(gaps()).toEqual([]);
+});
+
 test("the browser's own shortcuts are left to it", async () => {
   const { item } = setup();
   await frame();

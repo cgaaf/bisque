@@ -115,7 +115,7 @@ type Data = Grid & {
   rowAt: Map<string, number>;
   byId: Map<string, Any>;
 };
-/** An item or a row that is seen, and how far down the page. */
+/** An item or a row that is seen, and how far down the view. */
 type Seen = { row: string; cell?: string; item?: string; y: number };
 type Box = { top: number; height: number };
 /** What an animation goes from: where everything was, against the top of the rows, and what of it was in view. */
@@ -365,14 +365,26 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
   let stop: HTMLElement | undefined;
   const moving = new Set<Animation>();
 
-  const edges = () => {
-    const scroller = element && scrollerOf(element);
-    const top = scroller ? scroller.getBoundingClientRect().top + scroller.clientTop : 0;
-    return { scroller, top, bottom: top + (scroller?.clientHeight ?? innerHeight) };
+  /** How large it is drawn just now: smaller than it is laid out in a dialog that is still growing, say. */
+  const scaleNow = () => {
+    const { offsetHeight } = element!;
+    const { height } = element!.getBoundingClientRect();
+    return Math.abs(height - offsetHeight) < 1 ? 1 : height / offsetHeight;
+  };
+  /** What scrolls the rows, the height of the view, and where the rows start from its top edge: as laid out. */
+  const sight = () => {
+    const scroller = scrollerOf(element!);
+    const scale = scaleNow();
+    const edge = scroller ? scroller.getBoundingClientRect().top / scale + scroller.clientTop : 0;
+    return {
+      scroller,
+      height: scroller?.clientHeight ?? innerHeight / (scale || 1),
+      at: scale ? element!.getBoundingClientRect().top / scale - edge : -(scroller?.scrollTop ?? 0),
+    };
   };
   /** How far the person or the app has scrolled since the last look, which the browser may not have told of yet. */
   const scrolled = () => {
-    const { scrollTop, scrollHeight, clientHeight } = edges().scroller ?? document.documentElement;
+    const { scrollTop, scrollHeight, clientHeight } = sight().scroller ?? document.documentElement;
     const by = scrollTop - scrolledTo;
     // At the end, and less far than it was: the rows became shorter.
     return by < 0 && scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - 1 ? 0 : by;
@@ -408,7 +420,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     const { rows: ids, cells, items } = on.grid;
     const row = ids.indexOf(of.row);
     if (row < 0) return undefined;
-    const at = element!.getBoundingClientRect().top;
+    const { at } = sight();
     if (of.cell === undefined) return { top: at + on.tops[row], height: 0 };
     const index = cells(row).includes(of.cell) ? items(of.cell).indexOf(of.item!) : -1;
     if (index < 0) return undefined;
@@ -417,20 +429,20 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
   };
   /** The first thing in view, which is to stay where it is: none while the top of the rows is, which should. */
   const look = (): Seen | undefined => {
-    const { top, bottom } = edges();
-    if (!element || !drawn || element.getBoundingClientRect().top >= top) return undefined;
+    if (!element || !drawn) return undefined;
+    const { at, height } = sight();
+    if (at >= 0) return undefined;
     const on = drawn.layout;
-    const at = element.getBoundingClientRect().top;
     for (const { row, cells } of drawn.rows) {
       const [from, to] = [at + on.tops[row], at + on.tops[row + 1]];
-      if (to <= top || from >= bottom) continue;
-      if (from >= top) return { row: on.grid.rows[row], y: from };
+      if (to <= 0 || from >= height) continue;
+      if (from >= 0) return { row: on.grid.rows[row], y: from };
       for (const [column, { start: first, end }] of cells.entries()) {
         const cell = on.grid.cells(row)[column];
         for (let index = first; index < end; index++) {
           const place = on.place({ row, cell, index });
           const y = at + place.top;
-          if (y + place.height > top && y < bottom)
+          if (y + place.height > 0 && y < height)
             return { row: on.grid.rows[row], cell, item: on.grid.items(cell)[index], y };
         }
       }
@@ -444,11 +456,10 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     const now = untrack(layout);
     const { sizes: into, grid } = now;
     const { rowAt } = untrack(data);
-    // In a dialog that is still growing into place, say, boxes are smaller than they are laid out.
-    const { offsetHeight } = element!;
-    const drawnHeight = element!.getBoundingClientRect().height;
-    const scale = Math.abs(drawnHeight - offsetHeight) < 1 ? 1 : drawnHeight / offsetHeight;
-    const boxOf = (each: Element): Box => {
+    const scale = scaleNow();
+    // Not drawn at all yet, it has only its whole pixels.
+    const boxOf = (each: HTMLElement): Box => {
+      if (scale === 0) return { top: 0, height: each.offsetHeight };
       const { top, height } = each.getBoundingClientRect();
       return { top: top / scale, height: height / scale };
     };
@@ -458,7 +469,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       map.set(key, value);
       changed = true;
     };
-    const lines = [...element!.children].flatMap((line) => {
+    const lines = ([...element!.children] as HTMLElement[]).flatMap((line) => {
       const id = line.getAttribute("data-row");
       const row = id === null ? undefined : rowAt.get(id);
       return row === undefined ? [] : { id: id!, row, box: boxOf(line), line };
@@ -466,7 +477,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     into.rowGap = Number.parseFloat(getComputedStyle(element!).rowGap) || 0;
     let [sum, count] = [0, 0];
     for (const { line, box } of lines)
-      for (const stack of line.querySelectorAll("[data-items]")) {
+      for (const stack of line.querySelectorAll<HTMLElement>("[data-items]")) {
         const cell = stack.getAttribute("data-items")!;
         if (grid.items(cell).length === 0) continue;
         if (count === 0) into.gap = Number.parseFloat(getComputedStyle(stack).rowGap) || 0;
@@ -504,8 +515,8 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       if (Math.abs(flight.scrolled) > flight.view.height / 2) stopMoving();
     }
     for (let round = 0; round < ROUNDS; round++) {
-      const { scroller, top, bottom } = edges();
-      setView({ top: top - element.getBoundingClientRect().top, height: bottom - top });
+      const { scroller, height, at } = sight();
+      setView({ top: -at, height });
       flush();
       const now = untrack(shown);
       if (now === settled) break;
@@ -521,7 +532,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     if (flight) join(flight);
     settledLayout = untrack(layout);
     seen = look();
-    scrolledTo = (edges().scroller ?? document.documentElement).scrollTop;
+    scrolledTo = (sight().scroller ?? document.documentElement).scrollTop;
     // One stop for the Tab key: the active item, or the first one in view.
     const now = untrack(active);
     const next =
@@ -543,13 +554,12 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
   function takeOff(): Start | undefined {
     // Changed twice before it could move: still from where it was.
     if (!element || !settledLayout || start || !isLaidOut(element)) return start;
-    const { scroller, top, bottom } = edges();
-    const at = element.getBoundingClientRect().top;
+    const { scroller, height, at } = sight();
     scrolledTo = (scroller ?? document.documentElement).scrollTop;
     // What the person is at stays where it is, or else the first thing in view.
     const now = untrack(active);
     const box = now && placeOf(now, settledLayout);
-    const anchor = box && box.top + box.height > top && box.top < bottom ? { ...now, y: box.top } : look();
+    const anchor = box && box.top + box.height > 0 && box.top < height ? { ...now, y: box.top } : look();
     let from = { layout: settledLayout, top: at };
     if (flight?.layout.grid === settledLayout.grid) {
       const done = flight.clock.effect?.getComputedTiming().progress ?? 1;
@@ -558,7 +568,7 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
         top: flight.top + (at - flight.top) * done,
       };
     }
-    return { ...from, view: { top: top - from.top, height: bottom - top }, anchor };
+    return { ...from, view: { top: -from.top, height }, anchor };
   }
   const stopMoving = () => {
     for (const animation of moving) animation.cancel();
@@ -603,11 +613,10 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       cell,
       index: same ? index : from.grid.items(cell).indexOf(item),
     });
-    const { top: edge, bottom } = edges();
-    const at = element!.getBoundingClientRect().top;
+    const { height, at } = sight();
     const shift = top - at;
     const then = { top: shift + seenThen.top, height: seenThen.height };
-    const now = { top: edge - at, height: bottom - edge };
+    const now = { top: -at, height };
     const timing = { duration: Number(clock.effect!.getTiming().duration), easing };
     const move = (target: HTMLElement, frames: Keyframe[], pseudoElement?: string) => {
       const animation = target.animate(frames, { ...timing, pseudoElement });
@@ -760,12 +769,12 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     const { rows: ids, items } = untrack(data);
     const of = { row: ids[row], cell: spot?.cell, item: spot && items(spot.cell)[spot.index] };
     for (let round = 0; round < 4; round++) {
-      const { scroller, top, bottom } = edges();
+      const { scroller, height, at } = sight();
       const now = untrack(layout);
-      const at = spot ? now.place(spot) : { top: now.tops[row], height: 1 };
-      const y = element!.getBoundingClientRect().top + at.top;
-      if (y >= top && y + at.height <= bottom) break;
-      const by = y < top ? y - top : Math.min(y - top, y + at.height - bottom);
+      const place = spot ? now.place(spot) : { top: now.tops[row], height: 1 };
+      const y = at + place.top;
+      if (y >= 0 && y + place.height <= height) break;
+      const by = y < 0 ? y : Math.min(y, y + place.height - height);
       (scroller ?? window).scrollBy({ top: by, behavior: "instant" });
       settle(undefined);
     }
@@ -782,6 +791,12 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     wanted = undefined;
     // What the app has just added is there too.
     flush();
+    // What moves would come from where the person was, which is somewhere else.
+    if (start || flight) {
+      start = undefined;
+      stopMoving();
+      setMeasured((count) => count + 1);
+    }
     const now = untrack(data);
     const at = now.rowAt.get(row);
     if (at === undefined) return;

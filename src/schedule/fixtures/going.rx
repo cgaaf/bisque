@@ -9,9 +9,10 @@ export default component Fixture() {
   source hidden := false
   source field := "day"
   source opened := true
+  source compact := false
   weeks = weeksOf(month)
   shifts = [...shiftsOf(month, 60), ...newShifts(more)]
-  schedule = createSchedule({ rows: weeks, columns: columns(), items: shifts, cellId: cellId, cellOf: keyBy(field) })
+  schedule = createSchedule({ rows: weeks, columns: columns(), items: shifts, cellId: cellId, cellOf: keyBy(field), layout: compact ? "compact" : "expanded" })
   effect (opened) { schedule.scrollTo({ row: "2026-12-w3" }) }
   action goInAction() {
     more := more + 1
@@ -23,10 +24,11 @@ export default component Fixture() {
     <button type="button" onClick={() => { goInAction() }}>In an action</button>
     <button type="button" onClick={() => { hidden := !hidden }}>Hide</button>
     <button type="button" onClick={() => { field := "other" }}>By the other day</button>
+    <button type="button" onClick={() => { compact := true; schedule.scrollTo({ row: "2026-12-w0" }) }}>Compact and up</button>
     <div style={{ display: hidden ? "none" : "block" }}>
       <div data-testid="scroller" class="scroller">
         <ScheduleRoot schedule={schedule} aria-label="Shifts">
-          <ScheduleBody schedule={schedule} data-testid="body">
+          <ScheduleBody schedule={schedule} class={{ compact: compact }} data-testid="body">
             {for row in schedule.rows {
               <div {...scheduleRow(row)} class="row">
                 {for cell in row.cells {
