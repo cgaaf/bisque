@@ -23,6 +23,7 @@ import {
 import { around, scrollerOf } from "./scroller.ts";
 import {
   Between,
+  inGrid,
   Layout,
   Sizes,
   type CellWindow,
@@ -254,7 +255,8 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       measured();
       const now = layout();
       const from = start ?? flight;
-      const held = from && now.grid === from.layout.grid ? from.layout.window(from.view, 0) : undefined;
+      // What is on its way out of view, that is still there.
+      const held = from && inGrid(from.layout.window(from.view, 0), from.layout.grid, now.grid);
       return { layout: now, ...now.window(view(), OVERSCAN, { kept: spotOf(active()), held }) };
     },
     (a, b) =>
@@ -555,13 +557,15 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
     // Changed twice before it could move: still from where it was.
     if (!element || !settledLayout || start || !isLaidOut(element)) return start;
     const { scroller, height, at } = sight();
-    scrolledTo = (scroller ?? document.documentElement).scrollTop;
     // What the person is at stays where it is, or else the first thing in view.
     const now = untrack(active);
     const box = now && placeOf(now, settledLayout);
     const anchor = box && box.top + box.height > 0 && box.top < height ? { ...now, y: box.top } : look();
+    // It has just been scrolled to where nothing has been drawn yet: that comes from nowhere.
+    if (!anchor && at < 0) return undefined;
+    scrolledTo = (scroller ?? document.documentElement).scrollTop;
     let from = { layout: settledLayout, top: at };
-    if (flight?.layout.grid === settledLayout.grid) {
+    if (flight) {
       const done = flight.clock.effect?.getComputedTiming().progress ?? 1;
       from = {
         layout: new Between(flight.layout, settledLayout, done),

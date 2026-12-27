@@ -7,6 +7,7 @@ import { expect, onTestFinished, test } from "vitest";
 import { flush, frame, mount } from "../test/browser.ts";
 import going from "./fixtures/going.rx";
 import month from "./fixtures/month.rx";
+import opening from "./fixtures/opening.rx";
 
 const CSS = `
   .scroller { height: 600px; width: 770px; overflow: auto; font: 14px/18px sans-serif }
@@ -56,7 +57,7 @@ function setup(fixture = month) {
         const { top } = each.getBoundingClientRect();
         return { top, end: top + looks(each as HTMLElement), id: (each as HTMLElement).dataset.item! };
       });
-      // The shifts that were added come before the others.
+      // The events that were added come before the others.
       const extra = day === "2026-12-01" ? added : 0;
       const count = Number(stack.parentElement!.querySelector("small")!.textContent);
       const [first, last] = [boxes[0], boxes.at(-1)];
@@ -258,6 +259,26 @@ test("a change on the way goes on from where everything is drawn", async () => {
     expect(item(id)!.getBoundingClientRect().top).toBeCloseTo(top, 0);
     expect(looks(item(id)!)).toBeCloseTo(height, 0);
   }
+});
+
+test("a day that opens pushes the others away: they are seen until they are gone, and come back from where they are", async () => {
+  const { body, press, scroll, seen, item } = setup(opening);
+  body.classList.add("moving");
+  await frame();
+  await scroll(20);
+  const before = seen();
+  press("Open");
+  await settled();
+  hold(0);
+  for (const [id, top] of before) expect(item(id)?.getBoundingClientRect().top).toBeCloseTo(top, 0);
+  hold(30);
+  const now = seen();
+  const still = [...now].filter(([id]) => before.has(id));
+  expect(still.length).toBeGreaterThan(20);
+  press("Open");
+  await settled();
+  hold(0);
+  for (const [id, top] of still) expect(item(id)?.getBoundingClientRect().top).toBeCloseTo(top, 0);
 });
 
 test("scrolling on the way brings in what moves with the rest", async () => {
@@ -463,6 +484,19 @@ test("gone elsewhere as the layout changes, it is there at once", async () => {
   expect(gaps()).toEqual([]);
 });
 
+test("scrolled far just before the layout changes, it is there at once", async () => {
+  const { body, scroller, press, gaps } = setup();
+  body.classList.add("moving");
+  scroller.style.height = "200px";
+  await frame();
+  scroller.scrollTop = 1858;
+  press("Compact");
+  await settled();
+  expect(document.getAnimations()).toEqual([]);
+  expect(scroller.scrollTop).toBe(1858);
+  expect(gaps()).toEqual([]);
+});
+
 test("the browser's own shortcuts are left to it", async () => {
   const { item } = setup();
   await frame();
@@ -488,15 +522,16 @@ test("whatever is done in whatever order, no item is missing from the view", asy
   );
   await fc.assert(
     fc.asyncProperty(
+      fc.boolean(),
       fc.array(fc.tuple(step, fc.nat({ max: 3 })), { minLength: 5, maxLength: 12 }),
-      async (steps) => {
-        const { body, scroller, press, gaps, seen, unmount } = setup();
+      async (opens, steps) => {
+        const { body, scroller, press, gaps, seen, unmount } = setup(opens ? opening : month);
         body.classList.add("moving");
         await frame();
         for (const [does, frames] of steps) {
           if ("scroll" in does) scroller.scrollTop = does.scroll;
           else if ("by" in does) scroller.scrollTop += does.by;
-          else if ("press" in does) press(does.press);
+          else if ("press" in does) press(opens ? "Open" : does.press);
           else if ("width" in does) scroller.style.width = `${does.width}px`;
           else scroller.style.height = `${does.height}px`;
           // Sometimes at once, sometimes in the middle of a movement.
@@ -505,7 +540,7 @@ test("whatever is done in whatever order, no item is missing from the view", asy
         await frame();
         await frame();
         // What is added on the way is at its place at once, and the others only when they get there.
-        if (steps.some(([does]) => "press" in does && does.press === "Add")) {
+        if (steps.some(([does]) => "press" in does && (opens || does.press === "Add"))) {
           for (const animation of document.getAnimations()) animation.finish();
           await frame();
         }

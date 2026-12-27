@@ -47,6 +47,13 @@ export class Sizes {
   }
 }
 
+/** Where each of `now` was in `before`, or -1; and the end of the one was the end of the other. */
+function placesIn(before: readonly string[], now: readonly string[]): (at: number) => number {
+  if (before === now) return (at) => at;
+  const places = new Map(before.map((key, at) => [key, at]));
+  return (at) => (at === now.length ? before.length : (places.get(now[at]) ?? -1));
+}
+
 /** The first index from 0 up to `count` that `test` holds for, where it holds for all after it; `count` if none. */
 function firstWhere(count: number, test: (at: number) => boolean): number {
   let [low, high] = [0, count];
@@ -205,7 +212,41 @@ export class Layout {
   }
 }
 
-/** Halfway between two layouts of the same grid, as a movement has it when `done` of it is over. */
+/** The places of some that follow each other, from the first that still has one. */
+function follow<T>(was: readonly T[], place: (one: T) => number): [number, number] {
+  let [start, end] = [0, 0];
+  for (const one of was) {
+    const at = place(one);
+    if (at < 0) continue;
+    if (end === start) [start, end] = [at, at + 1];
+    else if (at === end) end++;
+    else break;
+  }
+  return [start, end];
+}
+
+/** The same of `window` in another grid: from the first row, and from the first item of each cell, as far as they still
+ * follow each other. */
+export function inGrid(window: Window, from: Grid, to: Grid): Window {
+  if (from === to) return window;
+  const [first, last] = follow(window.rows, ({ row }) => to.rows.indexOf(from.rows[row]));
+  const rows = Array.from({ length: last - first }, (_, at): RowWindow => {
+    const row = first + at;
+    const old = window.rows.find((each) => from.rows[each.row] === to.rows[row])!;
+    const cells = to.cells(row).map((cell): CellWindow => {
+      const was = old.cells[from.cells(old.row).indexOf(cell)];
+      const items = to.items(cell);
+      const seen = was ? from.items(cell).slice(was.start, was.end) : [];
+      const [start, end] = follow(seen, (item) => items.indexOf(item));
+      return { start, end, kept: -1, before: 0, after: 0 };
+    });
+    return { row, cells };
+  });
+  return { rows, before: 0, after: 0 };
+}
+
+/** Halfway between two layouts, as a movement has it when `done` of it is over. What is only in the second is where it
+ * has it: that doesn't move. */
 export class Between extends Layout {
   readonly #from: Layout;
   readonly #to: Layout;
@@ -226,7 +267,11 @@ export class Between extends Layout {
     let found = this.#mixed.get(cell);
     if (!found) {
       const [from, to] = [this.#from.cell(cell).starts, this.#to.cell(cell).starts];
-      found = { starts: from.map((start, at) => this.#mix(start, to[at])), known: to.length - 1 };
+      const was = placesIn(this.#from.grid.items(cell), this.grid.items(cell));
+      found = {
+        starts: to.map((start, at) => (was(at) < 0 ? start : this.#mix(from[was(at)], start))),
+        known: to.length - 1,
+      };
       this.#mixed.set(cell, found);
     }
     return found;
@@ -235,7 +280,11 @@ export class Between extends Layout {
     return this.#mix(this.#from.head(cell), this.#to.head(cell));
   }
   override get tops(): Float64Array {
-    const { tops } = this.#to;
-    return (this.#mixedTops ??= this.#from.tops.map((top, at) => this.#mix(top, tops[at])));
+    if (this.#mixedTops) return this.#mixedTops;
+    const { tops } = this.#from;
+    const was = placesIn(this.#from.grid.rows, this.grid.rows);
+    return (this.#mixedTops = this.#to.tops.map((top, at) =>
+      was(at) < 0 ? top : this.#mix(tops[was(at)], top),
+    ));
   }
 }

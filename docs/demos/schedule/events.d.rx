@@ -1,0 +1,12 @@
+export type Event = { id: string; day: string; title: string; place: string; time: string; kind: string }
+export type Room = { id: string; name: string }
+export type Slot = { id: string; day: number }
+export type Booking = { id: string; cell: string; kind: string; time: string }
+export pure fn makeEvents(weeks: import("../../../src/internal/impl/date.ts").CalendarWeek[]): Event[]
+export pure fn dayOf(event: Event): string
+export pure fn dayKey(week: import("../../../src/internal/impl/date.ts").CalendarWeek, weekday: import("../../../src/internal/impl/date.ts").WeekdayName): string
+export pure fn makeRooms(): Room[]
+export pure fn makeDates(): Slot[]
+export pure fn makeBookings(): Booking[]
+export pure fn cellOf(booking: Booking): string
+export pure fn cellId(room: Room, date: Slot): string
