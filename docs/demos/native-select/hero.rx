@@ -1,0 +1,13 @@
+import { FieldRoot, FieldLabel } from "../../../src/field/field.rx"
+import { NativeSelect } from "../../../src/native-select/native-select.rx"
+
+export component NativeSelectHero() {
+  <FieldRoot class="NativeSelectHero" name="roast">
+    <FieldLabel class="Label">Roast</FieldLabel>
+    <NativeSelect class="Select" defaultValue="medium">
+      <option value="light">Light</option>
+      <option value="medium">Medium</option>
+      <option value="dark">Dark</option>
+    </NativeSelect>
+  </FieldRoot>
+}

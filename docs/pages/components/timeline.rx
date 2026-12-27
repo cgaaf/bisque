@@ -1,0 +1,44 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { TimelineHero } from "../../demos/timeline/hero.rx"
+
+export default component Page() {
+  <DocsPage title="Timeline" subtitle="Dated events in order, such as an activity feed, a changelog or the progress of an order.">
+    <Demo source="timeline/hero"><TimelineHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the parts and put them together. Every part inside an item is optional:</p>
+    <Code file="timeline/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      A timeline is a list, and HTML has lists, so the library adds little: the event's status, and the feed below.
+      It writes the list roles out because Safari doesn't announce an <code>{"<ol>"}</code> whose{" "}
+      <code>list-style</code> is <code>none</code> as a list.
+    </p>
+    <p>
+      There is no part for the marker or for the line to the next event. They are the item's{" "}
+      <code>::before</code> and <code>::after</code>, and <code>:last-child</code> has no line. For an icon, put an{" "}
+      <code>aria-hidden</code> element in the item. Only sighted people see a marker, so if the status matters, say
+      it in the title or description too.
+    </p>
+
+    <h2 id="feed">A feed</h2>
+    <p>
+      For a long timeline that loads more as people scroll, set <code>feed</code>. It then follows the{" "}
+      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/feed/">feed pattern</a>: each event is an article that says
+      its place among the ones loaded, and <kbd>Page Down</kbd> and <kbd>Page Up</kbd> move between them, also from
+      a button inside one. Set <code>busy</code> while events are loading. To load them, see{" "}
+      <a href={href("handbook/server-data#more")}>Loading more</a>.
+    </p>
+    <div class="note">
+      <p>
+        The events of a plain list don't take focus. They do nothing when pressed, so they would only be extra stops
+        on the way to the links and buttons inside them.
+      </p>
+    </div>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="timeline" />
+  </DocsPage>
+}

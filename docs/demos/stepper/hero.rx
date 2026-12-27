@@ -1,0 +1,24 @@
+import { StepperRoot, StepperList, StepperItem, StepperTrigger, StepperTitle, StepperPanel, StepperPrevious, StepperNext } from "../../../src/stepper/stepper.rx"
+
+export component StepperHero() {
+  <StepperRoot class="StepperHero" aria-label="Checkout" defaultValue="shipping">
+    <StepperList class="Steps">
+      <StepperItem class="Step" value="address">
+        <StepperTrigger class="Trigger"><StepperTitle>Address</StepperTitle></StepperTrigger>
+      </StepperItem>
+      <StepperItem class="Step" value="shipping">
+        <StepperTrigger class="Trigger"><StepperTitle>Shipping</StepperTitle></StepperTrigger>
+      </StepperItem>
+      <StepperItem class="Step" value="payment">
+        <StepperTrigger class="Trigger"><StepperTitle>Payment</StepperTitle></StepperTrigger>
+      </StepperItem>
+    </StepperList>
+    <StepperPanel class="Panel" value="address">Where should it go?</StepperPanel>
+    <StepperPanel class="Panel" value="shipping">Standard takes three days, express one.</StepperPanel>
+    <StepperPanel class="Panel" value="payment">How would you like to pay?</StepperPanel>
+    <div class="Actions">
+      <StepperPrevious class="Button">Back</StepperPrevious>
+      <StepperNext class="Button Primary">Next</StepperNext>
+    </div>
+  </StepperRoot>
+}

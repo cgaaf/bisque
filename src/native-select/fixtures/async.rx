@@ -1,0 +1,31 @@
+import { NativeSelect } from "../native-select.rx"
+import { save, load } from "../../test/settings-server.js"
+
+// Native selects used against a server (../../test/settings-server.ts): options that load, a choice that asks a
+// question, and a choice saved optimistically.
+export default component Fixture() {
+  regions: string[] = await load("regions", ["north", "south", "west"]) -> []
+  source region := "west"
+  capital = await load(`capital-${region}`, region) -> ""
+  source plan: string = await load("plan", "free") -> "free"
+  <div>
+    {errored fallback(e) { <p>{e.message}</p> } {
+      <NativeSelect aria-label="Region" value={latest region} onValueChange={(next) => { region := next }}>
+        {for option in regions { <option value={option}>{option}</option> }}
+      </NativeSelect>
+      <output data-testid="capital">{capital}</output>
+      <NativeSelect aria-label="Plan" value={plan} onValueChange={(next) => {
+        guess plan := next
+        try {
+          await save("plan", next)
+          plan := next
+        } catch (e) {
+        }
+      }}>
+        <option value="free">Free</option>
+        <option value="pro">Pro</option>
+        <option value="team">Team</option>
+      </NativeSelect>
+    }}
+  </div>
+}

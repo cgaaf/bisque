@@ -1,0 +1,4 @@
+// How the "loading more" demo may use ./films.js.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./films.d.ts.
+export type FilmPage = { films: string[]; total: number }
+export pure fn searchFilms(query: string, limit: number): Promise<FilmPage>

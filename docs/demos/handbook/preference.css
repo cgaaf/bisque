@@ -1,0 +1,54 @@
+.HandbookPreference {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 18rem);
+
+  .View {
+    display: flex;
+    justify-self: start;
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border-radius: 0.5rem;
+    background: light-dark(#ececf0, #1f1f24);
+  }
+
+  .Segment {
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.3125rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .Segment[data-checked] {
+    background: light-dark(#fff, #3a3a43);
+  }
+
+  .Segment:has(:focus-visible) {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+  }
+
+  .Files {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .Files[data-view="grid"] {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .File {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid light-dark(#e4e4e8, #2c2c33);
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+  }
+
+  .Files[data-view="grid"] .File {
+    padding-block: 1.25rem;
+    text-align: center;
+  }
+}

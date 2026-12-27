@@ -1,0 +1,3 @@
+// How .rx may use ./option-list.js (implemented in ./impl/option-list.ts): a list that is searched from a field that
+// keeps focus. One declaration per line: scripts/gen-dts.mjs turns this file into ./option-list.d.ts.
+export pure fn createOptionList(ref field: HTMLElement | undefined, ref list: HTMLElement | undefined, ref query: string, ref options: import("./impl/option-list.ts").OptionListOptions, onHighlight: (value: string | undefined) => void): [ref number, import("./impl/option-list.ts").OptionListKeys] instantiates

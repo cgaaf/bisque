@@ -1,0 +1,34 @@
+import { ComboboxRoot, ComboboxInput, ComboboxPopup, ComboboxStatus, ComboboxEmpty, ComboboxList, ComboboxItem } from "../../../src/combobox/combobox.rx"
+import { createDebounced, createLoadMore } from "../../../src/primitives/loading.rx"
+import { searchFilms } from "./films.js"
+
+export component HandbookLoadMore() {
+  source query := ""
+  source limit: number := 20
+  settled = createDebounced(query, 200)
+  answer = await searchFilms(settled, limit) -> null
+  asking = answer == null || pending? answer
+  films = answer == null ? [] : answer.films
+  total = answer == null ? 0 : answer.total
+  action search(text: string) {
+    query := text
+    limit := 20
+  }
+  action load() { limit := (before) => before + 20 }
+  more = createLoadMore(films.length < total && !asking, load)
+  <div class="HandbookLoadMore">
+    <ComboboxRoot loading={asking} filter={() => true} onInputValueChange={search}>
+      <ComboboxInput class="Input" placeholder="Search 240 films" aria-label="Film" />
+      <ComboboxPopup class="Popup" sideOffset={6}>
+        {errored fallback(e) { <div class="Status" role="alert">{e.message}</div> } {
+          <ComboboxStatus class="Status">{answer == null ? "Loading…" : `${films.length} of ${total}`}</ComboboxStatus>
+          <ComboboxEmpty class="Status">No film found.</ComboboxEmpty>
+          <ComboboxList class="List">
+            {for film in films { <ComboboxItem class="Item" value={film}>{film}</ComboboxItem> }}
+          </ComboboxList>
+          <div {...more}></div>
+        }}
+      </ComboboxPopup>
+    </ComboboxRoot>
+  </div>
+}

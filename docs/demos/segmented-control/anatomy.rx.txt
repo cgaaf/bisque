@@ -1,0 +1,7 @@
+import { SegmentedControlRoot, SegmentedControlItem, SegmentedControlIndicator } from "./bisque/segmented-control/segmented-control.rx"
+
+<SegmentedControlRoot aria-label="View" defaultValue="list">
+  <SegmentedControlIndicator />
+  <SegmentedControlItem value="list">List</SegmentedControlItem>
+  <SegmentedControlItem value="grid">Grid</SegmentedControlItem>
+</SegmentedControlRoot>

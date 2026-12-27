@@ -1,0 +1,10 @@
+import { createPreference } from "../preference.rx"
+
+component Chooser(props: { name: string }) {
+  view = createPreference({ key: "test-view", values: ["list", "grid"], defaultValue: "list", attribute: "data-view" })
+  <button onClick={() => { view.set("grid") }}>{props.name}: {view.value}</button>
+}
+
+export default component Fixture() {
+  <div><Chooser name="One" /><Chooser name="Two" /></div>
+}

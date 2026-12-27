@@ -158,6 +158,16 @@ test("inside a field: labelled and validated by it; a submit focuses the first r
   expect(getByTestId("submitted").textContent).toBe("plan=pro");
 });
 
+test("a required group still wants a choice after one of its radios is gone", async () => {
+  const { getByRole, getByTestId, user } = mount(basic);
+  await user.click(getByRole("button", { name: "Team plan" }));
+  expect(radio(getByRole, "Team")).toBeDefined();
+  await user.click(getByRole("button", { name: "Team plan" }));
+  await user.click(getByRole("button", { name: "Submit" }));
+  expect(getByTestId("submitted").textContent).toBe("");
+  expect(getByTestId("plan-error").textContent).toBe("Choose a plan");
+});
+
 test("inside a field, a submit focuses the checked radio", async () => {
   const { getByRole, user } = mount(basic);
   const pro = radio(getByRole, "Pro");

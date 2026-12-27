@@ -1,0 +1,52 @@
+import { StepperRoot, StepperList, StepperItem, StepperTrigger, StepperTitle, StepperDescription, StepperPanel, StepperPrevious, StepperNext } from "../stepper.rx"
+
+export default component Fixture() {
+  source changes: string[] := []
+  source step := "write"
+  source extra: boolean := false
+  <div>
+    <StepperRoot aria-label="Checkout" onValueChange={(next) => { changes := [...changes, next] }}>
+      <StepperList>
+        {for name in ["address", "shipping", "payment"] {
+          <StepperItem value={name} data-testid={`item-${name}`}>
+            <StepperTrigger>
+              <span aria-hidden="true">•</span>
+              <StepperTitle>{name}</StepperTitle>
+            </StepperTrigger>
+            <StepperDescription>{`Your ${name}`}</StepperDescription>
+          </StepperItem>
+        }}
+      </StepperList>
+      <StepperPanel value="address" data-testid="panel-address">Where to</StepperPanel>
+      <StepperPanel value="shipping" data-testid="panel-shipping" keepMounted>How fast</StepperPanel>
+      <StepperPanel value="payment" data-testid="panel-payment">How to pay</StepperPanel>
+      <StepperPrevious>Back</StepperPrevious>
+      <StepperNext>Next</StepperNext>
+    </StepperRoot>
+    <output data-testid="changes">{changes.join("|")}</output>
+
+    <StepperRoot aria-label="Setup" defaultValue="account" orientation="vertical">
+      <StepperList loopFocus={false}>
+        <StepperItem value="account"><StepperTrigger>Account</StepperTrigger></StepperItem>
+        <StepperItem value="workspace" completed><StepperTrigger>Workspace</StepperTrigger></StepperItem>
+        {if extra { <StepperItem value="theme"><StepperTrigger>Theme</StepperTrigger></StepperItem> }}
+        <StepperItem value="billing" disabled><StepperTrigger>Billing</StepperTrigger></StepperItem>
+        <StepperItem value="invite"><StepperTrigger>Invite</StepperTrigger></StepperItem>
+        <StepperItem value="finish"><StepperTrigger>Finish</StepperTrigger></StepperItem>
+      </StepperList>
+      <StepperNext>Continue</StepperNext>
+    </StepperRoot>
+    <button onClick={() => { extra := !extra }}>Toggle theme</button>
+
+    <StepperRoot aria-label="Post" linear={false} value={step} onValueChange={(next) => { if (next != "locked") { step := next } }}>
+      <StepperList>
+        <StepperItem value="write"><StepperTrigger>Write</StepperTrigger></StepperItem>
+        <StepperItem value="preview"><StepperTrigger>Preview</StepperTrigger></StepperItem>
+        <StepperItem value="publish"><StepperTrigger>Publish</StepperTrigger></StepperItem>
+        <StepperItem value="locked"><StepperTrigger>Locked</StepperTrigger></StepperItem>
+        <StepperItem value="archive" disabled><StepperTrigger>Archive</StepperTrigger></StepperItem>
+      </StepperList>
+    </StepperRoot>
+    <output data-testid="step">{step}</output>
+  </div>
+}

@@ -7,6 +7,8 @@ import { DivProps, LabelProps, InputProps, ParagraphProps, PartProps } from "../
 // A field's validity as of its last validation (src/internal/impl/field.ts): flags as in the DOM's ValidityState,
 // `valid` null until first validated, and the messages to show.
 export type FieldValidityData = import("../internal/impl/field.ts").FieldValidity
+// The native control whose constraints count: an <input>, a <textarea> or a <select>.
+export type NativeControl = import("../internal/impl/field.ts").NativeControl
 export type ValidityKey = "badInput" | "customError" | "patternMismatch" | "rangeOverflow" | "rangeUnderflow" | "stepMismatch" | "tooLong" | "tooShort" | "typeMismatch" | "valueMissing"
 // What `validate` returns: a message or messages when the value is invalid; nothing, "" or [] when it is valid.
 export type ValidateResult = string | string[] | null | undefined
@@ -56,7 +58,7 @@ export type FieldContext = {
   initialValue: unknown
   setValue: (value: unknown) => void
   reset: (value: unknown) => void
-  setInput: (element: HTMLInputElement) => void
+  setInput: (element: NativeControl) => void
   setControl: (element: HTMLElement) => void
   setFocused: (focused: boolean) => void
   setLabelId: (id: string | undefined) => void
@@ -108,7 +110,7 @@ export component FieldRoot(props: FieldRootProps) {
   source initial: unknown := undefined
   source value: unknown := undefined
   source control: HTMLElement | undefined := undefined
-  source input: HTMLInputElement | undefined := undefined
+  source input: NativeControl | undefined := undefined
   source labelId: string | undefined := undefined
   source descriptionIds: string[] := []
   source errorId: string | undefined := undefined
@@ -193,7 +195,7 @@ export component FieldRoot(props: FieldRootProps) {
     if (mode == "onBlur") { run(value, "commit", false) }
   }
   action setControl(element: HTMLElement) { control := element }
-  action setInput(element: HTMLInputElement) { input := element }
+  action setInput(element: NativeControl) { input := element }
   action setLabelId(id: string | undefined) { labelId := id }
   action addDescription(id: string) { descriptionIds := old => [...old, id] }
   action removeDescription(id: string) { descriptionIds := old => old.filter((other) => other != id) }
@@ -359,18 +361,18 @@ export type FieldControlProps = {
   onValueChange?: (value: string) => void
 } & Omit<InputProps, "value">
 
-// A text input's behaviour, inside a field or not: value (controlled or not), reported to the field, which also
+// The behaviour of an <input> or a <textarea>, inside a field or not: value (controlled or not), reported to the field, which also
 // validates the input's native constraints. The first value is the input's `defaultValue` (its `value` attribute),
 // which is what a form reset puts back.
 export fn fieldControl(ref f: FieldContext | undefined, ref controlled: string | undefined, initial: string, ref onValueChange: ((value: string) => void) | undefined, ref disabled: boolean): PartProps {
   source uncontrolled := initial
-  source element: HTMLInputElement | undefined := undefined
+  source element: HTMLInputElement | HTMLTextAreaElement | undefined := undefined
   current = controlled ?? uncontrolled
   firstValue = peek(current)
   isDisabled = disabled || (f?.disabled ?? false)
   effect (current) { if (f) { f.setValue($0) } }
   _reset = createFormReset(element, reset)
-  action input(event: InputEvent & { currentTarget: HTMLInputElement }) {
+  action input(event: InputEvent & { currentTarget: HTMLInputElement | HTMLTextAreaElement }) {
     let next = event.currentTarget.value
     uncontrolled := next
     // In its own instant: an owner whose handler feeds a request must not hold the field's own state with it.
@@ -391,7 +393,7 @@ export fn fieldControl(ref f: FieldContext | undefined, ref controlled: string |
     }
     if (f) { f.reset(controlled ?? initial) }
   }
-  action writeElement(input: HTMLInputElement) {
+  action writeElement(input: HTMLInputElement | HTMLTextAreaElement) {
     element := input
     if (f) { f.setInput(input) }
   }

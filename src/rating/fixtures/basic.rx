@@ -1,0 +1,51 @@
+import { RatingRoot, RatingItem } from "../rating.rx"
+import { FieldRoot, FieldLabel } from "../../field/field.rx"
+
+// It has no name for "no score", which only a read-only rating asks for.
+fn stayLabel(score: number): string => ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"][score - 1].toString()
+
+export default component Fixture() {
+  source changes: string[] := []
+  source sent := ""
+  source owned: number | null := 2
+  source locked: boolean := false
+  source stayLocked: boolean := false
+  star = { display: "inline-block", width: "40px", height: "40px" }
+  <div>
+    <form data-testid="form" onSubmit={(event) => {
+      event.preventDefault()
+      sent := changes[changes.length - 1]
+    }}>
+      <FieldRoot name="stay" data-testid="stay-field">
+        <FieldLabel>Stay</FieldLabel>
+        <RatingRoot data-testid="stay" required readOnly={stayLocked} getValueLabel={stayLabel} deselectable onValueChange={(next) => { changes := [...changes, `${next}`] }}>
+          {for n in [1, 2, 3, 4, 5] { <RatingItem value={n} data-testid={`stay-${n}`} style={star}>★</RatingItem> }}
+        </RatingRoot>
+      </FieldRoot>
+      <button type="submit">Send</button>
+      <button type="button" onClick={() => { stayLocked := !stayLocked }}>Lock stay</button>
+      <button type="reset">Reset</button>
+    </form>
+    <output data-testid="changes">{changes.join("|")}</output>
+    <output data-testid="sent">{sent}</output>
+
+    <RatingRoot aria-label="Halves" step={0.5} defaultValue={2.5} readOnly={locked} previewOnHover={false}>
+      {for n in [1, 2, 3] { <RatingItem value={n} data-testid={`half-${n}`} style={star}>★</RatingItem> }}
+    </RatingRoot>
+    <button onClick={() => { locked := !locked }}>Lock</button>
+
+    <RatingRoot data-testid="average" value={4.2} readOnly required getValueLabel={(score) => `Rated ${score} out of 5`}>
+      {for n in [1, 2, 3, 4, 5] { <RatingItem value={n} data-testid={`average-${n}`}>★</RatingItem> }}
+    </RatingRoot>
+
+    <RatingRoot aria-label="Owned" value={owned} onValueChange={(next) => { if (next != 1) { owned := next } }}>
+      {for n in [1, 2, 3] { <RatingItem value={n} style={star}>★</RatingItem> }}
+    </RatingRoot>
+    <button onClick={() => { owned := null }}>Clear</button>
+
+    <RatingRoot aria-label="Closed" disabled defaultValue={1}>
+      {for n in [1, 2, 3] { <RatingItem value={n} data-testid={`closed-${n}`} style={star}>★</RatingItem> }}
+    </RatingRoot>
+    <output data-testid="owned">{`${owned}`}</output>
+  </div>
+}

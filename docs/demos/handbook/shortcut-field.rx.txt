@@ -1,0 +1,3 @@
+import { matchesShortcut } from "./bisque/internal/shortcut.js"
+
+<textarea onKeyDown={(event) => { if (matchesShortcut(event, "mod+enter")) { send() } }}></textarea>

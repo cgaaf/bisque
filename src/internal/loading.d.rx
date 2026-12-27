@@ -1,0 +1,4 @@
+// How .rx may use ./loading.js (implemented in ./impl/loading.ts): when to ask a server.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./loading.d.ts.
+export pure fn createDebounced(ref text: string, ref delay: number): ref string instantiates
+export pure fn createInView(ref element: HTMLElement | undefined, ref enabled: boolean, onEnter: () => void) instantiates

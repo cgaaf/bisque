@@ -18,13 +18,17 @@ Experimental, like ReactiveScript 0.4 itself: expect the API to change.
 
 ## Components
 
-Accordion, Alert Dialog, Autocomplete, Avatar, Button, Checkbox, Checkbox Group, Collapsible, Combobox, Context
-Menu, Dialog, Drawer, Field, Fieldset, Form, Input, Menu, Menubar, Meter, Navigation Menu, Number Field,
-Popover, Preview Card, Progress, Radio, Scroll Area, Select, Separator, Slider, Switch, Table, Tabs, Toast, Toggle,
-Toggle Group, Toolbar, Tooltip, Tree.
+Accordion, Alert Dialog, Autocomplete, Avatar, Button, Calendar, Checkbox, Checkbox Group, Collapsible,
+Combobox, Command, Context Menu, Date Field, Date Picker, Date Range Picker, Dialog, Drawer, Field, Fieldset,
+File Upload, Form, Input, Listbox, Menu, Menubar, Meter, Native Select, Navigation Menu, Number Field, OTP
+Field, Pagination, Password Input, Popover, Preview Card, Progress, Radio, Rating, Scroll Area, Segmented
+Control, Select, Separator, Slider, Sortable, Splitter, Stepper, Switch, Table, Table of Contents, Tabs, Tags
+Input, Textarea, Time Field, Time Picker, Time Range Picker, Timeline, Toast, Toggle, Toggle Group, Toolbar,
+Tooltip, Tree.
 
 For a widget that isn't one of these, `src/primitives/` has selection, list focus and long lists (rendering only the
-rows in view) as separate functions that work on your data.
+rows in view) as separate functions that work on your data. It also has keyboard shortcuts, stored
+preferences, and helpers to search and load more from a server.
 
 ## Use
 

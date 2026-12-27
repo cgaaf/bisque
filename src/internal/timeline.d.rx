@@ -1,0 +1,3 @@
+// How .rx may use ./timeline.js (implemented in ./impl/timeline.ts): the articles of a feed.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./timeline.d.ts.
+export pure fn createFeed(ref container: HTMLElement | undefined) instantiates

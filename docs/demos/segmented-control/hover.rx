@@ -1,0 +1,11 @@
+import { SegmentedControlRoot, SegmentedControlItem, SegmentedControlIndicator } from "../../../src/segmented-control/segmented-control.rx"
+
+export component SegmentedControlHover() {
+  <SegmentedControlRoot class="SegmentedControlHover" aria-label="Period" orientation="vertical" followHover defaultValue="week">
+    <SegmentedControlIndicator class="Indicator" />
+    <SegmentedControlItem class="Item" value="day">Day</SegmentedControlItem>
+    <SegmentedControlItem class="Item" value="week">Week</SegmentedControlItem>
+    <SegmentedControlItem class="Item" value="month">Month</SegmentedControlItem>
+    <SegmentedControlItem class="Item" value="year" disabled>Year</SegmentedControlItem>
+  </SegmentedControlRoot>
+}

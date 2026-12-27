@@ -1,0 +1,7 @@
+// How .rx may use ./shortcut.js (implemented in ./impl/shortcut.ts): keyboard shortcuts.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./shortcut.d.ts.
+export pure fn matchesShortcut(event: KeyboardEvent, keys: string): boolean
+export pure fn shortcutText(keys: string): string
+export pure fn shortcutAria(keys: string): string
+export pure fn createShortcutKeys(ref keys: string | undefined, handler: (event: KeyboardEvent) => void, ref options: import("./impl/shortcut.ts").ShortcutOptions) instantiates
+export fn activeShortcuts(): { keys: string; text: string; description: string }[]
