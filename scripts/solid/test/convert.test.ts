@@ -21,6 +21,14 @@ test("an equation comes after what the function it calls reads", () => {
   expect(code.indexOf("const base")).toBeLessThan(code.indexOf("const total"));
 });
 
+test("a condition on what kind an item is stays one TypeScript follows", () => {
+  const code = solid(`export component A(props: { xs: ({ type: "a", n: number } | { type: "b" })[] }) {
+  {for x in props.xs { {if x.type == "a" { <p>{x.n}</p> } else { <hr /> }} }}
+}`);
+  expect(code).toContain('x.type === "a"');
+  expect(code).not.toContain("<Show");
+});
+
 test("a write that changes the draft it is given is one to a store", () => {
   const code = solid(`export component A() {
   source xs: number[] := []

@@ -860,6 +860,16 @@ class Printer {
           : `<${m.tag}${attrs}>${this.children(m.children, env)}</${m.tag}>`;
       }
       case "mif": {
+        // `item.type == "page"` tells TypeScript which kind `item` is only in a plain condition.
+        const about = m.c.k === "bin" && m.c.l.k === "member" && m.c.l.o.k === "id" ? m.c.l.o.name : "";
+        if (
+          about &&
+          !m.tDecls.length &&
+          !m.fDecls.length &&
+          env.get(about)?.kind === "val" &&
+          uses([m.t], about) > 0
+        )
+          return `{${this.expr(m.c, env, RE)} ? ${this.view(m.t, env)} : ${this.view(m.f, env)}}`;
         const b = m.c.k === "id" ? env.get(m.c.name) : undefined;
         const { solid } = this;
         solid.add("Show");

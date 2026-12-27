@@ -19,8 +19,10 @@ export declare function preventDefaultBehavior(event: Event): void;
  * `children` is left out: a part renders them itself, and a popup only once it opens, so they mustn't be read here.
  *
  * It reads every other field when called, so an equation `p = mergeProps(own, rest)` re-runs when any of them changes.
+ *
+ * `any`, as ./props.d.rx says: a component whose props include required ones takes it too.
  */
-export declare function mergeProps(internal: Source, external: Source): PartProps;
+export declare function mergeProps(internal: Source, external: Source): any;
 /**
  * `mergeProps` without the consumer's props named in `except`: the ones the part gives a meaning of its own. It is
  * much cheaper than taking them out with `{ value, …, ...rest } = props`, where the compiler makes a memo of every

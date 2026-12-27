@@ -44,8 +44,11 @@ function chain(internal: Handler, external: Handler): Handler {
  * `children` is left out: a part renders them itself, and a popup only once it opens, so they mustn't be read here.
  *
  * It reads every other field when called, so an equation `p = mergeProps(own, rest)` re-runs when any of them changes.
+ *
+ * `any`, as ./props.d.rx says: a component whose props include required ones takes it too.
  */
-export function mergeProps(internal: Source, external: Source): PartProps {
+// oxlint-disable-next-line typescript/no-explicit-any
+export function mergeProps(internal: Source, external: Source): any {
   return mergePropsExcept(internal, external, []);
 }
 
