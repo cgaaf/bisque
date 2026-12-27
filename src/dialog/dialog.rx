@@ -56,6 +56,8 @@ export component DialogRoot(props: DialogRootProps) {
   action setOpen(next: boolean) {
     if (next == isOpen) { return }
     uncontrolled := next
+    // Ahead of the handler: it may reach for something in the dialog.
+    if (next) { onFlush(() => { present() }) }
     if (props.onOpenChange) {
       let report = props.onOpenChange
       onFlush(() => { report(next) })
@@ -72,7 +74,7 @@ export component DialogRoot(props: DialogRootProps) {
   action setDescriptionId(id: string | undefined) { descriptionId := id }
 
   // A modal dialog also locks the page's scroll, until it has animated out.
-  built = createNativeDialog(popup, isOpen, isModal, requestClose)
+  [built, present] = createNativeDialog(popup, isOpen, isModal, requestClose)
   fn mounted(): boolean => built
   // Content that loads or fails inside the open dialog replaces what had focus: focus stays in the dialog.
   _focus = createKeptFocus(popup, isOpen)

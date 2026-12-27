@@ -33,6 +33,8 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
   action setOpen(next: boolean) {
     if (next == isOpen) { return }
     uncontrolled := next
+    // Ahead of the handler's own `onFlush`: it may reach for something in the popup.
+    if (next) { onFlush(() => { present() }) }
     if (onOpenChange) { onOpenChange(next) }
   }
   action writeTrigger(element: HTMLElement) { trigger := element }
@@ -40,7 +42,7 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
   setTrigger = createRef(writeTrigger)
   setPopup = createRef(writePopup)
 
-  built = createNativePopover(popup, isOpen, trigger, setOpen)
+  [built, present] = createNativePopover(popup, isOpen, trigger, setOpen)
   fn mounted(): boolean => built
   placed = createPlacement(popup, trigger, isOpen)
 

@@ -197,7 +197,8 @@ export component InputListRoot(props: InputListRootProps) {
   [registered, registerLabel] = createItemLabels(host)
   // Focus renders the options, a step before the user can search them: the first key may start a request, and an
   // option first rendered in that change would wait for its answer.
-  neededEarly = createOnce(focused || selected.some((value) => !givenLabels.some((label) => label.value == value)))
+  // The empty string is how an app often says that nothing is chosen: it isn't worth building every option for.
+  neededEarly = createOnce(focused || selected.some((value) => value != "" && !givenLabels.some((label) => label.value == value)))
   fn mounted(): boolean => state.mounted() || neededEarly
 
   action endEcho(text: string) {

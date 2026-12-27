@@ -61,6 +61,14 @@ test("a selected value that `items` has no label for is named by its option, bef
   await expect.poll(() => getByRole<HTMLInputElement>("combobox", { name: "Read only" }).value).toBe("Y");
 });
 
+test("an empty value builds no options before the list is needed", async () => {
+  const { getByRole, getByTestId, user } = mount(controlled);
+  await frame();
+  expect(getByTestId("unbuilt").childElementCount).toBe(0);
+  await user.click(getByRole("combobox", { name: "Nothing chosen" }));
+  await expect.poll(() => getByTestId("unbuilt").textContent).toBe("One");
+});
+
 test("typing opens the list and filters it, case- and accent-insensitively", async () => {
   const { getByRole, getAllByRole, getByTestId, user } = mount(basic);
   const input = getByRole("combobox", { name: "Fruit" });
