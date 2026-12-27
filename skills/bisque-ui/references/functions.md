@@ -85,7 +85,7 @@ type TimeGranularity = "hour" | "minute" | "second";
 
 In a component's own reference:
 
-- [field.md](field.md): `isEmptyView`
+- [field.md](field.md): `isEmptyView`, `setInputValue`
 - [table.md](table.md): `createTable`, `createTableWindow`, `createTableCells`
 - [sortable.md](sortable.md): `moveInOrder`
 - [toast.md](toast.md): `createToastManager`

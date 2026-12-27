@@ -153,4 +153,8 @@ From `<copy>/functions.js`:
 ```ts
 // Whether a component was given no children, for a default in their place.
 isEmptyView(view: unknown): boolean
+
+// Writes a field's text, such as the last good value over a wrong one: a field shows its `value` again only when that
+// changes.
+setInputValue(input: HTMLInputElement | HTMLTextAreaElement | undefined, value: string): void
 ```

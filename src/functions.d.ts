@@ -8,6 +8,7 @@ export type TimeGranularity = import("./internal/impl/date.ts").TimeGranularity;
 export declare function mergeProps(internal: any, external: any): any;
 export declare function createId(prefix: string): string;
 export declare function isEmptyView(view: unknown): boolean;
+export declare function setInputValue(input: HTMLInputElement | HTMLTextAreaElement | undefined, value: string): void;
 export declare function createSafeProps(): any;
 export declare function guardProps(safe: any, props: any, guarded: string[], ahead: string[]): void;
 export declare function searchItems(items: any[], query: string, filter: SearchFilter): any[];

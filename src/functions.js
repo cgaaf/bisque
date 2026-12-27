@@ -10,6 +10,9 @@ export { createId } from "./internal/props.js";
 
 // Whether a component was given no children, for a default in their place.
 export { isEmptyView } from "./internal/field.js";
+// Writes a field's text, such as the last good value over a wrong one: a field shows its `value` again only when that
+// changes.
+export { setInputValue } from "./internal/field.js";
 // For a component around a part that an app may give an answer that can fail (`checked={saved}`): the failure stays with
 // the app's `errored` region, and the part gets `undefined`. `safe: SwitchProps = createSafeProps()`, then `guardProps`,
 // then spread `safe` instead of the props.
