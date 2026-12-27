@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { cdp, server } from "vitest/browser";
 import { frame, mount } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
 
@@ -19,6 +20,8 @@ const pointer = (target: HTMLElement, type: string, x: number, y: number) => {
     new PointerEvent(type, { ...init, clientX: left + width * x, clientY: top + height * y }),
   );
 };
+const forced = (value: string) =>
+  cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
 /** Synthetic pointers can't be captured: the area gets a capture of its own. */
 const capturable = (target: HTMLElement) => {
   let captured = false;
@@ -269,6 +272,19 @@ test("a drag of a slider that comes back to where it began ends, and the owner's
   await expect.poll(() => log(app)).toContain("commit");
   await press(app, "red");
   await expect.poll(() => input(app, "text").value).toBe("#ff0000");
+});
+
+// Only Chromium can be told to force colors.
+test.runIf(server.browser === "chromium")("forced colors leave the value as it is", async () => {
+  await forced("active");
+  try {
+    const app = mount(basic);
+    await frame();
+    expect(matchMedia("(forced-colors: active)").matches).toBe(true);
+    expect(input(app, "slider").value).toBe("210");
+  } finally {
+    await forced("none");
+  }
 });
 
 test("disabled during a drag, it shows the owner's color", async () => {
