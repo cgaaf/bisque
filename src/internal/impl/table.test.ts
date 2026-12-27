@@ -597,3 +597,13 @@ test("joined cells cover every row once, and only rows with the same value", asy
     { numRuns: 60 },
   );
 });
+
+test("a joined cell doesn't reach over rows that aren't rendered", () => {
+  const { table } = setup({
+    rows: [1, 2, 3, 4, 5].map((id) => ({ id, team: "Red" })),
+    columns: [{ key: "team", span: true }],
+  });
+  const rendered = [0, 1, 4].map((at) => table.rows[at]);
+  table.internals.setRendered(() => rendered);
+  expect(rendered.map((row) => table.column("team").span(row))).toEqual([2, 0, 1]);
+});
