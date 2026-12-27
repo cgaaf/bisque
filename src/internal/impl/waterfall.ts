@@ -37,11 +37,16 @@ export function positionOf(time: number, [start, end]: WaterfallRange): number {
 
 const within = (percent: number) => Math.min(100, Math.max(0, percent));
 
+export type WaterfallBarPlace = { start: number; size: number; isOutside: boolean };
+
 /** What of a span is on the axis, in percent. Of one outside of it, nothing, at the nearest end. */
-export function barOf(span: TreeNode, range: WaterfallRange): { start: number; size: number } {
+export function barOf(span: TreeNode, range: WaterfallRange): WaterfallBarPlace {
   const { start, duration } = spanOf(span);
   const from = within(positionOf(start, range));
-  return { start: from, size: within(positionOf(start + duration, range)) - from };
+  const size = within(positionOf(start + duration, range)) - from;
+  // A moment has no size inside the range either.
+  const isOutside = duration > 0 ? size === 0 : start < range[0] || start > range[1];
+  return { start: from, size, isOutside };
 }
 
 const SECOND = 1000;

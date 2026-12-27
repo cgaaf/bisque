@@ -7,6 +7,8 @@ const random = () => {
   seed = (seed * 16_807) % 2_147_483_647;
   return seed / 2_147_483_647;
 };
+const moment = (start: number, range: [number, number]) =>
+  barOf({ key: "a", start, duration: 0 } as never, range);
 
 describe("a waterfall's axis", () => {
   test("runs from the earliest start to the latest end, of nested spans too", () => {
@@ -19,16 +21,24 @@ describe("a waterfall's axis", () => {
     for (let i = 0; i < 3000; i++) {
       const range: [number, number] = [random() * 100, 100 + random() * 100];
       const span = { key: "a", start: random() * 300 - 50, duration: random() * 200 };
-      const { start, size } = barOf(span, range);
+      const { start, size, isOutside } = barOf(span, range);
       expect({ range, span, inside: start >= 0 && size >= 0 && start + size <= 100 + 1e-9 }).toMatchObject({
         inside: true,
       });
       const shown = Math.min(span.start + span.duration, range[1]) - Math.max(span.start, range[0]);
       expect(size).toBeCloseTo((Math.max(0, shown) / (range[1] - range[0])) * 100, 6);
+      expect(isOutside).toBe(shown <= 0);
       const at = positionOf(Math.max(span.start, range[0]), range);
       expect(start).toBeCloseTo(Math.min(100, at), 6);
     }
-    expect(barOf({ key: "a", start: 0, duration: 0 } as never, [0, 0])).toEqual({ start: 0, size: 0 });
+    // A moment has no size, inside the range or not.
+    expect(moment(0, [0, 0])).toEqual({ start: 0, size: 0, isOutside: false });
+    expect([5, 10, 20, 21].map((start) => moment(start, [10, 20]).isOutside)).toEqual([
+      true,
+      false,
+      false,
+      true,
+    ]);
   });
 
   test("ticks are round times inside it, evenly apart, no more than asked for and at least a few", () => {

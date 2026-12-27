@@ -235,6 +235,8 @@ export function parseColor(text: string): [...Triple, number] | undefined {
   if (!CSS.supports("color", inSrgb)) return undefined;
   // Only an element in the document has computed styles.
   const probe = document.createElement("i");
+  // Forced colors would answer with the page's text color.
+  probe.style.forcedColorAdjust = "none";
   probe.style.color = inSrgb;
   document.documentElement.append(probe);
   const found = getComputedStyle(probe).color.match(/-?[\d.]+(e-?\d+)?/g);

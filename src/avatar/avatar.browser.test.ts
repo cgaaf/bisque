@@ -3,6 +3,7 @@
 import { beforeEach, expect, test } from "vitest";
 import { mount } from "../test/browser.ts";
 import { answered, release, resetServer, server } from "../test/slow-server.ts";
+import beside from "./fixtures/beside.rx";
 import people from "./fixtures/people.rx";
 
 beforeEach(() => {
@@ -55,4 +56,10 @@ test("a new picture is loaded before it replaces the old one, and its status is 
     .poll(() => avatar(container, "ok-ana")?.querySelector("img")?.getAttribute("src"))
     .toContain("ok-ana 2");
   expect(getByTestId("statuses").textContent).toContain("loading,loaded");
+});
+
+// Solid 2.0.4 lost every later change of the cropper while the avatar read its missing `src` through `latest`.
+test("an avatar without a picture doesn't stop what is beside it from changing", async () => {
+  const { getByRole } = mount(beside);
+  await expect.poll(() => getByRole("slider", { name: "Crop" })).toBeVisible();
 });

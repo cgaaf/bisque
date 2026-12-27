@@ -42,7 +42,8 @@ export component AvatarImage({ src, srcset, crossorigin, referrerpolicy, onLoadi
   loadMode = rest.loading == "lazy" ? "lazy" : "eager"
   priority = rest.fetchpriority == "high" ? "high" : rest.fetchpriority == "low" ? "low" : "auto"
   sizes = rest.sizes ? `${rest.sizes}` : undefined
-  status = createImageLoadingStatus(latest src, latest srcset, latest crossorigin, latest referrerpolicy, peek(c.slot), loadMode, priority, sizes)
+  // Not through `latest`: with a missing `src`, Solid 2.0.4 then loses the later changes of what is beside the avatar.
+  status = createImageLoadingStatus(src, srcset, crossorigin, referrerpolicy, peek(c.slot), loadMode, priority, sizes)
   effect (status) {
     if ($0 != "idle" && onLoadingStatusChange) { onLoadingStatusChange($0) }
   }

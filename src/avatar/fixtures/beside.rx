@@ -1,0 +1,15 @@
+import { AvatarRoot, AvatarImage, AvatarFallback } from "../avatar.rx"
+import { ImageCropperRoot, ImageCropperViewport, ImageCropperImage, ImageCropperSelection } from "../../image-cropper/image-cropper.rx"
+
+// A person without a picture yet, and where to crop one.
+export default component Beside() {
+  <div>
+    <ImageCropperRoot aria-label="Picture">
+      <ImageCropperViewport style={{ width: "200px", height: "200px" }}>
+        <ImageCropperImage alt="" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='60'></svg>" />
+        <ImageCropperSelection />
+      </ImageCropperViewport>
+    </ImageCropperRoot>
+    <AvatarRoot><AvatarImage src={undefined} alt="Ada" /><AvatarFallback>AL</AvatarFallback></AvatarRoot>
+  </div>
+}

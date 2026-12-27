@@ -85,6 +85,7 @@ Renders `<div>`. One span. It takes real focus: style the focused one with `:foc
 | `data-disabled` | Present when the span is disabled. |
 | `data-expanded` | Present while they show. |
 | `data-key` | The span's key. |
+| `data-outside` | Present when none of the span is in the range. Hide its bar then, if bars have a least width. |
 | `data-selected` | Present while the span is selected. |
 
 | CSS variable | Meaning |
