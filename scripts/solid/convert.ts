@@ -91,6 +91,16 @@ const some = (x: unknown, test: (o: any) => boolean) => {
   return hit;
 };
 
+/** Whether these statements return a value, themselves and not in a function they hold. */
+const gives = (stmts: Stmt[]) => {
+  let hit = false;
+  walk(stmts, (o) => {
+    if (o.k === "fn") return false;
+    if (o.k === "return" && o.e) hit = true;
+  });
+  return hit;
+};
+
 export function convert(set: ModuleSet, file: string, src: string, options: Options): Output {
   return new Printer(set, file, src, options).module();
 }
@@ -235,8 +245,7 @@ class Printer {
     const paths = new Set<string>();
     walk(scope, (o) => {
       // `x.y := 1`, and `x := v => { v.y = 1 }`, which changes the draft it is given.
-      const edits =
-        o.k === "write" && o.e.k === "fn" && o.e.stmts && !some(o.e.stmts, (x) => x.k === "return");
+      const edits = o.k === "write" && o.e.k === "fn" && o.e.stmts && !gives(o.e.stmts);
       if (o.k === "write" && (o.target.path.length || edits)) paths.add(o.target.name);
     });
     for (const d of decls)
@@ -822,7 +831,11 @@ class Printer {
     if (a.name === "...") return `{...${this.expr(a.e, env, RE)}}`;
     if (a.e.k === "lit" && a.e.v === true) return a.name;
     const scoped = (e: any) =>
-      typeof e.v === "string" && e.v.split(" ").some((c: string) => this.scoped.has(c));
+      [
+        e.v,
+        ...(e.k === "tpl" ? e.parts : []),
+        ...(e.k === "rec" ? e.fields.map((f: any) => f.key) : []),
+      ].some((names) => typeof names === "string" && names.split(" ").some((c) => this.scoped.has(c)));
     if (a.name === "class" && element && some(a.e, scoped)) {
       if (a.e.k !== "lit")
         throw new Unsupported("a computed class where the view has a <style>: use a class map");
@@ -1016,11 +1029,23 @@ function order(decls: Decl[], functions: Decl[]): Decl[] {
   const visit = (d: Decl) => {
     if (done.has(d)) return;
     done.add(d);
-    walk(d.k === "fn" ? [d.decls, d.tail] : ((d as any).e ?? (d as any).init), (o) => {
-      if (o.k !== "id" && o.k !== "pre") return;
-      const read = by.get(o.name) ?? bodies.get(o.name);
-      if (read && read !== d) visit(read);
-    });
+    // A function's own names are not the ones outside it.
+    const reads = (x: unknown, own: Set<string>) =>
+      walk(x, (o) => {
+        if (o.k === "fn") {
+          reads([o.body, o.stmts], new Set([...own, ...o.params]));
+          return false;
+        }
+        if ((o.k !== "id" && o.k !== "pre") || own.has(o.name)) return;
+        const read = by.get(o.name) ?? bodies.get(o.name);
+        if (read && read !== d) visit(read);
+      });
+    if (d.k === "fn")
+      reads(
+        [d.decls, d.tail],
+        new Set([...d.params, ...d.decls].flatMap((x) => ("name" in x ? [x.name] : []))),
+      );
+    else reads((d as any).e ?? (d as any).init, new Set());
     if (by.has((d as { name: string }).name)) out.push(d);
   };
   decls.forEach(visit);

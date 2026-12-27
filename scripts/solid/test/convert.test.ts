@@ -21,6 +21,16 @@ test("an equation comes after what the function it calls reads", () => {
   expect(code.indexOf("const base")).toBeLessThan(code.indexOf("const total"));
 });
 
+test("a function's own names are not the equations of the same name", () => {
+  const code = solid(`export component A() {
+  total = plus(1)
+  base = total * 2
+  fn plus(base: number): number => base + 1
+  <p>{total}{base}</p>
+}`);
+  expect(code.indexOf("const total")).toBeLessThan(code.indexOf("const base"));
+});
+
 test("a condition on what kind an item is stays one TypeScript follows", () => {
   const code = solid(`export component A(props: { xs: ({ type: "a", n: number } | { type: "b" })[] }) {
   {for x in props.xs { {if x.type == "a" { <p>{x.n}</p> } else { <hr /> }} }}
@@ -32,7 +42,7 @@ test("a condition on what kind an item is stays one TypeScript follows", () => {
 test("a write that changes the draft it is given is one to a store", () => {
   const code = solid(`export component A() {
   source xs: number[] := []
-  action add(x: number) { xs := v => { v.push(x) } }
+  action add(x: number) { xs := v => { if (x == 0) { return } v.push(x) } }
   <button onClick={() => { add(1) }}>{xs.length}</button>
 }`);
   expect(code).toContain("createStore");
@@ -44,7 +54,8 @@ test("a computed class beside a <style> is refused, as its name would not be the
   <p class="open">Text</p>
 }`;
   expect(solid(source)).toContain('styles["open"]');
-  expect(() => solid(source.replace('"open"', '{open ? "open" : ""}'))).toThrow("class map");
+  for (const computed of ['{open ? "open" : ""}', "{{ open: open }}", "{`open ${open}`}"])
+    expect(() => solid(source.replace('"open"', computed))).toThrow("class map");
 });
 
 test("an effect whose inputs come out the same stays set up", () => {
