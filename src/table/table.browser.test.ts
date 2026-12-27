@@ -1,9 +1,11 @@
 // Table in Chromium, Firefox and WebKit. What the rows are is tested without a browser, in
 // ../internal/impl/table.test.ts; this is what a person does to them.
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
+import { createApp } from "@reactivescript/runtime";
 import { mount } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
 import tree from "./fixtures/features.rx";
+import pinned from "./fixtures/pinned.rx";
 import scrolling from "./fixtures/scrolling.rx";
 import sideways from "./fixtures/sideways.rx";
 
@@ -274,6 +276,23 @@ test("a double click fits the column to its widest cell", async () => {
   expect(name.getAttribute("aria-valuenow")).toBe(`${fitted}`);
 });
 
+test("fitting the column that makes its rows tall leaves the table where it was scrolled", async () => {
+  const style = document.createElement("style");
+  style.textContent = "td[data-column=name] { height: 90px }";
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const { container, getByRole } = features();
+  const box = container.querySelector("table")!.parentElement!;
+  Object.assign(box.style, { height: "150px", overflow: "auto" });
+  box.scrollTop = 1000;
+  const { scrollTop } = box;
+  expect(scrollTop).toBeGreaterThan(100);
+  getByRole("separator", { name: "Resize Name" }).dispatchEvent(
+    new MouseEvent("dblclick", { bubbles: true }),
+  );
+  expect(box.scrollTop).toBe(scrollTop);
+});
+
 test("a column that can't be resized has a disabled handle, and a pinned column says where it is pinned", () => {
   const { getByRole } = features();
   const handle = getByRole("separator", { name: "Resize Size" });
@@ -502,4 +521,35 @@ test("in a box that scrolls sideways only, the page's view decides which rows ar
   ]);
   expect(heading.hasAttribute("data-edge")).toBe(true);
   expect(getByTestId("box").scrollHeight).toBeGreaterThan(300_000);
+});
+
+test("in a shadow root, the rows follow the box around them too", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = document.createElement("div");
+  host.attachShadow({ mode: "open" }).append(root);
+  const app = createApp({ root });
+  const dispose = app.mount(scrolling(app)) as () => void;
+  onTestFinished(() => {
+    dispose();
+    host.remove();
+  });
+  const scroller = await vi.waitUntil(() => root.querySelector("[data-testid=scroller]"));
+  const row = (number: number) => root.querySelector(`[data-row="item-${number}"]`);
+  await expect.poll(() => row(9)).not.toBeNull();
+  scroller.scrollTop = 90_000;
+  await expect.poll(() => row(3005)).not.toBeNull();
+  scroller.scrollTop = 150_000;
+  await expect.poll(() => row(5005)).not.toBeNull();
+});
+
+test("cells: a pinned row's cells are selected beside the others", async () => {
+  const { container, user } = mount(pinned);
+  const cell = (row: string) =>
+    container.querySelector<HTMLElement>(`[data-row=${row}] > [data-column=name]`)!;
+  await user.click(cell("a"));
+  await user.click(cell("b"), { modifiers: ["Control"] });
+  expect(document.activeElement).toBe(cell("b"));
+  expect(cell("b").hasAttribute("data-active")).toBe(true);
+  expect(cell("a").getAttribute("aria-selected")).toBe("true");
 });

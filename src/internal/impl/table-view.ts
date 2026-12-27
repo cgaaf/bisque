@@ -77,14 +77,22 @@ export function rangeIn(
 /** A row is a `<tr data-row>`, and the details under it a `<tr data-details>`, both with the row's id. */
 const idOf = (row: Element) => row.getAttribute("data-row") ?? row.getAttribute("data-details");
 
+/** What `element` is in, from the inside out, through the shadow roots of custom elements. */
+function around(element: Element): Element[] {
+  const above = element.parentElement ?? (element.getRootNode() as Partial<ShadowRoot>).host;
+  return above ? [above, ...around(above)] : [];
+}
+
 /** The nearest element that scrolls `element` up and down; undefined when the page does. One that scrolls sideways
  * says `auto` for both, so what counts is whether it holds more than it shows. */
-function scrollerOf(element: Element): MaybeElement {
-  for (let above = element.parentElement; above && above !== document.body; above = above.parentElement)
-    if (above.scrollHeight > above.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(above).overflowY))
-      return above;
-  return undefined;
-}
+const scrollerOf = (element: Element): MaybeElement =>
+  around(element).find(
+    (above): above is HTMLElement =>
+      above !== document.body &&
+      above !== document.documentElement &&
+      above.scrollHeight > above.clientHeight + 1 &&
+      /auto|scroll/.test(getComputedStyle(above).overflowY),
+  );
 
 /** The rows of a table's page that are in view, inside whatever scrolls the table: an element, or the page. */
 export function createTableWindow(
@@ -147,14 +155,11 @@ export function createTableWindow(
     };
     read = scrolled;
     read();
-    // Which element scrolls depends on how many rows there are, so every one around the table is listened to: a
-    // scroll event doesn't bubble, but it is captured.
-    const onScroll = ({ target }: Event) => {
-      if ((target as Node).contains(element)) scrolled();
-    };
-    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    // Which element scrolls depends on how many rows there are, so every one around the table is listened to.
+    const above = around(element);
     const resized = new ResizeObserver(scrolled);
-    for (let above: Element | null = element; above; above = above.parentElement) resized.observe(above);
+    for (const each of [element, ...above]) resized.observe(each);
+    for (const each of [document, ...above]) each.addEventListener("scroll", scrolled, { passive: true });
 
     const measure = new ResizeObserver((entries) => {
       const ids = new Set(entries.flatMap(({ target: row }) => (row.isConnected ? (idOf(row) ?? []) : [])));
@@ -196,7 +201,7 @@ export function createTableWindow(
     element.addEventListener("focusin", focusIn);
     element.addEventListener("focusout", focusOut);
     return () => {
-      document.removeEventListener("scroll", onScroll, { capture: true });
+      for (const each of [document, ...above]) each.removeEventListener("scroll", scrolled);
       element.removeEventListener("focusin", focusIn);
       element.removeEventListener("focusout", focusOut);
       for (const observer of [resized, measure, changed]) observer.disconnect();
@@ -336,10 +341,13 @@ export function fitColumn(column: Column, from: Element): void {
   const id = `[data-column="${CSS.escape(column.id)}"]`;
   const cells = Array.from(element.querySelectorAll<HTMLElement>(`:is(th, td)${id}`));
   const styles = cells.map((cell) => cell.style.cssText);
+  // Rows that get lower for that moment can cut short what is scrolled.
+  const scrolled = around(from).map((above) => [above, above.scrollTop] as const);
   // Out of the table for a moment, where nothing holds a cell to the column's width or cuts its content off.
   for (const { style } of cells) Object.assign(style, { position: "absolute", width: "max-content" });
   const widest = Math.max(...cells.map((cell) => cell.getBoundingClientRect().width));
   cells.forEach((cell, at) => (cell.style.cssText = styles[at]));
+  for (const [above, top] of scrolled) if (above.scrollTop !== top) above.scrollTop = top;
   column.setWidth(Math.ceil(widest));
 }
 

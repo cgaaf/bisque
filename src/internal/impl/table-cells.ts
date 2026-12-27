@@ -69,12 +69,11 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
   };
   /** The cell in the document for `cell`: where a cell above spans over it, that one. */
   const standing = (cell: TableCell | undefined) => {
-    const column = cell && columns().find(({ id }) => id === cell.column);
     const rows = internals.rendered();
-    let at = column ? rows.findIndex(({ id }) => id === cell.row) : -1;
-    if (!column || at < 0) return undefined;
-    while (at > 0 && column.span(rows[at]) === 0) at--;
-    return { row: rows[at], column };
+    let at = cell ? rows.findIndex(({ id }) => id === cell.row) : -1;
+    if (!cell || at < 0) return cell;
+    while (at > 0 && internals.span(cell.column, rows[at].id) === 0) at--;
+    return { row: rows[at].id, column: cell.column };
   };
   const boxes = internals.memo(() => ranges().flatMap((range) => boxOf(range) ?? []));
   const active = internals.memo(() => ranges().at(-1)?.to);
@@ -83,13 +82,13 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
     (a, b) => a?.row === b?.row && a?.column === b?.column,
   );
   const stop = internals.memo(() => {
-    const [row, column] = [internals.rendered()[0], columns()[0]];
-    if (!row || !column) return undefined;
-    const now = shownActive() ?? {
-      row,
-      column: columns().find(({ id }) => id === active()?.column) ?? column,
-    };
-    return `${now.column.id} ${now.row.id}`;
+    const rows = internals.rendered();
+    const list = columns();
+    if (rows.length === 0 || list.length === 0) return undefined;
+    const now = shownActive();
+    const row = rows.find(({ id }) => id === now?.row) ?? rows[0];
+    const column = list.find(({ id }) => id === now?.column) ?? list[0];
+    return `${column.id} ${row.id}`;
   });
   /** The selected cells of the page by row, each row's columns in order; a cell in two ranges is there once. */
   const cells = internals.memo(() => {
@@ -141,8 +140,8 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
     const column = from ? across(from) : 0;
     // A joined cell is left at its edges.
     const cell = shownActive();
-    const top = cell ? internals.placeOnPage(cell.row.id) : row;
-    const bottom = cell ? top + cell.column.span(cell.row) - 1 : row;
+    const top = cell ? internals.placeOnPage(cell.row) : row;
+    const bottom = cell ? top + internals.span(cell.column, cell.row) - 1 : row;
     const whole = event.ctrlKey || event.metaKey;
     switch (event.key) {
       case "ArrowDown":
@@ -182,7 +181,7 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
         ({ top, bottom, left, right }) => top <= last && at <= bottom && left <= place && place <= right,
       );
     },
-    isActive: (row, column) => shownActive()?.row.id === row.id && shownActive()?.column === column,
+    isActive: (row, column) => shownActive()?.row === row.id && shownActive()?.column === column.id,
     select,
     clear: () => void setRanges([]),
     get text() {
@@ -204,7 +203,7 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
         if (!cell || (event.target as Element).closest(CONTROL)) return;
         const now = untrack(shownActive);
         // The end of a selection made here is active already; another cell was reached with Tab or a screen reader.
-        if (now?.row.id !== cell.row || now.column.id !== cell.column) select(cell);
+        if (now?.row !== cell.row || now.column !== cell.column) select(cell);
       },
       onMouseDown: (event) => {
         const cell = cellOf(event.target);

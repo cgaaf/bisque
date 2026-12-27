@@ -707,6 +707,15 @@ describe("columns that come and go", () => {
     expect(shown(table)).toBe("name age team x");
   });
 
+  test("once, when a layout was put back before the columns came", () => {
+    const [list, setList] = createSignal<ColumnDef[]>([]);
+    const { table } = setup(() => ({ columns: list() }));
+    flush();
+    change(() => table.set("pinned", { start: ["team"] }));
+    change(() => setList([...columns.slice(0, 2), { key: "team", pin: "end" }]));
+    expect([shown(table), table.state.pinned]).toEqual(["team name age", { start: ["team"] }]);
+  });
+
   test("not when the state that was saved has a say", () => {
     const [list, setList] = createSignal(columns);
     const { table } = setup(() => ({ columns: list(), defaultState: { hidden: [] } }));

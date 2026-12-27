@@ -287,15 +287,19 @@ function createState(input: Accessor<TableOptions>, memo: Memo) {
   const meet = (defs: Iterable<ColumnDef>) => {
     const fresh = [...defs].filter((def) => !known.has(columnId(def)));
     for (const def of fresh) known.add(columnId(def));
+    // A layout that was put back before the columns came names them already.
+    const pins = untrack(() => read("pinned"));
+    const named = new Set([...untrack(() => read("hidden")), ...(pins.start ?? []), ...(pins.end ?? [])]);
     const { state, defaultState } = untrack(input);
     const add = <K extends "hidden" | "pinned">(key: K, more: (now: TableState[K]) => TableState[K]) => {
       if (state?.[key] || defaultState?.[key]) return;
       initial[key] = more(initial[key]);
       set(key, more);
     };
-    const hidden = fresh.filter((def) => def.hidden).map(columnId);
+    const unnamed = fresh.filter((def) => !named.has(columnId(def)));
+    const hidden = unnamed.filter((def) => def.hidden).map(columnId);
     if (hidden.length > 0) add("hidden", (now) => [...now, ...hidden]);
-    const pinned = (side: Side) => fresh.filter((def) => def.pin === side).map(columnId);
+    const pinned = (side: Side) => unnamed.filter((def) => def.pin === side).map(columnId);
     const [start, end] = [pinned("start"), pinned("end")];
     if (start.length + end.length > 0)
       add("pinned", (now) => ({
