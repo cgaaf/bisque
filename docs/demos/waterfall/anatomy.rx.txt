@@ -1,0 +1,22 @@
+import { createWaterfall, WaterfallRoot, WaterfallHeader, WaterfallColumnHeader, WaterfallAxis, WaterfallTick, WaterfallMark, WaterfallRow, WaterfallRowHeader, WaterfallToggle, WaterfallCell, WaterfallBar } from "./bisque/waterfall/waterfall.rx"
+
+trace = createWaterfall(spans, { defaultExpanded: ["page"] })
+rows key key = trace.rows
+
+<WaterfallRoot waterfall={trace} aria-label="Requests">
+  <WaterfallHeader>
+    <WaterfallColumnHeader>Name</WaterfallColumnHeader>
+    <WaterfallColumnHeader aria-label="Time">
+      <WaterfallAxis>
+        {for tick in trace.ticks { <WaterfallTick time={tick.time}>{tick.label}</WaterfallTick> }}
+      </WaterfallAxis>
+    </WaterfallColumnHeader>
+  </WaterfallHeader>
+  {for row in rows {
+    <WaterfallRow row={row}>
+      <WaterfallRowHeader><WaterfallToggle>›</WaterfallToggle>{row.label}</WaterfallRowHeader>
+      <WaterfallBar />
+    </WaterfallRow>
+  }}
+  <WaterfallMark time={345} />
+</WaterfallRoot>

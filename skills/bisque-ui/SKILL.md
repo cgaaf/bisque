@@ -144,6 +144,17 @@ component CloseLink({ children, ...rest }: AnchorProps) {
   `<button>`, a disclosure trigger must be the `<summary>` of its `<details>`. The reference says which element
   each part renders.
 
+## Text with suggestions or tokens
+
+- Suggestions while typing `@` or `/` in a text are Trigger Menu, around a TextareaRoot or a TokenInputRoot. A
+  Combobox is for choosing a value, and Command for a menu of commands of its own.
+- Token Input is a text that holds tokens, such as mentions; Tags Input is a list of values with no text between.
+
+## Images
+
+`cropImage(src, crop, options)` from `internal/image-cropper.js` makes a `Blob` of what Image Cropper's `onCropChange`
+last gave. Call it in an action, inside `try`: an image from another origin without CORS headers can't be read.
+
 ## A widget that isn't a component here
 
 Three functions in `primitives/` supply the hard parts of a custom list: `createSelection` (`selection.rx`),
@@ -186,9 +197,10 @@ Other primitives, for behaviour a page needs rather than a part:
 
 ## Forms
 
-- Checkbox, Switch, Radio, Rating, Input, Textarea, Password Input and Native Select render real controls: give one a `name` and it submits with its form, the
-  browser enforces `required`, `pattern`, `min`, and `:user-invalid` styles it. Select, Slider, Number Field and
-  other custom controls also submit through `name`.
+- Checkbox, Switch, Radio, Rating, Input, Textarea, Password Input and Native Select render real
+  controls: give one a `name` and it submits with its form, the browser enforces `required`, `pattern`, `min`, and
+  `:user-invalid` styles it. Select, Slider, Number Field, Token Input, Color Picker and other custom controls also
+  submit through `name`.
 - `FieldRoot name="…"` connects a control to its `FieldLabel`, `FieldDescription` and `FieldError`, and runs the
   native constraints, then your `validate` (return a message or `null`).
 - A dialog's, menu's or popover's content is rendered when it first opens (a combobox's options when its input is first

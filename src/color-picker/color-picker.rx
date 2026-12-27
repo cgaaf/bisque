@@ -1,0 +1,453 @@
+// Choosing a color: an area for two channels at once, a slider per channel, a text that reads any CSS color, and
+// presets. The value is a CSS color.
+//
+// The sliders, the numbers and the presets are native inputs with `form=""`, which belong to no form: the form they are
+// in neither validates nor submits them. A hidden input holds the value for it.
+import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { createFormReset } from "../internal/field.js"
+import { createCheckedInput } from "../internal/checked-input.js"
+import { createShownValue, showValue } from "../internal/shown-value.js"
+import { focusElement } from "../internal/dom.js"
+import { field, fieldGroupProps } from "../field/context.rx"
+import { Color, ColorSpace, ColorChannel, ColorFormat, ColorGamut, defaultChannel, channelRange, channelValue, channelText, channelName, withChannel, isInGamut, intoGamut, sameColor, valueOf, readColor, readColorOrBlack, channelGradient, areaGradient, startDrag, createRelease, dragPoint, areaKey, createAreaPaint, canPickFromScreen, pickFromScreen } from "../internal/color-picker.js"
+import { ButtonProps, CanvasProps, DivProps, InputProps, PartProps, SpanProps } from "../internal/types.rx"
+
+export type ColorPickerContext = {
+  // The value: a CSS color.
+  value: string
+  // What the parts show. While a drag is on, it may be outside the gamut.
+  color: Color
+  space: ColorSpace
+  gamut: ColorGamut
+  disabled: boolean
+  readOnly: boolean
+  // Counts changes, those that weren't taken too: the inputs show the color again after each.
+  revision: number
+  // The name that makes the presets one group.
+  groupName: string
+  getChannelLabel: (channel: ColorChannel) => string
+  // `done` ends the changes since the last one that did: a drag is many of them.
+  change: (next: Color, done: boolean) => void
+}
+
+export context colorPicker: lane ColorPickerContext
+
+export type ColorPickerRootProps = {
+  // The color, as any CSS color.
+  value?: string
+  defaultValue?: string
+  // Every change, while dragging too.
+  onValueChange?: (value: string) => void
+  // When a change is final: once a drag ends, and on each key press, preset or typed color.
+  onValueCommitted?: (value: string) => void
+  // The space whose channels the parts edit. Default: "hsv".
+  space?: ColorSpace
+  // How the value is written. Default: hex for hsv, else the space's own way.
+  format?: ColorFormat
+  // The colors the value can be. Default: "srgb".
+  gamut?: ColorGamut
+  disabled?: boolean
+  // The parts can be focused, but nothing changes.
+  readOnly?: boolean
+  // With a name (or inside a named FieldRoot), the value is submitted with the form.
+  name?: string
+  form?: string
+  // Names a channel's slider and number for screen readers. Default: "Hue", "Saturation"…
+  getChannelLabel?: (channel: ColorChannel) => string
+} & DivProps
+
+export component ColorPickerRoot(props: ColorPickerRootProps) {
+  f = use field
+  source uncontrolled: string := peek(props.defaultValue ?? "#000000")
+  // The color as it was made here, and the owner's value that it stands for: gray keeps its hue in it, and it may be
+  // outside the gamut during a drag.
+  source made: { color: Color; value: string } | undefined := undefined
+  // Between a change and its commit the parts show `made`, whatever the owner's value is, as Slider does.
+  source changing := false
+  source revision := 0
+  source hidden: HTMLInputElement | undefined := undefined
+  groupName = createId("color-picker")
+  // Often read from an answer that can fail: that is the app's to show, not the picker's.
+  safe: ColorPickerRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["value", "disabled"], [])
+  givenValue = safe.value
+  current = givenValue ?? uncontrolled
+  initialValue = peek(current)
+  space = props.space ?? "hsv"
+  gamut = props.gamut ?? "srgb"
+  isDisabled = (safe.disabled ?? false) || (f?.disabled ?? false)
+  isReadOnly = props.readOnly ?? false
+  isLocked = isDisabled || isReadOnly
+  known = made != undefined && made.color.space == space && ((changing && !isLocked) || made.value == current) ? made.color : undefined
+  color = known ?? readColorOrBlack(current, space, gamut, made?.color)
+  value = valueOf(color, props.format, gamut)
+
+  effect (value) { if (f) { f.setValue($0) } }
+  _reset = createFormReset(hidden, reset)
+
+  // The owner's handlers run in a change of their own, and `changing` ends in one after that, as in Slider.
+  action settle() { changing := false }
+  action change(next: Color, done: boolean) {
+    revision := revision + 1
+    if (isLocked) {
+      if (done) { changing := false }
+      return
+    }
+    let to = done ? intoGamut(next, gamut) : next
+    let written = valueOf(to, props.format, gamut)
+    let isNew = written != value
+    let isChange = isNew || changing
+    made := { color: to, value: isChange ? written : current }
+    changing := isChange
+    if (isNew) {
+      uncontrolled := written
+      if (props.onValueChange) {
+        let report = props.onValueChange
+        onFlush(() => { report(written) })
+      }
+    }
+    if (done && isChange) {
+      let report = props.onValueCommitted
+      onFlush(() => {
+        if (report) { report(written) }
+        onFlush(() => { settle() })
+      })
+    }
+  }
+  action reset() {
+    let next = givenValue ?? initialValue
+    if (givenValue == undefined && next != uncontrolled) {
+      uncontrolled := next
+      if (props.onValueChange) {
+        let report = props.onValueChange
+        onFlush(() => { report(next) })
+      }
+    }
+    if (f) { f.reset(next) }
+  }
+  action writeHidden(element: HTMLInputElement) { hidden := element }
+  setHidden = createRef(writeHidden)
+  getChannelLabel = props.getChannelLabel ?? channelName
+
+  provide colorPicker = {
+    value: value,
+    color: color,
+    space: space,
+    gamut: gamut,
+    disabled: isDisabled,
+    readOnly: isReadOnly,
+    revision: revision,
+    groupName: groupName,
+    getChannelLabel: getChannelLabel,
+    change: change,
+  }
+  inField = fieldGroupProps(f)
+  own = mergeProps(inField, {
+    role: "group",
+    "aria-disabled": isDisabled ? "true" : undefined,
+    "data-disabled": isDisabled ? "" : undefined,
+    "data-readonly": isReadOnly ? "" : undefined,
+    "data-out-of-gamut": isInGamut(color, gamut) ? undefined : "",
+    style: { "--color-picker-color": value },
+  })
+  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onValueCommitted", "space", "format", "gamut", "disabled", "readOnly", "name", "form", "getChannelLabel"])
+  <div {...merged}>
+    <input type="hidden" ref={setHidden} name={props.name ?? f?.name} form={props.form} value={value} disabled={isDisabled} />
+    {props.children}
+  </div>
+}
+
+export type ColorPickerAreaContext = { x: ColorChannel; y: ColorChannel }
+export context colorPickerArea: lane ColorPickerAreaContext
+
+export type ColorPickerAreaProps = {
+  // The channel across, left to right. Default: saturation, red in srgb and chroma in oklch.
+  x?: ColorChannel
+  // The channel up, bottom to top. Default: brightness or lightness, green in srgb.
+  y?: ColorChannel
+} & DivProps
+
+// Edits two channels: a press moves the color there and starts a drag. The thumb is placed within it.
+export component ColorPickerArea(props: ColorPickerAreaProps) {
+  c = use colorPicker
+  x = latest props.x ?? defaultChannel(c.space, "x")
+  y = latest props.y ?? defaultChannel(c.space, "y")
+  provide colorPickerArea = { x: x, y: y }
+  background = areaGradient(c.color, x, y)
+  action move(event: PointerEvent & { currentTarget: HTMLElement }) {
+    let point = dragPoint(event, event.currentTarget)
+    if (point) {
+      c.change(withChannel(withChannel(c.color, x, point.x * channelRange(x).max), y, point.y * channelRange(y).max), false)
+    }
+  }
+  action press(event: PointerEvent & { currentTarget: HTMLElement }) {
+    if (!event.defaultPrevented && startDrag(event, event.currentTarget)) { move(event) }
+  }
+  action end() { c.change(c.color, true) }
+  own = {
+    style: { position: "relative", "touch-action": "none", "--color-area-background": background },
+    onPointerDown: press,
+    onPointerMove: move,
+    onLostPointerCapture: end,
+  }
+  merged = latest mergePropsExcept(own, props, ["x", "y"])
+  <div {...merged}>{props.children}</div>
+}
+
+// Paints the area, for the channels no gradient draws, such as oklch's. Colors outside the gamut stay clear. `width` and
+// `height` are how many points it paints; its size is CSS's.
+export component ColorPickerAreaCanvas(props: CanvasProps) {
+  c = use colorPicker
+  area = use colorPickerArea
+  source element: HTMLCanvasElement | undefined := undefined
+  action write(next: HTMLCanvasElement) { element := next }
+  setElement = createRef(write)
+  _paint = createAreaPaint(element, c.color, area.x, area.y, c.gamut)
+  merged = latest mergeProps({ "aria-hidden": "true", width: 128, height: 128, ref: setElement }, props)
+  <canvas {...merged} />
+}
+
+// What the native inputs of a channel share.
+fn channelInput(ref c: ColorPickerContext, ref channel: ColorChannel): PartProps {
+  range = channelRange(channel)
+  isDisabled = c.disabled
+  isReadOnly = c.readOnly
+  label = c.getChannelLabel(channel)
+  {
+    form: "",
+    min: 0,
+    max: range.max,
+    step: range.step,
+    disabled: isDisabled ? true : undefined,
+    "aria-label": label,
+    "data-channel": channel,
+    "data-disabled": isDisabled ? "" : undefined,
+    "data-readonly": isReadOnly ? "" : undefined,
+  }
+}
+
+// Where the color is in the area. Inside it are two native range inputs, one per channel, which screen readers can
+// move; the arrow keys move both, and only the one used last is a Tab stop.
+export component ColorPickerAreaThumb(props: DivProps) {
+  c = use colorPicker
+  area = use colorPickerArea
+  source vertical := false
+  // Counts key presses: after one, focus is on the input of the channel that moved, which screen readers then read.
+  source moved := 0
+  x = area.x
+  y = area.y
+  left = channelValue(c.color, x) / channelRange(x).max * 100
+  bottom = channelValue(c.color, y) / channelRange(y).max * 100
+  action keyDown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
+    if (event.defaultPrevented) { return }
+    let move = areaKey(event, x, y)
+    if (move == undefined) { return }
+    event.preventDefault()
+    vertical := move.channel == y
+    moved := moved + 1
+    c.change(withChannel(c.color, move.channel, channelValue(c.color, move.channel) + move.by), true)
+  }
+  own = {
+    "data-disabled": c.disabled ? "" : undefined,
+    style: { position: "absolute", left: `${left}%`, bottom: `${bottom}%`, translate: "-50% 50%" },
+    onKeyDown: keyDown,
+  }
+  merged = latest mergeProps(own, props)
+  <div {...merged}>
+    {props.children}
+    <AreaInput channel={x} current={!vertical} moved={moved} />
+    <AreaInput channel={y} current={vertical} moved={moved} />
+  </div>
+}
+
+// One of the area's range inputs, out of sight in the thumb.
+component AreaInput({ channel, current, moved }: { channel: ColorChannel; current: boolean; moved: number }) {
+  c = use colorPicker
+  source element: HTMLInputElement | undefined := undefined
+  action write(next: HTMLInputElement) { element := next }
+  setElement = createRef(write)
+  _shown = createShownValue(element, channelText(c.color, channel), c.revision)
+  effect (moved) { if (moved > 0 && current) { focusElement(element) } }
+  action change(event: Event & { currentTarget: HTMLInputElement }) {
+    c.change(withChannel(c.color, channel, event.currentTarget.valueAsNumber), true)
+  }
+  shared = channelInput(c, channel)
+  input: PartProps = {
+    ...shared,
+    type: "range",
+    tabIndex: current ? 0 : -1,
+    "aria-valuetext": `${channelText(c.color, channel)}${channelRange(channel).unit}`,
+    style: { position: "absolute", width: "100%", height: "100%", margin: "0", opacity: "0", "pointer-events": "none" },
+    onChange: change,
+    ref: setElement,
+  }
+  <input {...input} />
+}
+
+export type ColorPickerSliderProps = {
+  // Which channel it edits. Default: the one that the area doesn't.
+  channel?: ColorChannel
+  // Vertical, the most is at the top. Default: "horizontal".
+  orientation?: "horizontal" | "vertical"
+} & Omit<InputProps, "value" | "min" | "max" | "step">
+
+// Edits one channel: a native range input. Style its thumb with `::-webkit-slider-thumb` and `::-moz-range-thumb`.
+export component ColorPickerSlider(props: ColorPickerSliderProps) {
+  c = use colorPicker
+  source element: HTMLInputElement | undefined := undefined
+  action write(next: HTMLInputElement) { element := next }
+  setElement = createRef(write)
+  channel = latest props.channel ?? defaultChannel(c.space, "slider")
+  isVertical = (latest props.orientation ?? "horizontal") == "vertical"
+  text = channelText(c.color, channel)
+  _shown = createShownValue(element, text, c.revision)
+  action drag(event: Event & { currentTarget: HTMLInputElement }) {
+    c.change(withChannel(c.color, channel, event.currentTarget.valueAsNumber), false)
+  }
+  action end(event: Event & { currentTarget: HTMLInputElement }) {
+    c.change(withChannel(c.color, channel, event.currentTarget.valueAsNumber), true)
+  }
+  // A drag that comes back to where it started ends without a change event.
+  action release() { c.change(c.color, true) }
+  _release = createRelease(element, release)
+  shared = channelInput(c, channel)
+  own = {
+    ...shared,
+    type: "range",
+    "aria-valuetext": `${text}${channelRange(channel).unit}`,
+    "data-orientation": isVertical ? "vertical" : "horizontal",
+    // The gradient has a direction, which text's must not turn around.
+    style: {
+      direction: isVertical ? "rtl" : "ltr",
+      "writing-mode": isVertical ? "vertical-lr" : undefined,
+      "--color-slider-background": channelGradient(c.color, channel, c.gamut, isVertical ? "to top" : "to right"),
+    },
+    onInput: drag,
+    onChange: end,
+    ref: setElement,
+  }
+  merged = latest mergePropsExcept(own, props, ["channel", "orientation"])
+  <input {...merged} />
+}
+
+export type ColorPickerChannelInputProps = {
+  // Which channel it edits.
+  channel: ColorChannel
+} & Omit<InputProps, "value" | "min" | "max" | "step">
+
+// Edits one channel as a number: a native number input, which sets the color on Enter, when it is left and with its
+// arrows.
+export component ColorPickerChannelInput(props: ColorPickerChannelInputProps) {
+  c = use colorPicker
+  source element: HTMLInputElement | undefined := undefined
+  action write(next: HTMLInputElement) { element := next }
+  setElement = createRef(write)
+  channel = latest props.channel
+  _shown = createShownValue(element, channelText(c.color, channel), c.revision)
+  action change(event: Event & { currentTarget: HTMLInputElement }) {
+    c.change(withChannel(c.color, channel, event.currentTarget.valueAsNumber), true)
+  }
+  shared = channelInput(c, channel)
+  own = { ...shared, type: "number", readOnly: c.readOnly ? true : undefined, onChange: change, ref: setElement }
+  merged = latest mergePropsExcept(own, props, ["channel"])
+  <input {...merged} />
+}
+
+// The value as text. It reads any CSS color on Enter or when it is left; text that isn't one goes back to the value, and
+// so does all of it on Escape.
+export component ColorPickerInput(props: Omit<InputProps, "value">) {
+  c = use colorPicker
+  source element: HTMLInputElement | undefined := undefined
+  action write(next: HTMLInputElement) { element := next }
+  setElement = createRef(write)
+  value = c.value
+  _shown = createShownValue(element, value, c.revision)
+  action change(event: Event & { currentTarget: HTMLInputElement }) {
+    c.change(readColor(event.currentTarget.value, c.space, c.gamut, c.color) ?? c.color, true)
+  }
+  action keyDown(event: KeyboardEvent) {
+    if (event.key == "Escape" && element && element.value != value) {
+      // It is the text that Escape is for, not the popup the picker is in.
+      event.preventDefault()
+      showValue(element, value)
+    }
+  }
+  own = {
+    type: "text",
+    form: "",
+    autocomplete: "off",
+    spellcheck: false,
+    disabled: c.disabled ? true : undefined,
+    readOnly: c.readOnly ? true : undefined,
+    "data-disabled": c.disabled ? "" : undefined,
+    "data-readonly": c.readOnly ? "" : undefined,
+    onChange: change,
+    onKeyDown: keyDown,
+    ref: setElement,
+  }
+  merged = latest mergeProps(own, props)
+  <input {...merged} />
+}
+
+// Shows the color, and is read as the value. Name it with `aria-label` where that says too little.
+export component ColorPickerSwatch(props: SpanProps) {
+  c = use colorPicker
+  merged = latest mergeProps({ role: "img", "aria-label": c.value }, props)
+  <span {...merged}>{props.children}</span>
+}
+
+// The preset colors, as one radio group.
+export component ColorPickerSwatches(props: DivProps) {
+  merged = latest mergeProps({ role: "radiogroup" }, props)
+  <div {...merged}>{props.children}</div>
+}
+
+export type ColorPickerSwatchItemProps = {
+  // The color it picks, as any CSS color.
+  value: string
+} & Omit<InputProps, "value">
+
+// One preset: a native radio, checked while the picker has its color, however that is written. Name it with
+// `aria-label`; its name is the value until then.
+export component ColorPickerSwatchItem(props: ColorPickerSwatchItemProps) {
+  c = use colorPicker
+  source element: HTMLInputElement | undefined := undefined
+  action write(next: HTMLInputElement) { element := next }
+  setElement = createRef(write)
+  value = latest props.value
+  color = readColorOrBlack(value, c.space, c.gamut, undefined)
+  isChecked = sameColor(color, c.color)
+  _checked = createCheckedInput(element, isChecked, false, c.revision)
+  // Gray keeps the hue that was there.
+  action pick() { c.change(readColorOrBlack(value, c.space, c.gamut, c.color), true) }
+  own = {
+    type: "radio",
+    form: "",
+    name: c.groupName,
+    value: value,
+    disabled: c.disabled ? true : undefined,
+    "aria-label": value,
+    "data-readonly": c.readOnly ? "" : undefined,
+    style: { "--color-picker-color": value },
+    onChange: pick,
+    ref: setElement,
+  }
+  merged = latest mergeProps(own, props)
+  <input {...merged} />
+}
+
+// Picks a color from anywhere on the screen. Only Chrome and Edge on a computer can: elsewhere it is hidden.
+export component ColorPickerEyeDropper(props: ButtonProps) {
+  c = use colorPicker
+  action pick(text: string) {
+    let color = readColor(text, c.space, c.gamut, c.color)
+    if (color) {
+      c.change(color, true)
+    }
+  }
+  action press() { pickFromScreen(pick) }
+  isDisabled = c.disabled || c.readOnly
+  own = { type: "button", hidden: canPickFromScreen() ? undefined : true, disabled: isDisabled ? true : undefined, onClick: press }
+  merged = latest mergeProps(own, withoutHandlers(props, isDisabled))
+  <button {...merged}>{props.children}</button>
+}

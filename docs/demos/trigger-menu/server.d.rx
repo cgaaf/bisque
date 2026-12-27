@@ -1,0 +1,3 @@
+// How the server demo may use ./server.js.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./server.d.ts.
+export pure fn searchTags(query: string): Promise<string[]>

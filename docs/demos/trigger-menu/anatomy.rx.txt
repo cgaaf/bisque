@@ -1,0 +1,19 @@
+import { TriggerMenuRoot, TriggerMenuTextarea, TriggerMenuButton, TriggerMenuStatus, TriggerMenuPopup, TriggerMenuList, TriggerMenuGroup, TriggerMenuGroupLabel, TriggerMenuItem, TriggerMenuEmpty } from "./bisque/trigger-menu/trigger-menu.rx"
+
+<TriggerMenuRoot triggers={[{ char: "@" }, { char: "/", boundary: "start" }]}>
+  <TriggerMenuTextarea aria-label="Comment" />
+  <TriggerMenuButton trigger="@">Mention</TriggerMenuButton>
+  <TriggerMenuStatus />
+  <TriggerMenuPopup>
+    <TriggerMenuList trigger="@" aria-label="People">
+      <TriggerMenuGroup>
+        <TriggerMenuGroupLabel>Team</TriggerMenuGroupLabel>
+        <TriggerMenuItem value="hollis">Hollis Grant</TriggerMenuItem>
+      </TriggerMenuGroup>
+    </TriggerMenuList>
+    <TriggerMenuList trigger="/" aria-label="Commands">
+      <TriggerMenuItem value="date" insert="27 December">date</TriggerMenuItem>
+    </TriggerMenuList>
+    <TriggerMenuEmpty>Nothing found.</TriggerMenuEmpty>
+  </TriggerMenuPopup>
+</TriggerMenuRoot>

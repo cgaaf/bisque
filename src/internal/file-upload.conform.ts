@@ -12,6 +12,6 @@ export type Checked = [
   Conforms<Implementation["handOffFocus"], (button: HTMLElement) => void>,
   Conforms<Implementation["createFileInput"], (element: Accessor<HTMLInputElement | undefined>, files: Accessor<File[]>, revision: Accessor<number>) => void>,
   Conforms<Implementation["createDropZone"], (element: Accessor<HTMLElement | undefined>, options: Accessor<import("./impl/file-upload.ts").DropZoneOptions>, onDrop: (files: File[]) => void) => Accessor<import("./impl/file-upload.ts").DropZoneState>>,
-  Conforms<Implementation["createObjectUrl"], (file: Accessor<File | undefined>) => Accessor<string | undefined>>,
+  Conforms<Implementation["createObjectUrl"], (file: Accessor<Blob | undefined>) => Accessor<string | undefined>>,
   Conforms<Implementation["formatFileSize"], (bytes: number, locale: string | undefined) => string>,
 ];

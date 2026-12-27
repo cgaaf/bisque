@@ -25,9 +25,11 @@ const COMPONENTS = [
   "avatar",
   "button",
   "calendar",
+  "carousel",
   "checkbox",
   "checkbox-group",
   "collapsible",
+  "color-picker",
   "combobox",
   "command",
   "context-menu",
@@ -40,6 +42,7 @@ const COMPONENTS = [
   "fieldset",
   "file-upload",
   "form",
+  "image-cropper",
   "input",
   "listbox",
   "menu",
@@ -77,9 +80,12 @@ const COMPONENTS = [
   "toast",
   "toggle",
   "toggle-group",
+  "token-input",
   "toolbar",
   "tooltip",
   "tree",
+  "trigger-menu",
+  "waterfall",
 ];
 
 // Words that aren't written with only their first letter capital.

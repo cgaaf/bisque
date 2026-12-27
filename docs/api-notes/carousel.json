@@ -1,0 +1,71 @@
+{
+  "CarouselRoot": {
+    "description": "Holds the page and whether the carousel goes on by itself. Name it with `aria-label`. `--carousel-interval` is how long each page shows then.",
+    "props": {
+      "page": "The page showing, from 1. Pass it with `onPageChange` to control the carousel: one that isn't taken is scrolled back from.",
+      "defaultPage": "The page it starts on, when it isn't controlled.",
+      "onPageChange": "Called with the new page when it is scrolled to, by a person or a part.",
+      "slidesPerPage": "How many slides make a page: a number, or `auto` for as many as fit in the viewport.",
+      "align": "Where a page comes to rest in the viewport. The first and the last stay at the ends.",
+      "loop": "Next on the last page scrolls back to the first, and Previous on the first to the last.",
+      "playing": "Whether it goes through the pages by itself. Pass it with `onPlayingChange` to control that.",
+      "defaultPlaying": "Whether it does at first. Not when the person prefers less motion.",
+      "onPlayingChange": "Called when it starts or stops: by its toggle, or because the person took over.",
+      "interval": "How long each page shows then, in milliseconds.",
+      "orientation": "Which way the slides scroll, and which arrow keys page. Vertical, give the viewport a height.",
+      "getSlideLabel": "Names each slide for screen readers, from its index and how many there are. Default: `2 of 5`."
+    },
+    "dataAttributes": {
+      "data-orientation": "`horizontal` or `vertical`.",
+      "data-playing": "Present while it goes on by itself.",
+      "data-paused": "Present while that waits."
+    }
+  },
+  "CarouselViewport": {
+    "description": "The part that scrolls: a flex row, or a column when vertical. Hide its scrollbar with `scrollbar-width: none`.",
+    "dataAttributes": {
+      "data-bisque-carousel": null
+    }
+  },
+  "CarouselItem": {
+    "description": "One slide. Give it a size in CSS.",
+    "dataAttributes": {
+      "data-current": "Present on the slides of the current page.",
+      "data-bisque-slide": null
+    }
+  },
+  "CarouselPrevious": {
+    "description": "Goes to the page before.",
+    "dataAttributes": {
+      "data-disabled": "Present when there is no page that way. It stays focusable."
+    }
+  },
+  "CarouselNext": {
+    "description": "Goes to the page after.",
+    "dataAttributes": {
+      "data-disabled": "Present when there is no page that way. It stays focusable."
+    }
+  },
+  "CarouselIndicator": {
+    "description": "Goes to a page. `hidden` when there is no such page.",
+    "props": {
+      "page": "The page it goes to, from 1."
+    },
+    "dataAttributes": {
+      "data-current": "Present when its page is the current one, beside `aria-current`."
+    }
+  },
+  "CarouselStatus": {
+    "description": "Writes which page is showing, as `2 / 5`. Screen readers hear it change, but not while the carousel goes on by itself.",
+    "props": {
+      "format": "Writes it another way, from the page and how many there are."
+    }
+  },
+  "CarouselPlayToggle": {
+    "description": "Starts and stops going on by itself. Named `Play` or `Stop`: pass an `aria-label` for another language.",
+    "dataAttributes": {
+      "data-playing": "Present while it goes on by itself.",
+      "data-paused": "Present while that waits."
+    }
+  }
+}

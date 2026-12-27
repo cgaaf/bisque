@@ -1,0 +1,352 @@
+// Suggestions while someone writes: people after `@`, commands after `/`. Focus stays in the text, as in Command, and
+// the popup is placed at the trigger. The text is a Textarea, an Input or a TokenInput inside the root.
+//
+// What is typed is read from the field itself, so the field keeps its own value, and undo takes back a choice.
+import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { createOptionList } from "../internal/option-list.js"
+import { createTriggerMatch } from "../internal/trigger-menu.js"
+import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
+import { createOnce } from "../internal/native.js"
+import { elementText } from "../internal/listbox.js"
+import { Textarea, TextareaComponentProps } from "../textarea/textarea.rx"
+import { Input, InputComponentProps } from "../input/input.rx"
+import { TokenInput, TokenInputProps } from "../token-input/token-input.rx"
+import { ButtonProps, DivProps, PartProps, PlacementProps } from "../internal/types.rx"
+
+export type TriggerMenuTrigger = {
+  // What opens the menu: "@", "/", "#", or a few characters.
+  char: string
+  // Where it may be: "word" is at the start of a word, "start" only at the start of the text. Default: "word".
+  boundary?: "word" | "start" | "any"
+  // Whether what is typed after it may have spaces, for full names. Default: false.
+  spaces?: boolean
+  // The most characters typed after it, until it is text again. Default: 50.
+  maxLength?: number
+  // The type of the token that an item inserts in a TokenInput. Default: "mention".
+  type?: string
+  // How typing narrows the items, as Command's `filter`. `false` for results a server has filtered. Default: "fuzzy".
+  filter?: "fuzzy" | "contains" | "startsWith" | false | ((label: string, query: string) => boolean | number)
+}
+
+export type TriggerMenuMatch = { char: string; query: string }
+
+export type TriggerMenuContext = {
+  popover: PopoverState
+  // Whether a trigger is being typed. The popup shows then, if it has something to show.
+  open: boolean
+  // Whether the popup shows.
+  shown: boolean
+  // The trigger, and what is typed after it.
+  char: string
+  query: string
+  // How many items match.
+  count: number
+  loading: boolean
+  // Whether the popup's content has been needed yet.
+  mounted: boolean
+  listId: string
+  anchorName: string
+  // Where the trigger is in the field: the popup's anchor.
+  x: number
+  y: number
+  height: number
+  setField: (element: HTMLElement) => void
+  setPopup: (element: HTMLElement) => void
+  setHasEmpty: (present: boolean) => void
+  keyDown: (event: KeyboardEvent) => void
+  // Puts an item in the text: `insert`, else the trigger, the label and a space.
+  choose: (value: string, label: string, insert: string | undefined) => void
+  // Types a trigger at the caret, which opens its menu.
+  start: (char: string) => void
+}
+
+export context triggerMenu: lane TriggerMenuContext
+
+export type TriggerMenuRootProps = {
+  // The triggers. Each has a TriggerMenuList.
+  triggers: TriggerMenuTrigger[]
+  // Called with an item's value once it is in the text, and with the trigger.
+  onInsert?: (value: string, char: string) => void
+  // Called with the trigger and what is typed after it as they change, and with undefined when the menu closes.
+  onMatchChange?: (match: TriggerMenuMatch | undefined) => void
+  // Highlight the best match, so that Enter inserts it. Default: true.
+  autoHighlight?: boolean
+  // Whether the arrow keys go from the last item to the first. Default: true.
+  loop?: boolean
+  // Items are on their way: TriggerMenuEmpty stays empty and the list is `aria-busy`.
+  loading?: boolean
+  children?: View
+}
+
+export component TriggerMenuRoot(props: TriggerMenuRootProps) {
+  source field: HTMLElement | undefined := undefined
+  // The popup again, apart from the popover's state: whether that opens depends on what is counted in this element.
+  source popup: HTMLElement | undefined := undefined
+  source hasEmpty: boolean := false
+  id = createId("trigger-menu")
+  triggers = latest props.triggers
+  // `loading` is often read from an answer that can fail, which is the app's to show, as in Combobox.
+  safe = createSafeProps()
+  _safe = guardProps(safe, props, ["loading"], [])
+  isLoading = safe.loading ?? false
+
+  // The app's handlers run in a change of their own, as in Combobox.
+  action changed(match: TriggerMenuMatch | undefined) {
+    if (props.onMatchChange) {
+      let report = props.onMatchChange
+      onFlush(() => { report(match) })
+    }
+  }
+  [match, actions] = createTriggerMatch(field, triggers, changed)
+  isOpen = match.open
+  char = match.char
+  query = match.query
+  x = match.x
+  y = match.y
+  height = match.height
+  current = triggers.find((trigger) => trigger.char == char)
+  filter = current?.filter ?? "fuzzy"
+  autoHighlight = latest props.autoHighlight ?? true
+  loop = latest props.loop ?? true
+  options = { filter: filter, autoHighlight: autoHighlight, loop: loop, quiet: true }
+  action highlighted(value: string | undefined) {}
+  [count, keys] = createOptionList(field, isOpen ? popup : undefined, query, options, highlighted)
+  shown = isOpen && (count > 0 || hasEmpty || isLoading)
+  popover = createPopoverState(shown, false, undefined)
+  mounted = createOnce(isOpen)
+
+  action keyDown(event: KeyboardEvent) {
+    if (!shown || event.defaultPrevented) { return }
+    if (count > 0 && keys.press(event)) { return }
+    if (event.key == "Escape" || (event.key == "Tab" && !event.shiftKey && keys.choose())) {
+      event.preventDefault()
+      if (event.key == "Escape") { actions.dismiss() }
+    }
+  }
+  action choose(value: string, label: string, insert: string | undefined) {
+    let used = char
+    let report = props.onInsert
+    let inserted = () => { if (report) { report(value, used) } }
+    if (insert == undefined) {
+      actions.insertItem({ type: current?.type ?? "mention", value: value, label: label }, inserted)
+    } else {
+      actions.insert(insert, inserted)
+    }
+  }
+  action start(next: string) { actions.start(next) }
+  action writeField(element: HTMLElement) { field := element }
+  action setHasEmpty(present: boolean) { hasEmpty := present }
+  action writePopup(element: HTMLElement) { popup := element }
+  setField = createRef(writeField)
+  setPopup = createRef(writePopup)
+
+  provide triggerMenu = {
+    popover: popover,
+    open: isOpen,
+    shown: shown,
+    char: char,
+    query: query,
+    count: count,
+    loading: isLoading,
+    mounted: mounted,
+    listId: `${id}-list`,
+    anchorName: `--${id}`,
+    x: x,
+    y: y,
+    height: height,
+    setField: setField,
+    setPopup: setPopup,
+    setHasEmpty: setHasEmpty,
+    keyDown: keyDown,
+    choose: choose,
+    start: start,
+  }
+  {props.children}
+}
+
+// For the field that is written in. A text keeps its `textbox` role: only in a single line is it a combobox.
+export fn triggerMenuField(ref c: TriggerMenuContext, combobox: boolean): PartProps {
+  setField = c.setField
+  listId = c.listId
+  anchorName = c.anchorName
+  shown = c.shown
+  action keyDown(event: KeyboardEvent) { c.keyDown(event) }
+  {
+    role: combobox ? "combobox" : undefined,
+    "aria-haspopup": "listbox",
+    "aria-autocomplete": "list",
+    "aria-expanded": combobox ? (shown ? "true" : "false") : undefined,
+    "aria-controls": shown ? listId : undefined,
+    "data-popup-open": shown ? "" : undefined,
+    style: { "anchor-name": anchorName },
+    ref: setField,
+    onKeyDown: keyDown,
+  }
+}
+
+// A Textarea that its triggers open the menu in.
+export component TriggerMenuTextarea(props: TextareaComponentProps) {
+  c = use triggerMenu
+  own = triggerMenuField(c, false)
+  merged = latest mergeProps(own, props)
+  <Textarea {...merged} />
+}
+
+// The same in a single line: an Input.
+export component TriggerMenuInput(props: InputComponentProps) {
+  c = use triggerMenu
+  own = triggerMenuField(c, true)
+  merged = latest mergeProps({ ...own, autocomplete: "off" }, props)
+  <Input {...merged} />
+}
+
+// The same in a TokenInput, where an item inserts a token.
+export component TriggerMenuTokenInput(props: TokenInputProps) {
+  c = use triggerMenu
+  own = triggerMenuField(c, false)
+  merged = latest mergeProps(own, props)
+  <TokenInput {...merged} />
+}
+
+export type TriggerMenuPopupProps = DivProps & PlacementProps
+
+// The popup, a native `popover` at the trigger. The element before it is where the trigger is, laid over the field in
+// CSS, so the popup follows the page when it scrolls.
+export component TriggerMenuPopup(props: TriggerMenuPopupProps) {
+  c = use triggerMenu
+  setTrigger = c.popover.setTrigger
+  mounted = c.mounted
+  setPopup = c.setPopup
+  popover = c.popover
+  anchorName = c.anchorName
+  x = c.x
+  y = c.y
+  height = c.height
+  own = popoverPopupProps(popover, "manual", props, () => "bottom", "start")
+  merged = latest mergePropsExcept(mergeProps(own, { ref: setPopup }), props, ["side", "align", "sideOffset", "alignOffset"])
+  <>
+    <span ref={setTrigger} aria-hidden="true" style={{
+      position: "fixed",
+      "position-anchor": anchorName,
+      left: `calc(anchor(left) + ${x}px)`,
+      top: `calc(anchor(top) + ${y}px)`,
+      height: `${height}px`,
+      "pointer-events": "none",
+    }} />
+    <div {...merged}>{if mounted { {loading fallback {} { {props.children} }} }}</div>
+  </>
+}
+
+export type TriggerMenuListProps = {
+  // Which trigger it is for. Leave it out when there is one.
+  trigger?: string
+} & DivProps
+
+// The items of one trigger. Name it with `aria-label`.
+export component TriggerMenuList(props: TriggerMenuListProps) {
+  c = use triggerMenu
+  isCurrent = (latest props.trigger ?? c.char) == c.char
+  listId = c.listId
+  isLoading = c.loading
+  mounted = createOnce(isCurrent)
+  { trigger, ...rest } = props
+  own = {
+    id: isCurrent ? listId : undefined,
+    role: "listbox",
+    hidden: isCurrent ? undefined : true,
+    "aria-busy": isLoading ? "true" : undefined,
+    "data-loading": isLoading ? "" : undefined,
+    "data-bisque-closed": isCurrent ? undefined : "",
+  }
+  merged = latest mergeProps(own, rest)
+  <div {...merged}>{if mounted { {props.children} }}</div>
+}
+
+export type TriggerMenuItemProps = {
+  // What `onInsert` is called with.
+  value: string
+  // What is searched and inserted, when it isn't the text shown.
+  label?: string
+  // More words that find it.
+  keywords?: string[]
+  // The text to insert, instead of the trigger, the label and a space. "" only takes the trigger away, for an item
+  // that does something.
+  insert?: string
+  disabled?: boolean
+} & Omit<DivProps, "value" | "disabled">
+
+// One suggestion. Enter and Tab press it, so an `onClick` here runs for them too.
+export component TriggerMenuItem(props: TriggerMenuItemProps) {
+  c = use triggerMenu
+  { value, label, keywords, insert, disabled = false, ...rest } = props
+  isDisabled = latest disabled
+  action press(event: MouseEvent & { currentTarget: HTMLElement }) {
+    if (!isDisabled) { c.choose(props.value, props.label ?? elementText(event.currentTarget), props.insert) }
+  }
+  own = {
+    role: "option",
+    "aria-selected": "false",
+    "aria-disabled": isDisabled ? "true" : undefined,
+    "data-bisque-item": "",
+    "data-value": value,
+    "data-label": label,
+    "data-keywords": keywords == undefined ? undefined : keywords.join("\n"),
+    "data-disabled": isDisabled ? "" : undefined,
+    onClick: press,
+  }
+  merged = latest mergeProps(own, withoutHandlers(rest, isDisabled))
+  <div {...merged}>{props.children}</div>
+}
+
+export type TriggerMenuGroupContext = { labelId: string }
+export context triggerMenuGroup: TriggerMenuGroupContext
+
+// Groups items under a label. Hidden while none of them match.
+export component TriggerMenuGroup(props: DivProps) {
+  labelId = createId("trigger-menu-group")
+  provide triggerMenuGroup = { labelId: labelId }
+  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, "data-bisque-group": "" }, props)
+  <div {...merged}>{props.children}</div>
+}
+
+export component TriggerMenuGroupLabel({ children, ...rest }: DivProps) {
+  group = use triggerMenuGroup
+  merged = latest mergeProps({ id: group.labelId }, rest)
+  <div {...merged}>{children}</div>
+}
+
+// Its children show while no item matches. With it the popup stays open then; without it the popup closes. Place it
+// beside the lists, not in one.
+export component TriggerMenuEmpty(props: DivProps) {
+  c = use triggerMenu
+  setHasEmpty = c.setHasEmpty
+  effect () {
+    setHasEmpty(true)
+    return () => { setHasEmpty(false) }
+  }
+  isEmpty = c.count == 0 && !c.loading
+  merged = latest mergeProps({ role: "status", "data-empty": isEmpty ? "" : undefined }, props)
+  <div {...merged}>{if isEmpty { {props.children} }}</div>
+}
+
+// What screen readers hear while the popup shows, such as how many suggestions there are: a text field doesn't say
+// that it has a popup. Place it beside the field, not in the popup.
+export component TriggerMenuStatus(props: DivProps) {
+  c = use triggerMenu
+  shown = c.shown
+  merged = latest mergeProps({ role: "status" }, props)
+  <div {...merged}>{if shown { {props.children} }}</div>
+}
+
+export type TriggerMenuButtonProps = {
+  // The trigger it types.
+  trigger: string
+} & ButtonProps
+
+// A button that types a trigger at the caret, which opens its menu.
+export component TriggerMenuButton({ trigger, children, ...rest }: TriggerMenuButtonProps) {
+  c = use triggerMenu
+  action press() { c.start(trigger) }
+  merged = mergeProps({ type: "button", "aria-haspopup": "listbox", onClick: press }, rest)
+  <button {...merged}>{children}</button>
+}

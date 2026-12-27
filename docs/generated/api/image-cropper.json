@@ -1,0 +1,247 @@
+{
+  "family": "image-cropper",
+  "parts": [
+    {
+      "name": "ImageCropperRoot",
+      "element": "div",
+      "description": "Groups the parts and holds the crop. Name it with `aria-label`.",
+      "props": [
+        {
+          "name": "crop",
+          "type": "ImageCrop",
+          "default": null,
+          "required": false,
+          "description": "The crop. Pass it with `onCropChange` to control the cropper; `undefined` starts with the default one."
+        },
+        {
+          "name": "defaultCrop",
+          "type": "ImageCrop",
+          "default": "in the middle, four fifths of the largest, or all of it in a frame",
+          "required": false,
+          "description": "The crop at first, when the cropper isn't controlled. Default: the middle four fifths of the image at the ratio, or all it can be in a frame."
+        },
+        {
+          "name": "onCropChange",
+          "type": "(crop: ImageCrop) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new crop on every change, for each step of a drag too, and with the first one when an image has loaded."
+        },
+        {
+          "name": "onCropCommitted",
+          "type": "(crop: ImageCrop) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the crop once a change is final: a drag, a pinch or the wheel ends, or a key or a button changes it."
+        },
+        {
+          "name": "mode",
+          "type": "\"box\" | \"frame\"",
+          "default": null,
+          "required": false,
+          "description": "`box` moves and resizes a selection over the image. `frame` keeps the selection still, and pans and zooms the image under it."
+        },
+        {
+          "name": "aspectRatio",
+          "type": "number",
+          "default": null,
+          "required": false,
+          "description": "Keeps the crop's width over its height, such as `1` or `16 / 9`."
+        },
+        {
+          "name": "minWidth",
+          "type": "number",
+          "default": "1",
+          "required": false,
+          "description": "The narrowest the crop gets, in the image's pixels."
+        },
+        {
+          "name": "minHeight",
+          "type": "number",
+          "default": "1",
+          "required": false,
+          "description": "The shortest the crop gets, in the image's pixels."
+        },
+        {
+          "name": "maxZoom",
+          "type": "number",
+          "default": "10",
+          "required": false,
+          "description": "How far the image can be zoomed. 1 is the largest crop."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Whether the parts can be focused and change the crop."
+        },
+        {
+          "name": "getCropLabel",
+          "type": "(crop: ImageCrop) => string",
+          "default": "such as \"300 by 200 pixels, at 50, 0\"",
+          "required": false,
+          "description": "Says the crop in words for screen readers. Default: such as `300 by 200 pixels, at 50, 0`."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when the cropper is disabled."
+        },
+        {
+          "name": "data-dragging",
+          "description": "Present during a drag."
+        },
+        {
+          "name": "data-error",
+          "description": "Present when the image failed to load."
+        },
+        {
+          "name": "data-loading",
+          "description": "Present until an image has loaded."
+        },
+        {
+          "name": "data-mode",
+          "description": "`box` or `frame`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperViewport",
+      "element": "div",
+      "description": "The area the image shows in. Give it a size. In a frame, a drag on it pans the image, and a pinch or the wheel zooms it.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-dragging",
+          "description": "Present during a drag."
+        }
+      ],
+      "cssVariables": [
+        {
+          "name": "--image-cropper-aspect-ratio",
+          "description": "The image's shape as it shows, turned, such as `3 / 2`, once it has loaded."
+        },
+        {
+          "name": "--image-cropper-scale",
+          "description": "How large a pixel of the image shows, for parts of your own inside the viewport."
+        }
+      ]
+    },
+    {
+      "name": "ImageCropperImage",
+      "element": "img",
+      "description": "The image: a native `<img>`. Give it `src` and `alt`.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperSelection",
+      "element": "div",
+      "description": "The part to keep. A drag moves it, and so do the arrow keys. Hidden until an image has loaded.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present while nothing can change: it is disabled, or no image has loaded."
+        },
+        {
+          "name": "data-dragging",
+          "description": "Present during a drag."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperHandle",
+      "element": "div",
+      "description": "Moves an edge or a corner of the selection, with a drag or the arrow keys. Place it after the selection, not inside it. Hidden in a frame.",
+      "props": [
+        {
+          "name": "position",
+          "type": "CropHandlePosition",
+          "default": null,
+          "required": true,
+          "description": "What it moves, by compass: `n` is the top edge, `se` the bottom right corner."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present while nothing can change: it is disabled, or no image has loaded."
+        },
+        {
+          "name": "data-dragging",
+          "description": "Present while it is dragged."
+        },
+        {
+          "name": "data-position",
+          "description": "Its `position`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperZoom",
+      "element": "input",
+      "description": "Zooms about the middle of the crop: a native range input, which no form submits.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present while nothing can change: it is disabled, or no image has loaded."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperRotate",
+      "element": "button",
+      "description": "Turns the image, and the crop with it.",
+      "props": [
+        {
+          "name": "angle",
+          "type": "90 | 180 | -90",
+          "default": "90",
+          "required": false,
+          "description": "How far, in degrees clockwise: `90`, `180` or `-90`."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present while nothing can change: it is disabled, or no image has loaded."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ImageCropperFlip",
+      "element": "button",
+      "description": "Mirrors the image, and the crop with it.",
+      "props": [
+        {
+          "name": "direction",
+          "type": "\"horizontal\" | \"vertical\"",
+          "default": "\"horizontal\"",
+          "required": false,
+          "description": "Left to right (`horizontal`) or top to bottom (`vertical`)."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-direction",
+          "description": "Its `direction`."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present while nothing can change: it is disabled, or no image has loaded."
+        }
+      ],
+      "cssVariables": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+// How .rx may use ./token-input.js (implemented in ./impl/token-input.ts): a text with tokens in it.
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./token-input.d.ts.
+export pure fn createTokenInput(ref element: HTMLElement | undefined, ref value: string, onChange: (value: string) => void) instantiates
+export fn insertToken(element: HTMLElement, token: import("./impl/token-text.ts").Token): void
+export pure fn formatToken(token: import("./impl/token-text.ts").Token): string
+export pure fn formatTokens(content: (string | import("./impl/token-text.ts").Token)[]): string
+export pure fn parseTokens(text: string): (string | import("./impl/token-text.ts").Token)[]

@@ -9,5 +9,5 @@ export fn filesOf(input: HTMLInputElement): File[]
 export fn handOffFocus(button: HTMLElement): void
 export pure fn createFileInput(ref element: HTMLInputElement | undefined, ref files: File[], ref revision: number) instantiates
 export pure fn createDropZone(ref element: HTMLElement | undefined, ref options: import("./impl/file-upload.ts").DropZoneOptions, onDrop: (files: File[]) => void): ref import("./impl/file-upload.ts").DropZoneState
-export pure fn createObjectUrl(ref file: File | undefined): ref string | undefined
+export pure fn createObjectUrl(ref file: Blob | undefined): ref string | undefined
 export pure fn formatFileSize(bytes: number, locale: string | undefined): string

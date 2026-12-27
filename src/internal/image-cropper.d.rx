@@ -1,0 +1,27 @@
+// How .rx may use ./image-cropper.js (implemented in ./impl/image-cropper.ts and ./impl/crop.ts).
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./image-cropper.d.ts.
+export type ImageCrop = import("./impl/crop.ts").ImageCrop
+export type CropLimits = import("./impl/crop.ts").CropLimits
+export type CropImageOptions = import("./impl/crop.ts").CropImageOptions
+export type CropHandlePosition = import("./impl/image-cropper.ts").CropHandlePosition
+export type CropDrag = import("./impl/image-cropper.ts").CropDrag
+export type CropStep = import("./impl/image-cropper.ts").CropStep
+export type CropChanges = import("./impl/image-cropper.ts").CropChanges
+export pure fn firstCrop(limits: CropLimits, part: number): ImageCrop
+export pure fn fitCrop(crop: ImageCrop, limits: CropLimits): ImageCrop
+export pure fn sameCrop(a: ImageCrop, b: ImageCrop): boolean
+export pure fn isRounding(given: ImageCrop, fitted: ImageCrop, limits: CropLimits): boolean
+export pure fn shownSize(crop: ImageCrop, image: { width: number; height: number }): { width: number; height: number }
+export pure fn zoomOf(crop: ImageCrop, limits: CropLimits): number
+export pure fn furthestZoom(crop: ImageCrop, limits: CropLimits): number
+export pure fn zoomCrop(crop: ImageCrop, limits: CropLimits, zoom: number): ImageCrop
+export pure fn turnCrop(crop: ImageCrop, limits: CropLimits, angle: 90 | 180 | -90): ImageCrop
+export pure fn flipCrop(crop: ImageCrop, limits: CropLimits, direction: "horizontal" | "vertical"): ImageCrop
+export pure fn cropImage(source: string | HTMLImageElement, crop: ImageCrop, options: CropImageOptions): Promise<Blob>
+export pure fn cropText(crop: ImageCrop): string
+export pure fn handleName(position: CropHandlePosition): string
+export pure fn handleEdges(position: CropHandlePosition): { x: number; y: number }
+export pure fn fitScale(width: number, height: number): string
+export pure fn placeAt(x: number, y: number): { position: string; left: string; top: string }
+export pure fn sizeStyle(width: number, height: number): { width: string; height: string }
+export pure fn createCropChanges(ref crop: ImageCrop | undefined, ref limits: CropLimits | undefined, ref image: HTMLElement | undefined, onStep: (step: CropStep) => void): CropChanges instantiates

@@ -1,0 +1,22 @@
+import { CarouselRoot, CarouselViewport, CarouselItem, CarouselPrevious, CarouselNext, CarouselIndicator } from "../../../src/carousel/carousel.rx"
+
+export component CarouselHero() {
+  <CarouselRoot class="CarouselHero" aria-label="Featured trips">
+    <CarouselViewport class="Viewport">
+      <CarouselItem class="Slide Dawn"><h3>Desert dawn</h3><p>Three days, by camel</p></CarouselItem>
+      <CarouselItem class="Slide Forest"><h3>Old forest</h3><p>A weekend under the trees</p></CarouselItem>
+      <CarouselItem class="Slide Coast"><h3>Cold coast</h3><p>Five days, by kayak</p></CarouselItem>
+      <CarouselItem class="Slide Night"><h3>Dark skies</h3><p>One night, bring a telescope</p></CarouselItem>
+    </CarouselViewport>
+    <div class="Controls">
+      <CarouselPrevious class="Button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></CarouselPrevious>
+      <div class="Dots">
+        <CarouselIndicator class="Dot" page={1} />
+        <CarouselIndicator class="Dot" page={2} />
+        <CarouselIndicator class="Dot" page={3} />
+        <CarouselIndicator class="Dot" page={4} />
+      </div>
+      <CarouselNext class="Button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></CarouselNext>
+    </div>
+  </CarouselRoot>
+}

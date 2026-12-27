@@ -1,0 +1,47 @@
+import { ImageCropperRoot, ImageCropperViewport, ImageCropperImage, ImageCropperSelection, ImageCropperHandle, ImageCropperZoom, ImageCropperRotate, ImageCropperFlip } from "../image-cropper.rx"
+import { ImageCrop } from "../../internal/image-cropper.js"
+
+// 400 by 200 pixels: red, green, blue and white, from the top left clockwise.
+fn picture(width: number, height: number): string => `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="50%" height="50%" fill="red"/><rect x="50%" width="50%" height="50%" fill="lime"/><rect x="50%" y="50%" width="50%" height="50%" fill="blue"/></svg>`
+
+export default component App() {
+  source src: string := picture(400, 200)
+  source mode: "box" | "frame" := "box"
+  source controlled := false
+  source ratio: number | undefined := undefined
+  source crop: ImageCrop | undefined := undefined
+  source refuse := false
+  source rounds := false
+  source disabled := false
+  source log: string[] := []
+  fn text(of: ImageCrop): string => `${[of.x, of.y, of.width, of.height].map((n) => n.toFixed(0)).join(" ")}${of.rotation ? ` r${of.rotation}` : ""}${of.flipped ? " f" : ""}`
+  fn whole(n: number): number => n + 0.5 - (n + 0.5) % 1
+  action add(entry: string) { log := (before) => [...before, entry] }
+  action change(next: ImageCrop) {
+    if (!refuse) { crop := rounds ? { ...next, x: whole(next.x), y: whole(next.y), width: whole(next.width), height: whole(next.height) } : next }
+    add(`change ${text(next)}`)
+  }
+  <ImageCropperRoot data-testid="root" aria-label="Photo" crop={controlled ? crop : undefined} mode={mode} aspectRatio={ratio} disabled={disabled} minWidth={10} minHeight={10}
+    onCropChange={change} onCropCommitted={(next) => { add(`commit ${text(next)}`) }}>
+    <ImageCropperViewport data-testid="viewport" style={{ width: "200px", height: "200px" }}>
+      <ImageCropperImage data-testid="image" src={src} alt="Mountains" />
+      <ImageCropperSelection data-testid="selection" />
+      <ImageCropperHandle data-testid="se" position="se" style={{ width: "10px", height: "10px" }} />
+      <ImageCropperHandle data-testid="w" position="w" style={{ width: "10px", height: "10px" }} />
+    </ImageCropperViewport>
+    <ImageCropperZoom data-testid="zoom" />
+    <ImageCropperRotate>Rotate</ImageCropperRotate>
+    <ImageCropperFlip>Flip</ImageCropperFlip>
+  </ImageCropperRoot>
+  <button onClick={() => { ratio := 1 }}>Square</button>
+  <button onClick={() => { controlled := true; refuse := true }}>Refuse</button>
+  <button onClick={() => { controlled := true }}>Control</button>
+  <button onClick={() => { rounds := true; controlled := true; ratio := 1.7 }}>Round</button>
+  <button onClick={() => { mode := "frame"; ratio := 1 }}>Frame</button>
+  <button onClick={() => { disabled := !disabled }}>Disable</button>
+  <button onClick={() => { log := [] }}>Clear</button>
+  <button onClick={() => { src := picture(100, 100) }}>Other image</button>
+  <button onClick={() => { src := "data:image/png;base64,AAAA" }}>Broken image</button>
+  <output data-testid="log">{log.join(", ")}</output>
+  <output data-testid="crop">{crop ? text(crop) : ""}</output>
+}

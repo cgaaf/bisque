@@ -333,7 +333,7 @@ function messages(result: ValidateResult): string[] {
   return (Array.isArray(result) ? result : [result]).filter((message) => !!message);
 }
 
-/** Validates the field of a control in a plain form, for `submitFrom`. */
+/** Validates the field of a control in a plain form, for `submitByKey`. */
 const commits = new WeakMap<Element, () => void>();
 
 /**
@@ -481,10 +481,22 @@ export function createFieldValidation(
   return [validity, run];
 }
 
-/** Submits the control's form as Enter in a text input does: by its first submit button, unless that is disabled. */
-export function submitFrom(control: HTMLTextAreaElement): void {
-  const form = control.form;
-  if (!form) return;
+/**
+ * Submits the form of `control` if `event` is its shortcut: Enter without Shift, or Command or Control with Enter. It
+ * does what Enter in a text input does: press the form's first submit button, which does nothing if that is disabled.
+ */
+export function submitByKey(
+  event: KeyboardEvent,
+  shortcut: "enter" | "mod+enter" | undefined,
+  control: HTMLTextAreaElement | undefined,
+): void {
+  const form = control?.form;
+  // Prevented: Enter chose from a TriggerMenu. 229: WebKit sends the Enter that confirms a composition after it ended.
+  if (!form || !shortcut || event.key !== "Enter" || event.defaultPrevented) return;
+  if (event.isComposing || event.keyCode === 229) return;
+  if (shortcut === "enter" ? event.shiftKey : !event.metaKey && !event.ctrlKey) return;
+  event.preventDefault();
+  if (event.repeat) return;
   commits.get(control)?.();
   const button = [...form.elements].find((el) => "type" in el && el.type === "submit");
   if (button) (button as HTMLElement).click();

@@ -1,0 +1,212 @@
+{
+  "family": "carousel",
+  "parts": [
+    {
+      "name": "CarouselRoot",
+      "element": "div",
+      "description": "Holds the page and whether the carousel goes on by itself. Name it with `aria-label`. `--carousel-interval` is how long each page shows then.",
+      "props": [
+        {
+          "name": "page",
+          "type": "number",
+          "default": null,
+          "required": false,
+          "description": "The page showing, from 1. Pass it with `onPageChange` to control the carousel: one that isn't taken is scrolled back from."
+        },
+        {
+          "name": "defaultPage",
+          "type": "number",
+          "default": "1",
+          "required": false,
+          "description": "The page it starts on, when it isn't controlled."
+        },
+        {
+          "name": "onPageChange",
+          "type": "(page: number) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new page when it is scrolled to, by a person or a part."
+        },
+        {
+          "name": "slidesPerPage",
+          "type": "number | \"auto\"",
+          "default": "1",
+          "required": false,
+          "description": "How many slides make a page: a number, or `auto` for as many as fit in the viewport."
+        },
+        {
+          "name": "align",
+          "type": "CarouselAlign",
+          "default": "\"start\"",
+          "required": false,
+          "description": "Where a page comes to rest in the viewport. The first and the last stay at the ends."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Next on the last page scrolls back to the first, and Previous on the first to the last."
+        },
+        {
+          "name": "playing",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": "Whether it goes through the pages by itself. Pass it with `onPlayingChange` to control that."
+        },
+        {
+          "name": "defaultPlaying",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Whether it does at first. Not when the person prefers less motion."
+        },
+        {
+          "name": "onPlayingChange",
+          "type": "(playing: boolean) => void",
+          "default": null,
+          "required": false,
+          "description": "Called when it starts or stops: by its toggle, or because the person took over."
+        },
+        {
+          "name": "interval",
+          "type": "number",
+          "default": "5000",
+          "required": false,
+          "description": "How long each page shows then, in milliseconds."
+        },
+        {
+          "name": "orientation",
+          "type": "CarouselOrientation",
+          "default": "\"horizontal\"",
+          "required": false,
+          "description": "Which way the slides scroll, and which arrow keys page. Vertical, give the viewport a height."
+        },
+        {
+          "name": "getSlideLabel",
+          "type": "(index: number, count: number) => string",
+          "default": "\"2 of 5\"",
+          "required": false,
+          "description": "Names each slide for screen readers, from its index and how many there are. Default: `2 of 5`."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-orientation",
+          "description": "`horizontal` or `vertical`."
+        },
+        {
+          "name": "data-paused",
+          "description": "Present while that waits."
+        },
+        {
+          "name": "data-playing",
+          "description": "Present while it goes on by itself."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "CarouselViewport",
+      "element": "div",
+      "description": "The part that scrolls: a flex row, or a column when vertical. Hide its scrollbar with `scrollbar-width: none`.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "CarouselItem",
+      "element": "div",
+      "description": "One slide. Give it a size in CSS.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-current",
+          "description": "Present on the slides of the current page."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "CarouselPrevious",
+      "element": "button",
+      "description": "Goes to the page before.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when there is no page that way. It stays focusable."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "CarouselNext",
+      "element": "button",
+      "description": "Goes to the page after.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when there is no page that way. It stays focusable."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "CarouselIndicator",
+      "element": "button",
+      "description": "Goes to a page. `hidden` when there is no such page.",
+      "props": [
+        {
+          "name": "page",
+          "type": "number",
+          "default": null,
+          "required": true,
+          "description": "The page it goes to, from 1."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-current",
+          "description": "Present when its page is the current one, beside `aria-current`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "CarouselStatus",
+      "element": "div",
+      "description": "Writes which page is showing, as `2 / 5`. Screen readers hear it change, but not while the carousel goes on by itself.",
+      "props": [
+        {
+          "name": "format",
+          "type": "(page: number, pageCount: number) => string",
+          "default": "\"2 / 5\"",
+          "required": false,
+          "description": "Writes it another way, from the page and how many there are."
+        }
+      ],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "CarouselPlayToggle",
+      "element": "button",
+      "description": "Starts and stops going on by itself. Named `Play` or `Stop`: pass an `aria-label` for another language.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-paused",
+          "description": "Present while that waits."
+        },
+        {
+          "name": "data-playing",
+          "description": "Present while it goes on by itself."
+        }
+      ],
+      "cssVariables": []
+    }
+  ]
+}

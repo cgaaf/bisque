@@ -1,0 +1,25 @@
+import { TriggerMenuRoot, TriggerMenuTokenInput, TriggerMenuPopup, TriggerMenuList, TriggerMenuItem } from "../../../src/trigger-menu/trigger-menu.rx"
+import { FieldRoot, FieldLabel } from "../../../src/field/field.rx"
+
+export component TokenInputHero() {
+  source text := "Ask [@Hollis Grant](mention:hollis) about [@routes.ts](file:src/routes.ts) "
+  <TriggerMenuRoot triggers={[{ char: "@" }, { char: "#", type: "file" }]}>
+    <FieldRoot class="TokenInputHero" name="message">
+      <FieldLabel class="Label">Message</FieldLabel>
+      <TriggerMenuTokenInput class="Editor" placeholder="Type @ for people or # for files" value={text} onValueChange={(next) => { text := next }} />
+      <TriggerMenuPopup class="Popup" sideOffset={4}>
+        <TriggerMenuList trigger="@" aria-label="People">
+          <TriggerMenuItem class="Item" value="hollis">Hollis Grant</TriggerMenuItem>
+          <TriggerMenuItem class="Item" value="ines">Inès Moreau</TriggerMenuItem>
+          <TriggerMenuItem class="Item" value="kwame">Kwame Boateng</TriggerMenuItem>
+        </TriggerMenuList>
+        <TriggerMenuList trigger="#" aria-label="Files">
+          <TriggerMenuItem class="Item" value="src/routes.ts">routes.ts</TriggerMenuItem>
+          <TriggerMenuItem class="Item" value="src/server.ts">server.ts</TriggerMenuItem>
+          <TriggerMenuItem class="Item" value="README.md">README.md</TriggerMenuItem>
+        </TriggerMenuList>
+      </TriggerMenuPopup>
+      <p class="Value">Value: <code>{text}</code></p>
+    </FieldRoot>
+  </TriggerMenuRoot>
+}

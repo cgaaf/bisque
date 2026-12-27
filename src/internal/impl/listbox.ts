@@ -330,7 +330,8 @@ export function createInputValue(input: Accessor<MaybeElement>, value: Accessor<
   createEffect(
     () => [input(), value()] as const,
     ([el, text]) => {
-      if (el instanceof HTMLInputElement && el.value !== text) el.value = text;
+      if ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.value !== text)
+        el.value = text;
     },
   );
 }

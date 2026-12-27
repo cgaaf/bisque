@@ -1,0 +1,8 @@
+import { insertToken, parseTokens, formatTokens } from "./bisque/internal/token-input.js"
+
+// Where the caret is, or at the end:
+insertToken(element, { type: "file", value: "src/routes.ts", label: "routes.ts" })
+
+// "Ask [@Hollis](mention:hollis)" and back:
+parseTokens(text)      // ["Ask ", { type: "mention", value: "hollis", label: "Hollis" }]
+formatTokens(content)

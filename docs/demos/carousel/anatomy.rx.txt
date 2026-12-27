@@ -1,0 +1,14 @@
+import { CarouselRoot, CarouselViewport, CarouselItem, CarouselPrevious, CarouselNext, CarouselIndicator, CarouselStatus, CarouselPlayToggle } from "./bisque/carousel/carousel.rx"
+
+<CarouselRoot aria-label="Photos">
+  <CarouselViewport>
+    <CarouselItem>…</CarouselItem>
+    <CarouselItem>…</CarouselItem>
+  </CarouselViewport>
+  <CarouselPlayToggle>…</CarouselPlayToggle>
+  <CarouselPrevious>…</CarouselPrevious>
+  <CarouselIndicator page={1} />
+  <CarouselIndicator page={2} />
+  <CarouselNext>…</CarouselNext>
+  <CarouselStatus />
+</CarouselRoot>

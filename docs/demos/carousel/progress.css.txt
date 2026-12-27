@@ -1,0 +1,18 @@
+.Carousel { timeline-scope: --slides; }
+.Viewport { scroll-timeline: --slides inline; }
+
+/* Across the page: from the first slide to the last. */
+.Progress {
+  transform-origin: left;
+  animation: grow linear both;
+  animation-timeline: --slides;
+}
+
+/* Each slide, as it comes in and goes out. */
+.Slide {
+  animation: fade linear both;
+  animation-timeline: view(inline);
+}
+
+@keyframes grow { from { scale: 0 1; } }
+@keyframes fade { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }

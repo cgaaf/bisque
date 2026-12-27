@@ -10,9 +10,11 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Avatar | A picture of a user, with a fallback while it loads or when it fails. | [avatar.md](avatar.md) |
 | Button | A button that can stay focusable while disabled, or be another element. | [button.md](button.md) |
 | Calendar | A month grid for choosing a day, or a range of days. | [calendar.md](calendar.md) |
+| Carousel | Slides that show a page at a time, by scrolling. | [carousel.md](carousel.md) |
 | Checkbox | A native checkbox that can be styled whole, with an optional indicator. | [checkbox.md](checkbox.md) |
 | Checkbox Group | A set of checkboxes that share one value: the list of the checked ones. | [checkbox-group.md](checkbox-group.md) |
 | Collapsible | A panel that its trigger shows and hides. | [collapsible.md](collapsible.md) |
+| Color Picker | Chooses a color from an area and sliders, as text, or from presets. | [color-picker.md](color-picker.md) |
 | Combobox | An input that filters a list of options to choose from. | [combobox.md](combobox.md) |
 | Command | A search field over a list of actions, on its own or as a command palette. | [command.md](command.md) |
 | Context Menu | A menu that opens at the pointer on a right-click or a long press. | [context-menu.md](context-menu.md) |
@@ -25,6 +27,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Fieldset | A native fieldset that groups fields under a legend and disables them together. | [fieldset.md](fieldset.md) |
 | File Upload | Choosing files through the browser's picker or by dropping them, with a list of what was chosen. | [file-upload.md](file-upload.md) |
 | Form | A native form that validates its fields, waits for the server and shows the errors it returns. | [form.md](form.md) |
+| Image Cropper | Chooses the part of an image to keep. | [image-cropper.md](image-cropper.md) |
 | Input | A native text input that works with Field. | [input.md](input.md) |
 | Listbox | An always-visible list of options to select one or several from. | [listbox.md](listbox.md) |
 | Menu | A list of actions in a popup, opened from a button and driven from the keyboard. | [menu.md](menu.md) |
@@ -62,6 +65,9 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Toast | Short messages that appear without taking focus and go away by themselves. | [toast.md](toast.md) |
 | Toggle | A button that is either pressed or not. | [toggle.md](toggle.md) |
 | Toggle Group | A set of toggles that share one state. | [toggle-group.md](toggle-group.md) |
+| Token Input | A text with tokens in it, such as people who are mentioned and files that are attached. | [token-input.md](token-input.md) |
 | Toolbar | A row of buttons and controls that is one stop for the Tab key. | [toolbar.md](toolbar.md) |
 | Tooltip | A short label that appears when a button is hovered or focused. | [tooltip.md](tooltip.md) |
 | Tree | Items inside items, opened and closed in place, to browse and select from. | [tree.md](tree.md) |
+| Trigger Menu | Suggestions while someone writes: people after an @, commands after a slash. | [trigger-menu.md](trigger-menu.md) |
+| Waterfall | Spans of time on a shared axis, such as a trace, a page's requests or the steps of a build. | [waterfall.md](waterfall.md) |

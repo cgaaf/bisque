@@ -1,0 +1,66 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { ImageCropperHero } from "../../demos/image-cropper/hero.rx"
+import { ImageCropperAvatar } from "../../demos/image-cropper/avatar.rx"
+
+export default component Page() {
+  <DocsPage title="Image Cropper" subtitle="Chooses the part of an image to keep.">
+    <Demo source="image-cropper/hero"><ImageCropperHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the parts and put them together. Only the root, the viewport, the image and the selection are needed:</p>
+    <Code file="image-cropper/anatomy.rx.txt" />
+
+    <h2 id="styling">Styling</h2>
+    <p>
+      CSS lays the parts out from the crop. The viewport's size is yours, and its padding keeps the image off its edges.
+      Once the image loads, <code>--image-cropper-aspect-ratio</code> is its shape as it shows. A wide shadow on the
+      selection dims the rest, and a handle is a point: give it a size and center it there.
+    </p>
+    <Code file="image-cropper/viewport.css.txt" />
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="save">Making the new image</h3>
+    <p>
+      A crop is <code>{`{ x, y, width, height, rotation, flipped }`}</code> in the image's own pixels, which may be
+      fractions, from the top left of the image as it shows, turned and mirrored. <code>cropImage</code> makes a{" "}
+      <code>Blob</code> of it, to upload or save. An image from another origin must allow it with CORS headers.
+    </p>
+    <Code file="image-cropper/save.rx.txt" />
+
+    <h3 id="avatar">A still frame</h3>
+    <p>
+      With <code>mode="frame"</code> the selection stays where it is, and the image moves under it: drag to pan, and pinch
+      or turn the wheel to zoom. Handles are hidden. Round corners on the selection are your CSS, and{" "}
+      <code>round</code> makes <code>cropImage</code> leave the corners clear.
+    </p>
+    <Demo source="image-cropper/avatar"><ImageCropperAvatar /></Demo>
+
+    <h3 id="ratio">Aspect ratio</h3>
+    <p>
+      <code>aspectRatio</code> keeps the width over the height, such as <code>1</code> or <code>16 / 9</code>. When it
+      changes, or the image is turned, the crop takes the new shape about its middle, with the same area where that fits.
+      Without one, holding <kbd>Shift</kbd> while dragging a handle keeps the shape.
+    </p>
+
+    <h3 id="another-image">Another image</h3>
+    <p>
+      When the image's <code>src</code> changes, the crop starts over once the new one has loaded, and{" "}
+      <code>onCropChange</code> gets it. When it can't load, the root has <code>data-error</code>.
+    </p>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>
+      Name the root with <code>aria-label</code>. The selection and each handle are sliders that say the crop in words;
+      write those in another language with <code>getCropLabel</code>, and their names with <code>aria-label</code>.
+    </p>
+    <ul>
+      <li>The arrow keys move the selection, or a handle's edges, by a pixel of the screen, and by ten with <kbd>Shift</kbd>.</li>
+      <li><kbd>+</kbd> and <kbd>-</kbd> zoom, and <kbd>R</kbd> turns the image, back with <kbd>Shift</kbd>.</li>
+      <li><kbd>Escape</kbd> during a drag puts the crop back.</li>
+    </ul>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="image-cropper" />
+  </DocsPage>
+}

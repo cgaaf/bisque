@@ -1,0 +1,17 @@
+import { ColorPickerRoot, ColorPickerArea, ColorPickerAreaCanvas, ColorPickerAreaThumb, ColorPickerSlider, ColorPickerInput, ColorPickerChannelInput } from "../../../src/color-picker/color-picker.rx"
+
+export component ColorPickerOklch() {
+  <ColorPickerRoot class="ColorPickerOklch" aria-label="Accent" space="oklch" defaultValue="oklch(0.68 0.15 237)">
+    <ColorPickerArea class="Area">
+      <ColorPickerAreaCanvas class="Canvas" />
+      <ColorPickerAreaThumb class="Thumb" />
+    </ColorPickerArea>
+    <ColorPickerSlider class="Slider" />
+    <div class="Channels">
+      <div class="Channel"><span aria-hidden="true">Lightness</span><ColorPickerChannelInput class="Input" channel="lightness" /></div>
+      <div class="Channel"><span aria-hidden="true">Chroma</span><ColorPickerChannelInput class="Input" channel="chroma" /></div>
+      <div class="Channel"><span aria-hidden="true">Hue</span><ColorPickerChannelInput class="Input" channel="hue" /></div>
+    </div>
+    <ColorPickerInput class="Input" aria-label="Color" />
+  </ColorPickerRoot>
+}

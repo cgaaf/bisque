@@ -1,0 +1,56 @@
+import { CarouselRoot, CarouselViewport, CarouselItem, CarouselPrevious, CarouselNext, CarouselIndicator, CarouselStatus, CarouselPlayToggle, CarouselOrientation } from "../carousel.rx"
+
+export default component App() {
+  source count := 5
+  source perPage: number | "auto" := 1
+  source width := "100%"
+  source loops := false
+  source padding := "0"
+  source align: "start" | "center" := "start"
+  source plays := false
+  source shown := true
+  source orientation: CarouselOrientation := "horizontal"
+  source dir: "ltr" | "rtl" := "ltr"
+  source controlled: number | undefined := undefined
+  source refuse := false
+  source log: string[] := []
+  action change(page: number) {
+    log := (before) => [...before, `${page}`]
+    if (controlled != undefined && !refuse) { controlled := page }
+  }
+  slides = ["a", "b", "c", "d", "e", "f"].slice(0, count)
+  {if shown {
+    <div dir={dir} style={{ width: "300px" }}>
+      <CarouselRoot align={align} aria-label="Photos" data-testid="root" slidesPerPage={perPage} loop={loops} page={controlled} defaultPage={dir == "rtl" ? 2 : 1} orientation={orientation} interval={80} defaultPlaying={plays} onPageChange={change} onPlayingChange={(playing) => { log := (before) => [...before, playing ? "play" : "stop"] }}>
+        <CarouselViewport data-testid="viewport" style={{ height: "100px", "scroll-padding": padding }}>
+          {for slide in slides { <CarouselItem data-testid={slide} style={{ width: width, height: "100px" }}>{slide} <a href="#x">link {slide}</a></CarouselItem> }}
+        </CarouselViewport>
+        <CarouselPrevious>‹</CarouselPrevious>
+        <CarouselNext>›</CarouselNext>
+        <CarouselIndicator page={1} />
+        <CarouselIndicator page={2} />
+        <CarouselIndicator page={3} />
+        <CarouselIndicator page={4} />
+        <CarouselIndicator page={5} />
+        <CarouselStatus data-testid="status" />
+        <CarouselPlayToggle>▶</CarouselPlayToggle>
+      </CarouselRoot>
+    </div>
+  }}
+  <button onClick={() => { shown := !shown }}>toggle</button>
+  <button onClick={() => { width := "100px" }}>three in view</button>
+  <button onClick={() => { padding := "calc(50% - 140px)" }}>padded</button>
+  <button onClick={() => { align := "center"; width := "100px"; perPage := 2 }}>centered</button>
+  <button onClick={() => { count := 0 }}>no slides</button>
+  <button onClick={() => { count := 5 }}>five slides</button>
+  <button onClick={() => { perPage := "auto" }}>auto</button>
+  <button onClick={() => { count := 2 }}>two slides</button>
+  <button onClick={() => { loops := true }}>loop</button>
+  <button onClick={() => { plays := true }}>rotate</button>
+  <button onClick={() => { orientation := "vertical" }}>vertical</button>
+  <button onClick={() => { dir := "rtl" }}>rtl</button>
+  <button onClick={() => { controlled := 1 }}>control</button>
+  <button onClick={() => { refuse := true }}>refuse</button>
+  <button onClick={() => { controlled := 4 }}>to four</button>
+  <output data-testid="log">{log.join(" ")}</output>
+}

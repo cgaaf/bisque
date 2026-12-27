@@ -1,0 +1,60 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { TriggerMenuHero } from "../../demos/trigger-menu/hero.rx"
+import { TriggerMenuServer } from "../../demos/trigger-menu/server.rx"
+
+export default component Page() {
+  <DocsPage title="Trigger Menu" subtitle="Suggestions while someone writes: people after an @, commands after a slash.">
+    <Demo source="trigger-menu/hero"><TriggerMenuHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>Import the parts and put them together. Only the root, a field, the popup, a list and its items are needed:</p>
+    <Code file="trigger-menu/anatomy.rx.txt" />
+    <p>
+      The field is a <a href="../textarea/">Textarea</a>, an <a href="../input/">Input</a> or a{" "}
+      <a href="../token-input/">Token Input</a>, as <code>TriggerMenuTextarea</code>, <code>TriggerMenuInput</code> or{" "}
+      <code>TriggerMenuTokenInput</code>, and takes the same props.
+    </p>
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      The popup is a native <code>popover</code>, and CSS places it at the trigger, so it follows the page when that
+      scrolls. The browser doesn't say where the caret of a text field is: the library measures that. What is chosen is
+      inserted as if it were typed, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes it back.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="triggers">Triggers</h3>
+    <p>
+      Each trigger in <code>triggers</code> has a list of its own. <code>boundary</code> says where it may be: at the
+      start of a word, only at the start of the text, or anywhere. With <code>spaces</code>, what is typed after it may
+      have spaces, for full names. The menu closes when nothing matches, unless there is a{" "}
+      <code>TriggerMenuEmpty</code>.
+    </p>
+
+    <h3 id="insert">What is inserted</h3>
+    <p>
+      The trigger, the item's label and a space. Give an item <code>insert</code> for another text. An empty one only
+      takes the trigger away, for a command that does something in its <code>onClick</code>.
+    </p>
+
+    <h3 id="server">Suggestions from a server</h3>
+    <p>
+      <code>onMatchChange</code> says what is typed after the trigger. Set the trigger's <code>filter</code> to{" "}
+      <code>false</code> to show every answer, and <code>loading</code> while one is on its way. The handbook has{" "}
+      <a href={href("handbook/server-data#more")}>waiting for a pause in typing</a>.
+    </p>
+    <Demo source="trigger-menu/server"><TriggerMenuServer /></Demo>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>
+      A text of more than one line stays a text box, and screen readers don't say that a list opened. Put how many
+      suggestions there are in a <code>TriggerMenuStatus</code>. The highlighted item is announced once an arrow key
+      moves the highlight, so it doesn't talk over what is typed.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="trigger-menu" />
+  </DocsPage>
+}

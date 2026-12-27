@@ -1,0 +1,81 @@
+{
+  "ImageCropperRoot": {
+    "description": "Groups the parts and holds the crop. Name it with `aria-label`.",
+    "props": {
+      "crop": "The crop. Pass it with `onCropChange` to control the cropper; `undefined` starts with the default one.",
+      "defaultCrop": "The crop at first, when the cropper isn't controlled. Default: the middle four fifths of the image at the ratio, or all it can be in a frame.",
+      "onCropChange": "Called with the new crop on every change, for each step of a drag too, and with the first one when an image has loaded.",
+      "onCropCommitted": "Called with the crop once a change is final: a drag, a pinch or the wheel ends, or a key or a button changes it.",
+      "mode": "`box` moves and resizes a selection over the image. `frame` keeps the selection still, and pans and zooms the image under it.",
+      "aspectRatio": "Keeps the crop's width over its height, such as `1` or `16 / 9`.",
+      "minWidth": "The narrowest the crop gets, in the image's pixels.",
+      "minHeight": "The shortest the crop gets, in the image's pixels.",
+      "maxZoom": "How far the image can be zoomed. 1 is the largest crop.",
+      "disabled": "Whether the parts can be focused and change the crop.",
+      "getCropLabel": "Says the crop in words for screen readers. Default: such as `300 by 200 pixels, at 50, 0`."
+    },
+    "dataAttributes": {
+      "data-mode": "`box` or `frame`.",
+      "data-loading": "Present until an image has loaded.",
+      "data-error": "Present when the image failed to load.",
+      "data-disabled": "Present when the cropper is disabled.",
+      "data-dragging": "Present during a drag."
+    }
+  },
+  "ImageCropperViewport": {
+    "description": "The area the image shows in. Give it a size. In a frame, a drag on it pans the image, and a pinch or the wheel zooms it.",
+    "dataAttributes": {
+      "data-dragging": "Present during a drag."
+    },
+    "cssVariables": {
+      "--image-cropper-aspect-ratio": "The image's shape as it shows, turned, such as `3 / 2`, once it has loaded.",
+      "--image-cropper-scale": "How large a pixel of the image shows, for parts of your own inside the viewport."
+    }
+  },
+  "ImageCropperImage": {
+    "description": "The image: a native `<img>`. Give it `src` and `alt`."
+  },
+  "ImageCropperSelection": {
+    "description": "The part to keep. A drag moves it, and so do the arrow keys. Hidden until an image has loaded.",
+    "dataAttributes": {
+      "data-disabled": "Present while nothing can change: it is disabled, or no image has loaded.",
+      "data-dragging": "Present during a drag."
+    }
+  },
+  "ImageCropperHandle": {
+    "description": "Moves an edge or a corner of the selection, with a drag or the arrow keys. Place it after the selection, not inside it. Hidden in a frame.",
+    "props": {
+      "position": "What it moves, by compass: `n` is the top edge, `se` the bottom right corner."
+    },
+    "dataAttributes": {
+      "data-position": "Its `position`.",
+      "data-disabled": "Present while nothing can change: it is disabled, or no image has loaded.",
+      "data-dragging": "Present while it is dragged."
+    }
+  },
+  "ImageCropperZoom": {
+    "description": "Zooms about the middle of the crop: a native range input, which no form submits.",
+    "dataAttributes": {
+      "data-disabled": "Present while nothing can change: it is disabled, or no image has loaded."
+    }
+  },
+  "ImageCropperRotate": {
+    "description": "Turns the image, and the crop with it.",
+    "props": {
+      "angle": "How far, in degrees clockwise: `90`, `180` or `-90`."
+    },
+    "dataAttributes": {
+      "data-disabled": "Present while nothing can change: it is disabled, or no image has loaded."
+    }
+  },
+  "ImageCropperFlip": {
+    "description": "Mirrors the image, and the crop with it.",
+    "props": {
+      "direction": "Left to right (`horizontal`) or top to bottom (`vertical`)."
+    },
+    "dataAttributes": {
+      "data-direction": "Its `direction`.",
+      "data-disabled": "Present while nothing can change: it is disabled, or no image has loaded."
+    }
+  }
+}

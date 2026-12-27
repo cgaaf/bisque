@@ -1,0 +1,37 @@
+import { createWaterfall, WaterfallRoot, WaterfallHeader, WaterfallColumnHeader, WaterfallAxis, WaterfallTick, WaterfallMark, WaterfallRow, WaterfallRowHeader, WaterfallToggle, WaterfallCell, WaterfallBar } from "../../../src/waterfall/waterfall.rx"
+
+export component WaterfallHero() {
+  requests = [
+    { key: "page", label: "index.html", start: 0, duration: 180, children: [
+      { key: "css", label: "app.css", start: 95, duration: 110, children: [{ key: "font", label: "inter.woff2", start: 215, duration: 160 }] },
+      { key: "js", label: "app.js", start: 100, duration: 240, children: [
+        { key: "films", label: "/api/films", start: 360, duration: 390 },
+        { key: "user", label: "/api/user", start: 365, duration: 95 },
+      ] },
+    ] },
+    { key: "poster", label: "poster.avif", start: 420, duration: 260 },
+  ]
+  kinds: Record<string, string> = { page: "HTML", css: "CSS", font: "Font", js: "JS", films: "Fetch", user: "Fetch", poster: "Image" }
+  trace = createWaterfall(requests, { defaultExpanded: ["page", "css", "js"], maxTicks: 5 })
+  rows key key = trace.rows
+  <WaterfallRoot class="WaterfallHero" waterfall={trace} aria-label="Requests">
+    <WaterfallHeader class="Row Header">
+      <WaterfallColumnHeader>Name</WaterfallColumnHeader>
+      <WaterfallColumnHeader>Type</WaterfallColumnHeader>
+      <WaterfallColumnHeader aria-label="Time">
+        <WaterfallAxis class="Axis">{for tick in trace.ticks { <WaterfallTick class="Tick" time={tick.time}>{tick.label}</WaterfallTick> }}</WaterfallAxis>
+      </WaterfallColumnHeader>
+    </WaterfallHeader>
+    {for row in rows {
+      <WaterfallRow class="Row" row={row}>
+        <WaterfallRowHeader class="Name">
+          <WaterfallToggle class="Toggle"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></WaterfallToggle>
+          {row.label}
+        </WaterfallRowHeader>
+        <WaterfallCell class="Kind">{kinds[row.key]}</WaterfallCell>
+        <WaterfallBar class="Bar" />
+      </WaterfallRow>
+    }}
+    <div class="Marks" aria-hidden="true"><WaterfallMark class="Mark" time={345} /></div>
+  </WaterfallRoot>
+}

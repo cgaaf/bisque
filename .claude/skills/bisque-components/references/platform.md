@@ -19,6 +19,11 @@ on the "not yet" list, because features move off it with each release.
 | Radio group keyboard behaviour                                     | native radios sharing a `name`                                                                                           | add roving focus                                                       |
 | Making the page behind inert                                       | the top layer, `inert`                                                                                                   | toggle `aria-hidden` on siblings                                       |
 | Scrollbar colour and thickness                                     | `scrollbar-color`, `scrollbar-width`                                                                                     | need ScrollArea for that                                               |
+| Pages of slides                                                    | CSS scroll snap, `scrollIntoView`, `scrollend`, scroll-driven animations                                                 | follow pointers, animate offsets, track a page on its own (Carousel)   |
+| Inputs inside a control that a form must not see                   | `form=""`: no form owner, so not validated, submitted or reset; a `<fieldset>` still disables it                         | keep names off them, stop their events (Color Picker)                  |
+| Reading any CSS color                                              | the computed style of `color(from <text> srgb r g b / alpha)`                                                            | parse color syntax                                                     |
+| A text with tokens in it                                           | `contenteditable="plaintext-only"`, with each token `contenteditable="false"`                                            | write an editor (Token Input)                                          |
+| Laying out from a container's size                                 | `container-type: size` and `cqw`/`cqh` in a custom property, which each part inside resolves                             | observe sizes (Image Cropper)                                          |
 
 ## Not shipped in all three yet: the library still does these
 
@@ -46,6 +51,10 @@ on the "not yet" list, because features move off it with each release.
   dismiss; an element passed as `showPopover({ source })` is not, so a press on a combobox's input would close
   an `auto` popup. Combobox and Autocomplete use `popover="manual"` and close themselves.
 - **Roving focus** (`focusgroup`: Chrome only). Menu, Tabs, Toolbar and ToggleGroup keep `createRovingFocus`.
+- **Following a carousel's pages in CSS** (`::scroll-marker`, `::scroll-button`, `scrollsnapchange`: Chrome only).
+  Carousel reads the page from the scroll position.
+- **Picking a color from the screen** (`EyeDropper`: Chrome and Edge on a computer only). The Color Picker's part hides
+  itself elsewhere.
 - **Styleable `<select>`** (`appearance: base-select`: not in Firefox). Select stays a custom listbox.
 - **Knowing which fallback position was used.** There is no shipped way to read it, so `createPlacement`
   (`native.*`) reads it back from the layout while a popup is open: the popup is on the side whose anchor edge
