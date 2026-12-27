@@ -4,7 +4,7 @@
 //   node scripts/solid/generate.ts [from=src] [to=solid] [options]
 //     --check                  fails when what was there wasn't up to date (and leaves it up to date)
 //     --fixtures               only the pages the tests mount, which are neither type-checked nor committed
-//     --package <folder>=<name>   a folder of `.rx` that a package has the SolidJS version of
+//     --package <folder>=<name>   a folder of `.rx` that a package has the SolidJS version of (as many as needed)
 //     --solid <folder>         where to find the Solid to check the types against
 import { execFileSync } from "node:child_process";
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,14 +19,14 @@ const { values: flags, positionals } = parseArgs({
   options: {
     check: { type: "boolean" },
     fixtures: { type: "boolean" },
-    package: { type: "string" },
+    package: { type: "string", multiple: true, default: [] },
     solid: { type: "string", default: "." },
   },
 });
 const [root, out] = [positionals[0] ?? "src", positionals[1] ?? "solid"].map((folder) =>
   path.resolve(folder),
 );
-const [packaged, packageName] = flags.package?.split("=") ?? [];
+const packages = flags.package.map((given) => given.split("="));
 const FIXTURE = /[\\/]fixtures[\\/]/;
 
 const read = (file: string) => (existsSync(file) ? readFileSync(file, "utf8") : undefined);
@@ -78,9 +78,10 @@ const direct = (file: string): string => {
 const imported = (file: string, target: string, name: string) => {
   if (!name.startsWith(".") || name.endsWith(".module.css")) return name;
   const found = path.resolve(path.dirname(file), name);
-  const inPackage = packaged && path.relative(path.resolve(packaged), found);
-  if (inPackage && !inPackage.startsWith(".."))
-    return `${packageName}/${inPackage.replace(/(\.d)?\.\w+$/, "")}`;
+  for (const [folder, packageName] of packages) {
+    const inPackage = path.relative(path.resolve(folder), found);
+    if (!inPackage.startsWith("..")) return `${packageName}/${inPackage.replace(/(\.d)?\.\w+$/, "")}`;
+  }
   return name.endsWith(".tsx") ? name : from(target, direct(found));
 };
 

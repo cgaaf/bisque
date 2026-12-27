@@ -821,20 +821,16 @@ class Printer {
   attr(a: { name: string; e: Expr }, env: Env, element: boolean): string {
     if (a.name === "...") return `{...${this.expr(a.e, env, RE)}}`;
     if (a.e.k === "lit" && a.e.v === true) return a.name;
-    if (
-      a.name === "class" &&
-      element &&
-      a.e.k === "lit" &&
-      typeof a.e.v === "string" &&
-      a.e.v.split(" ").some((c) => this.scoped.has(c))
-    ) {
-      const all = a.e.v
+    const scoped = (e: any) =>
+      typeof e.v === "string" && e.v.split(" ").some((c: string) => this.scoped.has(c));
+    if (a.name === "class" && element && some(a.e, scoped)) {
+      if (a.e.k !== "lit")
+        throw new Unsupported("a computed class where the view has a <style>: use a class map");
+      const all = (a.e.v as string)
         .split(" ")
         .map((c) => (this.scoped.has(c) ? `${this.cssVar}[${J(this.scoped.get(c))}]` : J(c)));
       return `class={${all.length > 1 ? `[${all.join(", ")}]` : all[0]}}`;
     }
-    if (a.name === "class" && element && a.e.k !== "lit" && this.scoped.size > 0)
-      throw new Unsupported("a computed class where the view has a <style>: use a class map");
     if (a.e.k === "lit" && typeof a.e.v === "string" && !/["\\\n&{]/.test(a.e.v))
       return `${a.name}="${a.e.v}"`;
     if (a.name === "ref" && element && a.e.k !== "fn") return `ref={${this.once(a.e, env)}}`;
