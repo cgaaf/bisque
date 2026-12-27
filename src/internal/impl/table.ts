@@ -10,6 +10,7 @@
 // row (`row.data`), so where the data is an `.rx` source, `people[3].name := "Mira"` changes one text in the page.
 import {
   $PROXY,
+  createEffect,
   createMemo,
   createSignal,
   deep,
@@ -56,7 +57,8 @@ export type ColumnDef = {
   key?: string;
   /** The column's value for a row, instead of `key`: what is sorted, filtered, grouped and summed up. */
   value?: (row: Any) => unknown;
-  /** The value as text: what a cell shows and the search looks in. `row` is undefined for a group's total. */
+  /** The value as text: what a cell shows and the search looks in. Not asked for an empty value, which has none.
+   * `row` is undefined for a group's total. */
   text?: (value: Any, row: Any) => string;
   /** Yours: the table only hands these back. */
   header?: Any;
@@ -93,7 +95,8 @@ export type ColumnDef = {
   resize?: boolean;
   /** Whether it can be hidden. Default: true. */
   hide?: boolean;
-  /** Hidden, or pinned to an edge, until the table's state says otherwise. */
+  /** Hidden, or pinned to an edge, from when the column first appears. The table's state decides after that, and from
+   * the start when `state` or `defaultState` gives it. */
   hidden?: boolean;
   pin?: "start" | "end";
   align?: "start" | "center" | "end";
@@ -131,6 +134,7 @@ export type TableState = {
 
 type Stage = "sort" | "filter" | "group" | "page";
 
+/** Written inline, each option may be a new function whenever the options are read; what it reads stays live. */
 export type TableOptions = {
   rows: readonly Any[] | undefined;
   columns: readonly ColumnDef[];
@@ -173,6 +177,9 @@ export type HeaderCell = {
   key: string;
   /** Undefined for a heading over several columns. */
   column: Column | undefined;
+  /** The columns at its two sides: the same one, but for a heading. */
+  first: Column;
+  last: Column;
   header: Any;
   colspan: number;
   rowspan: number;
@@ -200,8 +207,9 @@ function createState(input: Accessor<TableOptions>, memo: Memo) {
     group: [],
     expanded: [],
     selected: [],
-    page: 1,
     pageSize: undefined,
+    // After the parts that set it back to 1, for a reset of everything.
+    page: 1,
     order: [],
     hidden: [],
     pinned: {},
@@ -223,6 +231,7 @@ function createState(input: Accessor<TableOptions>, memo: Memo) {
   // The value each part of the state is moving to until the next flush: a second change in the same handler
   // starts from the first, not from what is on screen.
   const moving = new Map<keyof TableState, unknown>();
+  let isReporting = false;
   const parts = Object.fromEntries(
     keys.map((key) => {
       const [own, setOwn] = createSignal<{ value: unknown; over?: unknown }>({ value: initial[key] });
@@ -251,13 +260,20 @@ function createState(input: Accessor<TableOptions>, memo: Memo) {
     if (value === now) return;
     moving.set(key, value);
     parts[key].set(value);
+    // Once for a handler's changes: an app that holds the whole state would lose the first to the second.
+    if (!isReporting) {
+      isReporting = true;
+      queueMicrotask(() => {
+        isReporting = false;
+        untrack(input).onStateChange?.({ ...untrack(whole), ...Object.fromEntries(moving) });
+      });
+    }
     // In a change of its own: a handler that saves holds its change until the answer lands, and would hold this one.
     queueMicrotask(() => {
       if (moving.get(key) !== value) return;
       moving.delete(key);
       const options = untrack(input) as Any;
       options[`on${key[0].toUpperCase()}${key.slice(1)}Change`]?.(value);
-      options.onStateChange?.({ ...untrack(whole), [key]: value });
     });
     // Another set of rows starts at its first page.
     if (key === "filters" || key === "search" || key === "group" || key === "pageSize" || key === "sort")
@@ -266,7 +282,28 @@ function createState(input: Accessor<TableOptions>, memo: Memo) {
   const reset = (key?: keyof TableState) => {
     for (const each of key ? [key] : keys) set(each, initial[each]);
   };
-  return { read, set, reset, whole };
+  /** Columns that weren't there before: hides and pins those whose definitions say so. */
+  const known = new Set(untrack(() => leafDefs(input().columns).map(columnId)));
+  const meet = (defs: Iterable<ColumnDef>) => {
+    const fresh = [...defs].filter((def) => !known.has(columnId(def)));
+    for (const def of fresh) known.add(columnId(def));
+    const { state, defaultState } = untrack(input);
+    const add = <K extends "hidden" | "pinned">(key: K, more: (now: TableState[K]) => TableState[K]) => {
+      if (state?.[key] || defaultState?.[key]) return;
+      initial[key] = more(initial[key]);
+      set(key, more);
+    };
+    const hidden = fresh.filter((def) => def.hidden).map(columnId);
+    if (hidden.length > 0) add("hidden", (now) => [...now, ...hidden]);
+    const pinned = (side: Side) => fresh.filter((def) => def.pin === side).map(columnId);
+    const [start, end] = [pinned("start"), pinned("end")];
+    if (start.length + end.length > 0)
+      add("pinned", (now) => ({
+        start: [...(now.start ?? []), ...start],
+        end: [...(now.end ?? []), ...end],
+      }));
+  };
+  return { read, set, reset, whole, meet };
 }
 
 type Memo = <T>(compute: () => T, equals?: (a: T, b: T) => boolean) => Accessor<T>;
@@ -284,8 +321,8 @@ const leafDefs = (defs: readonly ColumnDef[]): ColumnDef[] =>
 const valueIn = (def: ColumnDef, row: Any): unknown =>
   def.value ? def.value(row) : row?.[def.key ?? columnId(def)];
 function textOf(def: ColumnDef, value: unknown, row: unknown): string {
-  if (def.text) return def.text(value, row);
   if (isEmpty(value)) return "";
+  if (def.text) return def.text(value, row);
   return Array.isArray(value) ? value.join(", ") : String(value);
 }
 
@@ -314,8 +351,9 @@ export function createTable(input: Accessor<TableOptions>): Table {
   const option = <K extends keyof TableOptions>(name: K) =>
     memo(
       () => input()[name],
-      // A function written where the options are is a new one each time they are read, and does the same.
-      (a, b) => a === b || (typeof a === "function" && typeof b === "function"),
+      // A function written where the options are is a new one each time they are read, with the same source, and does
+      // the same: what it reads is live.
+      (a, b) => a === b || (typeof a === "function" && typeof b === "function" && String(a) === String(b)),
     );
   const options = {
     rows: option("rows"),
@@ -323,6 +361,7 @@ export function createTable(input: Accessor<TableOptions>): Table {
     rowId: option("rowId"),
     subRows: option("subRows"),
     canSelect: option("canSelect"),
+    multiple: option("multiple"),
     canExpand: option("canExpand"),
     matches: option("matches"),
     manual: option("manual"),
@@ -384,6 +423,7 @@ export function createTable(input: Accessor<TableOptions>): Table {
 
   // ---- Columns ----------------------------------------------------------------------------------------------
   const defs = memo(() => new Map(leafDefs(plain(options.columns())).map((def) => [columnId(def), def])));
+  createEffect(defs, (now) => state.meet(now.values()));
   const columnObjects = new Map<string, Column>();
   const columnFor = (id: string) => {
     let column = columnObjects.get(id);
@@ -564,11 +604,12 @@ export function createTable(input: Accessor<TableOptions>): Table {
   const isOpen = (id: string) => openIds()?.has(id) ?? true;
   const pinnedRows = (side: "top" | "bottom") =>
     (state.read("pinnedRows")[side] ?? []).flatMap((id) => numbers().get(id) ?? []);
+  /** Shown apart from the body. A group's total and its checkbox still count them. */
+  const pinned = memo(() => new Set([...pinnedRows("top"), ...pinnedRows("bottom")]));
   const roots = memo((): ArrayLike<number | Group> => {
     const { roots: groups } = grouped() ?? {};
     if (groups) return groups;
-    const pinned = new Set([...pinnedRows("top"), ...pinnedRows("bottom")]);
-    return pinned.size > 0 ? topLevel().filter((row) => !pinned.has(row)) : topLevel();
+    return pinned().size > 0 ? topLevel().filter((row) => !pinned().has(row)) : topLevel();
   });
   const byRoot = () => options.pageBy() === "root";
   const shownOf = (items: ArrayLike<number | Group>) => {
@@ -580,6 +621,7 @@ export function createTable(input: Accessor<TableOptions>): Table {
       Array.from(items),
       (group) => grouped()!.numbers.get(group)!,
       (number) => isOpen(idAt(number)),
+      pinned(),
     );
   };
   const pageSize = () => state.read("pageSize");
@@ -632,8 +674,12 @@ export function createTable(input: Accessor<TableOptions>): Table {
     }, sameItems);
   };
   const rows = rowObjects(onPage);
-  // A window's rows are the ones rendered, so a joined cell starts again at the first of them.
-  let rendered = rows;
+  // A window's rows are the ones rendered, so a joined cell starts again at the first of them. Not in a signal, which
+  // would hold it back until after the first render; the signal says that it changed.
+  let windowRows: Accessor<Row[]> | undefined;
+  const [windowChange, setWindowChange] = createSignal(0, { ownedWrite: true });
+  const windowed = () => (windowChange(), windowRows);
+  const rendered = () => (windowed() ?? rows)();
   const spans = perColumn((id) =>
     memo(() => {
       const covers = new Map<string, number>();
@@ -648,6 +694,8 @@ export function createTable(input: Accessor<TableOptions>): Table {
         if (joins) covers.set(start!.id, count + 1);
         else start = { id: row.id, key, place };
         covers.set(row.id, joins ? 0 : 1);
+        // Nor across what an open row shows under it.
+        if (row.expanded) start = undefined;
       }
       return covers;
     }),
@@ -657,7 +705,7 @@ export function createTable(input: Accessor<TableOptions>): Table {
 
   // ---- Selection ---------------------------------------------------------------------------------------------
   const selected = memo(() => new Set(state.read("selected")));
-  const isMultiple = () => untrack(input).multiple ?? true;
+  const isMultiple = () => options.multiple() ?? true;
   /** Those that can be selected, of rows and all that is under them: in a tree its descendants, in a group its rows. */
   const members = (list: Iterable<number>): number[] => {
     const { data, tree } = nodes();
@@ -760,7 +808,10 @@ export function createTable(input: Accessor<TableOptions>): Table {
       return selection.page();
     },
     get rowCount() {
-      return table.internals.windowed ? headers().length + table.count : undefined;
+      return windowed() ? headers().length + table.count : undefined;
+    },
+    get multiple() {
+      return isMultiple();
     },
     get selectedRows() {
       return state.read("selected").flatMap((id) => {
@@ -780,7 +831,10 @@ export function createTable(input: Accessor<TableOptions>): Table {
         const { [id]: _, ...rest } = now;
         return isFiltering(wanted) ? { ...rest, [id]: wanted } : rest;
       }),
-    selectAll: (on, scope = "all") => untrack(() => selectRows(selectable(scope), on)),
+    selectAll: (on, scope = "all") =>
+      untrack(() => {
+        if (isMultiple() || !on) selectRows(selectable(scope), on);
+      }),
     internals: {
       memo,
       state,
@@ -798,10 +852,18 @@ export function createTable(input: Accessor<TableOptions>): Table {
       placeOnPage,
       idAt,
       rowObjects,
-      rendered: () => rendered(),
-      setRendered: (next) => void (rendered = next),
+      rendered,
+      setWindow: (next) => {
+        windowRows = next;
+        setWindowChange((now) => now + 1);
+        return () => {
+          if (windowRows !== next) return;
+          windowRows = undefined;
+          setWindowChange((now) => now + 1);
+        };
+      },
       span: (id, row) => (defs().get(id)?.span ? (spans(id).get(row) ?? 1) : 1),
-      kept,
+      topLevel,
       total,
       isOpen,
       toggleOpen: (id, on) =>
@@ -820,7 +882,11 @@ export function createTable(input: Accessor<TableOptions>): Table {
         }),
       sortOptions: () => untrack(input),
       selectedIn: (number) => howMany(() => members([number])),
-      canSelect: (number) => !options.canSelect() || members([number]).length > 0,
+      canSelect: (number) => {
+        if (isMultiple()) return !options.canSelect() || members([number]).length > 0;
+        const row = nodes().data[number];
+        return number < nodes().data.length && (options.canSelect()?.(row) ?? true);
+      },
       select: (id, number, on, extend) => {
         untrack(() => {
           const shown = onPage();
@@ -841,7 +907,9 @@ export function createTable(input: Accessor<TableOptions>): Table {
         const group = byId?.get(id);
         return group ? groupNumbers!.get(group)! : (numbers().get(id) ?? -1);
       },
-      windowed: false,
+      get windowed() {
+        return windowed() !== undefined;
+      },
       resizing,
       setResizing: (next) => void setResizing(next),
     },
@@ -873,7 +941,9 @@ function headerRows(
       const path = pathOf(column);
       const def = path[level];
       if (def && last?.def === def && last.pinned === column.pinned) {
-        cells[cells.length - 1].colspan++;
+        const cell = cells[cells.length - 1];
+        cell.colspan++;
+        cell.last = column;
         continue;
       }
       last = def && { def, pinned: column.pinned };
@@ -881,6 +951,8 @@ function headerRows(
         cells.push({
           key: `${columnId(def)}:${column.id}`,
           column: undefined,
+          first: column,
+          last: column,
           header: def.header,
           colspan: 1,
           rowspan: 1,
@@ -889,6 +961,8 @@ function headerRows(
         cells.push({
           key: column.id,
           column,
+          first: column,
+          last: column,
           header: column.def.header,
           colspan: 1,
           rowspan: height - level,
@@ -902,7 +976,11 @@ function headerRows(
 type Internals = {
   memo: Memo;
   state: ReturnType<typeof createState>;
-  options: { subRows: Accessor<TableOptions["subRows"]>; canExpand: Accessor<TableOptions["canExpand"]> };
+  options: {
+    subRows: Accessor<TableOptions["subRows"]>;
+    canExpand: Accessor<TableOptions["canExpand"]>;
+    canSelect: Accessor<TableOptions["canSelect"]>;
+  };
   source: Accessor<{ ids: string[]; nodes: Nodes; live: readonly Any[]; subRows: TableOptions["subRows"] }>;
   liveRow: (from: ReturnType<Internals["source"]>, number: number) => Any;
   defs: Accessor<Map<string, ColumnDef>>;
@@ -920,9 +998,10 @@ type Internals = {
   rowObjects: (list: Accessor<ArrayLike<number>>) => Accessor<Row[]>;
   /** The rows in the document: the table's, or its window's. */
   rendered: Accessor<Row[]>;
-  setRendered: (rows: Accessor<Row[]>) => void;
+  /** Gives the choice of rows to a window. Call what it returns when the window goes. */
+  setWindow: (rows: Accessor<Row[]>) => () => void;
   span: (column: string, row: string) => number;
-  kept: Accessor<Uint32Array>;
+  topLevel: Accessor<Uint32Array>;
   total: (rows: Uint32Array, id: string) => unknown;
   isOpen: (id: string) => boolean;
   toggleOpen: (id: string, on: boolean) => void;
@@ -933,7 +1012,7 @@ type Internals = {
   select: (id: string, number: number, on: boolean, extend: boolean) => void;
   numberOf: (id: string, hint: number) => number;
   /** Whether createTableWindow chooses the rows. */
-  windowed: boolean;
+  readonly windowed: boolean;
   resizing: Accessor<{ id: string; width: number } | undefined>;
   setResizing: (next: { id: string; width: number } | undefined) => void;
 };
@@ -962,6 +1041,8 @@ export type Table = {
   /** How many of the rows that pass the filters are selected, and of those on the page. */
   readonly selection: Selected;
   readonly pageSelection: Selected;
+  /** Whether more than one row can be selected. */
+  readonly multiple: boolean;
   /** For `aria-rowcount`: set while only the rows in view are rendered, which can't be counted. */
   readonly rowCount: number | undefined;
   /** The selected rows' data, in the order they were selected. Rows no longer in the data are left out. */
@@ -1072,9 +1153,10 @@ export class Column {
     const values = this.#in.values(this.id);
     return rangeOf(Array.from(this.#in.facetRows(this.id), (row) => values[row]));
   }
-  /** The column summed up (`aggregate`) over every row that passes the filters: for a footer. */
+  /** The column summed up (`aggregate`) over every row that passes the filters, at the top level of a tree: for a
+   * footer. */
   get total(): Any {
-    return this.#in.total(this.#in.kept(), this.id);
+    return this.#in.total(this.#in.topLevel(), this.id);
   }
 
   get canHide(): boolean {
@@ -1096,13 +1178,11 @@ export class Column {
       const to = Math.min(Math.max(from + by, 0), beside.length - 1);
       if (from < 0 || from === to) return;
       const next = beside.toSpliced(from, 1).toSpliced(to, 0, this.id);
-      if (pinned) return this.#state.set("pinned", (now) => ({ ...now, [pinned]: next }));
-      // The hidden and pinned columns keep their places; the ones beside this one take theirs in the new order.
+      // The others keep their places, hidden ones too; the ones beside this one take theirs in the new order.
       let at = 0;
-      this.#state.set(
-        "order",
-        this.table.allColumns.map(({ id }) => (beside.includes(id) ? next[at++] : id)),
-      );
+      const placed = (ids: string[]) => ids.map((id) => (beside.includes(id) ? next[at++] : id));
+      if (pinned) this.#state.set("pinned", (now) => ({ ...now, [pinned]: placed(now[pinned] ?? []) }));
+      else this.#state.set("order", placed(this.table.allColumns.map(({ id }) => id)));
     });
   }
 
@@ -1216,11 +1296,14 @@ export class Row {
     return this.#in.windowed ? this.table.headers.length + this.place : undefined;
   }
 
-  /** A group is selected when all of its rows are. */
+  /** A group is selected when all of its rows are, and so is a parent that can't be selected itself. */
   get selected(): boolean {
     const { number } = this;
     if (number < 0) return false;
-    return this.group ? this.#in.selectedIn(number) === "all" : this.#in.selected().has(this.id);
+    if (this.#in.selected().has(this.id)) return true;
+    if (!this.hasSubRows || (!this.group && (this.#in.options.canSelect()?.(this.data) ?? true)))
+      return false;
+    return this.#in.selectedIn(number) === "all";
   }
   /** Not selected itself, but some of what is under it is. */
   get someSelected(): boolean {

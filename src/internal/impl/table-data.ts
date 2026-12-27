@@ -11,7 +11,9 @@ type Any = any;
 
 /** Nothing to sort, search or count: these go last, whichever way a column is sorted. */
 export function isEmpty(value: unknown): boolean {
-  return value === null || value === undefined || value === "" || Number.isNaN(value);
+  if (typeof value === "object")
+    return value === null || (value instanceof Date && Number.isNaN(value.getTime()));
+  return value === undefined || value === "" || Number.isNaN(value);
 }
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -103,8 +105,8 @@ export function defaultTest(query: Any): Test {
     const wanted = fold(query);
     one = (value) => fold(String(value)).includes(wanted);
   } else if (Array.isArray(query)) {
-    const wanted = new Set<unknown>(query);
-    one = (value) => wanted.has(value);
+    const wanted = new Set(query.map(identity));
+    one = (value) => wanted.has(identity(value));
   } else if (Object.getPrototypeOf(query) === Object.prototype) {
     const { min, max } = query;
     one = (value) =>
@@ -205,7 +207,8 @@ export type Group = {
   groups: Group[];
 };
 
-/** Splits sorted rows into nested groups, one level per column; groups come in the order of their first rows. */
+/** Splits sorted rows into nested groups, one level per column; groups come in the order of their first rows. Values
+ * that read the same are one group, 1 and "1" too: its id is what `expanded` holds. */
 export function groupRows(
   rows: Uint32Array,
   columns: readonly string[],
@@ -216,20 +219,20 @@ export function groupRows(
   const [column, ...deeper] = columns;
   if (column === undefined) return [];
   const values = valuesOf(column);
-  const members = new Map<ReturnType<typeof identity>, number[]>();
+  const members = new Map<string, number[]>();
   for (const row of rows) {
-    const key = identity(values[row]);
+    const key = `${identity(values[row]) ?? ""}`;
     const list = members.get(key);
     if (list) list.push(row);
     else members.set(key, [row]);
   }
   return [...members].map(([key, list]) => {
-    const id = `${above}${column}:${key ?? ""}`;
+    const id = `${above}${column}:${key}`;
     const own = Uint32Array.from(list);
     return {
       id,
       column,
-      value: key === undefined ? undefined : values[list[0]],
+      value: key === "" ? undefined : values[list[0]],
       depth,
       rows: own,
       groups: groupRows(own, deeper, valuesOf, `${id}>`, depth + 1),
@@ -237,13 +240,15 @@ export function groupRows(
   });
 }
 
-/** What the table's body shows, top to bottom: row numbers, and group numbers from `data.length` on. */
+/** What the table's body shows, top to bottom: row numbers, and group numbers from `data.length` on. The rows in
+ * `elsewhere` are left out, with what is under them. */
 export function arrange(
   sorted: Uint32Array,
   nodes: Nodes,
   roots: readonly (number | Group)[],
   groupNumber: (group: Group) => number,
   isOpen: (number: number) => boolean,
+  elsewhere: ReadonlySet<number> = new Set(),
 ): Uint32Array {
   const { tree } = nodes;
   const shown: number[] = [];
@@ -259,6 +264,7 @@ export function arrange(
       first[above] = row;
     }
   const showRow = (row: number) => {
+    if (elsewhere.has(row)) return;
     shown.push(row);
     if (tree && first[row] >= 0 && isOpen(row))
       for (let child = first[row]; child >= 0; child = next[child]) showRow(child);
@@ -313,13 +319,14 @@ export const aggregates: Record<string, (values: Any[]) => unknown> = {
   sum: (values) => total(values.filter((value) => !isEmpty(value))),
   mean: (values) => {
     const given = values.filter((value) => !isEmpty(value));
-    return given.length > 0 ? total(given) / given.length : undefined;
+    // `Number`: a bigint divides only by a bigint, and drops the fraction.
+    return given.length > 0 ? Number(total(given)) / given.length : undefined;
   },
   median: (values) => {
     const given = values.filter((value) => !isEmpty(value)).toSorted(compareValues);
     const middle = given.length >> 1;
     if (given.length % 2 === 1 || given.length === 0) return given[middle];
-    return (given[middle - 1] + given[middle]) / 2;
+    return Number(given[middle - 1] + given[middle]) / 2;
   },
   min: (values) => rangeOf(values)?.min,
   max: (values) => rangeOf(values)?.max,

@@ -67,18 +67,29 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
     if (Math.min(a, b, c, d) < 0) return undefined;
     return { top: Math.min(a, b), bottom: Math.max(a, b), left: Math.min(c, d), right: Math.max(c, d) };
   };
+  /** The cell in the document for `cell`: where a cell above spans over it, that one. */
+  const standing = (cell: TableCell | undefined) => {
+    const column = cell && columns().find(({ id }) => id === cell.column);
+    const rows = internals.rendered();
+    let at = column ? rows.findIndex(({ id }) => id === cell.row) : -1;
+    if (!column || at < 0) return undefined;
+    while (at > 0 && column.span(rows[at]) === 0) at--;
+    return { row: rows[at], column };
+  };
   const boxes = internals.memo(() => ranges().flatMap((range) => boxOf(range) ?? []));
   const active = internals.memo(() => ranges().at(-1)?.to);
-  const stop = internals.memo((): TableCell | undefined => {
-    const rows = internals.rendered();
-    const list = columns();
-    const now = active();
-    const column = list.find(({ id }) => id === now?.column) ?? list[0];
-    let at = rows.findIndex(({ id }) => id === now?.row);
-    if (!column || rows.length === 0) return undefined;
-    // A cell above that spans over the active one stands for it.
-    while (at > 0 && column.span(rows[at]) === 0) at--;
-    return { row: rows[Math.max(at, 0)].id, column: column.id };
+  const shownActive = internals.memo(
+    () => standing(active()),
+    (a, b) => a?.row === b?.row && a?.column === b?.column,
+  );
+  const stop = internals.memo(() => {
+    const [row, column] = [internals.rendered()[0], columns()[0]];
+    if (!row || !column) return undefined;
+    const now = shownActive() ?? {
+      row,
+      column: columns().find(({ id }) => id === active()?.column) ?? column,
+    };
+    return `${now.column.id} ${now.row.id}`;
   });
   /** The selected cells of the page by row, each row's columns in order; a cell in two ranges is there once. */
   const cells = internals.memo(() => {
@@ -128,12 +139,16 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
     // Off the page, or on a column hidden since: -1, which leads back to the edge.
     const row = from ? internals.placeOnPage(from.row) : -1;
     const column = from ? across(from) : 0;
+    // A joined cell is left at its edges.
+    const cell = shownActive();
+    const top = cell ? internals.placeOnPage(cell.row.id) : row;
+    const bottom = cell ? top + cell.column.span(cell.row) - 1 : row;
     const whole = event.ctrlKey || event.metaKey;
     switch (event.key) {
       case "ArrowDown":
-        return cellAt(whole ? Infinity : row + 1, column);
+        return cellAt(whole ? Infinity : bottom + 1, column);
       case "ArrowUp":
-        return cellAt(whole ? 0 : row - 1, column);
+        return cellAt(whole ? 0 : top - 1, column);
       case "ArrowRight":
         return cellAt(row, whole ? forwards * Infinity : column + forwards);
       case "ArrowLeft":
@@ -143,9 +158,9 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
       case "End":
         return cellAt(whole ? Infinity : row, Infinity);
       case "PageDown":
-        return cellAt(row + 10, column);
+        return cellAt(Math.max(row + 10, bottom + 1), column);
       case "PageUp":
-        return cellAt(row - 10, column);
+        return cellAt(Math.min(row - 10, top - 1), column);
       default:
         return undefined;
     }
@@ -161,12 +176,13 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
     isSelected: (row, column) => {
       if (boxes().length === 0) return false;
       const at = internals.placeOnPage(row.id);
+      const last = at + column.span(row) - 1;
       const place = columns().indexOf(column);
       return boxes().some(
-        ({ top, bottom, left, right }) => top <= at && at <= bottom && left <= place && place <= right,
+        ({ top, bottom, left, right }) => top <= last && at <= bottom && left <= place && place <= right,
       );
     },
-    isActive: (row, column) => active()?.row === row.id && active()?.column === column.id,
+    isActive: (row, column) => shownActive()?.row.id === row.id && shownActive()?.column === column,
     select,
     clear: () => void setRanges([]),
     get text() {
@@ -181,14 +197,14 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
         })
         .join("\n");
     },
-    isStop: (row, column) => stop()?.row === row.id && stop()?.column === column.id,
+    isStop: (row, column) => stop() === `${column.id} ${row.id}`,
     handlers: {
       onFocusIn: (event) => {
         const cell = cellOf(event.target);
         if (!cell || (event.target as Element).closest(CONTROL)) return;
-        const now = untrack(active);
+        const now = untrack(shownActive);
         // The end of a selection made here is active already; another cell was reached with Tab or a screen reader.
-        if (now?.row !== cell.row || now.column !== cell.column) select(cell);
+        if (now?.row.id !== cell.row || now.column.id !== cell.column) select(cell);
       },
       onMouseDown: (event) => {
         const cell = cellOf(event.target);
@@ -213,9 +229,11 @@ export function createTableCells(table: Accessor<Table>, options: Accessor<Table
         const element = event.currentTarget as Element;
         // A control in a cell has its own keys.
         if (!cellOf(event.target) || (event.target as Element).closest(CONTROL)) return;
-        if (event.key === "Escape" && untrack(ranges).length > 0)
+        if (event.key === "Escape") {
+          // With one cell there is nothing to undo here, and the key may be a dialog's.
+          if (untrack(() => result.count) <= 1) return;
           setRanges((now) => now.slice(-1).map(({ to }) => ({ from: to, to })));
-        else if (event.key === "a" && (event.ctrlKey || event.metaKey)) {
+        } else if (event.key === "a" && (event.ctrlKey || event.metaKey)) {
           const [from, to] = untrack(() => [cellAt(0, 0), cellAt(Infinity, Infinity)]);
           // The active cell stays, so the page doesn't scroll to the table's last one.
           if (from && to) select(to, from);

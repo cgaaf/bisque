@@ -604,6 +604,163 @@ test("a joined cell doesn't reach over rows that aren't rendered", () => {
     columns: [{ key: "team", span: true }],
   });
   const rendered = [0, 1, 4].map((at) => table.rows[at]);
-  table.internals.setRendered(() => rendered);
+  let release = () => {};
+  change(() => (release = table.internals.setWindow(() => rendered)));
   expect(rendered.map((row) => table.column("team").span(row))).toEqual([2, 0, 1]);
+  expect(table.rowCount).toBe(6);
+  // Without the window the whole page is rendered again.
+  change(release);
+  expect(table.rows.map((row) => table.column("team").span(row))).toEqual([5, 0, 0, 0, 0]);
+  expect(table.rowCount).toBe(undefined);
+});
+
+test("a joined cell ends at an open row, which has its details under it", () => {
+  const { table } = setup({
+    rows: [1, 2, 3, 4].map((id) => ({ id, team: "Red" })),
+    columns: [{ key: "team", span: true }],
+    canExpand: () => true,
+  });
+  change(() => table.rows[1].toggleExpanded());
+  expect(table.rows.map((row) => table.column("team").span(row))).toEqual([2, 0, 2, 0]);
+});
+
+test("an app that holds the whole state gets a handler's changes at once", async () => {
+  const [state, setState] = createSignal<Partial<TableState>>({ sort: [], page: 2, pageSize: 2 });
+  const onStateChange = vi.fn((next: TableState) => void setState(next));
+  const { table, ids } = setup(() => ({ state: state(), onStateChange }));
+  flush();
+  expect(ids()).toBe("c d");
+  change(() => table.column("name").toggleSort());
+  await settle();
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+  expect([table.page, ids()]).toEqual([1, "d e"]);
+});
+
+test("a reset of everything goes back to the page the table started on", () => {
+  const { table } = setup({ defaultState: { page: 2, pageSize: 2 } });
+  change(() => table.set("pageSize", 1));
+  change(() => table.reset());
+  expect([table.page, table.state.pageSize]).toEqual([2, 2]);
+});
+
+test("a column's text isn't asked for an empty value", () => {
+  const { table, ids } = setup({
+    rows: [{ id: "a", age: 1 }, { id: "b", age: null }, { id: "c" }],
+    columns: [{ key: "age", text: (value) => value.toFixed(1) }],
+  });
+  change(() => table.set("search", "1.0"));
+  expect(ids()).toBe("a");
+  expect(table.column("age").text(table.row("b"))).toBe("");
+});
+
+test("a function given in place of another is used, and one written inline again isn't", () => {
+  const [exact, setExact] = createSignal(false);
+  const [page, setPage] = createSignal(1);
+  const subRows = vi.fn((row: { sub?: unknown[] }) => row.sub);
+  const { table, ids } = setup(() => ({
+    ...tree,
+    state: { page: page() },
+    subRows: (row) => subRows(row),
+    matches: exact() ? (row, search) => row.id === search : (row, search) => row.id.startsWith(search),
+  }));
+  change(() => table.set("search", "read"));
+  expect(ids()).toBe("readme");
+  const calls = subRows.mock.calls.length;
+  change(() => setPage(2));
+  expect(subRows).toHaveBeenCalledTimes(calls);
+  change(() => setExact(true));
+  expect(ids()).toBe("");
+});
+
+describe("columns that come and go", () => {
+  test("a hidden one keeps its pin when the ones beside it move", () => {
+    const { table } = setup({
+      defaultState: { pinned: { start: ["name", "age", "team"] }, hidden: ["age"] },
+    });
+    change(() => table.column("name").move(1));
+    expect(table.state.pinned.start).toEqual(["team", "age", "name"]);
+  });
+
+  test("one that comes later starts hidden or pinned, as its definition says", () => {
+    const [list, setList] = createSignal(columns);
+    const { table } = setup(() => ({ columns: list() }));
+    flush();
+    change(() => setList([...columns, { key: "x", hidden: true }, { key: "y", pin: "start" }]));
+    expect(shown(table)).toBe("y name age team");
+    // Once: what the user does with it stays.
+    change(() => table.column("x").toggle(true));
+    change(() => setList(columns));
+    change(() => setList([...columns, { key: "x", hidden: true }]));
+    expect(shown(table)).toBe("name age team x");
+  });
+
+  test("not when the state that was saved has a say", () => {
+    const [list, setList] = createSignal(columns);
+    const { table } = setup(() => ({ columns: list(), defaultState: { hidden: [] } }));
+    flush();
+    change(() => setList([...columns, { key: "x", hidden: true }]));
+    expect(shown(table)).toBe("name age team x");
+  });
+});
+
+describe("one row at a time", () => {
+  test("only a row that can be selected, not what is above or groups it, nor all of them", () => {
+    const { table } = setup({
+      ...tree,
+      multiple: false,
+      canSelect: (row) => !row.sub,
+      defaultState: { expanded: true },
+    });
+    change(() => table.row("docs").toggleSelected());
+    change(() => table.selectAll(true));
+    expect([table.state.selected, table.row("docs").canSelect]).toEqual([[], false]);
+    change(() => table.row("x.md").toggleSelected());
+    expect(table.state.selected).toEqual(["x.md"]);
+    dispose();
+    const grouped = setup({ multiple: false, defaultState: { group: ["team"] } }).table;
+    change(() => grouped.rows[0].toggleSelected());
+    expect(grouped.state.selected).toEqual([]);
+  });
+});
+
+test("a parent that can't be selected itself is as selected as what is under it", () => {
+  const { table } = setup({ ...tree, canSelect: (row) => !row.sub });
+  const docs = table.row("docs");
+  change(() => docs.toggleSelected());
+  expect([docs.selected, docs.someSelected, table.state.selected]).toEqual([true, false, ["x.md"]]);
+  change(() => docs.toggleSelected());
+  expect([docs.selected, table.state.selected]).toEqual([false, []]);
+});
+
+test("a pinned row isn't in its group or under its parent too", () => {
+  const groups = setup({
+    defaultState: { group: ["team"], expanded: true, pinnedRows: { top: ["a"] } },
+  });
+  flush();
+  expect([groups.table.topRows.map(({ id }) => id), groups.ids()]).toEqual([
+    ["a"],
+    "team:north c e team:south b d",
+  ]);
+  // The group still counts it.
+  expect(groups.table.column("age").text(groups.table.rows[0])).toBe("105");
+  dispose();
+  const branches = setup({ ...tree, defaultState: { expanded: true, pinnedRows: { bottom: ["lib"] } } });
+  flush();
+  expect(branches.ids()).toBe("src a.ts docs x.md readme");
+});
+
+test("a tree's total is that of its top level, as a group's is", () => {
+  const { table } = setup({ ...tree, columns: [{ key: "id" }, { key: "size", aggregate: "sum" }] });
+  expect(table.column("size").total).toBe(15);
+});
+
+test("a heading says which columns are at its sides", () => {
+  const { table } = setup({ columns: [{ header: "Person", columns: columns.slice(0, 2) }, columns[2]] });
+  const [person, team] = table.headers[0].cells;
+  expect([person.first.id, person.last.id, team.first.id, team.last.id]).toEqual([
+    "name",
+    "age",
+    "team",
+    "team",
+  ]);
 });

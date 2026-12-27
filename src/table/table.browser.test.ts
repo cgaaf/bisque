@@ -1,10 +1,11 @@
 // Table in Chromium, Firefox and WebKit. What the rows are is tested without a browser, in
 // ../internal/impl/table.test.ts; this is what a person does to them.
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
 import { mount } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
 import tree from "./fixtures/features.rx";
 import scrolling from "./fixtures/scrolling.rx";
+import sideways from "./fixtures/sideways.rx";
 
 function setup() {
   const view = mount(basic);
@@ -365,6 +366,20 @@ test("scrollTo shows a row that isn't rendered", async () => {
   expect(row.top).toBeGreaterThanOrEqual(box.top + 29);
 });
 
+test("scrollTo shows a row whole when the rows are taller than was said", async () => {
+  const style = document.createElement("style");
+  style.textContent = "td[data-column=name] { line-height: 49px }";
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const { cell, getByRole, user, scroller } = scrolled();
+  await user.click(getByRole("button", { name: "Show 5000" }));
+  const box = scroller.getBoundingClientRect();
+  await expect
+    .poll(() => cell(5000, "name")?.getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(box.bottom + 1);
+  expect(cell(5000, "name")!.getBoundingClientRect().top).toBeGreaterThanOrEqual(box.top + 29);
+});
+
 test("cells of rows with the same value are joined, from the first row in view", async () => {
   const { cell, rows, scroller, filled } = scrolled();
   await expect.poll(filled).toBe(true);
@@ -428,4 +443,63 @@ test("cells: a drag selects, Ctrl adds, and copying gives what a spreadsheet pas
   cell(5, "count")!.dispatchEvent(event);
   expect(copied.getData("text/plain")).toBe(text());
   expect(event.defaultPrevented).toBe(true);
+});
+
+test("cells: a joined cell is one place for the keyboard, and part of what is selected", async () => {
+  const { cell, getByTestId, text, user } = scrolled();
+  await expect.poll(() => cell(6, "name")).not.toBeNull();
+  cell(0, "shelf")!.focus();
+  await user.keyboard("{ArrowDown}");
+  expect(document.activeElement).toBe(cell(5, "shelf"));
+  await user.keyboard("{ArrowUp}");
+  expect(document.activeElement).toBe(cell(0, "shelf"));
+  // Into it from a row that it covers, whose place the selection keeps.
+  await user.click(cell(2, "name")!);
+  await user.keyboard("{Shift>}{ArrowLeft}{/Shift}");
+  expect(document.activeElement).toBe(cell(0, "shelf"));
+  expect(getByTestId("count").textContent).toBe("2");
+  expect(text()).toBe("Shelf 0\tItem 2");
+  expect(cell(0, "shelf")!.getAttribute("aria-selected")).toBe("true");
+  expect(cell(0, "shelf")!.hasAttribute("data-active")).toBe(true);
+});
+
+test("a joined cell ends at a row whose details are open, so the columns stay in line", async () => {
+  const { cell, getByRole, user } = scrolled();
+  await user.click(getByRole("button", { name: "Details of Item 2" }));
+  await expect.poll(() => cell(3, "shelf")).not.toBeNull();
+  const left = (row: number) => cell(row, "name")!.getBoundingClientRect().left;
+  expect([1, 2, 3, 4, 5].map(left)).toEqual([1, 2, 3, 4, 5].map(() => left(0)));
+});
+
+test("Escape is left to others once a single cell is selected", async () => {
+  const { cell, user } = scrolled();
+  await expect.poll(() => cell(1, "name")).not.toBeNull();
+  const handled: boolean[] = [];
+  const listen = (event: KeyboardEvent) => {
+    if (event.key === "Escape") handled.push(event.defaultPrevented);
+  };
+  addEventListener("keydown", listen);
+  await user.click(cell(0, "name")!);
+  await user.keyboard("{Shift>}{ArrowDown}{/Shift}{Escape}{Escape}");
+  removeEventListener("keydown", listen);
+  expect(handled).toEqual([true, false]);
+});
+
+test("in a box that scrolls sideways only, the page's view decides which rows are rendered", async () => {
+  const { container, getByTestId, getByRole } = mount(sideways);
+  const rows = () => [...container.querySelectorAll<HTMLElement>("tr[data-row]")];
+  await expect.poll(() => rows().length).toBeGreaterThan(9);
+  expect(rows().length).toBeLessThan(100);
+  scrollTo(0, 90_000);
+  await expect.poll(() => rows().some((row) => row.dataset.row === "item-3000")).toBe(true);
+  expect(rows().length).toBeLessThan(100);
+  scrollTo(0, 0);
+  // The heading over two pinned columns is pinned as they are.
+  const heading = getByRole("columnheader", { name: "Item" });
+  expect([heading.dataset.pinned, heading.style.getPropertyValue("--column-offset")]).toEqual([
+    "start",
+    "0px",
+  ]);
+  expect(heading.hasAttribute("data-edge")).toBe(true);
+  expect(getByTestId("box").scrollHeight).toBeGreaterThan(300_000);
 });

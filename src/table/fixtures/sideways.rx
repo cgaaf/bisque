@@ -1,0 +1,32 @@
+import { createTable, createTableWindow } from "../../internal/table.js"
+import { tableCell, TableRoot, TableHeader, TableBody, TableRow } from "../table.rx"
+import { items } from "./items.js"
+
+// A long table that the page scrolls, in a box that scrolls sideways only.
+export default component Fixture() {
+  source rows: { id: string; name: string; shelf: string; count: number }[] := items(10000)
+  columns = [
+    { header: "Item", columns: [{ key: "name", header: "Name", width: 200, pin: "start" }, { key: "shelf", header: "Shelf", width: 100, pin: "start" }] },
+    { key: "count", header: "Count", width: 2000 },
+  ]
+  table = createTable({ rows: rows, columns: columns })
+  window = createTableWindow(table, { rowHeight: 30 })
+  <div data-testid="box" style={{ "overflow-x": "auto" }}>
+    <TableRoot table={table} aria-label="Items" style={{ "border-collapse": "collapse", width: "2300px", "table-layout": "fixed" }}>
+      <thead>
+        {for line in table.headers {
+          <tr>
+            {for cell in line.cells { <TableHeader cell={cell}>{cell.header}</TableHeader> }}
+          </tr>
+        }}
+      </thead>
+      <TableBody window={window}>
+        {for row in window.rows {
+          <TableRow row={row} style={{ height: "30px" }}>
+            {for column in table.columns { <td {...tableCell(column)} style={{ padding: "0" }}>{column.text(row)}</td> }}
+          </TableRow>
+        }}
+      </TableBody>
+    </TableRoot>
+  </div>
+}

@@ -92,6 +92,13 @@ export fn tableGridCell(cells: TableCellsInstance, row: TableRowInstance, column
   "data-active": cells.isActive(row, column) ? "" : undefined,
 }
 
+// A heading stays with the pinned columns under it, as a header cell of their own does.
+fn headingCell(cell: TableHeaderCell): PartProps => {
+  "data-pinned": cell.first.pinned,
+  "data-edge": (cell.first.pinned == "end" ? cell.first : cell.last).pinnedEdge ? "" : undefined,
+  style: cell.first.pinned == undefined ? undefined : { "--column-offset": `${(cell.first.pinned == "end" ? cell.last : cell.first).offset}px` },
+}
+
 export type TableHeaderProps = {
   // A cell of `table.headers`: a column's own header, or a heading over several columns.
   cell: TableHeaderCell
@@ -100,7 +107,7 @@ export type TableHeaderProps = {
 // A header cell. `aria-sort` says how its column is sorted, on a sorted column only.
 export component TableHeader({ cell, children, ...rest }: TableHeaderProps) {
   column = cell.column
-  own = column == undefined ? {} : tableCell(column)
+  own = column == undefined ? headingCell(cell) : tableCell(column)
   merged = latest mergeProps(own, rest)
   sorted = column?.sorted
   <th
@@ -267,7 +274,7 @@ export component TableSelectAll({ table, scope, children, ...rest }: TableSelect
   }
   own = { "aria-label": "Select all rows", ref: box.ref, onClick: press }
   merged = latest mergeProps(own, rest)
-  <input type="checkbox" {...merged} />
+  <input type="checkbox" disabled={!table.multiple} {...merged} />
 }
 
 export type TableExpandTriggerOptions = {

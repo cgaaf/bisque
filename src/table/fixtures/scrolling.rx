@@ -36,7 +36,7 @@ export default component Fixture() {
                 {if column.span(row) > 0 {
                   <td {...tableCell(column)} {...tableGridCell(cells, row, column)} rowspan={column.span(row)} style={{ padding: "0" }}>
                     {if column.id == "open" {
-                      <TableExpandTrigger row={row}>{`Details of ${row.data.name}`}</TableExpandTrigger>
+                      <TableExpandTrigger row={row} style={{ "white-space": "nowrap" }}>{`Details of ${row.data.name}`}</TableExpandTrigger>
                     } else {
                       {column.text(row)}
                     }}

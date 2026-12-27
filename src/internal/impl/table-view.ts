@@ -1,5 +1,5 @@
 // What a table needs from the page: which rows are in view, and dragging a column's edge.
-import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
+import { createEffect, createSignal, onCleanup, untrack, type Accessor } from "solid-js";
 import type { Column, Row, Table } from "./table.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -77,10 +77,12 @@ export function rangeIn(
 /** A row is a `<tr data-row>`, and the details under it a `<tr data-details>`, both with the row's id. */
 const idOf = (row: Element) => row.getAttribute("data-row") ?? row.getAttribute("data-details");
 
-/** The nearest element that scrolls `element` up and down; undefined when the page does. */
+/** The nearest element that scrolls `element` up and down; undefined when the page does. One that scrolls sideways
+ * says `auto` for both, so what counts is whether it holds more than it shows. */
 function scrollerOf(element: Element): MaybeElement {
   for (let above = element.parentElement; above && above !== document.body; above = above.parentElement)
-    if (/auto|scroll/.test(getComputedStyle(above).overflowY)) return above;
+    if (above.scrollHeight > above.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(above).overflowY))
+      return above;
   return undefined;
 }
 
@@ -102,7 +104,6 @@ export function createTableWindow(
   // The row that has focus stays in the document wherever the table is scrolled to, or the keyboard would lose its place.
   const [focused, setFocused] = createSignal<string | undefined>(undefined);
   const { internals } = untrack(table);
-  internals.windowed = true;
 
   const total = internals.memo(() => internals.onPage().length);
   const heights = internals.memo(() => {
@@ -132,25 +133,28 @@ export function createTableWindow(
     return kept() < start ? [page[kept()], ...list] : [...list, page[kept()]];
   });
 
-  internals.setRendered(rows);
+  onCleanup(internals.setWindow(rows));
 
   const focusIn = (event: FocusEvent) =>
     setFocused((event.target as Element).closest("[data-row]")?.getAttribute("data-row") ?? undefined);
   let read: (() => void) | undefined;
   const follow = (element: HTMLElement) => {
-    const scroller = scrollerOf(element);
     const scrolled = () => {
+      const scroller = scrollerOf(element);
       const { top } = element.getBoundingClientRect();
       const edge = scroller ? scroller.getBoundingClientRect().top + scroller.clientTop : 0;
       setView({ top: edge - top, height: scroller?.clientHeight ?? innerHeight });
     };
     read = scrolled;
     read();
-    // Of the page's scrolling, not of anything in it: a scroll event on an element doesn't bubble.
-    const target = scroller ?? document;
-    target.addEventListener("scroll", scrolled, { passive: true });
+    // Which element scrolls depends on how many rows there are, so every one around the table is listened to: a
+    // scroll event doesn't bubble, but it is captured.
+    const onScroll = ({ target }: Event) => {
+      if ((target as Node).contains(element)) scrolled();
+    };
+    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
     const resized = new ResizeObserver(scrolled);
-    resized.observe(scroller ?? document.documentElement);
+    for (let above: Element | null = element; above; above = above.parentElement) resized.observe(above);
 
     const measure = new ResizeObserver((entries) => {
       const ids = new Set(entries.flatMap(({ target: row }) => (row.isConnected ? (idOf(row) ?? []) : [])));
@@ -192,7 +196,7 @@ export function createTableWindow(
     element.addEventListener("focusin", focusIn);
     element.addEventListener("focusout", focusOut);
     return () => {
-      target.removeEventListener("scroll", scrolled);
+      document.removeEventListener("scroll", onScroll, { capture: true });
       element.removeEventListener("focusin", focusIn);
       element.removeEventListener("focusout", focusOut);
       for (const observer of [resized, measure, changed]) observer.disconnect();
@@ -231,6 +235,17 @@ export function createTableWindow(
       else if (end > top + height) scroller.scrollTop += end - top - height;
       // Now, not at the scroll event, so that the next flush renders the row.
       read?.();
+      // Rows that hadn't been rendered may turn out to have another height than was reckoned with, the row itself or
+      // those just above it.
+      requestAnimationFrame(() => {
+        const row = element.querySelector(`:scope > [data-row="${CSS.escape(id)}"]`)?.getBoundingClientRect();
+        if (!row) return;
+        const edge = scroller === document.documentElement ? 0 : scroller.getBoundingClientRect().top;
+        const above = row.top - edge - scroller.clientTop - covered;
+        const below = row.bottom - edge - scroller.clientTop - scroller.clientHeight;
+        if (above < 0) scroller.scrollTop += above;
+        else if (below > 0) scroller.scrollTop += Math.min(below, above);
+      });
     },
   };
 }

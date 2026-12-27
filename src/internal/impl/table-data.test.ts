@@ -279,3 +279,41 @@ test("sums leave out empty values", () => {
   expect(aggregates.mean([])).toBeUndefined();
   expect(aggregates.median([null])).toBeUndefined();
 });
+
+test("a filter's list matches dates that are equal", () => {
+  const test = defaultTest([new Date(5), Temporal.PlainDate.from("2026-01-02")]);
+  expect(
+    [new Date(5), new Date(6), Temporal.PlainDate.from("2026-01-02"), "x"].map((value) => test(value, {})),
+  ).toEqual([true, false, true, false]);
+});
+
+test("a date that isn't one is an empty value", () => {
+  const dates = [new Date(""), new Date(5)];
+  expect(countValues(Uint32Array.of(0, 1), dates).size).toBe(1);
+  expect(groupRows(Uint32Array.of(0, 1), ["due"], () => dates).map(({ value }) => value)).toEqual([
+    undefined,
+    dates[1],
+  ]);
+  expect([...sortByRank(Uint32Array.of(0, 1), rankValues(dates), true)]).toEqual([1, 0]);
+});
+
+test("values that read the same are one group, so that every group's id is its own", async () => {
+  const values = fc.array(fc.constantFrom(1, "1", 1n, 2, true, "true", null, "", undefined), {
+    minLength: 1,
+  });
+  await fc.assert(
+    fc.property(values, (list) => {
+      const groups = groupRows(Uint32Array.from(list.keys()), ["v"], () => list);
+      expect(new Set(groups.map(({ id }) => id)).size).toBe(groups.length);
+      expect(groups.flatMap(({ rows }) => [...rows]).toSorted((a, b) => a - b)).toEqual([...list.keys()]);
+    }),
+  );
+});
+
+test("the mean and median of bigints", () => {
+  expect([aggregates.mean([1n, 4n]), aggregates.median([1n, 4n]), aggregates.sum([1n, 4n])]).toEqual([
+    2.5,
+    2.5,
+    5n,
+  ]);
+});
