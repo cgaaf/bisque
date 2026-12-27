@@ -76,6 +76,11 @@ export declare class Layout {
     content(row: number): number;
     /** Where each row starts, with the end of them all (and a gap) last. */
     get tops(): Float64Array;
+    /** Where a row is, and how high. */
+    row(row: number): {
+        top: number;
+        height: number;
+    };
     /** Where an item is in the rows, and how high. */
     place({ row, cell, index }: Spot): {
         top: number;
@@ -84,13 +89,25 @@ export declare class Layout {
     /** What to render for a view of the rows, with `overscan` pixels beyond each edge. */
     window(view: View, overscan: number, { kept, held }?: Extra): Window;
 }
-/** Halfway between two layouts of the same grid, as a movement has it when `done` of it is over. */
+/** The same of `window` in another grid: from the first row, and from the first item of each cell, as far as they still
+ * follow each other. What comes after something new isn't in it: a filter that is taken off can put thousands between. */
+export declare function inGrid(window: Window, from: Grid, to: Grid): Window;
+/** Halfway between two layouts, as a movement has it when `done` of it is over. What is only in the second is where it
+ * has it: that doesn't move. */
 export declare class Between extends Layout {
     #private;
     constructor(from: Layout, to: Layout, done: number);
     cell(cell: string): {
         starts: Float64Array;
         known: number;
+    };
+    row(row: number): {
+        top: number;
+        height: number;
+    };
+    place(spot: Spot): {
+        top: number;
+        height: number;
     };
     head(cell: string): number;
     get tops(): Float64Array;

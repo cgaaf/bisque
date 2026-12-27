@@ -175,7 +175,7 @@ export function popoverTriggerGroup(
   return createMemo<PartProps>(() => ({ ref: setArea }));
 }
 
-// One popup for any number of triggers, such as every shift of a month: this holds them, each a plain button with
+// One popup for any number of triggers, such as every event of a month: this holds them, each a plain button with
 // `{...popoverGroupTrigger(value)}`, in place of a PopoverRoot and a PopoverTrigger for each.
 export function PopoverTriggerGroup(props: PopoverTriggerGroupProps) {
   const c = useContext(popover);
