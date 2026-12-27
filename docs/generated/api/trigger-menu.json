@@ -1,0 +1,442 @@
+{
+  "family": "trigger-menu",
+  "parts": [
+    {
+      "name": "TriggerMenuRoot",
+      "element": null,
+      "description": "Holds the triggers and which suggestion is highlighted. Renders no element.",
+      "props": [
+        {
+          "name": "triggers",
+          "type": "TriggerMenuTrigger[]",
+          "default": null,
+          "required": true,
+          "description": "What opens the menu. Each has a `char`, and may have a `boundary` (`word`, the default, `start` or `any`), `spaces`, a `maxLength` (50), a `filter` as on [Command](../command/) and the `type` of the token it inserts in a TokenInput (`mention`)."
+        },
+        {
+          "name": "onInsert",
+          "type": "(value: string, char: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with an item's value and the trigger once the item is in the text."
+        },
+        {
+          "name": "onMatchChange",
+          "type": "(match: TriggerMenuMatch | undefined) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the trigger and what is typed after it as they change, and with `undefined` when the menu closes. Use it to ask a server."
+        },
+        {
+          "name": "autoHighlight",
+          "type": "boolean",
+          "default": "true",
+          "required": false,
+          "description": "Whether the best match is highlighted, so that <kbd>Enter</kbd> or <kbd>Tab</kbd> inserts it."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "default": "true",
+          "required": false,
+          "description": "Whether the arrow keys go from the last item to the first."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Items are on their way: the popup stays open, TriggerMenuEmpty stays empty and the list is `aria-busy`."
+        }
+      ],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuTextarea",
+      "element": "textarea",
+      "description": "A [Textarea](../textarea/) that opens the menu, with the same props.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text. Pass it with `onValueChange` to control the textarea."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text at first, when the textarea isn't controlled, and what a form reset puts back."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new text on every input, and once when a form reset changes an uncontrolled textarea."
+        },
+        {
+          "name": "submitShortcut",
+          "type": "\"enter\" | \"mod+enter\"",
+          "default": null,
+          "required": false,
+          "description": "Which keys submit the textarea's form: \"enter\", with Shift+Enter for a new line, or \"mod+enter\" (Command or Control with Enter), with Enter for a new line. Without it Enter always starts a new line."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Present once the field's value has changed."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-filled",
+          "description": "Present when the field has a value."
+        },
+        {
+          "name": "data-focused",
+          "description": "Present while the field has focus."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Present when the field is invalid."
+        },
+        {
+          "name": "data-popup-open",
+          "description": "Present while the popup shows."
+        },
+        {
+          "name": "data-touched",
+          "description": "Present once the field has been focused and left."
+        },
+        {
+          "name": "data-valid",
+          "description": "Present when the field is valid."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuInput",
+      "element": "input",
+      "description": "An [Input](../input/) that opens the menu, with the same props. It is a combobox.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The input's value. Pass it with `onValueChange` to control the input."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The value at first, when the input isn't controlled. The first value is also the input's `value` attribute: what a form reset puts back."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new value on every input, and once when a form reset changes an uncontrolled input."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Present once the field's value has changed."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-filled",
+          "description": "Present when the field has a value."
+        },
+        {
+          "name": "data-focused",
+          "description": "Present while the field has focus."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Present when the field is invalid."
+        },
+        {
+          "name": "data-popup-open",
+          "description": "Present while the popup shows."
+        },
+        {
+          "name": "data-touched",
+          "description": "Present once the field has been focused and left."
+        },
+        {
+          "name": "data-valid",
+          "description": "Present when the field is valid."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuTokenInput",
+      "element": "div",
+      "description": "A [Token Input](../token-input/) that opens the menu, with the same props. An item inserts a token.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text, with its tokens written as `[@label](type:value)`."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text at first, when the input isn't controlled, and what a form reset puts back."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new text after each edit, and once when a form reset changes an uncontrolled input."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "Shown while it is empty: with `[data-empty]::before { content: attr(aria-placeholder) }`."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The name the text is submitted under. Default: its field's."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": "Whether the form needs a text."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": "Whether it can be focused, changed and submitted."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": "Whether it can only be read. It can still be focused, and is submitted."
+        },
+        {
+          "name": "submitShortcut",
+          "type": "\"enter\" | \"mod+enter\"",
+          "default": null,
+          "required": false,
+          "description": "Which keys submit its form, as on Textarea."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Present once the field's value has changed."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-empty",
+          "description": ""
+        },
+        {
+          "name": "data-filled",
+          "description": "Present when the field has a value."
+        },
+        {
+          "name": "data-focused",
+          "description": "Present while the field has focus."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Present when the field is invalid."
+        },
+        {
+          "name": "data-popup-open",
+          "description": "Present while the popup shows."
+        },
+        {
+          "name": "data-readonly",
+          "description": "Present when the field is read-only."
+        },
+        {
+          "name": "data-touched",
+          "description": "Present once the field has been focused and left."
+        },
+        {
+          "name": "data-valid",
+          "description": "Present when the field is valid."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuPopup",
+      "element": "div",
+      "description": "The popup, a native `popover` at the trigger. Give it a `max-height` and `overflow-y: auto`: the highlighted item is scrolled into view.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-side",
+          "description": "The side of the text the popup is on."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuList",
+      "element": "div",
+      "description": "The items of one trigger. Name it with `aria-label`.",
+      "props": [
+        {
+          "name": "trigger",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "Which trigger it is for. Leave it out when there is one."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-loading",
+          "description": "Present while the root's `loading`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuItem",
+      "element": "div",
+      "description": "One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it, so its `onClick` runs for them too.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": true,
+          "description": "What `onInsert` is called with. Unique in its list."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text to search and insert, when it isn't the text shown."
+        },
+        {
+          "name": "keywords",
+          "type": "string[]",
+          "default": null,
+          "required": false,
+          "description": "More words that find it. They aren't shown."
+        },
+        {
+          "name": "insert",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text to insert, instead of the trigger, the label and a space. Empty, it only takes the trigger away."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "The item can't be chosen, and the arrow keys skip it."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when the item is disabled."
+        },
+        {
+          "name": "data-highlighted",
+          "description": "Present on the item that <kbd>Enter</kbd> inserts."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuGroup",
+      "element": "div",
+      "description": "Groups items under a label. Hidden while none of them match.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuGroupLabel",
+      "element": "div",
+      "description": "Names its group.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuEmpty",
+      "element": "div",
+      "description": "Shows its content while no item matches, and keeps the popup open for it. Place it beside the lists, not in one.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-empty",
+          "description": "Present while no item matches."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuStatus",
+      "element": "div",
+      "description": "What screen readers hear while the popup shows, such as how many suggestions there are. Place it beside the field, not in the popup.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "TriggerMenuButton",
+      "element": "button",
+      "description": "A button that types a trigger at the caret, which opens its menu.",
+      "props": [
+        {
+          "name": "trigger",
+          "type": "string",
+          "default": null,
+          "required": true,
+          "description": "The trigger it types."
+        }
+      ],
+      "dataAttributes": [],
+      "cssVariables": []
+    }
+  ]
+}

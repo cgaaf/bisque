@@ -77,9 +77,11 @@ const COMPONENTS = [
   "toast",
   "toggle",
   "toggle-group",
+  "token-input",
   "toolbar",
   "tooltip",
   "tree",
+  "trigger-menu",
 ];
 
 // Words that aren't written with only their first letter capital.

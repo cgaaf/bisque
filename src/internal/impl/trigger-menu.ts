@@ -1,7 +1,8 @@
 // The menu that a trigger such as `@` opens while someone writes. `../trigger-menu.d.rx` declares how `.rx` may call
 // it. It says what is being asked for and where; ./option-list.ts does the rest.
 import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
-import { editorOf, type Token } from "./text-editor.ts";
+import { editorOf, type TextEditor } from "./text-editor.ts";
+import type { Token } from "./token-text.ts";
 import { findTrigger, type Trigger } from "./trigger-match.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -20,8 +21,11 @@ export type TriggerMatch = {
 export type TriggerMenuActions = {
   /** Closes the menu until another trigger is typed. */
   dismiss: () => void;
-  /** Puts `text`, or a token where the field takes them, in the place of the trigger and what follows it. */
-  insert: (text: string, token: Token | undefined) => void;
+  /** Puts `text` in the place of the trigger and what is typed after it. */
+  insert: (text: string) => void;
+  /** Puts an item there: a token of `type` where the field takes tokens, else the trigger and the label. A space
+   * follows it, unless there is one. */
+  insertItem: (item: Token) => void;
   /** Types the trigger at the caret. */
   start: (char: string) => void;
 };
@@ -72,15 +76,16 @@ export function createTriggerMatch(
     write({ open: true, char, query, ...editor.boxAt(char.length + query.length) });
   };
 
+  const follow = () => {
+    if (current.open) update(false);
+  };
+
   createEffect(
     () => field(),
     (el) => {
       if (!el) return;
       const listeners = new AbortController();
       const { signal } = listeners;
-      const follow = () => {
-        if (current.open) update(false);
-      };
       const input = (event: Event) => {
         if (event.target === el) afterwards(() => update(true));
       };
@@ -100,16 +105,25 @@ export function createTriggerMatch(
     done = at;
     close();
   };
+  const replace = (content: (editor: TextEditor, char: string) => [text: string, token?: Token]) => {
+    const { char, query, open } = current;
+    if (!open) return;
+    dismiss();
+    afterwards(() => {
+      const editor = editorOf(untrack(field)!);
+      editor.replace(char.length + query.length, ...content(editor, char));
+    });
+  };
   return [
     match,
     {
       dismiss,
-      insert: (text, token) => {
-        const { char, query, open } = current;
-        if (!open) return;
-        dismiss();
-        afterwards(() => editorOf(untrack(field)!).replace(char.length + query.length, text, token));
-      },
+      insert: (text) => replace(() => [text]),
+      insertItem: (item) =>
+        replace((editor, char) => {
+          const space = /^\s/.test(editor.after()) ? "" : " ";
+          return editor.tokens ? [space, item] : [`${char}${item.label}${space}`];
+        }),
       start: (char) => {
         const el = untrack(field);
         if (!el) return;
@@ -121,6 +135,3 @@ export function createTriggerMatch(
     },
   ];
 }
-
-/** The character after the caret is a space already, so what is inserted needs none of its own. */
-export const spaceAfter = (field: HTMLElement): string => (/^\s/.test(editorOf(field).after()) ? "" : " ");

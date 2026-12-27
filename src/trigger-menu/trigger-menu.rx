@@ -2,14 +2,15 @@
 // the popup is placed at the trigger. The text is a Textarea, an Input or a TokenInput inside the root.
 //
 // What is typed is read from the field itself, so the field keeps its own value, and undo takes back a choice.
-import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createOptionList } from "../internal/option-list.js"
-import { createTriggerMatch, spaceAfter } from "../internal/trigger-menu.js"
+import { createTriggerMatch } from "../internal/trigger-menu.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { createOpened } from "../internal/native.js"
 import { elementText } from "../internal/listbox.js"
 import { Textarea, TextareaComponentProps } from "../textarea/textarea.rx"
 import { Input, InputComponentProps } from "../input/input.rx"
+import { TokenInput, TokenInputProps } from "../token-input/token-input.rx"
 import { ButtonProps, DivProps, PartProps, PlacementProps } from "../internal/types.rx"
 
 export type TriggerMenuTrigger = {
@@ -21,6 +22,8 @@ export type TriggerMenuTrigger = {
   spaces?: boolean
   // The most characters typed after it, until it is text again. Default: 50.
   maxLength?: number
+  // The type of the token that an item inserts in a TokenInput. Default: "mention".
+  type?: string
   // How typing narrows the items, as Command's `filter`. `false` for results a server has filtered. Default: "fuzzy".
   filter?: "fuzzy" | "contains" | "startsWith" | false | ((label: string, query: string) => boolean | number)
 }
@@ -82,7 +85,10 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
   source hasEmpty: boolean := false
   id = createId("trigger-menu")
   triggers = latest props.triggers
-  isLoading = latest props.loading ?? false
+  // `loading` is often read from an answer that can fail, which is the app's to show, as in Combobox.
+  safe = createSafeProps()
+  _safe = guardProps(safe, props, ["loading"], [])
+  isLoading = safe.loading ?? false
 
   // The app's handlers run in a change of their own, as in Combobox.
   action changed(match: TriggerMenuMatch | undefined) {
@@ -95,8 +101,9 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
   isOpen = match.open
   char = match.char
   query = match.query
+  current = triggers.find((trigger) => trigger.char == char)
   options = {
-    filter: triggers.find((trigger) => trigger.char == char)?.filter ?? "fuzzy",
+    filter: current?.filter ?? "fuzzy",
     autoHighlight: latest props.autoHighlight ?? true,
     loop: latest props.loop ?? true,
     quiet: true,
@@ -116,9 +123,12 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
     }
   }
   action choose(value: string, label: string, insert: string | undefined) {
-    if (field == undefined) { return }
     let used = char
-    actions.insert(insert ?? `${used}${label}${spaceAfter(field)}`, undefined)
+    if (insert == undefined) {
+      actions.insertItem({ type: current?.type ?? "mention", value: value, label: label })
+    } else {
+      actions.insert(insert)
+    }
     if (props.onInsert) {
       let report = props.onInsert
       onFlush(() => { report(value, used) })
@@ -189,6 +199,14 @@ export component TriggerMenuInput(props: InputComponentProps) {
   own = triggerMenuField(c, true)
   merged = latest mergeProps({ ...own, autocomplete: "off" }, props)
   <Input {...merged} />
+}
+
+// The same in a TokenInput, where an item inserts a token.
+export component TriggerMenuTokenInput(props: TokenInputProps) {
+  c = use triggerMenu
+  own = triggerMenuField(c, false)
+  merged = latest mergeProps(own, props)
+  <TokenInput {...merged} />
 }
 
 export type TriggerMenuPopupProps = DivProps & PlacementProps

@@ -1,5 +1,5 @@
 import { mergeProps } from "../internal/props.js"
-import { submitFrom } from "../internal/field.js"
+import { submitByKey } from "../internal/field.js"
 import { field, fieldControl } from "../field/field.rx"
 import { TextareaProps } from "../internal/types.rx"
 
@@ -25,14 +25,7 @@ export component Textarea(props: TextareaComponentProps) {
     }
   }
   action keyDown(event: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) {
-    // Enter may have chosen from a TriggerMenu.
-    if (event.defaultPrevented || submitShortcut == undefined || event.key != "Enter") { return }
-    // keyCode 229: WebKit has sent the Enter that confirms a composition after `compositionend`.
-    if (event.isComposing || event.keyCode == 229) { return }
-    let submits = submitShortcut == "enter" ? !event.shiftKey : event.metaKey || event.ctrlKey
-    if (!submits || event.currentTarget.form == null) { return }
-    event.preventDefault()
-    if (!event.repeat) { submitFrom(event.currentTarget) }
+    submitByKey(event, submitShortcut, event.currentTarget)
   }
   own = fieldControl(f, value, peek(defaultValue ?? ""), report, disabled == true)
   merged = mergeProps({ ...own, onKeyDown: keyDown }, latest rest)

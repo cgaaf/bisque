@@ -1,0 +1,106 @@
+.TokenInputHero {
+  display: grid;
+  gap: 0.375rem;
+  width: min(100%, 24rem);
+
+  .Label {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .Editor {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #16161a);
+    color: inherit;
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+
+  .Editor:focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: -1px;
+  }
+
+  .Editor[data-empty]::before {
+    content: attr(aria-placeholder);
+    float: left;
+    height: 0;
+    color: light-dark(#8b8b96, #6f6f7b);
+    pointer-events: none;
+  }
+
+  .Editor [data-token] {
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.3125rem;
+    background: light-dark(#e5ecff, #232f52);
+    color: light-dark(#2446b8, #a9bfff);
+    font-size: 0.875rem;
+  }
+
+  .Editor [data-token="mention"]::before {
+    content: "@";
+  }
+
+  .Editor [data-token="file"] {
+    background: light-dark(#ececf1, #2a2a31);
+    color: inherit;
+  }
+
+  .Popup {
+    box-sizing: border-box;
+    width: 15rem;
+    max-height: 14rem;
+    padding: 0.25rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #1c1c21);
+    color: inherit;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    overflow-y: auto;
+    transition: opacity 120ms;
+  }
+
+  .Popup:popover-open {
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .Item {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.3125rem;
+    font-size: 0.875rem;
+    cursor: default;
+  }
+
+  /* Focus stays in the text: this is the item that Enter inserts. */
+  .Item[data-highlighted] {
+    background: light-dark(#ececf1, #2a2a31);
+  }
+
+  .Item::highlight(bisque-match) {
+    color: light-dark(#2f5bea, #8eabff);
+  }
+
+  .Note {
+    margin-inline-start: auto;
+    color: light-dark(#63636e, #9a9aa6);
+    font-size: 0.75rem;
+  }
+
+  .Value {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: light-dark(#63636e, #9a9aa6);
+    overflow-wrap: anywhere;
+  }
+}

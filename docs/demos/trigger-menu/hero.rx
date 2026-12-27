@@ -1,0 +1,24 @@
+import { TriggerMenuRoot, TriggerMenuTextarea, TriggerMenuPopup, TriggerMenuList, TriggerMenuItem } from "../../../src/trigger-menu/trigger-menu.rx"
+import { FieldRoot, FieldLabel } from "../../../src/field/field.rx"
+
+export component TriggerMenuHero() {
+  today = "27 December"
+  <TriggerMenuRoot triggers={[{ char: "@", spaces: true }, { char: "/", boundary: "start" }]}>
+    <FieldRoot class="TriggerMenuHero" name="comment">
+      <FieldLabel class="Label">Comment</FieldLabel>
+      <TriggerMenuTextarea class="Textarea" placeholder="Type @ to mention someone, or / for a command" />
+      <TriggerMenuPopup class="Popup" sideOffset={4}>
+        <TriggerMenuList trigger="@" aria-label="People">
+          <TriggerMenuItem class="Item" value="hollis">Hollis Grant</TriggerMenuItem>
+          <TriggerMenuItem class="Item" value="ines">Inès Moreau</TriggerMenuItem>
+          <TriggerMenuItem class="Item" value="kwame">Kwame Boateng</TriggerMenuItem>
+          <TriggerMenuItem class="Item" value="sofia">Sofia Lind</TriggerMenuItem>
+        </TriggerMenuList>
+        <TriggerMenuList trigger="/" aria-label="Commands">
+          <TriggerMenuItem class="Item" value="today" label="today" insert={today}>/today <span class="Note">{today}</span></TriggerMenuItem>
+          <TriggerMenuItem class="Item" value="thanks" label="thanks" insert="Thank you for looking into this!">/thanks <span class="Note">A short thank you</span></TriggerMenuItem>
+        </TriggerMenuList>
+      </TriggerMenuPopup>
+    </FieldRoot>
+  </TriggerMenuRoot>
+}

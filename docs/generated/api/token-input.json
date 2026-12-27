@@ -1,0 +1,114 @@
+{
+  "family": "token-input",
+  "parts": [
+    {
+      "name": "TokenInput",
+      "element": "div",
+      "description": "The text and its tokens. Inside a FieldRoot it is the field's control. A hidden `<textarea>` beside it holds the value for the form.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text, with each token written as `[@label](type:value)`. Pass it with `onValueChange` to control the input. A value from outside replaces the content, and what could be undone with it."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text at first, when the input isn't controlled, and what a form reset puts back."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the new text after each edit, and once when a form reset changes an uncontrolled input."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "What to show while it is empty, as `aria-placeholder`. Show it in a `::before`."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The name the text is submitted under. Default: its field's."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": "Whether the form needs a text."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": "Whether it can be focused, changed and submitted."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": "Whether it can only be read. It can still be focused, and is submitted."
+        },
+        {
+          "name": "submitShortcut",
+          "type": "\"enter\" | \"mod+enter\"",
+          "default": null,
+          "required": false,
+          "description": "Which keys submit its form: `enter` (Shift+Enter starts a new line) or `mod+enter` (Command or Control with Enter). Without it, Enter always starts a new line."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Inside a FieldRoot: present while the value differs from the one it started with."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the input is disabled."
+        },
+        {
+          "name": "data-empty",
+          "description": "Present while it holds nothing."
+        },
+        {
+          "name": "data-filled",
+          "description": "Inside a FieldRoot: present while the input isn't empty."
+        },
+        {
+          "name": "data-focused",
+          "description": "Inside a FieldRoot: present while the input has focus."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Inside a FieldRoot: present when the field is invalid."
+        },
+        {
+          "name": "data-readonly",
+          "description": "Present when the input is read-only."
+        },
+        {
+          "name": "data-touched",
+          "description": "Inside a FieldRoot: present once the input has been focused and left."
+        },
+        {
+          "name": "data-valid",
+          "description": "Inside a FieldRoot: present when the field has been validated and passed."
+        }
+      ],
+      "cssVariables": []
+    }
+  ]
+}

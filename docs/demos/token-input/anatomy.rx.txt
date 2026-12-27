@@ -1,0 +1,8 @@
+import { TokenInput } from "./bisque/token-input/token-input.rx"
+
+<TokenInput
+  aria-label="Message"
+  placeholder="Write a message"
+  value={text}
+  onValueChange={(next) => { text := next }}
+/>

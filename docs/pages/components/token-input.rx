@@ -1,0 +1,54 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { TokenInputHero } from "../../demos/token-input/hero.rx"
+
+export default component Page() {
+  <DocsPage title="Token Input" subtitle="A text with tokens in it, such as people who are mentioned and files that are attached.">
+    <Demo source="token-input/hero"><TokenInputHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>It is one part. Import it and use it:</p>
+    <Code file="token-input/anatomy.rx.txt" />
+    <p>
+      For tokens alone, with no text between them, use <a href="../tags-input/">Tags Input</a>.
+    </p>
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      All of the editing. The part is an element with <code>contenteditable="plaintext-only"</code>, and each token is
+      an element in it that can't be edited. The browser moves the caret past a token in one press, deletes it whole,
+      and undoes both what was typed and what was inserted. The library reads the text and writes the tokens.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="value">The value</h3>
+    <p>
+      The value is text, with each token written as <code>[@label](type:value)</code>. It is what a form sends and what
+      is copied, so a token survives being pasted into another app and back. Text that only looks like a token is
+      written with a backslash before it.
+    </p>
+    <Code file="token-input/insert.rx.txt" />
+
+    <h3 id="suggestions">Suggesting tokens</h3>
+    <p>
+      Put it in a <a href="../trigger-menu/">Trigger Menu</a> as <code>TriggerMenuTokenInput</code>, as the first demo
+      does. The trigger's <code>type</code> is the type of the token that an item inserts.
+    </p>
+
+    <h3 id="styling">Styling tokens</h3>
+    <p>
+      A token has its type in <code>data-token</code> and its value in <code>data-value</code>:{" "}
+      <code>[data-token="file"]</code> styles the files. Use <code>::before</code> for an icon. Tokens hold only their
+      label.
+    </p>
+
+    <h3 id="placeholder">Placeholder</h3>
+    <p>
+      The element has no placeholder of its own. Show <code>attr(aria-placeholder)</code> in a <code>::before</code>{" "}
+      while it has <code>data-empty</code>.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="token-input" />
+  </DocsPage>
+}

@@ -4,8 +4,7 @@
 // Replacing goes through `document.execCommand`. It is deprecated and has no successor, and it is the one way to
 // change a text and keep the browser's own undo: every engine has it.
 
-/** A piece of a token input that is moved and deleted as one. */
-export type Token = { type: string; value: string; label: string };
+import type { Token } from "./token-text.ts";
 
 export type TextEditor = {
   /** The text before the caret, or undefined without one: no focus, or a selection. A token reads as U+FFFC. */
@@ -14,8 +13,13 @@ export type TextEditor = {
   after: () => string;
   /** Where the character `back` places before the caret is, from the corner of the element's border box. */
   boxAt: (back: number) => { x: number; y: number; height: number };
-  /** Puts `content` in the place of the `back` characters before the caret, as one step to undo. */
+  /**
+   * Puts `content` in the place of the `back` characters before the caret, as one step to undo. A `token` goes before
+   * it where the field takes tokens, and is left out where it doesn't.
+   */
   replace: (back: number, content: string, token?: Token) => void;
+  /** Whether the field takes tokens. */
+  tokens: boolean;
 };
 
 type TextField = HTMLInputElement | HTMLTextAreaElement;
@@ -79,6 +83,7 @@ function fieldEditor(field: TextField): TextEditor {
         ? field.value.slice(0, caret())
         : undefined,
     after: () => field.value.charAt(caret()),
+    tokens: false,
     boxAt: (back) => boxInField(field, caret() - back),
     replace: (back, content) => {
       field.setSelectionRange(caret() - back, caret());
@@ -87,7 +92,96 @@ function fieldEditor(field: TextField): TextEditor {
   };
 }
 
-/** The editor of a text field, or of an element with `contenteditable`. */
-export function editorOf(element: HTMLElement): TextEditor {
-  return fieldEditor(element as TextField);
+const TOKEN = "[data-token]";
+
+export function tokenElement({ type, value, label }: Token): HTMLElement {
+  const element = document.createElement("span");
+  element.dataset.token = type;
+  element.dataset.value = value;
+  element.contentEditable = "false";
+  element.textContent = label;
+  return element;
 }
+
+/** The caret as a place between nodes or in a text, if it is in `element`. */
+export function caretIn(element: HTMLElement): Range | undefined {
+  const selection = getSelection();
+  if (!selection?.isCollapsed || !element.contains(selection.anchorNode)) return undefined;
+  return selection.getRangeAt(0);
+}
+
+/**
+ * Writes `content` over the selection of an element whose text is plain. Its tokens are elements, which the browser
+ * inserts only where rich text may be written, so it is that for a moment. Undo knows nothing of the attribute.
+ */
+export function insertContent(element: HTMLElement, content: readonly (string | Token)[]): void {
+  const holder = document.createElement("div");
+  holder.append(...content.map((piece) => (typeof piece === "string" ? piece : tokenElement(piece))));
+  element.contentEditable = "true";
+  document.execCommand("insertHTML", false, holder.innerHTML);
+  element.contentEditable = "plaintext-only";
+  const caret = caretIn(element);
+  // Chrome leaves the caret in a token that comes last.
+  const token = caret?.startContainer.parentElement?.closest(TOKEN);
+  if (token) getSelection()!.collapse(token.parentNode, [...token.parentNode!.childNodes].indexOf(token) + 1);
+}
+
+/** The place `back` characters before the caret, with no token in between. */
+function startOf(element: HTMLElement, caret: Range, back: number): [Node, number] {
+  let node: Node | null = caret.startContainer;
+  let offset = caret.startOffset;
+  if (node.nodeType !== Node.TEXT_NODE) {
+    node = node.childNodes[offset - 1] ?? null;
+    offset = node?.textContent?.length ?? 0;
+  }
+  while (node && back > offset) {
+    back -= offset;
+    node = node.previousSibling;
+    offset = node?.textContent?.length ?? 0;
+  }
+  return node ? [node, offset - back] : [element, 0];
+}
+
+function contentEditor(element: HTMLElement): TextEditor {
+  const read = (from: "before" | "after") => {
+    const caret = caretIn(element);
+    if (!caret || document.activeElement !== element) return undefined;
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    if (from === "before") range.setEnd(caret.startContainer, caret.startOffset);
+    else range.setStart(caret.startContainer, caret.startOffset);
+    const content = range.cloneContents();
+    for (const token of content.querySelectorAll(TOKEN)) token.replaceWith("\uFFFC");
+    for (const line of content.querySelectorAll("br")) line.replaceWith("\n");
+    return content.textContent ?? "";
+  };
+  return {
+    before: () => read("before"),
+    after: () => read("after")?.[0] ?? "",
+    tokens: true,
+    boxAt: (back) => {
+      const range = document.createRange();
+      const [node, offset] = startOf(element, caretIn(element)!, back);
+      range.setStart(node, offset);
+      range.setEnd(node, offset + 1);
+      const box = range.getBoundingClientRect();
+      const corner = element.getBoundingClientRect();
+      return { x: box.left - corner.left, y: box.top - corner.top, height: box.height };
+    },
+    replace: (back, content, token) => {
+      const caret = caretIn(element);
+      if (!caret) return;
+      const { startContainer, startOffset } = caret;
+      const [node, offset] = startOf(element, caret, back);
+      if (back > 0) getSelection()!.setBaseAndExtent(node, offset, startContainer, startOffset);
+      if (token) insertContent(element, content === "" ? [token] : [token, content]);
+      else insertText(content);
+    },
+  };
+}
+
+/** The editor of a text field, or of a token input. */
+export const editorOf = (element: HTMLElement): TextEditor =>
+  element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+    ? fieldEditor(element)
+    : contentEditor(element);

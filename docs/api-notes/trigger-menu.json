@@ -1,0 +1,89 @@
+{
+  "TriggerMenuRoot": {
+    "description": "Holds the triggers and which suggestion is highlighted. Renders no element.",
+    "props": {
+      "triggers": "What opens the menu. Each has a `char`, and may have a `boundary` (`word`, the default, `start` or `any`), `spaces`, a `maxLength` (50), a `filter` as on [Command](../command/) and the `type` of the token it inserts in a TokenInput (`mention`).",
+      "onInsert": "Called with an item's value and the trigger once the item is in the text.",
+      "onMatchChange": "Called with the trigger and what is typed after it as they change, and with `undefined` when the menu closes. Use it to ask a server.",
+      "autoHighlight": "Whether the best match is highlighted, so that <kbd>Enter</kbd> or <kbd>Tab</kbd> inserts it.",
+      "loop": "Whether the arrow keys go from the last item to the first.",
+      "loading": "Items are on their way: the popup stays open, TriggerMenuEmpty stays empty and the list is `aria-busy`."
+    }
+  },
+  "TriggerMenuTextarea": {
+    "description": "A [Textarea](../textarea/) that opens the menu, with the same props.",
+    "dataAttributes": {
+      "data-popup-open": "Present while the popup shows."
+    }
+  },
+  "TriggerMenuInput": {
+    "description": "An [Input](../input/) that opens the menu, with the same props. It is a combobox.",
+    "dataAttributes": {
+      "data-popup-open": "Present while the popup shows."
+    }
+  },
+  "TriggerMenuTokenInput": {
+    "description": "A [Token Input](../token-input/) that opens the menu, with the same props. An item inserts a token.",
+    "dataAttributes": {
+      "data-popup-open": "Present while the popup shows."
+    }
+  },
+  "TriggerMenuPopup": {
+    "description": "The popup, a native `popover` at the trigger. Give it a `max-height` and `overflow-y: auto`: the highlighted item is scrolled into view.",
+    "dataAttributes": {
+      "data-side": "The side of the text the popup is on."
+    }
+  },
+  "TriggerMenuList": {
+    "description": "The items of one trigger. Name it with `aria-label`.",
+    "props": {
+      "trigger": "Which trigger it is for. Leave it out when there is one."
+    },
+    "dataAttributes": {
+      "data-loading": "Present while the root's `loading`.",
+      "data-bisque-closed": null
+    }
+  },
+  "TriggerMenuItem": {
+    "description": "One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it, so its `onClick` runs for them too.",
+    "props": {
+      "value": "What `onInsert` is called with. Unique in its list.",
+      "label": "The text to search and insert, when it isn't the text shown.",
+      "keywords": "More words that find it. They aren't shown.",
+      "insert": "The text to insert, instead of the trigger, the label and a space. Empty, it only takes the trigger away.",
+      "disabled": "The item can't be chosen, and the arrow keys skip it."
+    },
+    "dataAttributes": {
+      "data-highlighted": "Present on the item that <kbd>Enter</kbd> inserts.",
+      "data-disabled": "Present when the item is disabled.",
+      "data-bisque-item": null,
+      "data-value": null,
+      "data-label": null,
+      "data-keywords": null
+    }
+  },
+  "TriggerMenuGroup": {
+    "description": "Groups items under a label. Hidden while none of them match.",
+    "dataAttributes": {
+      "data-bisque-group": null
+    }
+  },
+  "TriggerMenuGroupLabel": {
+    "description": "Names its group."
+  },
+  "TriggerMenuEmpty": {
+    "description": "Shows its content while no item matches, and keeps the popup open for it. Place it beside the lists, not in one.",
+    "dataAttributes": {
+      "data-empty": "Present while no item matches."
+    }
+  },
+  "TriggerMenuStatus": {
+    "description": "What screen readers hear while the popup shows, such as how many suggestions there are. Place it beside the field, not in the popup."
+  },
+  "TriggerMenuButton": {
+    "description": "A button that types a trigger at the caret, which opens its menu.",
+    "props": {
+      "trigger": "The trigger it types."
+    }
+  }
+}

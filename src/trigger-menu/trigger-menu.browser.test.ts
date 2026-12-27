@@ -31,7 +31,9 @@ test("a trigger opens the menu at its place, and typing narrows it", async () =>
   const style = getComputedStyle(field);
   const letter = 16 * 0.6;
   // Three characters into the first line, and under it.
-  expect(Math.abs(popup.left - (box.left + Number.parseFloat(style.paddingLeft) + 1 + 3 * letter))).toBeLessThan(3);
+  expect(
+    Math.abs(popup.left - (box.left + Number.parseFloat(style.paddingLeft) + 1 + 3 * letter)),
+  ).toBeLessThan(3);
   expect(popup.top - box.top).toBeGreaterThan(18);
   expect(popup.top - box.top).toBeLessThan(30);
   await app.user.keyboard("nav");

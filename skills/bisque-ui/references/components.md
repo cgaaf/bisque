@@ -62,6 +62,8 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Toast | Short messages that appear without taking focus and go away by themselves. | [toast.md](toast.md) |
 | Toggle | A button that is either pressed or not. | [toggle.md](toggle.md) |
 | Toggle Group | A set of toggles that share one state. | [toggle-group.md](toggle-group.md) |
+| Token Input | A text with tokens in it, such as people who are mentioned and files that are attached. | [token-input.md](token-input.md) |
 | Toolbar | A row of buttons and controls that is one stop for the Tab key. | [toolbar.md](toolbar.md) |
 | Tooltip | A short label that appears when a button is hovered or focused. | [tooltip.md](tooltip.md) |
 | Tree | Items inside items, opened and closed in place, to browse and select from. | [tree.md](tree.md) |
+| Trigger Menu | Suggestions while someone writes: people after an @, commands after a slash. | [trigger-menu.md](trigger-menu.md) |

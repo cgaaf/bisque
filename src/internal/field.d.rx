@@ -14,6 +14,6 @@ export pure fn isFilled(value: unknown): boolean
 export pure fn isEmptyView(view: unknown): boolean
 export pure fn createFormReset(ref element: Element | undefined, onReset: () => void) instantiates
 export fn setInputValue(input: HTMLInputElement | HTMLTextAreaElement | undefined, value: string): void
-export fn submitFrom(control: HTMLTextAreaElement): void
+export fn submitByKey(event: KeyboardEvent, shortcut: "enter" | "mod+enter" | undefined, control: HTMLTextAreaElement | undefined): void
 export fn reportFailure(error: unknown): void
 export pure fn createSubmission(): [ref import("./impl/field.ts").FormSubmission, (handler: (values: any) => any, values: import("./impl/field.ts").FormValues, id: number, onDone: () => void, onError: (error: unknown) => void) => void] instantiates

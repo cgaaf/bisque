@@ -1,0 +1,88 @@
+// A text with tokens in it: people who are mentioned, files that are attached. Each token is moved, deleted and copied
+// as one. The browser does the editing (see ../internal/impl/token-input.ts).
+//
+// The value is text, with each token written as `[@Ada Lovelace](mention:ada)`: what a form sends, what is copied, and
+// what `parseTokens` in ../internal/token-input.js reads. A hidden <textarea> holds it for the form and the field.
+import { mergeProps, createRef } from "../internal/props.js"
+import { createTokenInput } from "../internal/token-input.js"
+import { submitByKey } from "../internal/field.js"
+import { createInputValue } from "../internal/listbox.js"
+import { field, fieldControl, fieldControlProps } from "../field/field.rx"
+import { DivProps } from "../internal/types.rx"
+
+export type TokenInputProps = {
+  // The text, with its tokens written as `[@label](type:value)`.
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  // Shown while it is empty: with `[data-empty]::before { content: attr(aria-placeholder) }`.
+  placeholder?: string
+  name?: string
+  required?: boolean
+  disabled?: boolean
+  readOnly?: boolean
+  // Which keys submit its form, as on Textarea.
+  submitShortcut?: "enter" | "mod+enter"
+} & Omit<DivProps, "children">
+
+export component TokenInput(props: TokenInputProps) {
+  f = use field
+  source element: HTMLElement | undefined := undefined
+  source hidden: HTMLTextAreaElement | undefined := undefined
+  { value, defaultValue, onValueChange, placeholder, name, required, disabled, readOnly, submitShortcut, ...rest } = props
+  // As in Input: the app's handler runs in a change of its own.
+  action report(next: string) {
+    if (onValueChange) {
+      let handler = onValueChange
+      onFlush(() => { handler(next) })
+    }
+  }
+  // The hidden control has the value, its field, its form and the form's reset, as every Textarea.
+  control = fieldControl(f, value, peek(defaultValue ?? ""), report, disabled == true)
+  text = control.value ?? ""
+  isDisabled = control.disabled == true
+  isReadOnly = latest readOnly ?? false
+  action change(next: string) { control.onInput({ currentTarget: { value: next } }) }
+  _content = createTokenInput(element, text, change)
+  _stored = createInputValue(hidden, text)
+
+  action keyDown(event: KeyboardEvent) { submitByKey(event, submitShortcut, hidden) }
+  action writeElement(next: HTMLElement) { element := next }
+  action writeHidden(next: HTMLTextAreaElement) { hidden := next }
+  setElement = createRef(writeElement)
+  setHidden = createRef(writeHidden)
+  base = fieldControlProps(f)
+  labelId = f?.labelId
+  own = {
+    role: "textbox",
+    "aria-multiline": "true",
+    "aria-labelledby": labelId,
+    "aria-placeholder": latest placeholder,
+    "aria-required": latest required ? "true" : undefined,
+    "aria-disabled": isDisabled ? "true" : undefined,
+    "aria-readonly": isReadOnly ? "true" : undefined,
+    contenteditable: isDisabled || isReadOnly ? "false" : "plaintext-only",
+    tabindex: isDisabled ? undefined : "0",
+    "data-empty": text == "" ? "" : undefined,
+    "data-disabled": isDisabled ? "" : undefined,
+    "data-readonly": isReadOnly ? "" : undefined,
+    style: { "white-space": "pre-wrap", "overflow-wrap": "break-word" },
+    ref: setElement,
+    onKeyDown: keyDown,
+  }
+  merged = mergeProps(mergeProps(base, own), latest rest)
+  // Its id and descriptions are the visible element's.
+  stored = mergeProps({
+    hidden: true,
+    "aria-hidden": "true",
+    tabindex: "-1",
+    name: control.name,
+    defaultValue: control.defaultValue,
+    disabled: control.disabled,
+    ref: control.ref,
+  }, { name: name, required: required, ref: setHidden })
+  <>
+    <div {...merged} />
+    <textarea {...stored} />
+  </>
+}

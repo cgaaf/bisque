@@ -32,15 +32,21 @@ test("where a trigger may be, and which of several wins", () => {
 /** Every place there is, tried one by one. */
 function slowly(text: string, triggers: Trigger[]): FoundTrigger | undefined {
   const all = triggers.flatMap(({ char, boundary = "word", spaces = false, maxLength = 50 }) =>
-    Array.from({ length: text.length }, (_, start) => ({ char, query: text.slice(start + char.length), start }))
+    Array.from({ length: text.length }, (_, start) => ({
+      char,
+      query: text.slice(start + char.length),
+      start,
+    }))
       .filter(({ start }) => text.startsWith(char, start))
       .filter(({ start }) =>
-        boundary === "any" ? true : start === 0 || (boundary === "word" && " \n([\uFFFC".includes(text[start - 1])),
+        boundary === "any"
+          ? true
+          : start === 0 || (boundary === "word" && " \n([\uFFFC".includes(text[start - 1])),
       )
       .filter(
         ({ query }) =>
           query.length <= maxLength &&
-          ![..."\n\uFFFC"].some((end) => query.includes(end)) &&
+          !/[\n\uFFFC]/.test(query) &&
           (spaces ? !query.startsWith(" ") : !query.includes(" ")),
       ),
   );
@@ -59,7 +65,7 @@ test("for any text it finds what trying every place finds", () => {
       .filter(() => next(2) === 0)
       .map((char) => ({ char, boundary: boundaries[next(4)], spaces: next(2) === 0, maxLength: next(5) }));
     const match = findTrigger(text, triggers);
-    expect(match, JSON.stringify([text, triggers])).toEqual(slowly(text, triggers));
+    expect({ text, triggers, match }).toEqual({ text, triggers, match: slowly(text, triggers) });
     if (match) matches++;
   }
   expect(matches).toBeGreaterThan(2000);

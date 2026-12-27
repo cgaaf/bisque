@@ -1,0 +1,44 @@
+import { TokenInput } from "../token-input.rx"
+import { insertToken } from "../../internal/token-input.js"
+import { TriggerMenuRoot, TriggerMenuTokenInput, TriggerMenuPopup, TriggerMenuList, TriggerMenuItem } from "../../trigger-menu/trigger-menu.rx"
+import { FieldRoot, FieldLabel, FieldError } from "../../field/field.rx"
+import { createRef } from "../../internal/props.js"
+
+export default component Fixture() {
+  source text := "Ask [@Ada](mention:ada)[@Alan](mention:alan)"
+  source sent: string[] := []
+  source prompt: HTMLElement | undefined := undefined
+  source locked: boolean := false
+  action writePrompt(element: HTMLElement) { prompt := element }
+  setPrompt = createRef(writePrompt)
+  action attach() { if (prompt) { insertToken(prompt, { type: "file", value: "src/a.ts", label: "a.ts" }) } }
+  <div style={{ font: "16px/24px monospace" }}>
+    <TokenInput aria-label="Prompt" value={text} onValueChange={(next) => { text := next }} readOnly={locked} ref={setPrompt} style={{ width: "400px" }} />
+    <output data-testid="text">{text}</output>
+    <button onClick={attach}>Attach</button>
+    <button onClick={() => { text := "" }}>Clear</button>
+    <button onClick={() => { locked := !locked }}>Lock</button>
+    <form data-testid="form" onSubmit={(event) => { event.preventDefault(); sent := (before) => [...before, "sent"] }}>
+      <TriggerMenuRoot triggers={[{ char: "@" }, { char: "#", type: "file" }]}>
+        <FieldRoot name="message" validationMode="onSubmit">
+          <FieldLabel>Message</FieldLabel>
+          <TriggerMenuTokenInput required placeholder="Write" submitShortcut="enter" />
+          <FieldError data-testid="error">Write a message</FieldError>
+        </FieldRoot>
+        <TriggerMenuPopup data-testid="popup">
+          <TriggerMenuList trigger="@" aria-label="People">
+            <TriggerMenuItem value="ada">Ada Lovelace</TriggerMenuItem>
+            <TriggerMenuItem value="grace">Grace Hopper</TriggerMenuItem>
+          </TriggerMenuList>
+          <TriggerMenuList trigger="#" aria-label="Files">
+            <TriggerMenuItem value="a.ts">a.ts</TriggerMenuItem>
+          </TriggerMenuList>
+        </TriggerMenuPopup>
+      </TriggerMenuRoot>
+      <button type="submit">Send</button>
+      <button type="reset">Reset</button>
+    </form>
+    <output data-testid="sent">{sent.length}</output>
+    <TokenInput aria-label="Closed" disabled defaultValue="[@Ada](mention:ada)" name="closed" />
+  </div>
+}

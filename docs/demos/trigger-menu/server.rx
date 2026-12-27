@@ -1,0 +1,27 @@
+import { TriggerMenuRoot, TriggerMenuInput, TriggerMenuPopup, TriggerMenuList, TriggerMenuItem, TriggerMenuEmpty, TriggerMenuMatch } from "../../../src/trigger-menu/trigger-menu.rx"
+import { createDebounced } from "../../../src/primitives/loading.rx"
+import { FieldRoot, FieldLabel } from "../../../src/field/field.rx"
+import { searchTags } from "./server.js"
+
+export component TriggerMenuServer() {
+  source query := ""
+  settled = createDebounced(query, 200)
+  tags = await searchTags(settled) -> null
+  asking = tags == null || pending? tags
+  action follow(match: TriggerMenuMatch | undefined) { if (match) { query := match.query } }
+  <TriggerMenuRoot triggers={[{ char: "#", filter: false }]} loading={asking} onMatchChange={follow}>
+    <FieldRoot class="TriggerMenuServer">
+      <FieldLabel class="Label">Task</FieldLabel>
+      <TriggerMenuInput class="Input" placeholder="Type # to add a tag" />
+      <TriggerMenuPopup class="Popup" sideOffset={4}>
+        {errored fallback(e) { <div class="Status" role="alert">{e.message}</div> } {
+          <TriggerMenuList class="List" aria-label="Tags">
+            {for tag in tags ?? [] { <TriggerMenuItem class="Item" value={tag}>{tag}</TriggerMenuItem> }}
+          </TriggerMenuList>
+          <TriggerMenuEmpty class="Status">No tag found.</TriggerMenuEmpty>
+          {if tags == null { <div class="Status">Loading…</div> }}
+        }}
+      </TriggerMenuPopup>
+    </FieldRoot>
+  </TriggerMenuRoot>
+}
