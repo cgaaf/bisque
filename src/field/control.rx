@@ -1,0 +1,61 @@
+// A text input as a field's control: what FieldControl and Input share. Apart from field.rx, so that an Input on a page
+// without fields doesn't load them.
+import { mergeProps, createRef } from "../internal/props.js"
+import { createFormReset, setInputValue } from "../internal/field.js"
+import { fieldInputProps, FieldContext } from "./context.rx"
+import { InputProps, PartProps } from "../internal/types.rx"
+
+export type FieldControlProps = {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+} & Omit<InputProps, "value">
+
+// A text input's behaviour, inside a field or not: value (controlled or not), reported to the field, which also
+// validates the input's native constraints. The first value is the input's `defaultValue` (its `value` attribute),
+// which is what a form reset puts back.
+export fn fieldControl(ref f: FieldContext | undefined, ref controlled: string | undefined, initial: string, ref onValueChange: ((value: string) => void) | undefined, ref disabled: boolean): PartProps {
+  source uncontrolled := initial
+  source element: HTMLInputElement | undefined := undefined
+  current = controlled ?? uncontrolled
+  firstValue = peek(current)
+  isDisabled = disabled || (f?.disabled ?? false)
+  effect (current) { if (f) { f.setValue($0) } }
+  _reset = createFormReset(element, reset)
+  action input(event: InputEvent & { currentTarget: HTMLInputElement }) {
+    let next = event.currentTarget.value
+    uncontrolled := next
+    // In its own instant: an owner whose handler feeds a request must not hold the field's own state with it.
+    let report = onValueChange
+    if (report) { onFlush(() => { report(next) }) }
+  }
+  // The browser has put the input back to its `defaultValue`. Uncontrolled, that is the new value, reported once
+  // if it changed; controlled, the owner's value is written back over it.
+  action reset() {
+    if (controlled == undefined) {
+      if (initial != uncontrolled) {
+        uncontrolled := initial
+        let report = onValueChange
+        if (report) { onFlush(() => { report(initial) }) }
+      }
+    } else {
+      setInputValue(element, controlled)
+    }
+    if (f) { f.reset(controlled ?? initial) }
+  }
+  action writeElement(input: HTMLInputElement) {
+    element := input
+    if (f) { f.setInput(input) }
+  }
+  setInput = createRef(writeElement)
+  base = fieldInputProps(f)
+  own = {
+    name: f?.name,
+    value: current,
+    defaultValue: firstValue,
+    disabled: isDisabled ? true : undefined,
+    onInput: input,
+    ref: setInput,
+  }
+  mergeProps(base, own)
+}

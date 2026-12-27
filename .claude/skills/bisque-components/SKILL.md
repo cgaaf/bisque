@@ -71,6 +71,9 @@ Conventions the existing families follow, and consumers will rely on:
   Dialog can't take it at all. Where it breaks a family's tests the read stays plain, and the case is a
   `test.fails` in `<family>.held.browser.test.ts`. `references/language-notes.md`, "Actions, holds and
   components", has what was measured.
+- **What another family reads goes in the family's `context.rx`** (`src/field/context.rx`): its context, and the `fn`s
+  that turn it into props. The compiler keeps an `.rx` module whole, so one name imported from `field.rx` brought all
+  of Field, Form and validation into a page with a checkbox. `pnpm size checkbox` prints what a family costs.
 - A part accepts every attribute of its element (`DivProps`, `ButtonProps` from `src/internal/types.rx`) and
   merges them with `mergePropsExcept(own, props, ["value", …])`, so the consumer's `class`, `style`, handlers and
   `ref` are kept. The list names the props the part gives a meaning of its own.

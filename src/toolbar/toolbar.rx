@@ -1,25 +1,9 @@
 import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { createCompositeFocus } from "../internal/composite-focus.js"
 import { DivProps, ButtonProps, AnchorProps, InputProps, PartProps } from "../internal/types.rx"
+import { toolbar, toolbarGroup, ToolbarOrientation, ToolbarContext, ToolbarGroupContext } from "./context.rx"
 import { button, gateButtonHandlers } from "../button/button.rx"
 import { separator, SeparatorOrientation } from "../separator/separator.rx"
-
-export type ToolbarOrientation = "horizontal" | "vertical"
-
-// `present` is false outside a toolbar: the default lets parts that may sit in one (a toggle group) ask.
-export type ToolbarContext = {
-  present: boolean
-  disabled: boolean
-  orientation: ToolbarOrientation
-}
-
-export context toolbar: lane ToolbarContext = { present: false, disabled: false, orientation: "horizontal" }
-
-export type ToolbarGroupContext = {
-  disabled: boolean
-}
-
-export context toolbarGroup: lane ToolbarGroupContext = { disabled: false }
 
 export type ToolbarRootProps = {
   // Disables every item. Buttons and inputs stay focusable unless they set `focusableWhenDisabled={false}`.

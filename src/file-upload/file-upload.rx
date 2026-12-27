@@ -19,7 +19,7 @@ import { createFormReset } from "../internal/field.js"
 import { clickElement } from "../internal/dom.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { checkFiles, fileLimit, withoutFile, filesOf, handOffFocus, createFileInput, createDropZone, createObjectUrl, formatFileSize } from "../internal/file-upload.js"
-import { field, fieldInputProps, FieldContext } from "../field/field.rx"
+import { field, fieldInputProps, FieldContext } from "../field/context.rx"
 import { DivProps, InputProps, ButtonProps, ListItemProps, ImageProps, PartProps, FileRejection, FileValidateResult } from "../internal/types.rx"
 
 export type FileUploadContext = {
