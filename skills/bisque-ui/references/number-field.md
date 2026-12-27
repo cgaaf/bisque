@@ -2,7 +2,7 @@
 
 A text input for numbers, with buttons and a scrub area to step the value.
 
-Source after `bisque copy`: `<copy>/number-field/number-field.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/number-field/number-field.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -24,6 +24,8 @@ import { NumberFieldRoot, NumberFieldScrubArea, NumberFieldScrubAreaCursor, Numb
 ## NumberFieldRoot
 
 Renders `<div>`. Holds the number field's value and shares it with the parts inside it. With a `name`, or inside a FieldRoot, it also renders a hidden `<input type="number">` that holds the plain value for the form.
+
+Props type: `NumberFieldRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -64,6 +66,8 @@ Renders `<div>`. Holds the number field's value and shares it with the parts ins
 
 Renders `<div>`. Groups the input and the steppers (`role="group"`), for drawing them as one control.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dirty` | Inside a FieldRoot: present once the value has changed. |
@@ -98,6 +102,8 @@ Renders `<input>`. The text input (`inputmode="numeric"`) that shows the value f
 
 Renders `<button>`. A button that increases the value by a step, and repeats while held. Named “Increase”, left out of the tab order, and disabled at `max`. A mouse press keeps focus in the input. Accepts `disabled` to disable it on its own.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dirty` | Inside a FieldRoot: present once the value has changed. |
@@ -115,6 +121,8 @@ Renders `<button>`. A button that increases the value by a step, and repeats whi
 
 Renders `<button>`. A button that decreases the value by a step, and repeats while held. Named “Decrease”, left out of the tab order, and disabled at `min`. A mouse press keeps focus in the input. Accepts `disabled` to disable it on its own.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dirty` | Inside a FieldRoot: present once the value has changed. |
@@ -131,6 +139,8 @@ Renders `<button>`. A button that decreases the value by a step, and repeats whi
 ## NumberFieldScrubArea
 
 Renders `<span>`. An area to press and drag to change the value: right (or up, vertically) increases it. A mouse's pointer is locked while it scrubs, and NumberFieldScrubAreaCursor is drawn instead. Put the label inside it.
+
+Props type: `NumberFieldScrubAreaProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -156,6 +166,8 @@ Renders `<span>`. An area to press and drag to change the value: right (or up, v
 
 Renders `<span>`. The cursor drawn while a mouse scrubs, in place of the locked real one. It is rendered into the document's body, `position: fixed` at the virtual pointer, only while scrubbing; give it a size and an icon. A stylesheet rule nested under a class around the number field won't reach it.
 
+Props type: `SpanProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-direction` | The scrub axis: `horizontal` or `vertical`. |
@@ -169,3 +181,13 @@ Renders `<span>`. The cursor drawn while a mouse scrubs, in place of the locked 
 | `data-scrubbing` | Present while the scrub area is being dragged. |
 | `data-touched` | Inside a FieldRoot: present once the input has been focused and left. |
 | `data-valid` | Inside a FieldRoot: present when the field has been validated and is valid. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `NumberFieldContext` is `use numberField`.
+- `numberFieldGroup(c: NumberFieldContext)`: Groups the input and the steppers.
+- `numberFieldInput(c: NumberFieldContext)`: The text input. Arrow Up/Down step (Shift: large step, Alt: small step), Home/End go to min/max when set, the wheel steps while focused (with `allowWheelScrub`), and blur parses, clamps and formats what was typed.
+- `numberFieldStepper(c: NumberFieldContext, direction: number, disabled: boolean)`: A stepper button: click to step once, hold to repeat. Disabled at its bound. Not in the tab order (the input steps with the arrow keys), but not hidden from touch screen readers.

@@ -3,6 +3,18 @@ import { HandbookCustomPart } from "../../demos/handbook/custom-part.rx"
 
 export default component Page() {
   <DocsPage title="Composition" subtitle="Parts are small components that share a context. When a part's element isn't the one you want, use its behaviour on your own.">
+    <p>
+      There are four ways to build something, and the first that fits is the best, because each further one leaves more
+      of the accessibility to you: style a family's parts, <a href="#wrapping">wrap one</a> in a component of your own,{" "}
+      <a href="#props-functions">put its behaviour on another element</a>, or build a new widget from the{" "}
+      <a href="../../handbook/primitives/">primitives</a>.
+    </p>
+    <p>
+      Import parts from their family's file, functions such as <code>mergeProps</code> from{" "}
+      <code>bisque/functions.js</code>, and types such as <code>ButtonProps</code> from <code>bisque/types.rx</code>.
+      Nothing in <code>bisque/internal</code> is for an app: it changes without notice.
+    </p>
+
     <h2 id="parts">Parts and their context</h2>
     <p>
       A family's Root holds its state and provides it as a context; the other parts read it. That is why parts
@@ -12,7 +24,7 @@ export default component Page() {
 
     <h2 id="props-functions">A part on your own element</h2>
     <p>
-      Every part that has behaviour is two exports: the component, and a function that returns the props the
+      Most parts that have behaviour are two exports: the component, and a function that returns the props the
       component spreads on its element. <code>PopoverClose</code> is a <code>{"<button>"}</code> with the result
       of <code>popoverClose(c)</code> on it. To render something else, call the function yourself and spread
       the result where you like.
@@ -20,7 +32,7 @@ export default component Page() {
     <p>
       The function takes the family's context as its first argument. Read it in your component with{" "}
       <code>use</code> and pass it in; combine its props with the ones you were given using{" "}
-      <code>mergeProps</code>, so that handlers, classes and styles from both sides are kept.
+      <code>mergeProps</code> from <code>functions.js</code>, so that handlers, classes and styles from both sides are kept.
     </p>
     <Demo source="handbook/custom-part"><HandbookCustomPart /></Demo>
     <div class="note">

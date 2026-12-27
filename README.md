@@ -13,7 +13,7 @@ Experimental, like ReactiveScript 0.4 itself: expect the API to change.
   `<details>`, checkboxes are checkboxes. There is no portal, focus trap, dismissal layer or positioning engine
   in the library, and no Portal, Positioner or Backdrop parts.
 - **No runtime dependencies** beyond ReactiveScript and Solid.
-- **Written in `.rx`**, with each part's behaviour also exported as a props function, so it can go on an element
+- **Written in `.rx`**, with the behaviour of most parts also exported as a function, so it can go on an element
   of your own.
 
 ## Components
@@ -26,8 +26,8 @@ Rating, Scroll Area, Segmented Control, Select, Separator, Slider, Sortable, Spl
 Table of Contents, Tabs, Tags Input, Textarea, Time Field, Time Picker, Time Range Picker, Timeline, Toast,
 Toggle, Toggle Group, Token Input, Toolbar, Tooltip, Tree, Trigger Menu, Waterfall.
 
-For a widget that isn't one of these, `src/primitives/` has selection, list focus and long lists (rendering only the
-rows in view) as separate functions that work on your data. It also has keyboard shortcuts, stored
+For a widget that isn't one of these, `src/primitives/` has selection, keyboard focus in a list or a grid, and long
+lists (rendering only the rows in view) as separate functions that work on your data. It also has keyboard shortcuts, stored
 preferences, and helpers to search and load more from a server.
 
 ## Use
@@ -63,6 +63,10 @@ export component Example() {
 }
 ```
 
+Import parts from their family's file, functions such as `mergeProps` from `bisque/functions.js` and types from
+`bisque/types.rx`. Nothing in `bisque/internal` is for an app. `pnpm exec bisque check src/App.rx` compiles a file and
+all it imports, in well under a second, and prints the compiler's errors.
+
 Add `"exclude": ["**/*.d.rx"]` to the tsconfig that `rx-tsc` reads. Style parts with ordinary CSS: `[open]`,
 `:popover-open`, `:checked`, `::backdrop`, `@starting-style`, and a `data-*` attribute where the platform has no
 selector.
@@ -70,8 +74,8 @@ selector.
 ## Agent skill
 
 The package ships a `bisque-ui` [agent skill](https://agentskills.io): how to set the library up, style, animate,
-compose and wire it to a server, plus a reference for every component's parts, props and data attributes,
-generated from the source. pnpm links a dependency's skills into your agent directories (`.claude/skills`,
+compose and wire it to a server, plus a reference for every component's parts, props, data attributes and functions,
+and for the primitives, generated from the source. pnpm links a dependency's skills into your agent directories (`.claude/skills`,
 `.agents/skills`, `.cursor/skills`, …) once you allow it. With pnpm 12.11 or later, run
 
 ```bash

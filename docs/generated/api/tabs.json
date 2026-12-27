@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "TabsRoot",
+      "type": "TabsRootProps",
       "element": "div",
       "description": "Holds the selected value and shares it with the parts inside it.",
       "props": [
@@ -49,6 +50,7 @@
     },
     {
       "name": "TabsList",
+      "type": "TabsListProps",
       "element": "div",
       "description": "The `tablist` that holds the tabs. It is one Tab stop, which lands on the selected tab; the arrow keys, Home and End move between tabs.",
       "props": [
@@ -81,6 +83,7 @@
     },
     {
       "name": "TabsTab",
+      "type": "TabsTabProps",
       "element": "button",
       "description": "A button that selects its panel. It carries `role=\"tab\"`, `aria-selected`, and `aria-controls` pointing at its panel while selected.",
       "props": [
@@ -121,6 +124,7 @@
     },
     {
       "name": "TabsPanel",
+      "type": "TabsPanelProps",
       "element": "div",
       "description": "The content shown while its tab is selected, with `role=\"tabpanel\"`, labelled by its tab. It is mounted while selected and stays mounted while it animates out.",
       "props": [
@@ -165,6 +169,7 @@
     },
     {
       "name": "TabsIndicator",
+      "type": "SpanProps",
       "element": "span",
       "description": "An element that follows the selected tab. Place it inside TabsList and position it with its CSS variables. It is hidden until the selected tab has a size, and absent while no tab is selected.",
       "props": [],
@@ -204,6 +209,55 @@
           "description": "The selected tab's height, in px."
         }
       ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "tabsList",
+      "params": "c: TabsContext",
+      "file": "tabs/tabs.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "tabs",
+          "type": "TabsContext",
+          "file": "tabs/tabs.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "tabsTab",
+      "params": "c: TabsContext, l: TabsListContext, value: string, disabled: boolean",
+      "file": "tabs/tabs.rx",
+      "description": "Registers the tab with the root while it is mounted (the root keeps the list of tabs only to know the first enabled one and whether the value names a tab), so a custom tab built on it needs nothing else.",
+      "contexts": [
+        {
+          "name": "tabs",
+          "type": "TabsContext",
+          "file": "tabs/tabs.rx"
+        },
+        {
+          "name": "tabsListOptions",
+          "type": "TabsListContext",
+          "file": "tabs/tabs.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "tabsIndicator",
+      "params": "c: TabsContext",
+      "file": "tabs/tabs.rx",
+      "description": "Follows the selected tab. Its position and size are CSS variables relative to the list: `--active-tab-left`, `--active-tab-right`, `--active-tab-top`, `--active-tab-bottom`, `--active-tab-width`, `--active-tab-height`. Hidden until the selected tab has a size. Place it inside TabsList.",
+      "contexts": [
+        {
+          "name": "tabs",
+          "type": "TabsContext",
+          "file": "tabs/tabs.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

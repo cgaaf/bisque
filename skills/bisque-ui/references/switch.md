@@ -2,7 +2,7 @@
 
 A native checkbox with the switch role, for a setting that is on or off.
 
-Source after `bisque copy`: `<copy>/switch/switch.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/switch/switch.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -20,6 +20,8 @@ import { SwitchRoot, SwitchThumb } from "./bisque/switch/switch.rx"
 ## SwitchRoot
 
 Renders `<input>`. The switch: a native `<input type="checkbox" role="switch">`, which is also the track. Its children are rendered after it, as its siblings. Style it with `appearance: none`, `:checked`, `:disabled`, `:focus-visible` and `:user-invalid`.
+
+Props type: `SwitchRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -44,3 +46,5 @@ Renders `<input>`. The switch: a native `<input type="checkbox" role="switch">`,
 ## SwitchThumb
 
 Renders `<span>`. The moving part, always in the document. Place it in SwitchRoot, where it is the input's next sibling, and move it with `.Switch:checked + .Thumb`. It is `aria-hidden`.
+
+Props type: `SpanProps`

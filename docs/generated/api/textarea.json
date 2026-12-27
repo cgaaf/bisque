@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "Textarea",
+      "type": "TextareaComponentProps",
       "element": "textarea",
       "description": "A native `<textarea>`; every attribute is passed through. Inside a FieldRoot it is the field's control: labelled and described by the field's parts, named and disabled with it, and validated by it.",
       "props": [
@@ -59,5 +60,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

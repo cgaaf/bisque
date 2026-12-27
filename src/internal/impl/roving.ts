@@ -22,8 +22,8 @@ export type RovingOptions = {
    * In a popup (menu, listbox) this is false and the part gives every item `tabindex="-1"`.
    */
   tabStop: boolean;
-  /** Whether Home and End move to the first and last item. Default: true. */
-  homeEnd?: boolean;
+  /** Whether a key is left alone, for a list that can have text fields in it: `staysInField`. */
+  skips?: (event: KeyboardEvent, step: number) => boolean;
 };
 
 /** Whether `item` is `container`'s own item, not one of a list nested inside it (a submenu, tabs in a panel). */
@@ -57,15 +57,20 @@ export function focusListItem(container: MaybeElement, which: "first" | "last" |
 }
 
 /**
- * Whether a key belongs to the text field it was pressed in: anything but an arrow key with no text left to cross.
- * The field's handler can't stop the list's: Solid delegates `onKeyDown` to the document, which runs after it.
+ * For `skips`: whether a key belongs to the text field it was pressed in, which is any but an arrow key with no text
+ * left to cross. The field's handler can't stop the list's: Solid delegates `onKeyDown` to the document, which runs
+ * after it.
  */
-function staysInField({ target, shiftKey }: KeyboardEvent, step: number): boolean {
+export function staysInField({ target, shiftKey }: KeyboardEvent, step: number): boolean {
   const { selectionStart: start, selectionEnd: end, value } = target as HTMLInputElement;
   // Undefined for what isn't a field, null for one without a caret, such as a checkbox.
   if (typeof start !== "number") return false;
   return !step || shiftKey || start !== end || (step > 0 ? start < value.length : start > 0);
 }
+
+/** For `skips`: a toolbar moves by the arrow keys alone. */
+export const skipsInToolbar = (event: KeyboardEvent, step: number): boolean =>
+  !step || staysInField(event, step);
 
 /** For `typeahead`: the place of the item whose text starts with what was typed, or -1. */
 export function createTypeahead(): (key: string, items: HTMLElement[], index: number) => number {
@@ -90,9 +95,7 @@ export function createRovingFocus(container: Accessor<MaybeElement>, options: Ac
           items.find((item) => item.getAttribute("tabindex") === "0") ??
           items[0];
         for (const item of el.querySelectorAll<HTMLElement>(ITEM)) {
-          if (!belongsTo(item, el)) continue;
-          const value = item === stop ? "0" : "-1";
-          if (item.getAttribute("tabindex") !== value) item.setAttribute("tabindex", value);
+          if (belongsTo(item, el)) item.setAttribute("tabindex", item === stop ? "0" : "-1");
         }
       };
 
@@ -100,24 +103,20 @@ export function createRovingFocus(container: Accessor<MaybeElement>, options: Ac
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
         const target = event.target as HTMLElement;
         if (target !== el && !belongsTo(target, el)) return;
-        const { orientation, loop, typeahead, homeEnd = true } = current();
+        const { orientation, loop, typeahead, skips } = current();
         const { key } = event;
-        const vertical = orientation === "vertical";
-        const step =
-          key === (vertical ? "ArrowDown" : "ArrowRight")
-            ? 1
-            : key === (vertical ? "ArrowUp" : "ArrowLeft")
-              ? -1
-              : 0;
+        const [back, forth] =
+          orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+        const step = key === forth ? 1 : key === back ? -1 : 0;
         const items = listItems(el);
-        if (items.length === 0 || staysInField(event, step)) return;
+        if (items.length === 0 || skips?.(event, step)) return;
         const index = items.indexOf(document.activeElement as HTMLElement);
         const last = items.length - 1;
         let next = -1;
         if (step > 0) next = index < last ? index + 1 : loop ? 0 : last;
         else if (step < 0) next = index > 0 ? index - 1 : loop || index < 0 ? last : 0;
-        else if (homeEnd && key === "Home") next = 0;
-        else if (homeEnd && key === "End") next = last;
+        else if (key === "Home") next = 0;
+        else if (key === "End") next = last;
         else if (typeahead && key.length === 1 && key !== " ") next = typeahead(key, items, index);
         if (next < 0) return;
         event.preventDefault();
@@ -134,11 +133,7 @@ export function createRovingFocus(container: Accessor<MaybeElement>, options: Ac
       if (!current().tabStop) return stop;
       el.addEventListener("focusin", onFocusIn);
       syncTabStop();
-      const observer = new MutationObserver(() => {
-        // The item that has focus stays the stop.
-        const active = document.activeElement as HTMLElement;
-        syncTabStop(listItems(el).includes(active) ? active : undefined);
-      });
+      const observer = new MutationObserver(() => syncTabStop());
       observer.observe(el, {
         subtree: true,
         childList: true,

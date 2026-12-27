@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "TagsInputRoot",
+      "type": "TagsInputRootProps",
       "element": "div",
       "description": "Holds the tags and the input's text and shares them with the parts inside it. It also renders a visually hidden polite live region that announces a highlighted or removed tag, and, with a `name` (or inside a named FieldRoot), one hidden `<input>` per tag for the form.",
       "props": [
@@ -168,6 +169,7 @@
     },
     {
       "name": "TagsInputControl",
+      "type": "DivProps",
       "element": "div",
       "description": "The box that holds the tags and the input. A press on its empty space puts the caret in the input.",
       "props": [],
@@ -189,6 +191,7 @@
     },
     {
       "name": "TagsInputTag",
+      "type": "TagsInputTagProps",
       "element": "div",
       "description": "One tag. Render one per entry of the `tagsInput` context's `tags`. A press on it highlights it and keeps the caret in the input. It is never focused itself: focus stays in the input.",
       "props": [
@@ -218,6 +221,7 @@
     },
     {
       "name": "TagsInputTagText",
+      "type": "SpanProps",
       "element": "span",
       "description": "The tag's text: its value, unless given children.",
       "props": [],
@@ -231,6 +235,7 @@
     },
     {
       "name": "TagsInputTagRemove",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button that removes its tag. Named \"Remove <value>\" unless given an `aria-label`. It is not in the tab order (Backspace and Delete remove a highlighted tag), and pressing it leaves focus in the input. Disabled while the tags input is disabled or read-only.",
       "props": [],
@@ -239,6 +244,7 @@
     },
     {
       "name": "TagsInputInput",
+      "type": null,
       "element": "input",
       "description": "The text input. Enter or the delimiter adds what was typed; Backspace or ArrowLeft at the start of the text highlights the last tag. Inside a FieldRoot it is the field's control: labelled by FieldLabel and described by FieldDescription and FieldError.",
       "props": [],
@@ -284,6 +290,7 @@
     },
     {
       "name": "TagsInputClear",
+      "type": null,
       "element": "button",
       "description": "A button that removes every tag and the typed text, then puts the caret in the input. Not in the tab order, like the remove buttons. Give it an `aria-label` when its content is an icon.",
       "props": [
@@ -310,6 +317,78 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "tagsInputControl",
+      "params": "c: TagsInputContext",
+      "file": "tags-input/tags-input.rx",
+      "description": "The box that holds the tags and the input. A press on the box itself (not on a tag or the input) puts the caret in the input.",
+      "contexts": [
+        {
+          "name": "tagsInput",
+          "type": "TagsInputContext",
+          "file": "tags-input/tags-input.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "tagsInputTag",
+      "params": "c: TagsInputContext, index: number",
+      "file": "tags-input/tags-input.rx",
+      "description": "One tag. A press on it highlights it and keeps the caret in the input.",
+      "contexts": [
+        {
+          "name": "tagsInput",
+          "type": "TagsInputContext",
+          "file": "tags-input/tags-input.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "tagsInputTagRemove",
+      "params": "c: TagsInputContext, index: number, value: string",
+      "file": "tags-input/tags-input.rx",
+      "description": "Removes its tag. Named \"Remove <value>\" unless given an `aria-label`. Not in the tab order (Backspace and Delete remove a highlighted tag), and a press on it doesn't take focus from the input.",
+      "contexts": [
+        {
+          "name": "tagsInput",
+          "type": "TagsInputContext",
+          "file": "tags-input/tags-input.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "tagsInputInput",
+      "params": "c: TagsInputContext",
+      "file": "tags-input/tags-input.rx",
+      "description": "Spread on an <input>. There is no `value` among these props: the root writes the input's text itself, to the element the `ref` registers, and only when the text changes (createInputValue in ../internal/impl/listbox.ts).",
+      "contexts": [
+        {
+          "name": "tagsInput",
+          "type": "TagsInputContext",
+          "file": "tags-input/tags-input.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "tagsInputClear",
+      "params": "c: TagsInputContext",
+      "file": "tags-input/tags-input.rx",
+      "description": "Removes every tag and the typed text, and puts the caret back in the input.",
+      "contexts": [
+        {
+          "name": "tagsInput",
+          "type": "TagsInputContext",
+          "file": "tags-input/tags-input.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

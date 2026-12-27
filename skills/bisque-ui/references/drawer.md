@@ -2,7 +2,7 @@
 
 A panel that slides in from an edge of the screen and can be swiped away.
 
-Source after `bisque copy`: `<copy>/drawer/drawer.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/drawer/drawer.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -25,6 +25,8 @@ import { DrawerRoot, DrawerTrigger, DrawerPopup, DrawerContent, DrawerTitle, Dra
 
 Renders no element of its own. Holds the drawer's open state and its swipe, and shares them with the parts inside it. It is a DialogRoot underneath.
 
+Props type: `DrawerRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Whether the drawer is open. Pass it with `onOpenChange` to control the drawer. |
@@ -40,6 +42,8 @@ Renders no element of its own. Holds the drawer's open state and its swipe, and 
 
 Renders `<button>`. The button that opens the drawer.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-popup-open` | Present while the drawer is open. |
@@ -47,6 +51,8 @@ Renders `<button>`. The button that opens the drawer.
 ## DrawerPopup
 
 Renders `<dialog>`. The `<dialog>` element, which follows the swipe. Place it against its edge in CSS and translate it by the movement variables. Its `::backdrop` inherits the variables.
+
+Props type: `DialogElementProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -65,6 +71,8 @@ Renders `<dialog>`. The `<dialog>` element, which follows the swipe. Place it ag
 
 Renders `<div>`. Holds the drawer's content. A mouse press inside it selects text instead of starting a swipe; a touch still swipes.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-drawer-content` | Always present. It marks the area where a mouse press doesn't start a swipe. |
@@ -73,10 +81,25 @@ Renders `<div>`. Holds the drawer's content. A mouse press inside it selects tex
 
 Renders `<h2>`. A heading that names the drawer. The popup's `aria-labelledby` points at it.
 
+Props type: `HeadingProps`
+
 ## DrawerDescription
 
 Renders `<p>`. A paragraph that describes the drawer. The popup's `aria-describedby` points at it.
 
+Props type: `ParagraphProps`
+
 ## DrawerClose
 
 Renders `<button>`. A button that closes the drawer.
+
+Props type: `ButtonProps`
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `DialogContext` is `use dialog`, from `<copy>/dialog/dialog.rx`.
+- `DrawerContext` is `use drawer`.
+- `drawerPopup(c: DialogContext, d: DrawerContext)`: Spread on a <dialog>: Dialog's popup, plus `data-swipe-direction`, `data-swiping`, `data-swipe-dismiss` and the `--drawer-swipe-movement-x`/`-y` and `--drawer-swipe-progress` variables (which its ::backdrop inherits). A stylesheet translates it by the movement; below the threshold the movement returns to 0 and it snaps back. It closes after its exit animation, under `[data-ending-style]`, from wherever it was let go.

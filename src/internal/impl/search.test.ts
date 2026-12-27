@@ -39,16 +39,18 @@ test("a search takes nothing apart and adds nothing: it gives some of the same i
       const found = searchItems(list, query, how);
       expect(new Set(found).size).toBe(found.length);
       expect(found.every((item) => list.includes(item))).toBe(true);
-      if (query.trim() === "" || how === false) expect(found).toEqual(list);
+      const isAll = found.length === list.length && found.every((item, at) => item === list[at]);
+      expect(isAll || (query.trim() !== "" && how !== false)).toBe(true);
       // Two items with one label are as good as each other.
-      for (const [at, item] of found.entries())
-        for (const later of found.slice(at + 1))
-          if (later.label === item.label) expect(Number(item.key)).toBeLessThan(Number(later.key));
+      const outOfOrder = found.filter((item, at) =>
+        found
+          .slice(at + 1)
+          .some((later) => later.label === item.label && Number(later.key) < Number(item.key)),
+      );
+      expect(outOfOrder).toEqual([]);
       // Everything that contains the text is found by the wider search too.
-      if (how === "contains") {
-        const wider = searchItems(list, query, "fuzzy");
-        expect(found.every((item) => wider.includes(item))).toBe(true);
-      }
+      const wider = searchItems(list, query, "fuzzy");
+      expect(searchItems(list, query, "contains").every((item) => wider.includes(item))).toBe(true);
     }),
   );
 });
@@ -61,7 +63,7 @@ test("the parts of a text make up the text, matched and unmatched in turn", asyn
       expect(parts.every((part) => part.text !== "")).toBe(true);
       expect(parts.every((part, at) => at === 0 || part.matched !== parts[at - 1].matched)).toBe(true);
       const isFound = searchItems([{ key: "1", label }], query, how).length > 0;
-      if (parts.some((part) => part.matched)) expect(isFound).toBe(true);
+      expect(isFound || !parts.some((part) => part.matched)).toBe(true);
     }),
   );
 });

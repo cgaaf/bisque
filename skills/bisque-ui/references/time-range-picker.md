@@ -2,7 +2,7 @@
 
 A start and an end time, each with its own picker, in one group.
 
-Source after `bisque copy`: `<copy>/time-range-picker/time-range-picker.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/time-range-picker/time-range-picker.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -40,6 +40,8 @@ component Segments() {
 ## TimeRangePickerRoot
 
 Renders `<div>`. Holds the range and shares it, with the bounds, locale and the rest, with the two sides. A `role="group"`, named by its `aria-label`, `aria-labelledby` or an enclosing FieldLabel. With a name, or inside a FieldRoot, it renders the two hidden `<input type="time">`s that submit the range and that Field validates.
+
+Props type: `TimeRangePickerRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -79,6 +81,8 @@ Renders `<div>`. Holds the range and shares it, with the bounds, locale and the 
 
 Renders no element of its own. The start: a TimePickerRoot for the range's start, bounded above by the end unless `allowOvernight`. Inside it go the Time Picker's parts (TimePickerField, TimePickerTrigger, TimePickerPopup and its columns). Its field submits `<name>-start`.
 
+Props type: `TimeRangePickerSideProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Whether this side's popup is open. |
@@ -89,6 +93,8 @@ Renders no element of its own. The start: a TimePickerRoot for the range's start
 
 Renders no element of its own. The end: a TimePickerRoot for the range's end, bounded below by the start unless `allowOvernight`, so its popup disables what would put it earlier. Its field submits `<name>-end`.
 
+Props type: `TimeRangePickerSideProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Whether this side's popup is open. |
@@ -98,3 +104,5 @@ Renders no element of its own. The end: a TimePickerRoot for the range's end, bo
 ## TimeRangePickerSeparator
 
 Renders `<span>`. A span between the two sides, hidden from assistive technology (each field has its own name). Its text is yours: "–", "to".
+
+Props type: `SpanProps`

@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "RadioGroup",
+      "type": "RadioGroupProps",
       "element": "div",
       "description": "A `<div role=\"radiogroup\">` that holds which radio is checked and gives its radios a shared name. Inside a FieldRoot it is the field's control.",
       "props": [
@@ -94,6 +95,7 @@
     },
     {
       "name": "RadioRoot",
+      "type": "RadioRootProps",
       "element": "input",
       "description": "A radio: a native `<input type=\"radio\">` that carries the group's name. Its children are rendered after it, as its siblings. Style it with `appearance: none`, `:checked`, `:disabled`, `:focus-visible` and `:user-invalid`.",
       "props": [
@@ -129,11 +131,13 @@
     },
     {
       "name": "RadioIndicator",
+      "type": "SpanProps",
       "element": "span",
       "description": "A mark shown beside the radio, always in the document. Place it in RadioRoot, where it is the radio's next sibling, and show it with `.Radio:checked + .Indicator`. It is `aria-hidden`.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

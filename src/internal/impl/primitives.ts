@@ -153,6 +153,8 @@ function nearest<T>(all: T[], far: (item: T) => number): T | undefined {
  * item in their direction on the screen, Home and End to the ends of the row, and with Control to those of the list.
  * It reads where the items are, so the number of columns may change, and right to left needs nothing more.
  *
+ * With -1 for `index`, while focus is in a control beside the items, ArrowDown in a text field moves focus to the first.
+ *
  * Returns the index it moves to, `index` for a key it uses that leads nowhere, or undefined for any other key.
  */
 export function gridMove(
@@ -162,6 +164,14 @@ export function gridMove(
   list: MaybeElement,
 ): number | undefined {
   const { key } = event;
+  if (index < 0) {
+    const field = event.target instanceof HTMLInputElement && !inRow(event.target);
+    const first = items.find((item) => !item.disabled);
+    if (key !== "ArrowDown" || event.defaultPrevented || !field || !list || !first) return undefined;
+    event.preventDefault();
+    rowOf(list, first.key)?.focus();
+    return undefined;
+  }
   const isArrow = key.startsWith("Arrow");
   const isEnd = key === "Home" || key === "End";
   // PageUp and PageDown scroll the list, as they do without focus in it.
@@ -198,34 +208,24 @@ export function gridMove(
   return to ?? index;
 }
 
-/** ArrowDown in a search field that is inside `list` moves focus to the first of the items. */
-export function enterList(event: KeyboardEvent, items: ListItem[], list: HTMLElement): void {
-  if (event.key !== "ArrowDown" || event.defaultPrevented || !(event.target instanceof HTMLInputElement))
-    return;
-  const first = items.find((item) => !item.disabled);
-  if (!first || event.target.closest("[data-bisque-item]")) return;
-  event.preventDefault();
-  rowOf(list, first.key)?.focus();
-}
-
 function rowOf(list: HTMLElement, key: string | undefined): HTMLElement | undefined {
   return [...list.querySelectorAll<HTMLElement>("[data-bisque-item]")].find(
     (row) => row.getAttribute("data-key") === key,
   );
 }
 
+const inRow = (target: Element | null) => (target?.closest("[data-bisque-item]") ? target : undefined);
 const isLost = () => document.activeElement === null || document.activeElement === document.body;
 
 /**
  * Keeps focus on the active row while focus is in `list`: it follows the active row, also when that changed because
- * the row that had focus was removed or disabled. So it does when the browser drops
- * focus from a row that was only moved in the document, as WebKit does. Focus that has left the list is let go.
+ * the row that had focus was removed or disabled, or when the browser drops focus from a row that was only moved in
+ * the document, as WebKit does. Focus that has left the list is let go.
  */
 export function createRowFocus(list: Accessor<MaybeElement>, active: Accessor<ActiveItem>): void {
   // The row, or the control in it, that has focus. Not a field beside the rows: typing in one that searches them
   // changes which is active.
   let had: Element | undefined;
-  const inRow = (target: Element | null) => (target?.closest("[data-bisque-item]") ? target : undefined);
   const focusActive = (el: HTMLElement) => {
     const row = rowOf(el, untrack(active).key);
     if (row && !row.contains(document.activeElement)) row.focus();

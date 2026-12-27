@@ -2,7 +2,7 @@
 
 A password field with a button that shows what was typed.
 
-Source after `bisque copy`: `<copy>/password-input/password-input.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/password-input/password-input.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -18,6 +18,8 @@ import { PasswordInputRoot, PasswordInputControl, PasswordInputToggle } from "./
 ## PasswordInputRoot
 
 Renders `<div>`. Holds whether the password is shown. It renders a `<div>` around the field and its button.
+
+Props type: `PasswordInputRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -36,6 +38,8 @@ Renders `<div>`. Holds whether the password is shown. It renders a `<div>` aroun
 ## PasswordInputControl
 
 Renders `<input>`. The native `<input>`, with [Input](../input/)'s props. It asks for `autocomplete="current-password"` unless told otherwise, and turns off capitalisation, correction and spell checking, which some browsers do on a server.
+
+Props type: `InputComponentProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -57,8 +61,18 @@ Renders `<input>`. The native `<input>`, with [Input](../input/)'s props. It ask
 
 Renders `<button>`. The `<button>` that shows and hides the password. It is a toggle button, so its label stays the same and `aria-pressed` says whether the password is shown.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present when the part is disabled. |
 | `data-pressed` | Present when pressed. |
 | `data-visible` | Present while the password is shown. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `PasswordInputContext` is `use passwordInput`.
+- `passwordInputToggle(c: PasswordInputContext)`: Shows and hides the text. Give it an `aria-label` that says "Show password" both ways: `aria-pressed` says whether it is on.

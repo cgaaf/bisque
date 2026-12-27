@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "TableOfContentsRoot",
+      "type": "TableOfContentsRootProps",
       "element": "nav",
       "description": "A `<nav>` that follows which section of the document is being read and marks the link to it. The sections are the targets of the fragment links inside it. Label it with `aria-label`.",
       "props": [
@@ -40,6 +41,7 @@
     },
     {
       "name": "TableOfContentsLink",
+      "type": "TableOfContentsLinkProps",
       "element": "a",
       "description": "A fragment link to one section. It carries `aria-current=\"location\"` while its section is active; clicking it makes it active at once.",
       "props": [
@@ -61,6 +63,7 @@
     },
     {
       "name": "TableOfContentsIndicator",
+      "type": "SpanProps",
       "element": "span",
       "description": "A decorative element that follows the active link, placed with CSS variables measured against the root. Place it inside the root and give the root `position: relative`. It is rendered only while a link is active.",
       "props": [],
@@ -83,6 +86,36 @@
           "description": "The active link's height."
         }
       ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "tableOfContentsLink",
+      "params": "c: TableOfContentsContext, href: string | undefined",
+      "file": "table-of-contents/table-of-contents.rx",
+      "description": "A link to one section, `href=\"#id\"`. Clicking it (or Enter) makes it active at once, before and while the page scrolls; that is handled by the root, so any `<a href=\"#id\">` inside the root behaves the same, and this function only marks the active one.",
+      "contexts": [
+        {
+          "name": "tableOfContents",
+          "type": "TableOfContentsContext",
+          "file": "table-of-contents/table-of-contents.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "tableOfContentsIndicator",
+      "params": "c: TableOfContentsContext",
+      "file": "table-of-contents/table-of-contents.rx",
+      "description": "Follows the active link. Its position and size are CSS variables relative to the root (give the root `position: relative`): `--active-link-top`, `--active-link-left`, `--active-link-width`, `--active-link-height`. Hidden until the active link has a size. Place it inside the root.",
+      "contexts": [
+        {
+          "name": "tableOfContents",
+          "type": "TableOfContentsContext",
+          "file": "table-of-contents/table-of-contents.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

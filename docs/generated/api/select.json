@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "SelectRoot",
+      "type": "SelectRootProps",
       "element": null,
       "description": "Holds the selected value and the open state, and shares them with the parts inside it. With a `name`, or inside a FieldRoot, it renders a hidden input so the value is submitted with its form.",
       "props": [
@@ -124,6 +125,7 @@
     },
     {
       "name": "SelectTrigger",
+      "type": "ButtonProps",
       "element": "button",
       "description": "The button that opens the popup, with `role=\"combobox\"`. Its `popovertarget` makes the browser open and close the popup on a click, Enter and Space; ArrowDown and ArrowUp open it too, and typing on it while closed selects the matching item without opening.",
       "props": [],
@@ -181,6 +183,7 @@
     },
     {
       "name": "SelectValue",
+      "type": "SelectValueProps",
       "element": "span",
       "description": "Shows the selected item's label, the labels joined by \", \" with `multiple`, or the placeholder while nothing is selected.",
       "props": [
@@ -222,6 +225,7 @@
     },
     {
       "name": "SelectIcon",
+      "type": "SpanProps",
       "element": "span",
       "description": "A decoration beside the value, such as a chevron. It is hidden from assistive technology.",
       "props": [],
@@ -255,6 +259,7 @@
     },
     {
       "name": "SelectPopup",
+      "type": "SelectPopupProps",
       "element": "div",
       "description": "The list of options, with `role=\"listbox\"`: an element with `popover=\"auto\"`, placed against the trigger with CSS anchor positioning and at least as wide as it (`min-width: anchor-size(width)`). The browser closes it on Escape and on a press outside; Tab closes it too. Style it with `:popover-open` and `@starting-style`. It stays in the document while closed.",
       "props": [
@@ -301,6 +306,7 @@
     },
     {
       "name": "SelectItem",
+      "type": "SelectItemProps",
       "element": "div",
       "description": "An option in the list. A click, Enter or Space chooses it; the pointer and the arrow keys move focus to it, which highlights it.",
       "props": [
@@ -352,6 +358,7 @@
     },
     {
       "name": "SelectItemText",
+      "type": "SpanProps",
       "element": "span",
       "description": "The item's text. Use it when the item holds more than its label, such as an indicator, so SelectValue and typeahead read only the text.",
       "props": [],
@@ -360,6 +367,7 @@
     },
     {
       "name": "SelectItemIndicator",
+      "type": null,
       "element": "span",
       "description": "Shown while its item is selected, such as a check mark. It is hidden from assistive technology.",
       "props": [
@@ -381,6 +389,7 @@
     },
     {
       "name": "SelectGroup",
+      "type": "DivProps",
       "element": "div",
       "description": "Groups related items, with `role=\"group\"`. The group is named by its SelectGroupLabel.",
       "props": [],
@@ -389,6 +398,7 @@
     },
     {
       "name": "SelectGroupLabel",
+      "type": "DivProps",
       "element": "div",
       "description": "The heading of a group. The group's `aria-labelledby` points at it.",
       "props": [],
@@ -397,6 +407,7 @@
     },
     {
       "name": "SelectSeparator",
+      "type": "DivProps",
       "element": "div",
       "description": "A line between items or groups, with `role=\"separator\"`.",
       "props": [],
@@ -405,6 +416,7 @@
     },
     {
       "name": "SelectArrow",
+      "type": "DivProps",
       "element": "div",
       "description": "An element placed on the popup's edge that faces the trigger, centred on the trigger. It follows the popup when the browser flips it. Give it a shape in CSS and turn it per `data-side`.",
       "props": [],
@@ -415,6 +427,64 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "selectTrigger",
+      "params": "c: SelectContext",
+      "file": "select/select.rx",
+      "description": "Spread on a <button>: `popovertarget` makes the browser open and close the popup on a click, Enter and Space, and anchor the popup to it. The arrow keys open it through the select, and typing on the closed trigger selects.",
+      "contexts": [
+        {
+          "name": "select",
+          "type": "SelectContext",
+          "file": "select/select.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "selectPopup",
+      "params": "c: SelectContext, place: PlacementProps",
+      "file": "select/select.rx",
+      "description": "The listbox, on a `popover=\"auto\"` element placed against the trigger with CSS anchor positioning and at least as wide as it (`min-width: anchor-size(width)`). The browser closes it on Escape and on a press outside; style it with `:popover-open` and `@starting-style`.",
+      "contexts": [
+        {
+          "name": "select",
+          "type": "SelectContext",
+          "file": "select/select.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "selectItem",
+      "params": "c: SelectContext, value: string, label: string | undefined, disabled: boolean, highlighted: boolean, onHighlight: ((highlighted: boolean) => void)",
+      "file": "select/select.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "select",
+          "type": "SelectContext",
+          "file": "select/select.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "selectArrow",
+      "params": "c: SelectContext",
+      "file": "select/select.rx",
+      "description": "Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.",
+      "contexts": [
+        {
+          "name": "select",
+          "type": "SelectContext",
+          "file": "select/select.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

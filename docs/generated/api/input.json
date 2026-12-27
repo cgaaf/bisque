@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "Input",
+      "type": "InputComponentProps",
       "element": "input",
       "description": "A native `<input>`; any `type` works and every attribute is passed through. Inside a FieldRoot it is the field's control: labelled and described by the field's parts, named and disabled with it, and validated by it.",
       "props": [
@@ -52,5 +53,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

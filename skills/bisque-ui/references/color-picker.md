@@ -2,7 +2,7 @@
 
 Chooses a color from an area and sliders, as text, or from presets.
 
-Source after `bisque copy`: `<copy>/color-picker/color-picker.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/color-picker/color-picker.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -29,6 +29,8 @@ import { ColorPickerRoot, ColorPickerArea, ColorPickerAreaCanvas, ColorPickerAre
 ## ColorPickerRoot
 
 Renders `<div>`. Groups the parts and holds the value, which it submits with a hidden input. Sets `--color-picker-color` to the value, for every part inside.
+
+Props type: `ColorPickerRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -61,6 +63,8 @@ Renders `<div>`. Groups the parts and holds the value, which it submits with a h
 
 Renders `<div>`. Edits two channels at once. Give it a size, and `background: var(--color-area-background)`: gradients for saturation with brightness or lightness. Others need a ColorPickerAreaCanvas.
 
+Props type: `ColorPickerAreaProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `x` | `ColorChannel` | `saturation, red in srgb and chroma in oklch` | The channel across, from left to right. Default: `saturation`, `red` or `chroma`. |
@@ -70,9 +74,13 @@ Renders `<div>`. Edits two channels at once. Give it a size, and `background: va
 
 Renders `<canvas>`. Paints the area, for channels that no gradient draws. `width` and `height` are how many points it paints (128 each). Give it a size in CSS.
 
+Props type: `CanvasProps`
+
 ## ColorPickerAreaThumb
 
 Renders `<div>`. Where the color is in the area: the part centres it there. It holds two range inputs, so draw its focus ring with `:has(:focus-visible)`.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -81,6 +89,8 @@ Renders `<div>`. Where the color is in the area: the part centres it there. It h
 ## ColorPickerSlider
 
 Renders `<input>`. Edits one channel. A native `<input type="range">` with its gradient in `--color-slider-background`.
+
+Props type: `ColorPickerSliderProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -97,6 +107,8 @@ Renders `<input>`. Edits one channel. A native `<input type="range">` with its g
 ## ColorPickerChannelInput
 
 Renders `<input>`. Edits one channel as a number, from 0 to 100, to 360 for `hue`, to 255 for `red`, `green` and `blue`, and to 0.4 for `chroma`. A native `<input type="number">`, which sets the color on <kbd>Enter</kbd>, when it is left and with its arrows.
+
+Props type: `ColorPickerChannelInputProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -121,13 +133,19 @@ Renders `<input>`. The value as text. Reads any CSS color on <kbd>Enter</kbd> or
 
 Renders `<span>`. Shows the color, with `background: var(--color-picker-color)`. An image to screen readers, named by the value.
 
+Props type: `SpanProps`
+
 ## ColorPickerSwatches
 
 Renders `<div>`. The preset colors, a radio group. Name it with `aria-label`.
 
+Props type: `DivProps`
+
 ## ColorPickerSwatchItem
 
 Renders `<input>`. One preset: a native radio, `:checked` while the picker has its color. Its own `--color-picker-color` is that color.
+
+Props type: `ColorPickerSwatchItemProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -140,3 +158,5 @@ Renders `<input>`. One preset: a native radio, `:checked` while the picker has i
 ## ColorPickerEyeDropper
 
 Renders `<button>`. Picks a color from anywhere on the screen. Only Chrome and Edge on a computer can: in other browsers it is `hidden`.
+
+Props type: `ButtonProps`

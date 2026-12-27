@@ -2,7 +2,7 @@
 
 Choosing files through the browser's picker or by dropping them, with a list of what was chosen.
 
-Source after `bisque copy`: `<copy>/file-upload/file-upload.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/file-upload/file-upload.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -45,6 +45,8 @@ component Files() {
 
 Renders `<div>`. Holds the list of chosen files, applies the rules to every file however it arrives (picked or dropped), and keeps the native input holding exactly that list. Renders a `<div>`.
 
+Props type: `FileUploadRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `files` | `File[]` |  | The chosen files. Pass it with `onFilesChange` to hold the list yourself. Without it the list starts empty: files have no default, and a form reset empties the input. |
@@ -80,9 +82,13 @@ Renders `<input>`. The native `<input type="file">`: it opens the picker and is 
 
 Renders `<button>`. A `<button type="button">` that opens the picker by clicking the input during its own press. Natively disabled with the root; disabled while it had focus, it takes focus back when enabled again.
 
+Props type: `ButtonProps`
+
 ## FileUploadDropZone
 
 Renders `<div>`. An area files can be dropped on, as a `<div>`. Only a drag that carries files is the zone's: text and links dragged over it are left to the page. It takes the drop itself, so the browser doesn't open the file, and the files go through the root's rules. It has no role and isn't focusable: put a FileUploadTrigger in it or beside it for everyone who doesn't drag.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -94,6 +100,8 @@ Renders `<div>`. An area files can be dropped on, as a `<div>`. Only a drag that
 
 Renders `<li>`. One chosen file, as an `<li>`. Render one for each of the root's `files`, in a list of your own. It provides the file to the parts inside it as the `fileUploadItem` context (`file`, `name`, `size`, `type`).
 
+Props type: `FileUploadItemProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `file` (required) | `File` |  | The file this item stands for: one of the root's `files`. |
@@ -102,6 +110,33 @@ Renders `<li>`. One chosen file, as an `<li>`. Render one for each of the root's
 
 Renders `<button>`. A `<button type="button">` that removes its item's file from the list and the input. Labelled "Remove <file name>" unless given an `aria-label`. If it had focus, focus moves to the next item's remove button, else the previous one's, else the trigger or the input.
 
+Props type: `ButtonProps`
+
 ## FileUploadItemPreview
 
 Renders `<img>`. An `<img>` of its item's file when the file is an image, from an object URL that is revoked when the item leaves. Renders nothing for other files. Its `alt` is `""` unless given one, since the file's name is beside it.
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `FileUploadContext` is `use fileUpload`.
+- `FieldContext` is `use field`, from `<copy>/field/context.rx`.
+- `FileUploadItemContext` is `use fileUploadItem`.
+- `fileUploadInput(c: FileUploadContext, f: FieldContext | undefined)`: The native <input type="file">: it opens the picker, carries `accept`, `multiple`, `name` and `required` from the root, and submits the list with its form. Inside a FieldRoot it is the field's control, so a FieldLabel names it and opens the picker. Pass `capture` or `webkitdirectory` here; the browser handles them.  It can be the visible control (style it with `::file-selector-button`), or be hidden beside a FileUploadTrigger. Hide it visually rather than with `display: none` or `hidden`, and take it out of the tab order with `tabindex="-1"`: a required input hidden that way still blocks the submit, but the browser can't focus it to say why (file-upload.platform.browser.test.ts).
+- `fileUploadTrigger(c: FileUploadContext)`: A button that opens the picker. It calls the input's `click()` during its own press, which opened the picker in all three engines; `showPicker()` opened none that a test could see in WebKit. Use it with a visually hidden FileUploadInput. It is natively disabled with the root.
+- `fileUploadItemRemove(c: FileUploadContext, item: FileUploadItemContext)`: Removes its item's file from the list. Labelled "Remove <file name>" unless given an `aria-label`. When it had focus, focus moves to the next item's remove button (else the previous one's, else the trigger or input), so a keyboard user isn't dropped at the top of the page.
+- `fileSize(bytes: number)`: A file size for people: "512 bytes", "1.5 kB", "20 MB", in the page's language (powers of 1000).
+
+## Functions
+
+From `<copy>/functions.js`:
+
+```ts
+// A URL that shows a file that was picked, revoked when the file changes.
+createObjectUrl(file: Blob | undefined): string | undefined
+
+// A size as text, such as "1.2 MB".
+formatFileSize(bytes: number, locale: string | undefined): string
+```

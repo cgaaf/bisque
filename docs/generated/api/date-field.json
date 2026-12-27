@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "DateFieldRoot",
+      "type": "DateFieldRootProps",
       "element": "div",
       "description": "Holds the field's date and shares it with the parts inside it: a `role=\"group\"`, named by its `aria-label`, `aria-labelledby` or an enclosing FieldLabel. With a `name`, or inside a FieldRoot, it also renders a hidden `<input type=\"date\">` that submits the value and whose native `min`, `max` and `required` checks Field reads.",
       "props": [
@@ -161,6 +162,7 @@
     },
     {
       "name": "DateFieldInput",
+      "type": "DivProps",
       "element": "div",
       "description": "The box holding the segments. A press on its empty space, or on a separator, focuses the first empty segment, or the last when all are filled.",
       "props": [],
@@ -206,6 +208,7 @@
     },
     {
       "name": "DateFieldSegment",
+      "type": "DateFieldSegmentProps",
       "element": "span",
       "description": "One entry of the context's `segments`, rendered with `for segment in c.segments` in a component inside the root. An editable segment is a contenteditable `role=\"spinbutton\"` with its value, range and name; a separator is an `aria-hidden` span. It renders `segment.text` as its content.",
       "props": [
@@ -264,6 +267,50 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "dateFieldRoot",
+      "params": "c: DateFieldContext",
+      "file": "date-field/date-field.rx",
+      "description": "The field's group: `role=\"group\"`, named by FieldLabel or the root's `aria-label`.",
+      "contexts": [
+        {
+          "name": "dateField",
+          "type": "DateFieldContext",
+          "file": "date-field/date-field.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "dateFieldInput",
+      "params": "c: DateFieldContext",
+      "file": "date-field/date-field.rx",
+      "description": "The box holding the segments. A press on its empty space focuses the first empty segment, or the last.",
+      "contexts": [
+        {
+          "name": "dateField",
+          "type": "DateFieldContext",
+          "file": "date-field/date-field.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "dateFieldSegment",
+      "params": "c: DateFieldContext, segment: KeyedSegment",
+      "file": "date-field/date-field.rx",
+      "description": "One segment of `c.segments`: a spinbutton (contenteditable, for the phone keyboard) or an `aria-hidden` literal. A component that spreads this renders `segment.text` as the element's only content.",
+      "contexts": [
+        {
+          "name": "dateField",
+          "type": "DateFieldContext",
+          "file": "date-field/date-field.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

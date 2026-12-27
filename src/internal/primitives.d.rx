@@ -17,4 +17,3 @@ export pure fn createListKeys(): (event: KeyboardEvent, items: import("./impl/li
 export pure fn createRowFocus(ref list: HTMLElement | undefined, ref active: import("./impl/list-data.ts").ActiveItem) instantiates
 export fn rowKey(target: EventTarget | null, itself: boolean): string | undefined
 export pure fn gridMove(event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], index: number, list: HTMLElement | undefined): number | undefined
-export fn enterList(event: KeyboardEvent, items: import("./impl/list-data.ts").ListItem[], list: HTMLElement): void

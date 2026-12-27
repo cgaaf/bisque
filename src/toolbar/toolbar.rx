@@ -1,5 +1,5 @@
 import { mergeProps, mergePropsExcept } from "../internal/props.js"
-import { createRovingFocus } from "../internal/dom.js"
+import { createRovingFocus, skipsInToolbar } from "../internal/dom.js"
 import { DivProps, ButtonProps, AnchorProps, InputProps, PartProps } from "../types.rx"
 import { toolbar, toolbarGroup, ToolbarOrientation, ToolbarContext, ToolbarGroupContext } from "./context.rx"
 import { button, gateButtonHandlers } from "../button/button.rx"
@@ -21,7 +21,7 @@ export component ToolbarRoot(props: ToolbarRootProps) {
   action setElement(el: HTMLElement) { element := el }
   dir = latest props.orientation ?? "horizontal"
   isDisabled = latest props.disabled ?? false
-  _focus = createRovingFocus(element, { orientation: dir, loop: latest props.loopFocus ?? true, tabStop: true, homeEnd: false })
+  _focus = createRovingFocus(element, { orientation: dir, loop: latest props.loopFocus ?? true, tabStop: true, skips: skipsInToolbar })
 
   provide toolbar = { present: true, disabled: isDisabled, orientation: dir }
 

@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "SliderRoot",
+      "type": "SliderRootProps",
       "element": "div",
       "description": "Holds the slider's value and shares it with the parts inside it. Renders a `role=\"group\"` element.",
       "props": [
@@ -154,6 +155,7 @@
     },
     {
       "name": "SliderControl",
+      "type": "DivProps",
       "element": "div",
       "description": "The area that takes pointer presses: a press moves the nearest thumb there, and dragging moves it on. Put the track and thumbs inside it, and give it more height than the track for an easier target. It sets `touch-action: none`.",
       "props": [],
@@ -199,6 +201,7 @@
     },
     {
       "name": "SliderTrack",
+      "type": "DivProps",
       "element": "div",
       "description": "The rail the thumbs move along. It is `position: relative`, and the indicator and thumbs are placed within it, so give it its length and thickness.",
       "props": [],
@@ -244,6 +247,7 @@
     },
     {
       "name": "SliderIndicator",
+      "type": "DivProps",
       "element": "div",
       "description": "The filled part of the track: from the start to the value, or between a range's first and last thumbs. Its offset and length are inline styles; it inherits the track's height (horizontal) or width (vertical).",
       "props": [],
@@ -289,6 +293,7 @@
     },
     {
       "name": "SliderValue",
+      "type": null,
       "element": "output",
       "description": "The values as text, formatted with `format` and `locale`, a range's joined by \" – \". An `<output>` whose `for` names the thumbs' inputs. It isn't announced as it changes (`aria-live=\"off\"`): the focused thumb announces its own value.",
       "props": [],
@@ -334,6 +339,7 @@
     },
     {
       "name": "SliderThumb",
+      "type": "SliderThumbProps",
       "element": "div",
       "description": "A thumb: a `<div>` centred on its value with inline `position` and `translate`, around a visually hidden `<input type=\"range\">` that takes focus, carries the slider's ARIA and submits the value. ARIA props given to the thumb (`aria-label`, `aria-labelledby`, `aria-describedby`, `aria-valuetext`) go to that input. Style focus with `:has(:focus-visible)`.",
       "props": [
@@ -409,6 +415,92 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "sliderControl",
+      "params": "c: SliderContext",
+      "file": "slider/slider.rx",
+      "description": "The area that takes pointer presses: a press moves the nearest thumb there, then dragging moves it. Thumbs must be inside it.",
+      "contexts": [
+        {
+          "name": "slider",
+          "type": "SliderContext",
+          "file": "slider/slider.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "sliderTrack",
+      "params": "c: SliderContext",
+      "file": "slider/slider.rx",
+      "description": "The rail the thumbs move along: they and the indicator are positioned within it (`position: relative`).",
+      "contexts": [
+        {
+          "name": "slider",
+          "type": "SliderContext",
+          "file": "slider/slider.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "sliderIndicator",
+      "params": "c: SliderContext",
+      "file": "slider/slider.rx",
+      "description": "The filled part of the track: from the start to the value, or between a range's first and last thumbs.",
+      "contexts": [
+        {
+          "name": "slider",
+          "type": "SliderContext",
+          "file": "slider/slider.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "sliderValue",
+      "params": "c: SliderContext",
+      "file": "slider/slider.rx",
+      "description": "The values, formatted (a range's joined with \" – \"), as an <output> for the thumbs' inputs. Not announced while it changes (`aria-live=\"off\"`): the focused thumb announces its own value.",
+      "contexts": [
+        {
+          "name": "slider",
+          "type": "SliderContext",
+          "file": "slider/slider.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "sliderThumb",
+      "params": "c: SliderContext, index: number, disabled: boolean",
+      "file": "slider/slider.rx",
+      "description": "The thumb is a positioned <div> around a visually hidden <input type=\"range\">, which is what takes focus, carries the slider ARIA and submits the value. `index` picks the thumb's value.",
+      "contexts": [
+        {
+          "name": "slider",
+          "type": "SliderContext",
+          "file": "slider/slider.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "sliderThumbInput",
+      "params": "c: SliderContext, index: number, disabled: boolean, label: string | undefined, valueText: string | undefined",
+      "file": "slider/slider.rx",
+      "description": "The thumb's range input. Inside a field, thumb 0's input is the field's control (FieldLabel's `for`).",
+      "contexts": [
+        {
+          "name": "slider",
+          "type": "SliderContext",
+          "file": "slider/slider.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

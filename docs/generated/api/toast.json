@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "ToastProvider",
+      "type": "ToastProviderProps",
       "element": null,
       "description": "Holds the list of toasts and their timers. Inside it, `(use toast).toasts` is the list to render (newest first) and `(use toast).manager` adds, updates and closes toasts. What the manager is told lands in a change of its own, a microtask after the call, so a toast added from inside an action (`await manager.promise(save())`) shows at once rather than when the action ends. A toast's `onClose` and `onRemove` are called the same way.",
       "props": [
@@ -33,6 +34,7 @@
     },
     {
       "name": "ToastViewport",
+      "type": "DivProps",
       "element": "div",
       "description": "The element the toasts are rendered in: a `popover=\"manual\"` shown while it is mounted, so it is in the top layer, and a polite live region labelled \"Notifications\". It comes with the browser's popover styles: give it a position. Hovering it or moving keyboard focus into it expands the stack and pauses the timers; F6 moves focus to it while there are toasts.",
       "props": [],
@@ -51,6 +53,7 @@
     },
     {
       "name": "ToastRoot",
+      "type": "ToastRootProps",
       "element": "div",
       "description": "One toast, for one entry of `(use toast).toasts`. It closes after its timeout, on Escape while focus is in it, and when swiped past the threshold. A toast added with `priority: \"high\"` gets the `alertdialog` role.",
       "props": [
@@ -127,6 +130,7 @@
     },
     {
       "name": "ToastContent",
+      "type": "DivProps",
       "element": "div",
       "description": "Holds a toast's text and buttons, so they can be hidden on the toasts behind the front one while the stack is collapsed.",
       "props": [],
@@ -144,6 +148,7 @@
     },
     {
       "name": "ToastTitle",
+      "type": "HeadingProps",
       "element": "h2",
       "description": "A heading that names the toast: its children, or else the `title` the toast was added with. Renders nothing when it has neither. The toast's `aria-labelledby` points at it.",
       "props": [],
@@ -157,6 +162,7 @@
     },
     {
       "name": "ToastDescription",
+      "type": "ParagraphProps",
       "element": "p",
       "description": "A paragraph that describes the toast: its children, or else the `description` it was added with. Renders nothing when it has neither. The toast's `aria-describedby` points at it.",
       "props": [],
@@ -170,6 +176,7 @@
     },
     {
       "name": "ToastAction",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button for the toast's action. It takes the toast's `actionProps`, with their `children` as its label, and then its own props. Renders nothing without a label.",
       "props": [],
@@ -183,6 +190,7 @@
     },
     {
       "name": "ToastClose",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button that closes the toast. It is hidden from assistive technology while the stack is collapsed, unless it has focus.",
       "props": [],
@@ -193,6 +201,36 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "toastViewport",
+      "params": "c: ToastContext",
+      "file": "toast/toast.rx",
+      "description": "The live region the toasts are rendered in, spread on the element that holds them. It is a `popover=\"manual\"` shown while mounted: the top layer, with no portal. Being a popover it gets the browser's popover styles (centred, bordered), so give it a position, and `pointer-events: none` where it is empty if it covers the page. Hovering it or moving keyboard focus into it expands the stack and stops the timers. F6 moves focus to it while there are toasts; F6 again goes back. `--toast-frontmost-height` is the newest toast's height.",
+      "contexts": [
+        {
+          "name": "toast",
+          "type": "ToastContext",
+          "file": "toast/toast.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "toastClose",
+      "params": "r: ToastRootContext",
+      "file": "toast/toast.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "toastRoot",
+          "type": "ToastRootContext",
+          "file": "toast/toast.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

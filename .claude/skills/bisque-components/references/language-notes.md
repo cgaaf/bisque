@@ -238,7 +238,7 @@ Solid's attribution engine finds a further class of bug (`EFFECT_RELAY_TEAR`, `S
   with `--force`.
 - A component's `<style>` is scoped to that component's own elements, and a rule that matches none of them is
   dropped. To style a library part from a demo, write `:global(.popup[data-open])`.
-- `scripts/rx-check.mjs` calls the compiler directly and answers in milliseconds, with no types.
+- `pnpm rx-check` (`bisque check`, which apps have too) calls the compiler directly and answers in milliseconds, with no types.
 - The Vite plugin's `next` dist-tag has pointed at an older build than `3.0.0-next.57`, the first with `.rx`
   support. The version is pinned.
 

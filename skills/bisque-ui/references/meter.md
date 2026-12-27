@@ -2,7 +2,7 @@
 
 A measurement within a known range, such as disk usage or a battery level.
 
-Source after `bisque copy`: `<copy>/meter/meter.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/meter/meter.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -22,6 +22,8 @@ import { MeterRoot, MeterLabel, MeterValue, MeterTrack, MeterIndicator } from ".
 
 Renders `<div>`. The meter: a `<div>` with `role="meter"` and the value, range and value text as ARIA attributes. It shares the clamped value, its percentage and the formatted text with the parts inside it, through the `meter` context.
 
+Props type: `MeterRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` (required) | `number` |  | The measured value. A value outside the range is clamped to it; one that isn't a number reads as `min`. |
@@ -35,9 +37,13 @@ Renders `<div>`. The meter: a `<div>` with `role="meter"` and the value, range a
 
 Renders `<div>`. The bar the indicator fills. It has no behaviour: give it a height and a background.
 
+Props type: `DivProps`
+
 ## MeterIndicator
 
 Renders `<div>`. The filled part of the track. Its inline style sets `width` to the value's share of the range, `height: inherit` and `inset-inline-start: 0`.
+
+Props type: `DivProps`
 
 ## MeterValue
 
@@ -46,3 +52,15 @@ Renders `<span>`. The formatted value as text. It is hidden from assistive techn
 ## MeterLabel
 
 Renders `<span>`. Names the meter: the root's `aria-labelledby` points at it. Pass an `id` to use your own; one is generated otherwise.
+
+Props type: `SpanProps`
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `MeterContext` is `use meter`.
+- `meterIndicator(c: MeterContext)`: Its width is the value's share of the range.
+- `meterValue()`: The formatted value, hidden from assistive technology (the root announces it). For other text, put `meterValue()` on an element of your own and show what you like from the context.
+- `meterLabel(c: MeterContext, id: string)`: Names the meter: the root's `aria-labelledby` points here.

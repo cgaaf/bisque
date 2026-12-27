@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "OTPFieldRoot",
+      "type": "OTPFieldRootProps",
       "element": "div",
       "description": "Holds the code and shares it with the slots inside it, as a group (`role=\"group\"`). It also renders a visually hidden text input that holds the whole code for the form, with the code's `name`, `pattern` and `required`.",
       "props": [
@@ -179,6 +180,7 @@
     },
     {
       "name": "OTPFieldInput",
+      "type": null,
       "element": "input",
       "description": "One character's slot: a native text input. Typing fills it and moves to the next; Backspace empties it (or the slot before, from an empty one) and moves back; Delete takes its character out; the arrow keys, Home and End move between slots, and Ctrl or Cmd with an arrow goes to the first slot or the first empty one. A paste or several characters at once are spread from it. Takes every attribute of an `<input>`; a `type` given here wins over `mask`, and an `aria-label` is kept on every slot but the first.",
       "props": [],
@@ -216,6 +218,7 @@
     },
     {
       "name": "OTPFieldSeparator",
+      "type": null,
       "element": "div",
       "description": "A separator between groups of slots (`role=\"separator\"`). It carries no behaviour.",
       "props": [
@@ -234,6 +237,22 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "otpFieldInput",
+      "params": "c: OTPFieldContext, ariaLabel: string | undefined",
+      "file": "otp-field/otp-field.rx",
+      "description": "One character's slot: a native text input. Typing moves on to the next slot; Backspace empties this slot (or the one before, when this one is empty) and moves back; Delete takes this slot's character out and keeps focus; the arrow keys, Home and End move between slots, and Ctrl or Cmd with an arrow goes to the first slot or the first empty one. A paste, a fill or several typed characters are spread from this slot on. Only the first slot takes an `aria-label`'s place from the field's label; the others keep one they are given (\"Character 2 of 6\").",
+      "contexts": [
+        {
+          "name": "otpField",
+          "type": "OTPFieldContext",
+          "file": "otp-field/otp-field.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

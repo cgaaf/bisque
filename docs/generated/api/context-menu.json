@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "ContextMenuRoot",
+      "type": "ContextMenuRootProps",
       "element": null,
       "description": "Holds the context menu's open state and shares it with the parts inside it. It is a `MenuRoot`. Renders no element.",
       "props": [
@@ -40,6 +41,7 @@
     },
     {
       "name": "ContextMenuButton",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button inside ContextMenuTrigger that opens the same menu by click, tap or keyboard.",
       "props": [],
@@ -48,6 +50,7 @@
     },
     {
       "name": "ContextMenuTrigger",
+      "type": "DivProps",
       "element": "div",
       "description": "The area that opens the menu: on a right-click at the pointer, on a long press at the finger, and on the context-menu key or Shift+F10 below the focused element inside it. It holds the empty, fixed-position element the popup is anchored to. The area is keyboard focusable.",
       "props": [],
@@ -65,6 +68,7 @@
     },
     {
       "name": "ContextMenuPopup",
+      "type": "MenuPopupProps",
       "element": "div",
       "description": "The menu: a `MenuPopup`, an element with `popover=\"auto\"` and the `menu` role, placed below and to the right of the point it opened at. A submenu's popup is also a `ContextMenuPopup`, declared inside its parent's.",
       "props": [
@@ -107,6 +111,7 @@
     },
     {
       "name": "ContextMenuItem",
+      "type": null,
       "element": "div",
       "description": "An action in the menu: a `MenuItem`. Choosing it runs its `onClick` and, by default, closes the menu.",
       "props": [
@@ -139,6 +144,7 @@
     },
     {
       "name": "ContextMenuLinkItem",
+      "type": null,
       "element": "a",
       "description": "A menu item that is a link: a `MenuLinkItem`. Enter follows it.",
       "props": [
@@ -160,6 +166,7 @@
     },
     {
       "name": "ContextMenuCheckboxItem",
+      "type": null,
       "element": "div",
       "description": "An item that toggles a setting on and off: a `MenuCheckboxItem`. Choosing it leaves the menu open by default.",
       "props": [
@@ -221,6 +228,7 @@
     },
     {
       "name": "ContextMenuRadioGroup",
+      "type": null,
       "element": "div",
       "description": "Groups radio items and holds which one is chosen: a `MenuRadioGroup`.",
       "props": [
@@ -251,6 +259,7 @@
     },
     {
       "name": "ContextMenuRadioItem",
+      "type": null,
       "element": "div",
       "description": "An item that chooses one value of its radio group: a `MenuRadioItem`. Choosing it leaves the menu open by default.",
       "props": [
@@ -298,6 +307,7 @@
     },
     {
       "name": "ContextMenuGroup",
+      "type": "DivProps",
       "element": "div",
       "description": "Groups related items: a `MenuGroup`. A `ContextMenuGroupLabel` inside it names the group.",
       "props": [],
@@ -306,6 +316,7 @@
     },
     {
       "name": "ContextMenuGroupLabel",
+      "type": "DivProps",
       "element": "div",
       "description": "A label for its group: a `MenuGroupLabel`, which the group's `aria-labelledby` points at.",
       "props": [],
@@ -314,6 +325,7 @@
     },
     {
       "name": "ContextMenuSeparator",
+      "type": "DivProps",
       "element": "div",
       "description": "A line between items or groups, with the `separator` role: a `MenuSeparator`.",
       "props": [],
@@ -322,6 +334,7 @@
     },
     {
       "name": "ContextMenuSubmenuRoot",
+      "type": null,
       "element": null,
       "description": "A menu inside the context menu: a `MenuSubmenuRoot`. It holds a `ContextMenuSubmenuTrigger` and the submenu's own `ContextMenuPopup`. Renders no element.",
       "props": [
@@ -359,6 +372,7 @@
     },
     {
       "name": "ContextMenuSubmenuTrigger",
+      "type": null,
       "element": "button",
       "description": "The item that opens the submenu: a `MenuSubmenuTrigger`. It opens on hover, on a press, and on ArrowRight, Enter and Space.",
       "props": [
@@ -406,6 +420,41 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "contextMenuTrigger",
+      "params": "c: MenuContext, setElement: ElementRef, place: PlacePoint",
+      "file": "context-menu/context-menu.rx",
+      "description": "Spread on the area. `place` moves the anchor (contextMenuAnchor) to the point the menu opens at.",
+      "contexts": [
+        {
+          "name": "menu",
+          "type": "MenuContext",
+          "file": "menu/menu.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "contextMenuAnchor",
+      "params": "c: MenuContext, point: ContextMenuPoint",
+      "file": "context-menu/context-menu.rx",
+      "description": "Spread on an empty <span> inside the area: the element the popup is anchored to.",
+      "contexts": [
+        {
+          "name": "menu",
+          "type": "MenuContext",
+          "file": "menu/menu.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "ContextMenuPoint",
+          "text": "{ x: number; y: number; width: number; height: number }"
+        }
+      ]
     }
   ]
 }

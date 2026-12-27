@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "Form",
+      "type": "FormRootProps",
       "element": "form",
       "description": "A native `<form>` with `novalidate`. On submit it validates every enabled Field inside, prevents the submit and focuses the first invalid field when one fails, then hands the values to `onFormSubmit`, waits for it, and shows the errors it returns on their fields. A reset returns it to before its first submit.",
       "props": [
@@ -50,5 +51,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

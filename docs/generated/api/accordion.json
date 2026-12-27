@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "AccordionRoot",
+      "type": "AccordionRootProps",
       "element": "div",
       "description": "Holds which items are open and shares it with the items inside it.",
       "props": [
@@ -70,6 +71,7 @@
     },
     {
       "name": "AccordionItem",
+      "type": "AccordionItemProps",
       "element": "details",
       "description": "One item: a `<details>` element holding a trigger and a panel. Style it with `[open]`.",
       "props": [
@@ -109,6 +111,7 @@
     },
     {
       "name": "AccordionTrigger",
+      "type": "SummaryProps",
       "element": "summary",
       "description": "The `<summary>` that opens and closes its item. It must be the item's first child; put a heading inside it rather than around it. A press asks the root rather than toggling the element, so a controlled `value` decides.",
       "props": [],
@@ -126,6 +129,7 @@
     },
     {
       "name": "AccordionPanel",
+      "type": "DivProps",
       "element": "div",
       "description": "The item's content, hidden by the browser while the item is closed. It has the `region` role and is labelled by its trigger. Its measured size is written to CSS variables for animating its height.",
       "props": [],
@@ -153,6 +157,46 @@
           "description": "The panel's content width: in px while it opens and closes, `auto` once it is open."
         }
       ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "accordionTrigger",
+      "params": "root: AccordionContext, item: AccordionItemContext",
+      "file": "accordion/accordion.rx",
+      "description": "Spread on a <summary> that is the first child of the item's <details>: the toggling, focusability and the expanded state come from that element, and it works on no other. A press asks the root instead of toggling, so a controlled `value` decides and the close can animate. The arrow keys, Home and End move between triggers.",
+      "contexts": [
+        {
+          "name": "accordion",
+          "type": "AccordionContext",
+          "file": "accordion/accordion.rx"
+        },
+        {
+          "name": "accordionItem",
+          "type": "AccordionItemContext",
+          "file": "accordion/accordion.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "accordionPanel",
+      "params": "root: AccordionContext, item: AccordionItemContext",
+      "file": "accordion/accordion.rx",
+      "description": "A region labelled by its trigger. Its size is written to `--accordion-panel-height` and `--accordion-panel-width`: px while it opens and closes, `auto` once open. Animate `height` from 0 with both `details:not([open]) > .panel` and `@starting-style` (Chrome needs the second, Safari the first), and to 0 under `[data-ending-style]`.",
+      "contexts": [
+        {
+          "name": "accordion",
+          "type": "AccordionContext",
+          "file": "accordion/accordion.rx"
+        },
+        {
+          "name": "accordionItem",
+          "type": "AccordionItemContext",
+          "file": "accordion/accordion.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

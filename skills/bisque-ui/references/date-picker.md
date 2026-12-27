@@ -2,7 +2,7 @@
 
 A date field with a calendar in a popup, behind one value.
 
-Source after `bisque copy`: `<copy>/date-picker/date-picker.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/date-picker/date-picker.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -44,6 +44,8 @@ component Segments() {
 
 Renders no element of its own. Holds the picker's value and open state, and provides them, with the options given here once, to the field, the trigger, the popup and the calendar. It renders no element of its own, only the Popover underneath and, with a name or inside a FieldRoot, the hidden date input that submits the value and that a Field validates.
 
+Props type: `DatePickerRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `PlainDate \| null` |  | The date, a `Temporal.PlainDate`. Pass it with `onValueChange` to control the picker; `null` is a controlled picker with no date (`undefined` leaves it uncontrolled, so write `date ?? null`). A date set from outside replaces a partial edit. It may be read from an answer that is loading or guessed over; one that fails is left to the app's `errored` region. |
@@ -71,6 +73,8 @@ Renders no element of its own. Holds the picker's value and open state, and prov
 
 Renders `<div>`. The date field and the trigger in one `role="group"`: the Date Field's root, given the picker's value and options. Put a DateFieldInput with its DateFieldSegments and a DatePickerTrigger inside. Name it with a FieldLabel, `aria-label` or `aria-labelledby`; the segments, the trigger, the popup and the calendar are named by the same label. It is the anchor the popup is placed against (`anchor-name`).
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-dirty` | Present once the field's value has changed. |
@@ -85,6 +89,8 @@ Renders `<div>`. The date field and the trigger in one `role="group"`: the Date 
 
 Renders `<button>`. The button that opens and closes the popup: the native `popovertarget`. It is named "Calendar" and the picker's label (pass `aria-label` to translate "Calendar"), has `aria-haspopup="dialog"`, and is disabled while the picker is disabled or read-only. Picking a day puts focus back on it.
 
+Props type: `ButtonProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-popup-open` | Present on the trigger while its popup is open. |
@@ -92,6 +98,8 @@ Renders `<button>`. The button that opens and closes the popup: the native `popo
 ## DatePickerPopup
 
 Renders `<div>`. The native `popover` holding the calendar, with `role="dialog"`, named by the picker's label. It is placed under the group with CSS anchor positioning, and the browser flips it when it doesn't fit. Style it with `:popover-open` and `@starting-style`.
+
+Props type: `DatePickerPopupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -103,6 +111,8 @@ Renders `<div>`. The native `popover` holding the calendar, with `role="dialog"`
 ## DatePickerCalendar
 
 Renders `<div>`. The Calendar's root, given the picker's value and options. Put the Calendar's own parts inside (CalendarGrid, CalendarGridBody, CalendarPreviousMonth…). Opening the popup focuses the chosen day, else today; picking a day closes the popup and focuses the trigger, unless the root's `closeOnSelect` is false. The calendar submits nothing and isn't a Field's control: the picker is. It takes the Calendar's display props.
+
+Props type: `DatePickerCalendarProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -117,3 +127,13 @@ Renders `<div>`. The Calendar's root, given the picker's value and options. Put 
 | --- | --- |
 | `data-disabled` | Present when the picker is disabled. |
 | `data-readonly` | Present when the picker is read-only. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `DatePickerShared` is `use datePicker`.
+- `datePickerGroup(p: DatePickerShared, id: string)`: The group's own props: the field's `role="group"` is Date Field's; these add the Field's labelling and state, the picker's invalid state and the anchor the popup is placed against.
+- `datePickerTrigger(p: DatePickerShared, id: string)`: Spread on a <button>: `popovertarget` opens and closes the popup (it only works on a button). Named "Calendar" and by the picker's label, disabled with the picker or while it is read-only.
+- `datePickerPopup(p: DatePickerShared, place: PlacementProps)`: The popup's props: a `popover="auto"` element with `role="dialog"`, named by the picker's label, and placed against the group (`position-anchor`), not the trigger.

@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "DialogRoot",
+      "type": "DialogRootProps",
       "element": null,
       "description": "Holds the dialog's open state and shares it with the parts inside it.",
       "props": [
@@ -61,6 +62,7 @@
     },
     {
       "name": "DialogTrigger",
+      "type": "ButtonProps",
       "element": "button",
       "description": "The button that opens the dialog. It carries `aria-haspopup`, `aria-expanded` and `aria-controls`.",
       "props": [],
@@ -74,6 +76,7 @@
     },
     {
       "name": "DialogPopup",
+      "type": "DialogElementProps",
       "element": "dialog",
       "description": "The `<dialog>` element. Style it with `[open]`, `::backdrop`, `@starting-style` and `[data-ending-style]`. Its `aria-labelledby` and `aria-describedby` point at the title and description.",
       "props": [],
@@ -87,6 +90,7 @@
     },
     {
       "name": "DialogTitle",
+      "type": "HeadingProps",
       "element": "h2",
       "description": "A heading that names the dialog. The popup's `aria-labelledby` points at it.",
       "props": [],
@@ -95,6 +99,7 @@
     },
     {
       "name": "DialogDescription",
+      "type": "ParagraphProps",
       "element": "p",
       "description": "A paragraph that describes the dialog. The popup's `aria-describedby` points at it.",
       "props": [],
@@ -103,11 +108,56 @@
     },
     {
       "name": "DialogClose",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button that closes the dialog. In a controlled dialog it asks through `onOpenChange`.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "dialogTrigger",
+      "params": "c: DialogContext",
+      "file": "dialog/dialog.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "dialog",
+          "type": "DialogContext",
+          "file": "dialog/dialog.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "dialogPopup",
+      "params": "c: DialogContext",
+      "file": "dialog/dialog.rx",
+      "description": "Spread on a <dialog>. A <dialog> already has the dialog role; only \"alertdialog\" is written.",
+      "contexts": [
+        {
+          "name": "dialog",
+          "type": "DialogContext",
+          "file": "dialog/dialog.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "dialogClose",
+      "params": "c: DialogContext",
+      "file": "dialog/dialog.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "dialog",
+          "type": "DialogContext",
+          "file": "dialog/dialog.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

@@ -5,6 +5,9 @@
 // What the source can't say (what a data attribute means, CSS variables set from TypeScript) comes from
 // docs/api-notes/<family>.json, which is merged over the generated record.
 //
+// A family's `functions` are those its files export: what a part spreads on its element (`popoverClose` for
+// PopoverClose), with the contexts and the types they take, for an element of the app's own.
+//
 // The data attributes are followed through every function the part calls, exported or not (a call resolves to the
 // file's own function first). A prop's default is the literal of a top-level equation of the component body that
 // is nothing but `props.x ?? literal` (or `source s := peek(props.x ?? literal)`), else a destructuring default,
@@ -77,6 +80,22 @@ const sources = new Map(
     ];
   }),
 );
+// Where each exported function and context is, `<family>/<file>`, and the name of the context that holds each type.
+const fileOf = new Map();
+const contextOf = new Map();
+for (const family of families) {
+  for (const name of readdirSync(join(src, family)).filter((file) => file.endsWith(".rx"))) {
+    const text = read(join(src, family, name));
+    for (const match of text.matchAll(/^export fn (\w+)\(/gm)) fileOf.set(match[1], `${family}/${name}`);
+    for (const match of text.matchAll(/^export context (\w+): (?:lane )?(\w+)/gm)) {
+      fileOf.set(match[1], `${family}/${name}`);
+      contextOf.set(match[2], match[1]);
+      // A function may take a part of the context: `type DatePickerContext = DatePickerShared & { … }`.
+      const base = new RegExp(`^export type ${match[2]} = (\\w+) &`, "m").exec(text)?.[1];
+      if (base && !contextOf.has(base)) contextOf.set(base, match[1]);
+    }
+  }
+}
 const shared = ["internal/popover.rx", "primitives/selection.rx", "primitives/list-focus.rx"]
   .map((name) => read(join(src, name)))
   .join("\n");
@@ -113,7 +132,7 @@ for (const text of [...sources.values(), shared]) {
   for (const match of text.matchAll(/^export type (\w+) = /gm)) {
     const start = match.index + match[0].length;
     const rest = text.slice(start);
-    const end = rest.search(/\n(?=\S)/);
+    const end = rest.search(/\n(?=[^\s}])/);
     typeAliases.set(match[1], rest.slice(0, end < 0 ? undefined : end).trim());
   }
 }
@@ -333,6 +352,31 @@ function notesOf(family) {
   return notesByFamily.get(family);
 }
 
+/** An exported function: its comment, its parameters, and the contexts and types those name, each with its file. */
+function describeFunction(fn) {
+  const params = fn.params
+    .replace(/\bref /g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const contexts = [];
+  const types = [];
+  for (const [type] of params.matchAll(/\b[A-Z]\w+/g)) {
+    const context = contextOf.get(type);
+    if (context) contexts.push({ name: context, type, file: fileOf.get(context) });
+    // Such as `ToggleOptions`. One that only names a type of src/internal has nothing to show.
+    else if (typeAliases.has(type) && !typeAliases.get(type).includes("import("))
+      types.push({ name: type, text: typeAliases.get(type) });
+  }
+  return {
+    name: fn.name,
+    params,
+    file: fileOf.get(fn.name),
+    description: commentAbove(sources.get(fn.file), fn.index),
+    contexts,
+    types,
+  };
+}
+
 const describedParts = new Map();
 /** A component's record: element, description, props (children included) and data attributes. */
 function describePart(component, seen = new Set()) {
@@ -407,6 +451,8 @@ function describePart(component, seen = new Set()) {
 
   const part = {
     name: component.name,
+    // What a component around the part takes: a type to import, unless it is written in place.
+    type: /^\w+$/.test(type) ? type : null,
     hidden: note.hidden === true,
     element: note.element ?? elementOf(component),
     description,
@@ -436,6 +482,7 @@ function describe(family) {
     if (part.hidden) continue;
     parts.push({
       name: part.name,
+      type: part.type,
       element: part.element,
       description: part.description,
       props: part.props.filter((prop) => prop.name !== "children"),
@@ -443,7 +490,10 @@ function describe(family) {
       cssVariables: part.cssVariables,
     });
   }
-  return { family, parts };
+  const functions = [...declarations(sources.get(family), "fn", family).values()]
+    .filter((fn) => fn.exported)
+    .map(describeFunction);
+  return { family, parts, functions };
 }
 
 mkdirSync(out, { recursive: true });

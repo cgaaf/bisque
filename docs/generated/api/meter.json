@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "MeterRoot",
+      "type": "MeterRootProps",
       "element": "div",
       "description": "The meter: a `<div>` with `role=\"meter\"` and the value, range and value text as ARIA attributes. It shares the clamped value, its percentage and the formatted text with the parts inside it, through the `meter` context.",
       "props": [
@@ -54,6 +55,7 @@
     },
     {
       "name": "MeterTrack",
+      "type": "DivProps",
       "element": "div",
       "description": "The bar the indicator fills. It has no behaviour: give it a height and a background.",
       "props": [],
@@ -62,6 +64,7 @@
     },
     {
       "name": "MeterIndicator",
+      "type": "DivProps",
       "element": "div",
       "description": "The filled part of the track. Its inline style sets `width` to the value's share of the range, `height: inherit` and `inset-inline-start: 0`.",
       "props": [],
@@ -70,6 +73,7 @@
     },
     {
       "name": "MeterValue",
+      "type": null,
       "element": "span",
       "description": "The formatted value as text. It is hidden from assistive technology, since the root announces the value. For other text, spread `meterValue()` on an element of your own and read the `meter` context.",
       "props": [],
@@ -78,11 +82,50 @@
     },
     {
       "name": "MeterLabel",
+      "type": "SpanProps",
       "element": "span",
       "description": "Names the meter: the root's `aria-labelledby` points at it. Pass an `id` to use your own; one is generated otherwise.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "meterIndicator",
+      "params": "c: MeterContext",
+      "file": "meter/meter.rx",
+      "description": "Its width is the value's share of the range.",
+      "contexts": [
+        {
+          "name": "meter",
+          "type": "MeterContext",
+          "file": "meter/meter.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "meterValue",
+      "params": "",
+      "file": "meter/meter.rx",
+      "description": "The formatted value, hidden from assistive technology (the root announces it). For other text, put `meterValue()` on an element of your own and show what you like from the context.",
+      "contexts": [],
+      "types": []
+    },
+    {
+      "name": "meterLabel",
+      "params": "c: MeterContext, id: string",
+      "file": "meter/meter.rx",
+      "description": "Names the meter: the root's `aria-labelledby` points here.",
+      "contexts": [
+        {
+          "name": "meter",
+          "type": "MeterContext",
+          "file": "meter/meter.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

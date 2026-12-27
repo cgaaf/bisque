@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "StepperRoot",
+      "type": "StepperRootProps",
       "element": "div",
       "description": "The stepper: a `<div role=\"group\">` to name with `aria-label`. It holds which step is current.",
       "props": [
@@ -52,6 +53,7 @@
     },
     {
       "name": "StepperList",
+      "type": "StepperListProps",
       "element": "ol",
       "description": "The steps: an `<ol>` with one Tab stop, on the current step.",
       "props": [
@@ -73,6 +75,7 @@
     },
     {
       "name": "StepperItem",
+      "type": "StepperItemProps",
       "element": "li",
       "description": "One step: an `<li>`. Its state is on it for its marker, title and line to follow.",
       "props": [
@@ -124,6 +127,7 @@
     },
     {
       "name": "StepperTrigger",
+      "type": "ButtonProps",
       "element": "button",
       "description": "The step's button. It is named by the step's StepperTitle, or by its own content, and described by its StepperDescription.",
       "props": [],
@@ -132,6 +136,7 @@
     },
     {
       "name": "StepperTitle",
+      "type": "SpanProps",
       "element": "span",
       "description": "Names the step's button, from inside it or beside it.",
       "props": [],
@@ -140,6 +145,7 @@
     },
     {
       "name": "StepperDescription",
+      "type": "SpanProps",
       "element": "span",
       "description": "Describes the step's button to screen readers.",
       "props": [],
@@ -148,6 +154,7 @@
     },
     {
       "name": "StepperPanel",
+      "type": "StepperPanelProps",
       "element": "div",
       "description": "A step's content, in the page while the step is current and labelled by its button.",
       "props": [
@@ -176,6 +183,7 @@
     },
     {
       "name": "StepperPrevious",
+      "type": "ButtonProps",
       "element": "button",
       "description": "Goes to the nearest step before the current one that isn't disabled.",
       "props": [],
@@ -189,6 +197,7 @@
     },
     {
       "name": "StepperNext",
+      "type": "ButtonProps",
       "element": "button",
       "description": "Goes to the nearest step after the current one that isn't disabled.",
       "props": [],
@@ -199,6 +208,55 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "stepperTrigger",
+      "params": "c: StepperContext, s: StepperItemContext",
+      "file": "stepper/stepper.rx",
+      "description": "The step's button. One out of reach keeps its place among the arrow keys, so people still hear what is ahead.",
+      "contexts": [
+        {
+          "name": "stepper",
+          "type": "StepperContext",
+          "file": "stepper/stepper.rx"
+        },
+        {
+          "name": "stepperItem",
+          "type": "StepperItemContext",
+          "file": "stepper/stepper.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "stepperPrevious",
+      "params": "c: StepperContext",
+      "file": "stepper/stepper.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "stepper",
+          "type": "StepperContext",
+          "file": "stepper/stepper.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "stepperNext",
+      "params": "c: StepperContext",
+      "file": "stepper/stepper.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "stepper",
+          "type": "StepperContext",
+          "file": "stepper/stepper.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

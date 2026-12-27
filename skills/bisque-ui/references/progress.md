@@ -2,7 +2,7 @@
 
 Shows how far a task that takes a while has got.
 
-Source after `bisque copy`: `<copy>/progress/progress.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/progress/progress.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -21,6 +21,8 @@ import { ProgressRoot, ProgressLabel, ProgressValue, ProgressTrack, ProgressIndi
 ## ProgressRoot
 
 Renders `<div>`. The progress bar: a `<div>` with `role="progressbar"` and the value, range and value text as ARIA attributes. It shares the value, its percentage, the formatted text and the status with the parts inside it, through the `progress` context.
+
+Props type: `ProgressRootProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -41,6 +43,8 @@ Renders `<div>`. The progress bar: a `<div>` with `role="progressbar"` and the v
 
 Renders `<div>`. The bar the indicator fills. Give it a height and a background.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-complete` | Present when the value has reached `max`. |
@@ -50,6 +54,8 @@ Renders `<div>`. The bar the indicator fills. Give it a height and a background.
 ## ProgressIndicator
 
 Renders `<div>`. The filled part of the track. Its inline style sets `width` to the share of the range done, `height: inherit` and `inset-inline-start: 0`. While indeterminate it has no inline style, so the stylesheet decides how it looks.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -71,8 +77,21 @@ Renders `<span>`. The formatted value as text, empty while indeterminate. It is 
 
 Renders `<span>`. Names the progress bar: the root's `aria-labelledby` points at it. Pass an `id` to use your own; one is generated otherwise.
 
+Props type: `SpanProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-complete` | Present when the value has reached `max`. |
 | `data-indeterminate` | Present while the value is `null`: how much is done isn't known. |
 | `data-progressing` | Present while the value is known and below `max`. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `ProgressContext` is `use progress`.
+- `progressTrack(c: ProgressContext)`
+- `progressIndicator(c: ProgressContext)`: Its width is the share of the range done; it has none while indeterminate.
+- `progressValue(c: ProgressContext)`: The formatted value, hidden from assistive technology (the root announces it). Empty while indeterminate. For other text, put `progressValue(c)` on an element of your own and show what you like from the context.
+- `progressLabel(c: ProgressContext, id: string)`: Names the progress bar: the root's `aria-labelledby` points here.

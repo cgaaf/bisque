@@ -4,7 +4,7 @@
 // Real focus moves from row to row. It works on the items, so a key reaches a row that isn't rendered yet
 // (./virtual-rows.rx, given `keep: focus.index`), and disabled items are skipped. When the active item goes away,
 // the one nearest to where it was takes over, and focus with it.
-import { createActiveItem, createListKeys, createRowFocus, enterList, rowKey } from "../internal/primitives.js"
+import { createActiveItem, createListKeys, createRowFocus, rowKey } from "../internal/primitives.js"
 import { ListItem, PartProps } from "../types.rx"
 
 export type ListMove = (event: KeyboardEvent, items: ListItem[], index: number, list: HTMLElement | undefined) => number | undefined
@@ -16,7 +16,8 @@ export type ListFocusOptions = {
   loopFocus?: boolean
   // How the arrow keys, Home and End move. Default: up and down the list. `gridMove` of ../functions.js moves among
   // items that wrap into rows, by where they are on the screen. One of your own returns the index to move to, or
-  // undefined for a key that isn't its own.
+  // undefined for a key that isn't its own. `index` is -1 while focus is in a control beside the rows, such as a
+  // search field, from which `gridMove` takes ArrowDown to the first of them.
   move?: ListMove
   // Which items take over from the active one when it goes away, best first. Default: the nearest to where it was.
   successors?: (key: string) => string[]
@@ -31,7 +32,7 @@ export type ListFocus = {
   index: number
   // Makes an item the active one. Focus goes to it when focus is in the list.
   setActive: (key: string) => void
-  // Spread on the element that holds the rows. ArrowDown in a search field inside it goes to the first of them.
+  // Spread on the element that holds the rows.
   list: PartProps
 }
 
@@ -47,14 +48,11 @@ export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions):
     let key = rowKey(event.target, false)
     if (key != undefined && key != active.key) { activate(key) }
   }
-  action keyDown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
+  action keyDown(event: KeyboardEvent) {
     // A key pressed in a control inside a row (an input, a button) is that control's.
     let from = rowKey(event.target, true)
-    if (from == undefined) {
-      enterList(event, items, event.currentTarget)
-      return
-    }
-    let own = options.move ? options.move(event, items, active.index, element) : undefined
+    let own = options.move ? options.move(event, items, from == undefined ? -1 : active.index, element) : undefined
+    if (from == undefined) { return }
     let index = own ?? move(event, items, active.index, options.loopFocus ?? false, element)
     if (index == undefined || index == active.index) { return }
     let key = items[index].key

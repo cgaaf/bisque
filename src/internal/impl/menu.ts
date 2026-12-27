@@ -209,13 +209,9 @@ export function adjacentItem(
   if (!bar || !from) return undefined;
   const items = listItems(bar);
   const index = items.indexOf(from);
-  if (index === -1 || items.length < 2) return undefined;
-  let next = index + direction;
-  if (next < 0 || next >= items.length) {
-    if (!loop) return undefined;
-    next = (next + items.length) % items.length;
-  }
-  return items[next];
+  if (index < 0 || items.length < 2) return undefined;
+  const next = index + direction;
+  return items[loop ? (next + items.length) % items.length : next];
 }
 
 /** The point a context menu opened from the keyboard appears at: the bottom-left corner of `element`. */

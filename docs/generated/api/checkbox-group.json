@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "CheckboxGroup",
+      "type": "CheckboxGroupProps",
       "element": "div",
       "description": "A `<div role=\"group\">` around checkboxes that share one value: the list of the checked boxes' values. Inside a FieldRoot it is the field's control.",
       "props": [
@@ -74,5 +75,6 @@
       ],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

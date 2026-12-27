@@ -2,7 +2,7 @@
 
 A site's main links, with panels of more links that open from it.
 
-Source after `bisque copy`: `<copy>/navigation-menu/navigation-menu.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/navigation-menu/navigation-menu.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -31,6 +31,8 @@ import { NavigationMenuRoot, NavigationMenuList, NavigationMenuItem, NavigationM
 
 Renders `<nav>`. The `<nav>` that holds which item is open and shares it with the parts inside.
 
+Props type: `NavigationMenuRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string \| null` |  | The open item's value, or `null` for none. Pass it with `onValueChange` to control the menu. |
@@ -48,6 +50,8 @@ Renders `<nav>`. The `<nav>` that holds which item is open and shares it with th
 
 Renders `<ul>`. The `<ul>` of items. It is one Tab stop: the arrow keys along the orientation, Home and End move between its triggers and links, without wrapping.
 
+Props type: `ListProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-orientation` | The menu's orientation: `horizontal` or `vertical`. |
@@ -56,6 +60,8 @@ Renders `<ul>`. The `<ul>` of items. It is one Tab stop: the arrow keys along th
 
 Renders `<li>`. An `<li>` in the list: a link, or a trigger with its content.
 
+Props type: `NavigationMenuItemProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` | `a generated id` | Identifies the item; the root's `value` names the open one. Without it the item gets a generated id. |
@@ -63,6 +69,8 @@ Renders `<li>`. An `<li>` in the list: a link, or a trigger with its content.
 ## NavigationMenuTrigger
 
 Renders `<button>`. The button that opens its item's content: on hover after the root's delay, on a press, and with ArrowDown (ArrowRight in a vertical menu), which also moves focus into it. Its `popovertarget` keeps a press on it from counting as a press outside the content.
+
+Props type: `NavigationMenuTriggerProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -78,6 +86,8 @@ Renders `<button>`. The button that opens its item's content: on hover after the
 
 Renders `<span>`. A `<span>` inside the trigger for a chevron or similar, hidden from assistive technology. It shows whether its item is open with `data-popup-open`.
 
+Props type: `SpanProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-popup-open` | Present while its item's content is open. |
@@ -85,6 +95,8 @@ Renders `<span>`. A `<span>` inside the trigger for a chevron or similar, hidden
 ## NavigationMenuContent
 
 Renders `<div>`. The item's panel: an element with `popover="auto"`, declared after the item's trigger and placed against it with CSS anchor positioning. Focus leaving it, other than to its trigger, closes it. Style it with `:popover-open` and `@starting-style`.
+
+Props type: `NavigationMenuContentProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -102,6 +114,8 @@ Renders `<div>`. The item's panel: an element with `popover="auto"`, declared af
 
 Renders `<a>`. A link, in the list or in some content. In the list it is one of the arrow-key stops; in content it is an ordinary link.
 
+Props type: `NavigationMenuLinkProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `active` | `boolean` | `false` | Whether the link is the current page: it gets `aria-current="page"` and `data-active`. |
@@ -115,6 +129,22 @@ Renders `<a>`. A link, in the list or in some content. In the list it is one of 
 
 Renders `<div>`. An element placed on the content's edge that faces the trigger, centred on the trigger. It follows the content when the browser flips it. Give it a shape in CSS and turn it per `data-side`.
 
+Props type: `DivProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-side` | Which side of the trigger the content is on. Absent until the content first opens; a close keeps the last side. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `NavigationMenuContext` is `use navigationMenu`.
+- `NavigationMenuItemContext` is `use navigationMenuItem`.
+- `NavigationMenuContentContext` is `use navigationMenuContentScope`.
+- `navigationMenuList(nav: NavigationMenuContext, setElement: ElementRef)`
+- `navigationMenuTrigger(nav: NavigationMenuContext, item: NavigationMenuItemContext, disabled: boolean)`: Opens its item's content: on hover after the root's delay (at once while another item is open), on click, and with ArrowDown (ArrowRight in a vertical menu), which also moves focus into it. Spread it on a <button>: its `popovertarget` keeps a press on it from counting as a press outside the content, and its click is prevented so the browser doesn't toggle the content itself.
+- `navigationMenuContent(nav: NavigationMenuContext, item: NavigationMenuItemContext, place: PlacementProps)`: The item's panel: declare it after the item's trigger. `data-activation-direction` says where the previously open item was ("left" or "right"; "up" or "down" when vertical) while it is open.
+- `navigationMenuLink(nav: NavigationMenuContext, content: NavigationMenuContentContext, active: boolean, closeOnClick: boolean)`
+- `navigationMenuArrow(c: NavigationMenuItemContext)`: Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.

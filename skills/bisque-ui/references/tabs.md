@@ -2,7 +2,7 @@
 
 A set of panels on the same page, one shown at a time.
 
-Source after `bisque copy`: `<copy>/tabs/tabs.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/tabs/tabs.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -22,6 +22,8 @@ import { TabsRoot, TabsList, TabsTab, TabsIndicator, TabsPanel } from "./bisque/
 
 Renders `<div>`. Holds the selected value and shares it with the parts inside it.
 
+Props type: `TabsRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` |  | The selected tab's value. Pass it with `onValueChange` to control the tabs. |
@@ -38,6 +40,8 @@ Renders `<div>`. Holds the selected value and shares it with the parts inside it
 
 Renders `<div>`. The `tablist` that holds the tabs. It is one Tab stop, which lands on the selected tab; the arrow keys, Home and End move between tabs.
 
+Props type: `TabsListProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `activateOnFocus` | `boolean` | `false` | Whether a tab is selected as soon as the arrow keys focus it. With `false`, the focused tab is selected with Enter or Space. |
@@ -51,6 +55,8 @@ Renders `<div>`. The `tablist` that holds the tabs. It is one Tab stop, which la
 ## TabsTab
 
 Renders `<button>`. A button that selects its panel. It carries `role="tab"`, `aria-selected`, and `aria-controls` pointing at its panel while selected.
+
+Props type: `TabsTabProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -67,6 +73,8 @@ Renders `<button>`. A button that selects its panel. It carries `role="tab"`, `a
 ## TabsPanel
 
 Renders `<div>`. The content shown while its tab is selected, with `role="tabpanel"`, labelled by its tab. It is mounted while selected and stays mounted while it animates out.
+
+Props type: `TabsPanelProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -85,6 +93,8 @@ Renders `<div>`. The content shown while its tab is selected, with `role="tabpan
 
 Renders `<span>`. An element that follows the selected tab. Place it inside TabsList and position it with its CSS variables. It is hidden until the selected tab has a size, and absent while no tab is selected.
 
+Props type: `SpanProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-activation-direction` | Which way the selection last moved: `left`, `right`, `up`, `down`, or `none` until it first moves. |
@@ -98,3 +108,14 @@ Renders `<span>`. An element that follows the selected tab. Place it inside Tabs
 | `--active-tab-bottom` | The distance from the selected tab's bottom edge to the end of the list's scrollable height, in px. |
 | `--active-tab-width` | The selected tab's width, in px. |
 | `--active-tab-height` | The selected tab's height, in px. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `TabsContext` is `use tabs`.
+- `TabsListContext` is `use tabsListOptions`.
+- `tabsList(c: TabsContext)`
+- `tabsTab(c: TabsContext, l: TabsListContext, value: string, disabled: boolean)`: Registers the tab with the root while it is mounted (the root keeps the list of tabs only to know the first enabled one and whether the value names a tab), so a custom tab built on it needs nothing else.
+- `tabsIndicator(c: TabsContext)`: Follows the selected tab. Its position and size are CSS variables relative to the list: `--active-tab-left`, `--active-tab-right`, `--active-tab-top`, `--active-tab-bottom`, `--active-tab-width`, `--active-tab-height`. Hidden until the selected tab has a size. Place it inside TabsList.

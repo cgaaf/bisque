@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "ToolbarRoot",
+      "type": "ToolbarRootProps",
       "element": "div",
       "description": "The toolbar: a `<div>` with the `toolbar` role. It is one Tab stop; the arrow keys along its orientation move between its items, and Tab comes back to the item focused last.",
       "props": [
@@ -42,6 +43,7 @@
     },
     {
       "name": "ToolbarButton",
+      "type": "ToolbarButtonProps",
       "element": "button",
       "description": "A `<button>` that is an item of the toolbar.",
       "props": [
@@ -78,6 +80,7 @@
     },
     {
       "name": "ToolbarLink",
+      "type": "AnchorProps",
       "element": "a",
       "description": "An `<a>` that is an item of the toolbar. A link can't be disabled.",
       "props": [],
@@ -91,6 +94,7 @@
     },
     {
       "name": "ToolbarInput",
+      "type": "ToolbarInputProps",
       "element": "input",
       "description": "An `<input>` that is an item of the toolbar. The arrow keys move its caret, and move to the next item only from the end of the text (or the previous one from its start); Home and End stay with the input.",
       "props": [
@@ -127,6 +131,7 @@
     },
     {
       "name": "ToolbarGroup",
+      "type": "ToolbarGroupProps",
       "element": "div",
       "description": "A `<div>` with the `group` role around related items. Name it with `aria-label`.",
       "props": [
@@ -152,6 +157,7 @@
     },
     {
       "name": "ToolbarSeparator",
+      "type": null,
       "element": "div",
       "description": "A `<div>` with the `separator` role that runs across the toolbar: vertical in a horizontal toolbar, horizontal in a vertical one.",
       "props": [
@@ -170,6 +176,70 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "toolbarButton",
+      "params": "c: ToolbarContext, g: ToolbarGroupContext, o: ToolbarButtonOptions",
+      "file": "toolbar/toolbar.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "toolbar",
+          "type": "ToolbarContext",
+          "file": "toolbar/context.rx"
+        },
+        {
+          "name": "toolbarGroup",
+          "type": "ToolbarGroupContext",
+          "file": "toolbar/context.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "ToolbarButtonOptions",
+          "text": "{\n  disabled?: boolean\n  // Default: true, so a disabled button can still be reached with the arrow keys and announced.\n  focusableWhenDisabled?: boolean\n  // Pass false when the element playing the button isn't a <button>. Default: true.\n  native?: boolean\n}"
+        }
+      ]
+    },
+    {
+      "name": "toolbarLink",
+      "params": "c: ToolbarContext",
+      "file": "toolbar/toolbar.rx",
+      "description": "A link can't be disabled; it is an item like the others.",
+      "contexts": [
+        {
+          "name": "toolbar",
+          "type": "ToolbarContext",
+          "file": "toolbar/context.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "toolbarInput",
+      "params": "c: ToolbarContext, g: ToolbarGroupContext, o: ToolbarInputOptions",
+      "file": "toolbar/toolbar.rx",
+      "description": "In the input the arrow keys move the caret; they move to the next item only from the end of the text (or the start, going back). Home and End stay with the input.",
+      "contexts": [
+        {
+          "name": "toolbar",
+          "type": "ToolbarContext",
+          "file": "toolbar/context.rx"
+        },
+        {
+          "name": "toolbarGroup",
+          "type": "ToolbarGroupContext",
+          "file": "toolbar/context.rx"
+        }
+      ],
+      "types": [
+        {
+          "name": "ToolbarInputOptions",
+          "text": "{\n  disabled?: boolean\n  // Default: true. A focusable disabled input takes focus but no typing.\n  focusableWhenDisabled?: boolean\n}"
+        }
+      ]
     }
   ]
 }

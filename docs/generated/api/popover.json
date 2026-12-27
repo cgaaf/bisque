@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "PopoverRoot",
+      "type": "PopoverRootProps",
       "element": null,
       "description": "Holds the popover's open state and shares it with the parts inside it.",
       "props": [
@@ -33,6 +34,7 @@
     },
     {
       "name": "PopoverTrigger",
+      "type": "PopoverTriggerProps",
       "element": "button",
       "description": "The button that opens and closes the popover. The browser's `popovertarget` does both on a press.",
       "props": [
@@ -68,6 +70,7 @@
     },
     {
       "name": "PopoverPopup",
+      "type": "PopoverPopupProps",
       "element": "div",
       "description": "The popup: an element with `popover=\"auto\"`, placed against the trigger with CSS anchor positioning. Style it with `:popover-open`, `::backdrop` and `@starting-style`.",
       "props": [
@@ -105,6 +108,7 @@
     },
     {
       "name": "PopoverTitle",
+      "type": "HeadingProps",
       "element": "h2",
       "description": "A heading that names the popup. The popup's `aria-labelledby` points at it.",
       "props": [],
@@ -113,6 +117,7 @@
     },
     {
       "name": "PopoverDescription",
+      "type": "ParagraphProps",
       "element": "p",
       "description": "A paragraph that describes the popup. The popup's `aria-describedby` points at it.",
       "props": [],
@@ -121,6 +126,7 @@
     },
     {
       "name": "PopoverClose",
+      "type": "ButtonProps",
       "element": "button",
       "description": "A button that closes the popover.",
       "props": [],
@@ -129,6 +135,7 @@
     },
     {
       "name": "PopoverArrow",
+      "type": "DivProps",
       "element": "div",
       "description": "An element placed on the popup's edge that faces the trigger, centred on the trigger. It follows the popup when the browser flips it. Give it a shape in CSS and turn it per `data-side`.",
       "props": [],
@@ -139,6 +146,64 @@
         }
       ],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "popoverTrigger",
+      "params": "c: PopoverContext, props: { openOnHover?: boolean; delay?: number; closeDelay?: number }",
+      "file": "popover/popover.rx",
+      "description": "Spread on a <button>: the browser's `popovertarget` does the opening and closing on a press. With `openOnHover`, hovering opens it too; leaving closes only what hover opened, and a press while hover has it open keeps it open instead of toggling it shut.",
+      "contexts": [
+        {
+          "name": "popover",
+          "type": "PopoverContext",
+          "file": "popover/popover.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "popoverPopup",
+      "params": "c: PopoverContext, place: PlacementProps",
+      "file": "popover/popover.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "popover",
+          "type": "PopoverContext",
+          "file": "popover/popover.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "popoverClose",
+      "params": "c: PopoverContext",
+      "file": "popover/popover.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "popover",
+          "type": "PopoverContext",
+          "file": "popover/popover.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "popoverArrow",
+      "params": "c: PopoverContext",
+      "file": "popover/popover.rx",
+      "description": "Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.",
+      "contexts": [
+        {
+          "name": "popover",
+          "type": "PopoverContext",
+          "file": "popover/popover.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

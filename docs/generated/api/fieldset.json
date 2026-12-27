@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "FieldsetRoot",
+      "type": "FieldsetRootProps",
       "element": "fieldset",
       "description": "A native `<fieldset>`: a group named by its legend. Disabling it disables every control inside, and the Fields inside are disabled with it.",
       "props": [
@@ -19,11 +20,13 @@
     },
     {
       "name": "FieldsetLegend",
+      "type": "LegendProps",
       "element": "legend",
       "description": "A native `<legend>` that names the fieldset. Make it the fieldset's first child: only that legend names it. Style a disabled one with `fieldset:disabled > legend`.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

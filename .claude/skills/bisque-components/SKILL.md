@@ -58,6 +58,9 @@ Conventions the existing families follow, and consumers will rely on:
 - **The browser's state is the truth.** Where a native element holds the state (`<dialog>`, `popover`,
   `<details>`, an `<input>`), the component mirrors it from the element's events and pushes a controlled prop
   back onto it. `src/internal/impl/native.ts` has the drivers.
+- **One name for one thing.** The same prop has the same name in every family: `loopFocus`, `orientation`,
+  `closeOnClick`, `keepMounted`, `on…Change` for each change and `on…Committed` for the end of a drag or an edit. Look
+  for the name in `docs/generated/api` before choosing one.
 - **Style hooks are native first**: `[open]`, `:popover-open`, `:checked`, `::backdrop`. A `data-*` attribute
   (present or absent: `""` or `undefined`) is for state with no selector: `data-highlighted`,
   `data-ending-style`, `data-disabled` on a non-native control. ARIA states are the strings `"true"`/`"false"`.

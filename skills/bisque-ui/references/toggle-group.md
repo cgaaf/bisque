@@ -2,7 +2,7 @@
 
 A set of toggles that share one state.
 
-Source after `bisque copy`: `<copy>/toggle-group/toggle-group.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/toggle-group/toggle-group.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -18,6 +18,8 @@ import { Toggle } from "./bisque/toggle/toggle.rx"
 ## ToggleGroup
 
 Renders `<div>`. A `<div>` with the `group` role that holds which of its toggles are pressed. It is one Tab stop: the arrow keys, Home and End move between its toggles. Inside a toolbar the toolbar owns the keyboard instead.
+
+Props type: `ToggleGroupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

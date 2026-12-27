@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "ColorPickerRoot",
+      "type": "ColorPickerRootProps",
       "element": "div",
       "description": "Groups the parts and holds the value, which it submits with a hidden input. Sets `--color-picker-color` to the value, for every part inside.",
       "props": [
@@ -133,6 +134,7 @@
     },
     {
       "name": "ColorPickerArea",
+      "type": "ColorPickerAreaProps",
       "element": "div",
       "description": "Edits two channels at once. Give it a size, and `background: var(--color-area-background)`: gradients for saturation with brightness or lightness. Others need a ColorPickerAreaCanvas.",
       "props": [
@@ -156,6 +158,7 @@
     },
     {
       "name": "ColorPickerAreaCanvas",
+      "type": "CanvasProps",
       "element": "canvas",
       "description": "Paints the area, for channels that no gradient draws. `width` and `height` are how many points it paints (128 each). Give it a size in CSS.",
       "props": [],
@@ -164,6 +167,7 @@
     },
     {
       "name": "ColorPickerAreaThumb",
+      "type": "DivProps",
       "element": "div",
       "description": "Where the color is in the area: the part centres it there. It holds two range inputs, so draw its focus ring with `:has(:focus-visible)`.",
       "props": [],
@@ -177,6 +181,7 @@
     },
     {
       "name": "ColorPickerSlider",
+      "type": "ColorPickerSliderProps",
       "element": "input",
       "description": "Edits one channel. A native `<input type=\"range\">` with its gradient in `--color-slider-background`.",
       "props": [
@@ -217,6 +222,7 @@
     },
     {
       "name": "ColorPickerChannelInput",
+      "type": "ColorPickerChannelInputProps",
       "element": "input",
       "description": "Edits one channel as a number, from 0 to 100, to 360 for `hue`, to 255 for `red`, `green` and `blue`, and to 0.4 for `chroma`. A native `<input type=\"number\">`, which sets the color on <kbd>Enter</kbd>, when it is left and with its arrows.",
       "props": [
@@ -246,6 +252,7 @@
     },
     {
       "name": "ColorPickerInput",
+      "type": null,
       "element": "input",
       "description": "The value as text. Reads any CSS color on <kbd>Enter</kbd> or when it is left. Other text, and <kbd>Escape</kbd>, bring the value back.",
       "props": [],
@@ -263,6 +270,7 @@
     },
     {
       "name": "ColorPickerSwatch",
+      "type": "SpanProps",
       "element": "span",
       "description": "Shows the color, with `background: var(--color-picker-color)`. An image to screen readers, named by the value.",
       "props": [],
@@ -271,6 +279,7 @@
     },
     {
       "name": "ColorPickerSwatches",
+      "type": "DivProps",
       "element": "div",
       "description": "The preset colors, a radio group. Name it with `aria-label`.",
       "props": [],
@@ -279,6 +288,7 @@
     },
     {
       "name": "ColorPickerSwatchItem",
+      "type": "ColorPickerSwatchItemProps",
       "element": "input",
       "description": "One preset: a native radio, `:checked` while the picker has its color. Its own `--color-picker-color` is that color.",
       "props": [
@@ -300,11 +310,13 @@
     },
     {
       "name": "ColorPickerEyeDropper",
+      "type": "ButtonProps",
       "element": "button",
       "description": "Picks a color from anywhere on the screen. Only Chrome and Edge on a computer can: in other browsers it is `hidden`.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []
     }
-  ]
+  ],
+  "functions": []
 }

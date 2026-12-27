@@ -2,7 +2,7 @@
 
 A text with tokens in it, such as people who are mentioned and files that are attached.
 
-Source after `bisque copy`: `<copy>/token-input/token-input.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/token-input/token-input.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -20,6 +20,8 @@ import { TokenInput } from "./bisque/token-input/token-input.rx"
 ## TokenInput
 
 Renders `<div>`. The text and its tokens. Inside a FieldRoot it is the field's control. A hidden `<textarea>` beside it holds the value for the form.
+
+Props type: `TokenInputProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -44,3 +46,28 @@ Renders `<div>`. The text and its tokens. Inside a FieldRoot it is the field's c
 | `data-readonly` | Present when the input is read-only. |
 | `data-touched` | Inside a FieldRoot: present once the input has been focused and left. |
 | `data-valid` | Inside a FieldRoot: present when the field has been validated and passed. |
+
+## Functions
+
+From `<copy>/functions.js`:
+
+```ts
+// Puts a token where the caret is in a Token Input.
+insertToken(element: HTMLElement, token: Token): void
+
+// A Token Input's value as pieces of text and tokens.
+parseTokens(text: string): (string | Token)[]
+
+// The value for pieces of text and tokens.
+formatTokens(content: (string | Token)[]): string
+
+/** A piece of the text that is moved and deleted as one. */
+type Token = {
+  /** What kind it is, such as `mention` or `file`: letters, digits, `_` and `-`. */
+  type: string;
+  /** What it stands for in the app. */
+  value: string;
+  /** What people read. */
+  label: string;
+};
+```

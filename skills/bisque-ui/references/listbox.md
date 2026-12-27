@@ -2,7 +2,7 @@
 
 An always-visible list of options to select one or several from.
 
-Source after `bisque copy`: `<copy>/listbox/listbox.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/listbox/listbox.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -25,6 +25,8 @@ import { ListboxRoot, ListboxItem, ListboxItemText, ListboxItemIndicator, Listbo
 
 Renders `<div>`. The list itself, with `role="listbox"`: it holds the selection, moves focus between the options and shares the state with the parts inside it. Label it with `aria-label` or `aria-labelledby`, or put it in a FieldRoot. With a `name`, or inside a FieldRoot, it renders hidden inputs beside the list so the value is submitted with its form.
 
+Props type: `ListboxRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string \| string[] \| null` |  | The selected value: a string, or `null` for none; with `multiple`, a list of strings. Pass it with `onValueChange` to control the selection. |
@@ -35,7 +37,7 @@ Renders `<div>`. The list itself, with `role="listbox"`: it holds the selection,
 | `required` | `boolean` | `false` | Whether a value must be selected for the form to be valid. |
 | `name` | `string` |  | The name the value is submitted under. With `multiple`, each selected value is submitted as its own entry. Inside a named FieldRoot, the field's name is used. |
 | `orientation` | `ListboxOrientation` | `"vertical"` | Which arrow keys move focus: Up and Down, or Left and Right. |
-| `loop` | `boolean` | `false` | Whether the arrow keys wrap around at the ends. |
+| `loopFocus` | `boolean` | `false` | Whether the arrow keys wrap around at the ends. |
 | `selectionFollowsFocus` | `boolean` | `false` | Single selection only: moving focus with the keyboard selects the option it reaches. |
 
 | Data attribute | Meaning |
@@ -54,6 +56,8 @@ Renders `<div>`. The list itself, with `role="listbox"`: it holds the selection,
 
 Renders `<div>`. An option, with `role="option"` and `aria-selected`. It takes real focus: style the focused option with `:focus-visible`. Its `tabindex` is written by the list, which keeps one option the Tab stop.
 
+Props type: `ListboxItemProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` (required) | `string` |  | The value the option stands for: what is selected, reported and submitted. |
@@ -71,6 +75,8 @@ Renders `<div>`. An option, with `role="option"` and `aria-selected`. It takes r
 
 Renders `<span>`. The option's text, beside an indicator or other content. A plain `span`, for styling.
 
+Props type: `SpanProps`
+
 ## ListboxItemIndicator
 
 Renders `<span>`. Rendered while its option is selected, or always with `keepMounted`. It is hidden from assistive technology, which hears `aria-selected` instead.
@@ -87,6 +93,18 @@ Renders `<span>`. Rendered while its option is selected, or always with `keepMou
 
 Renders `<div>`. A set of related options, with `role="group"`, named by the ListboxGroupLabel inside it. The arrow keys run through groups as one list.
 
+Props type: `DivProps`
+
 ## ListboxGroupLabel
 
 Renders `<div>`. The visible name of its group: the group's `aria-labelledby` points at it.
+
+Props type: `DivProps`
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `ListboxContext` is `use listbox`.
+- `listboxItem(c: ListboxContext, value: string, label: string | undefined, disabled: boolean)`: An option. Its `tabindex` is written by the list (one option is the Tab stop), so a custom option built on this must carry `data-bisque-item` inside a ListboxRoot, as this does, and not set its own.

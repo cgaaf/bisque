@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "TriggerMenuRoot",
+      "type": "TriggerMenuRootProps",
       "element": null,
       "description": "Holds the triggers and which suggestion is highlighted. Renders no element.",
       "props": [
@@ -35,7 +36,7 @@
           "description": "Whether the best match is highlighted, so that <kbd>Enter</kbd> or <kbd>Tab</kbd> inserts it."
         },
         {
-          "name": "loop",
+          "name": "loopFocus",
           "type": "boolean",
           "default": "true",
           "required": false,
@@ -54,6 +55,7 @@
     },
     {
       "name": "TriggerMenuTextarea",
+      "type": "TextareaComponentProps",
       "element": "textarea",
       "description": "A [Textarea](../textarea/) that opens the menu, with the same props.",
       "props": [
@@ -124,6 +126,7 @@
     },
     {
       "name": "TriggerMenuInput",
+      "type": "InputComponentProps",
       "element": "input",
       "description": "An [Input](../input/) that opens the menu, with the same props. It is a combobox.",
       "props": [
@@ -187,6 +190,7 @@
     },
     {
       "name": "TriggerMenuTokenInput",
+      "type": "TokenInputProps",
       "element": "div",
       "description": "A [Token Input](../token-input/) that opens the menu, with the same props. An item inserts a token.",
       "props": [
@@ -300,6 +304,7 @@
     },
     {
       "name": "TriggerMenuPopup",
+      "type": "TriggerMenuPopupProps",
       "element": "div",
       "description": "The popup, a native `popover` at the trigger. Give it a `max-height` and `overflow-y: auto`: the highlighted item is scrolled into view.",
       "props": [],
@@ -313,6 +318,7 @@
     },
     {
       "name": "TriggerMenuList",
+      "type": "TriggerMenuListProps",
       "element": "div",
       "description": "The items of one trigger. Name it with `aria-label`.",
       "props": [
@@ -334,6 +340,7 @@
     },
     {
       "name": "TriggerMenuItem",
+      "type": "TriggerMenuItemProps",
       "element": "div",
       "description": "One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it, so its `onClick` runs for them too, before the text changes.",
       "props": [
@@ -387,6 +394,7 @@
     },
     {
       "name": "TriggerMenuGroup",
+      "type": "DivProps",
       "element": "div",
       "description": "Groups items under a label. Hidden while none of them match.",
       "props": [],
@@ -395,6 +403,7 @@
     },
     {
       "name": "TriggerMenuGroupLabel",
+      "type": "DivProps",
       "element": "div",
       "description": "Names its group.",
       "props": [],
@@ -403,6 +412,7 @@
     },
     {
       "name": "TriggerMenuEmpty",
+      "type": "DivProps",
       "element": "div",
       "description": "Shows its content while no item matches, and keeps the popup open for it. Place it beside the lists, not in one.",
       "props": [],
@@ -416,6 +426,7 @@
     },
     {
       "name": "TriggerMenuStatus",
+      "type": "DivProps",
       "element": "div",
       "description": "What screen readers hear while the popup shows, such as how many suggestions there are. Place it beside the field, not in the popup.",
       "props": [],
@@ -424,6 +435,7 @@
     },
     {
       "name": "TriggerMenuButton",
+      "type": "TriggerMenuButtonProps",
       "element": "button",
       "description": "A button that types a trigger at the caret, which opens its menu.",
       "props": [
@@ -437,6 +449,22 @@
       ],
       "dataAttributes": [],
       "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "triggerMenuField",
+      "params": "c: TriggerMenuContext, combobox: boolean",
+      "file": "trigger-menu/trigger-menu.rx",
+      "description": "For the field that is written in. A text keeps its `textbox` role: only in a single line is it a combobox.",
+      "contexts": [
+        {
+          "name": "triggerMenu",
+          "type": "TriggerMenuContext",
+          "file": "trigger-menu/trigger-menu.rx"
+        }
+      ],
+      "types": []
     }
   ]
 }

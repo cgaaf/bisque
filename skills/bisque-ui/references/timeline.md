@@ -2,7 +2,7 @@
 
 Dated events in order, such as an activity feed, a changelog or the progress of an order.
 
-Source after `bisque copy`: `<copy>/timeline/timeline.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/timeline/timeline.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -22,6 +22,8 @@ import { TimelineRoot, TimelineItem, TimelineTitle, TimelineTime, TimelineDescri
 
 Renders `<div>`. The events: an element with the `list` role, or `feed`. Name it with `aria-label`.
 
+Props type: `TimelineRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `feed` | `boolean` | `false` | Makes it a feed: the events are articles that take focus, know their place among the others, and are moved between with <kbd>Page Down</kbd> and <kbd>Page Up</kbd>. |
@@ -34,6 +36,8 @@ Renders `<div>`. The events: an element with the `list` role, or `feed`. Name it
 ## TimelineItem
 
 Renders `<div>`. One event: a list item, or an article named by its title in a feed.
+
+Props type: `TimelineItemProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -49,10 +53,16 @@ Renders `<div>`. One event: a list item, or an article named by its title in a f
 
 Renders `<div>`. Names the event.
 
+Props type: `DivProps`
+
 ## TimelineTime
 
 Renders `<time>`. When it happened. Pass `datetime` when the text isn't itself a date a machine can read, such as "Yesterday".
 
+Props type: `TimeProps`
+
 ## TimelineDescription
 
 Renders `<div>`. More about the event, read after its title and time in a feed.
+
+Props type: `DivProps`

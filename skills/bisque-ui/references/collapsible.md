@@ -2,7 +2,7 @@
 
 A panel that its trigger shows and hides.
 
-Source after `bisque copy`: `<copy>/collapsible/collapsible.rx`. Parts are named exports of that file.
+Source after `bisque copy`: `<copy>/collapsible/collapsible.rx`. Parts, contexts, functions and props types are its named exports, other types those of `<copy>/types.rx`.
 
 ## Anatomy
 
@@ -19,6 +19,8 @@ import { CollapsibleRoot, CollapsibleTrigger, CollapsiblePanel } from "./bisque/
 
 Renders `<details>`. The `<details>` element. It holds the open state and shares it with the parts inside it. Style it with `[open]`.
 
+Props type: `CollapsibleRootProps`
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Whether the panel is open. Pass it with `onOpenChange` to control the collapsible. |
@@ -34,6 +36,8 @@ Renders `<details>`. The `<details>` element. It holds the open state and shares
 
 Renders `<summary>`. The `<summary>` that opens and closes the panel. It must be the first child of the root. A press asks the root rather than toggling the element, so a controlled `open` decides.
 
+Props type: `SummaryProps`
+
 | Data attribute | Meaning |
 | --- | --- |
 | `data-disabled` | Present when the collapsible is disabled. |
@@ -41,6 +45,8 @@ Renders `<summary>`. The `<summary>` that opens and closes the panel. It must be
 ## CollapsiblePanel
 
 Renders `<div>`. The content after the summary, hidden by the browser while the collapsible is closed. Its measured size is written to CSS variables for animating its height.
+
+Props type: `DivProps`
 
 | Data attribute | Meaning |
 | --- | --- |
@@ -50,3 +56,12 @@ Renders `<div>`. The content after the summary, hidden by the browser while the 
 | --- | --- |
 | `--collapsible-panel-height` | The panel's content height: in px while it opens and closes, `auto` once it is open. |
 | `--collapsible-panel-width` | The panel's content width: in px while it opens and closes, `auto` once it is open. |
+
+## On an element of your own
+
+Functions that return what a part spreads on its element, and others the family exports: see
+[composition](../guides/composition.md). To change a part that has none here, wrap it.
+
+- `CollapsibleContext` is `use collapsible`.
+- `collapsibleTrigger(c: CollapsibleContext)`: Spread on a <summary> that is the first child of the root's <details>: the toggling, focusability and the expanded state come from that element, and it works on no other. A press asks the root instead of toggling, so a controlled `open` decides and the close can animate.
+- `collapsiblePanel(c: CollapsibleContext)`: The content after the summary. Its size is written to `--collapsible-panel-height` and `--collapsible-panel-width`: px while it opens and closes, `auto` once open. Animate `height` from 0 with both `details:not([open]) > .panel` and `@starting-style` (Chrome needs the second, Safari the first), and to 0 under `[data-ending-style]`.
