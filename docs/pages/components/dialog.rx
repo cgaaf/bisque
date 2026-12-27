@@ -92,7 +92,7 @@ export default component Page() {
     <p>
       With <code>modal={"{false}"}</code> the dialog is opened with <code>show()</code>: it isn't in the top
       layer, has no backdrop, leaves the page usable and doesn't lock its scroll, so position it yourself.{" "}
-      <kbd>Escape</kbd> closes it, wherever focus is, and a press outside doesn't.
+      <kbd>Escape</kbd> closes it while focus is inside it, and a press outside doesn't.
     </p>
     <Demo source="dialog/non-modal"><DialogNonModal /></Demo>
 

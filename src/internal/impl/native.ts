@@ -40,8 +40,7 @@ export function animateOut(element: HTMLElement, done: () => void): () => void {
 
 const shown = (el: HTMLElement) => el.matches(":popover-open");
 
-/** "cancel" is what the dialog's `closedby` lets the reader do: Escape, and a press outside. */
-export type DialogCloseReason = "cancel" | "close";
+export type DialogCloseReason = "escape-key" | "outside-press" | "close";
 
 /** What a native close by `button` gives the dialog's `returnValue`: its `value` attribute, when it has one. */
 function valueOf(button: Element | null | undefined): string | undefined {
@@ -70,7 +69,8 @@ function closesDialog(event: SubmitEvent, dialog: HTMLDialogElement): boolean {
  *
  * Every way the browser closes it by itself is stopped before it happens and reported through `onRequestClose`
  * instead, so a controlled dialog stays open until its owner agrees, and a close that goes ahead runs the exit
- * animation: Escape and a press outside (the `cancel` event, also fired by `command="request-close"`), the submit of a `<form method="dialog">` (or a `formmethod="dialog"` button), and a `command="close"` button (the
+ * animation: Escape (the `cancel` event, also fired by `command="request-close"`), a press on the backdrop, the
+ * submit of a `<form method="dialog">` (or a `formmethod="dialog"` button), and a `command="close"` button (the
  * `command` event). The submit and `command` events can be cancelled in all three engines; `beforetoggle` can't be
  * when a dialog closes, in any of them. The button's value still becomes the dialog's `returnValue` when it
  * closes. Only a script calling `close()` itself can't be stopped: that is reported after the fact, and the
@@ -103,10 +103,10 @@ export function createNativeDialog(
     onRequestClose("close");
   };
   const onCancel = (event: Event) => {
-    // The one of a file input inside bubbles: its picker was dismissed, not the dialog.
+    // A file input's bubbles: its picker was dismissed, not the dialog.
     if (event.target !== event.currentTarget) return;
     event.preventDefault();
-    onRequestClose("cancel");
+    onRequestClose("escape-key");
   };
   // The scroll lock this dialog holds, while it is open as a modal (exit animation included).
   let unlock: (() => void) | undefined;
@@ -128,6 +128,31 @@ export function createNativeDialog(
     () => element(),
     (el) => {
       if (!el) return;
+      let pressedBackdrop = false;
+      const onBackdrop = (event: MouseEvent) => {
+        if (event.target !== el) return false;
+        const box = el.getBoundingClientRect();
+        const inside =
+          event.clientX >= box.left &&
+          event.clientX <= box.right &&
+          event.clientY >= box.top &&
+          event.clientY <= box.bottom;
+        return !inside;
+      };
+      // A drag that starts in the dialog and ends on the backdrop (selecting text) is not a press outside.
+      const onPointerDown = (event: PointerEvent) => {
+        pressedBackdrop = onBackdrop(event);
+      };
+      const onClick = (event: MouseEvent) => {
+        if (pressedBackdrop && onBackdrop(event)) onRequestClose("outside-press");
+        pressedBackdrop = false;
+      };
+      // Only a modal dialog gets Escape from the browser.
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== "Escape" || event.defaultPrevented || el.matches(":modal")) return;
+        event.preventDefault();
+        onRequestClose("escape-key");
+      };
       // A consumer's handler that cancelled the submit (its own validation) keeps it from closing anyway.
       const onSubmit = (event: SubmitEvent) => {
         if (event.defaultPrevented || !el.open || !closesDialog(event, el)) return;
@@ -153,12 +178,18 @@ export function createNativeDialog(
       el.addEventListener("beforetoggle", onBeforeToggle);
       el.addEventListener("cancel", onCancel);
       el.addEventListener("close", onClose);
+      el.addEventListener("pointerdown", onPointerDown);
+      el.addEventListener("click", onClick);
+      el.addEventListener("keydown", onKeyDown);
       el.addEventListener("submit", onSubmit);
       el.addEventListener("command", onCommand);
       return () => {
         el.removeEventListener("beforetoggle", onBeforeToggle);
         el.removeEventListener("cancel", onCancel);
         el.removeEventListener("close", onClose);
+        el.removeEventListener("pointerdown", onPointerDown);
+        el.removeEventListener("click", onClick);
+        el.removeEventListener("keydown", onKeyDown);
         el.removeEventListener("submit", onSubmit);
         el.removeEventListener("command", onCommand);
         if (el.open) el.close();
