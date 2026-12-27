@@ -24,8 +24,8 @@ Accordion, Alert Dialog, Autocomplete, Avatar, Button, Calendar, Checkbox, Check
 Combobox, Context Menu, Date Field, Date Picker, Date Range Picker, Dialog, Drawer, Field, Fieldset, File
 Upload, Form, Input, Listbox, Menu, Menubar, Meter, Native Select, Navigation Menu, Number Field, OTP Field,
 Pagination, Popover, Preview Card, Progress, Radio, Scroll Area, Segmented Control, Select, Separator, Slider,
-Sortable, Splitter, Switch, Table, Table of Contents, Tabs, Tags Input, Textarea, Time Field, Time Picker, Time
-Range Picker, Toast, Toggle, Toggle Group, Toolbar, Tooltip, Tree.
+Sortable, Splitter, Stepper, Switch, Table, Table of Contents, Tabs, Tags Input, Textarea, Time Field, Time
+Picker, Time Range Picker, Toast, Toggle, Toggle Group, Toolbar, Tooltip, Tree.
 
 For a widget that isn't one of these, `src/primitives/` has selection, list focus and long lists (rendering only the
 rows in view) as separate functions that work on your data.

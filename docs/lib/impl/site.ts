@@ -60,6 +60,7 @@ const COMPONENTS = [
   "slider",
   "sortable",
   "splitter",
+  "stepper",
   "switch",
   "table",
   "table-of-contents",

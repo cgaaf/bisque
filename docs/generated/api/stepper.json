@@ -1,0 +1,204 @@
+{
+  "family": "stepper",
+  "parts": [
+    {
+      "name": "StepperRoot",
+      "element": "div",
+      "description": "The stepper: a `<div role=\"group\">` to name with `aria-label`. It holds which step is current.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The current step's value. Pass it with `onValueChange` to control the stepper."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The step current at first. Without it, the first step."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the step's value when a person moves to another step. The first step being current by default never calls it."
+        },
+        {
+          "name": "linear",
+          "type": "boolean",
+          "default": "true",
+          "required": false,
+          "description": "Whether steps are taken in order: back to any step, and forward only to the next one, or past steps that are `completed` or disabled."
+        },
+        {
+          "name": "orientation",
+          "type": "StepperOrientation",
+          "default": "\"horizontal\"",
+          "required": false,
+          "description": "Which arrow keys move between the steps: Left and Right, or Up and Down."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-orientation",
+          "description": "The orientation: `horizontal` or `vertical`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "StepperList",
+      "element": "ol",
+      "description": "The steps: an `<ol>` with one Tab stop, on the current step.",
+      "props": [
+        {
+          "name": "loopFocus",
+          "type": "boolean",
+          "default": "true",
+          "required": false,
+          "description": "Whether the arrow keys wrap around at the ends."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-orientation",
+          "description": "The orientation: `horizontal` or `vertical`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "StepperItem",
+      "element": "li",
+      "description": "One step: an `<li>`. Its state is on it for its marker, title and line to follow.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": true,
+          "description": "Names the step."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "The step can't be chosen, and Back and Next skip it."
+        },
+        {
+          "name": "completed",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "The step is done although it comes after the current one: a linear stepper lets people go past it. Steps before the current one are done without it."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-complete",
+          "description": "Present on a step before the current one, and on one marked `completed`."
+        },
+        {
+          "name": "data-current",
+          "description": "Present on the current step."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present on a step that can't be chosen now: disabled, or out of reach in a linear stepper."
+        },
+        {
+          "name": "data-orientation",
+          "description": "The orientation: `horizontal` or `vertical`."
+        },
+        {
+          "name": "data-upcoming",
+          "description": "Present on a step after the current one that isn't `completed`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "StepperTrigger",
+      "element": "button",
+      "description": "The step's button. It is named by the step's StepperTitle, or by its own content, and described by its StepperDescription.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "StepperTitle",
+      "element": "span",
+      "description": "Names the step's button, from inside it or beside it.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "StepperDescription",
+      "element": "span",
+      "description": "Describes the step's button to screen readers.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "StepperPanel",
+      "element": "div",
+      "description": "A step's content, in the page while the step is current and labelled by its button.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": true,
+          "description": "The step whose content this is."
+        },
+        {
+          "name": "keepMounted",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Keeps the panel in the page, hidden, while its step isn't current, so what was typed in it stays."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-orientation",
+          "description": "The orientation: `horizontal` or `vertical`."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "StepperPrevious",
+      "element": "button",
+      "description": "Goes to the nearest step before the current one that isn't disabled.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when there is no step to go to. The button has `aria-disabled` and keeps its focus."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "StepperNext",
+      "element": "button",
+      "description": "Goes to the nearest step after the current one that isn't disabled.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when there is no step to go to. The button has `aria-disabled` and keeps its focus."
+        }
+      ],
+      "cssVariables": []
+    }
+  ]
+}

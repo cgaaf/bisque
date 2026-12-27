@@ -8,6 +8,11 @@ export default component Page() {
   <DocsPage title="Steps" subtitle="A progress list for a flow in several steps: an ordered list, one attribute and some CSS.">
     <Demo source="recipes/steps-hero"><RecipeStepsHero /></Demo>
 
+    <p>
+      For steps people can press to go back to, with their panels and Next and Back, use{" "}
+      <a href={href("components/stepper")}>Stepper</a>. This page is for steps that only show progress.
+    </p>
+
     <h2 id="why">Why this isn't a component</h2>
     <p>
       A part earns its place in the library when it supplies state, keyboard behaviour or ARIA that the browser
@@ -76,22 +81,5 @@ export default component Page() {
       choice the user can make now, and a step list that can be focused and arrowed through invites jumping
       ahead. There the list is a picture of progress, and the controls are Next and Back.
     </p>
-
-    <h2 id="styled-library">What a styled library would add</h2>
-    <ul>
-      <li>
-        <strong>Linear gating as a rule</strong>, not a pattern each app repeats: a step can't be entered until
-        the ones before it are complete, whatever the URL or the history says.
-      </li>
-      <li>
-        <strong>Validation per step</strong> with <a href={href("components/form")}>Form</a> and{" "}
-        <a href={href("components/field")}>Field</a>: each panel's fields validated, and their errors shown,
-        before Next, including checks the server makes.
-      </li>
-      <li>
-        <strong>Links on completed steps</strong>, so a done step in the list reopens its panel, and a choice of
-        where focus goes when the panel changes (the panel's heading is the usual answer).
-      </li>
-    </ul>
   </DocsPage>
 }
