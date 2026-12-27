@@ -69,6 +69,28 @@
       "cssVariables": []
     },
     {
+      "name": "PopoverTriggerGroup",
+      "type": "PopoverTriggerGroupProps",
+      "element": "div",
+      "description": "Holds any number of triggers for this one popover, each a plain button with `{...popoverGroupTrigger(value)}`, in place of a `PopoverTrigger`.",
+      "props": [
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the value of the trigger that is pressed, before the popup opens. Show what it stands for in the popup."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-popover-value",
+          "description": ""
+        }
+      ],
+      "cssVariables": []
+    },
+    {
       "name": "PopoverPopup",
       "type": "PopoverPopupProps",
       "element": "div",
@@ -161,6 +183,28 @@
           "file": "popover/popover.rx"
         }
       ],
+      "types": []
+    },
+    {
+      "name": "popoverTriggerGroup",
+      "params": "c: PopoverContext, props: { onValueChange?: (value: string) => void }",
+      "file": "popover/popover.rx",
+      "description": "Spread on the element that holds the triggers.",
+      "contexts": [
+        {
+          "name": "popover",
+          "type": "PopoverContext",
+          "file": "popover/popover.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "popoverGroupTrigger",
+      "params": "value: string",
+      "file": "popover/popover.rx",
+      "description": "The attributes of a button in a PopoverTriggerGroup. The group adds `data-popup-open` to the one whose popup is open.",
+      "contexts": [],
       "types": []
     },
     {

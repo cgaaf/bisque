@@ -1,0 +1,22 @@
+import { PopoverRoot, PopoverTriggerGroup, popoverGroupTrigger, PopoverPopup, PopoverTitle, PopoverClose } from "../popover.rx"
+
+export default component Fixture() {
+  source shown := ""
+  source gone := ""
+  names = ["Mira", "Otto", "Ines", "Aldo"]
+  <main style="padding: 60px">
+    <PopoverRoot onOpenChange={(isOpen) => { if (!isOpen) { shown := "" } }}>
+      <PopoverTriggerGroup onValueChange={(value) => { shown := value }} data-testid="group">
+        {for name in names.filter((each) => each != gone) {
+          <button {...popoverGroupTrigger(name)} style="display: block; width: 100px; height: 30px; margin: 0 0 40px">{name}</button>
+        }}
+      </PopoverTriggerGroup>
+      <PopoverPopup data-testid="popup" side="right" sideOffset={8} style="width: 120px; height: 60px; border: 0; padding: 0">
+        <PopoverTitle>About {shown}</PopoverTitle>
+        <PopoverClose>Done</PopoverClose>
+      </PopoverPopup>
+    </PopoverRoot>
+    <button type="button" onClick={() => { gone := shown }}>Drop it</button>
+    <p data-testid="outside">Outside</p>
+  </main>
+}

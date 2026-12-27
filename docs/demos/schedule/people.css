@@ -1,0 +1,72 @@
+.SchedulePeople {
+  width: 100%;
+  height: 22rem;
+  overflow: auto;
+  scroll-padding: 2rem 0 0 7.5rem;
+  border: 1px solid light-dark(#d4d4dc, #3a3a43);
+  border-radius: 0.5rem;
+  background: light-dark(#fff, #16161a);
+  font-size: 0.75rem;
+
+  [role="grid"] {
+    min-width: 52rem;
+  }
+
+  .Header,
+  .Person {
+    display: grid;
+    grid-template-columns: 7.5rem repeat(14, minmax(0, 1fr));
+    border-bottom: 1px solid light-dark(#e6e6eb, #2a2a31);
+  }
+
+  .Header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 0.375rem;
+    background: light-dark(#f7f7f9, #1c1c21);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .Name {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding: 0.5rem;
+    background: light-dark(#fff, #16161a);
+  }
+
+  .Day {
+    padding: 0.1875rem;
+    border-inline-start: 1px solid light-dark(#e6e6eb, #2a2a31);
+  }
+
+  .Shifts {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .Shift {
+    width: 100%;
+    padding: 0.25rem 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: light-dark(#e3f0ef, #1f3836);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .Shift[data-kind="evening"] {
+    background: light-dark(#f7ecd9, #3b301c);
+  }
+
+  .Shift[data-kind="night"] {
+    background: light-dark(#ebe7fb, #2d2847);
+  }
+
+  .Shift:focus-visible {
+    outline: 2px solid light-dark(#3b5bdb, #91a7ff);
+  }
+}

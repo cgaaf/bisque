@@ -37,6 +37,15 @@ export { createTableWindow } from "./internal/table.js";
 // Keyboard focus and copying by cell.
 export { createTableCells } from "./internal/table.js";
 
+// A grid whose cells hold any number of items, such as a month of shifts: what of it is in view, for
+// `<ScheduleRoot schedule={schedule}>`.
+export { createSchedule } from "./internal/schedule.js";
+// The weeks of a month, each `{ key, weekNumber, days }`, and a day `{ date, key, outsideMonth, dayOfWeek }`: the rows of a
+// calendar. `options` are `locale`, `firstDayOfWeek` and `fixedWeeks` (always six).
+export { monthGrid } from "./internal/date.js";
+// The names of the days of a week, in the order of `monthGrid`: `{ dayOfWeek, label, name }`.
+export { weekdayNames } from "./internal/date.js";
+
 // A list of ids with one moved to an index, counted without it: for a Sortable's buttons that move an item.
 export { moveInOrder } from "./internal/sortable.js";
 

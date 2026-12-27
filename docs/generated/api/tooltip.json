@@ -114,6 +114,49 @@
       "cssVariables": []
     },
     {
+      "name": "TooltipTriggerGroup",
+      "type": "TooltipTriggerGroupProps",
+      "element": "div",
+      "description": "Holds any number of triggers for this one tooltip, each a plain element that can have focus with `{...tooltipGroupTrigger(value)}`, in place of a `TooltipTrigger`.",
+      "props": [
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the value of the trigger that is reached, before the popup opens. Show what it stands for in the popup."
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "default": null,
+          "required": false,
+          "description": "How long the pointer rests on a trigger before the tooltip opens, in milliseconds."
+        },
+        {
+          "name": "closeDelay",
+          "type": "number",
+          "default": null,
+          "required": false,
+          "description": "How long after the pointer leaves before it closes, in milliseconds."
+        },
+        {
+          "name": "closeOnClick",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": "Whether pressing a trigger closes the tooltip."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-tooltip-value",
+          "description": ""
+        }
+      ],
+      "cssVariables": []
+    },
+    {
       "name": "TooltipPopup",
       "type": "TooltipPopupProps",
       "element": "div",
@@ -174,7 +217,7 @@
   "functions": [
     {
       "name": "tooltipTrigger",
-      "params": "c: TooltipContext, provider: TooltipProviderContext, props: { delay?: number; closeDelay?: number; closeOnClick?: boolean }",
+      "params": "c: TooltipContext, provider: TooltipProviderContext, props: TooltipTiming",
       "file": "tooltip/tooltip.rx",
       "description": "Opens the tooltip on hover (after the delay) and on keyboard focus; closes it on leave, blur and press. It has no `popovertarget`: a press must not open a tooltip. Spread on any focusable element.",
       "contexts": [
@@ -189,6 +232,33 @@
           "file": "tooltip/tooltip.rx"
         }
       ],
+      "types": []
+    },
+    {
+      "name": "tooltipTriggerGroup",
+      "params": "c: TooltipContext, provider: TooltipProviderContext, props: TooltipTiming & { onValueChange?: (value: string) => void }",
+      "file": "tooltip/tooltip.rx",
+      "description": "Spread on the element that holds the triggers.",
+      "contexts": [
+        {
+          "name": "tooltip",
+          "type": "TooltipContext",
+          "file": "tooltip/tooltip.rx"
+        },
+        {
+          "name": "tooltipProvider",
+          "type": "TooltipProviderContext",
+          "file": "tooltip/tooltip.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "tooltipGroupTrigger",
+      "params": "value: string",
+      "file": "tooltip/tooltip.rx",
+      "description": "The attributes of a trigger in a TooltipTriggerGroup. The group adds `aria-describedby` and `data-popup-open` to the one whose tooltip is open.",
+      "contexts": [],
       "types": []
     },
     {

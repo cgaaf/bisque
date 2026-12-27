@@ -46,6 +46,14 @@ export default component Page() {
     </p>
     <Demo source="popover/open-on-hover"><PopoverOpenOnHover /></Demo>
 
+    <h3 id="many-triggers">Many triggers</h3>
+    <p>
+      Hundreds of buttons that each open details of their own, such as the shifts of a month, need only one popover. Put
+      them in a <code>PopoverTriggerGroup</code>, each a plain button with{" "}
+      <code>{"{...popoverGroupTrigger(id)}"}</code>, and show in the popup what <code>onValueChange</code> gives:
+    </p>
+    <Code file="popover/many-triggers.rx.txt" />
+
     <h3 id="controlled">Controlling it</h3>
     <p>
       Pass <code>open</code> and <code>onOpenChange</code> to hold the state yourself, for instance to open the

@@ -13,17 +13,18 @@ Portal, Positioner, Backdrop or focus-trap part, and no positioning engine. Don'
 
 ReactiveScript and Bisque are both newer than what you remember. Read, don't guess:
 
-| Before you                          | Read                                                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| write `.rx`, once                   | `node_modules/@reactivescript/compiler/guide/language.md` (one page), and `async.md` for a server |
-| choose a family                     | [references/components.md](references/components.md): every one, in a line                        |
-| use a family                        | `references/<family>.md`: anatomy, props, `data-*` attributes, CSS variables, functions           |
-| style or animate                    | [guides/styling.md](guides/styling.md)                                                            |
-| wrap a part, or change its element  | [guides/composition.md](guides/composition.md)                                                    |
-| build a widget that isn't a family  | [guides/custom-widgets.md](guides/custom-widgets.md)                                              |
-| build a form                        | [guides/forms.md](guides/forms.md)                                                                |
-| load, save or search on a server    | [guides/server-data.md](guides/server-data.md)                                                    |
-| build a table that sorts or filters | [guides/table.md](guides/table.md)                                                                |
+| Before you                                | Read                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| write `.rx`, once                         | `node_modules/@reactivescript/compiler/guide/language.md` (one page), and `async.md` for a server |
+| choose a family                           | [references/components.md](references/components.md): every one, in a line                        |
+| use a family                              | `references/<family>.md`: anatomy, props, `data-*` attributes, CSS variables, functions           |
+| style or animate                          | [guides/styling.md](guides/styling.md)                                                            |
+| wrap a part, or change its element        | [guides/composition.md](guides/composition.md)                                                    |
+| build a widget that isn't a family        | [guides/custom-widgets.md](guides/custom-widgets.md)                                              |
+| build a form                              | [guides/forms.md](guides/forms.md)                                                                |
+| load, save or search on a server          | [guides/server-data.md](guides/server-data.md)                                                    |
+| build a table that sorts or filters       | [guides/table.md](guides/table.md)                                                                |
+| build a calendar, or hundreds of anything | [guides/busy-screens.md](guides/busy-screens.md)                                                  |
 
 ## Setup
 

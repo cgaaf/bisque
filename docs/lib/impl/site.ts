@@ -59,6 +59,7 @@ const COMPONENTS = [
   "progress",
   "radio",
   "rating",
+  "schedule",
   "scroll-area",
   "segmented-control",
   "select",

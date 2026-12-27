@@ -44,6 +44,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Progress | Shows how far a task that takes a while has got. | [progress.md](progress.md) |
 | Radio | A set of native radios of which one is checked. | [radio.md](radio.md) |
 | Rating | A score picked from a row of stars, whole or half. | [rating.md](rating.md) |
+| Schedule | A grid whose cells each hold any number of items, such as a month of shifts. Only what is in view is rendered. | [schedule.md](schedule.md) |
 | Scroll Area | A native scroll container with scrollbars you draw yourself. | [scroll-area.md](scroll-area.md) |
 | Segmented Control | A row of a few options, with an indicator that slides to the chosen one. | [segmented-control.md](segmented-control.md) |
 | Select | A button that opens a list of options to choose a value from. | [select.md](select.md) |

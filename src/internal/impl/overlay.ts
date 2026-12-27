@@ -3,7 +3,8 @@
 // Escape / outside press for a `popover="manual"` popup. `createArrow` and `createPopupFocus` remain only for the
 // families not yet moved to `popover` and CSS anchor positioning (navigation menu); delete them with the last.
 // `../overlay.d.rx` declares how `.rx` may call these, through the `../overlay.js` facade.
-import { onCleanup, untrack, type Accessor } from "solid-js";
+import { createSignal, flush, onCleanup, untrack, type Accessor } from "solid-js";
+import { actionDepth } from "solid-js/internal";
 import { watch } from "./watch.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -81,10 +82,11 @@ type Point = [number, number];
 type Handlers = Record<string, (event: any) => void>;
 
 /** Adds each handler as a listener of its event; returns what removes them. */
-function listen(element: HTMLElement, handlers: Handlers): () => void {
-  for (const [type, handler] of Object.entries(handlers)) element.addEventListener(type, handler);
+function listen(element: HTMLElement, handlers: Handlers, capture = false): () => void {
+  for (const [type, handler] of Object.entries(handlers)) element.addEventListener(type, handler, capture);
   return () => {
-    for (const [type, handler] of Object.entries(handlers)) element.removeEventListener(type, handler);
+    for (const [type, handler] of Object.entries(handlers))
+      element.removeEventListener(type, handler, capture);
   };
 }
 
@@ -415,4 +417,106 @@ export function createManualDismiss(
       };
     },
   );
+}
+
+/** How many popups each trigger has open: a popover and a tooltip can share one. */
+const openOf = /* @__PURE__ */ new WeakMap<Element, number>();
+function markOpen(trigger: Element, by: 1 | -1): void {
+  const count = (openOf.get(trigger) ?? 0) + by;
+  openOf.set(trigger, count);
+  trigger.toggleAttribute("data-popup-open", count > 0);
+}
+
+/** What a group needs of a popover's state (`PopoverState` in ../popover.rx). */
+type GroupPopover = PopoverElements & {
+  popupId: string;
+  setOpen: (open: boolean) => void;
+  setTrigger: (element: HTMLElement) => void;
+};
+
+/**
+ * One popup for any number of triggers, which are plain elements in an area with their value in `attribute`: a page
+ * with a popup of its own for each of hundreds of them pays for all of those, and one listener finds the trigger just
+ * as well. The one a person is about to use becomes the popover's trigger, after which it is as if it were the only one:
+ * for "press" before the browser acts on the press, so that its `popovertarget` opens the popup; for "hover" as the
+ * pointer or the focus reaches it, which its hover intent, listening only from then on, is told once more.
+ *
+ * `onValueChange` is called with its value before the popup opens. Returns the `ref` of the area.
+ */
+export function createTriggerGroup(
+  popover: Accessor<GroupPopover>,
+  opens: "press" | "hover",
+  attribute: string,
+  onValueChange: (value: string) => void,
+): (area: HTMLElement) => void {
+  const [area, setArea] = createSignal<MaybeElement>(undefined);
+  /** What the app was told last, until the popup closes. */
+  let told: string | undefined;
+  const reached = (event: Event) => {
+    const found = (event.target as Element).closest<HTMLElement>(`[${attribute}]`);
+    const value = found?.getAttribute(attribute);
+    const isNew = found !== untrack(popover).trigger;
+    return !found || value == null || (!isNew && value === told) ? undefined : { found, value, isNew };
+  };
+  const adopt = ({ found, value }: { found: HTMLElement; value: string }) => {
+    untrack(popover).setTrigger(found);
+    onValueChange((told = value));
+    if (actionDepth === 0) flush();
+  };
+  const press = (event: Event) => {
+    const to = reached(event);
+    if (!to) return;
+    const { popup, popupId } = untrack(popover);
+    // Open for another one, it only moves: closed here, for the browser to open it beside this one.
+    if (to.isNew && popup?.matches(":popover-open")) popup.hidePopover();
+    to.found.setAttribute("popovertarget", popupId);
+    adopt(to);
+  };
+  const hover = (event: Event, again: () => Event) => {
+    const to = reached(event);
+    if (!to) return;
+    const go = () => {
+      adopt(to);
+      if (to.isNew) to.found.dispatchEvent(again());
+    };
+    const { open, setOpen } = untrack(popover);
+    const moves = open && to.isNew;
+    if (moves) setOpen(false);
+    // Once the app has been told that it closed, or its action is over.
+    if (moves || actionDepth > 0) queueMicrotask(go);
+    else go();
+  };
+  const handlers: Handlers =
+    opens === "press"
+      ? { click: press }
+      : {
+          pointerover: (event: PointerEvent) => hover(event, () => new PointerEvent("pointerenter", event)),
+          focusin: (event: FocusEvent) => hover(event, () => new FocusEvent("focus", event)),
+        };
+  // Heard on the way down, before anything in the area can stop them.
+  watch(area, (element) => (element ? listen(element, handlers, true) : undefined));
+  watch(
+    () => (popover().open ? popover().trigger : undefined),
+    (trigger) => {
+      if (!trigger?.hasAttribute(attribute)) return;
+      const { popupId, setOpen } = untrack(popover);
+      const name = opens === "press" ? "aria-controls" : "aria-describedby";
+      const own = trigger.getAttribute(name);
+      trigger.setAttribute(name, opens === "hover" && own ? `${own} ${popupId}` : popupId);
+      markOpen(trigger, 1);
+      if (opens === "press") trigger.setAttribute("aria-expanded", "true");
+      // A list may drop the trigger, and the popup would have nothing to be beside.
+      const dropped = new MutationObserver(() => trigger.isConnected || setOpen(false));
+      dropped.observe(untrack(area)!, { childList: true, subtree: true });
+      return () => {
+        if (untrack(popover).trigger === trigger) told = undefined;
+        dropped.disconnect();
+        if (own === null) trigger.removeAttribute(name);
+        else trigger.setAttribute(name, own);
+        markOpen(trigger, -1);
+        if (opens === "press") trigger.setAttribute("aria-expanded", "false");
+      };
+    },
+  );
+  return (element) => void setArea(element);
 }
