@@ -20,6 +20,8 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.browser.test.ts"],
+    // A fixture keeps its styles in a CSS module, which Vitest leaves out unless told.
+    css: true,
     setupFiles: ["src/test/browser-setup.ts"],
     fsModuleCache: false,
     browser: {

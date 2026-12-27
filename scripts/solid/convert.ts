@@ -147,7 +147,10 @@ class Printer {
       values.length ? `import { ${values.join(", ")} } from "solid-js";` : "",
       this.web.size ? `import { ${spec(this.web).join(", ")} } from "@solidjs/web";` : "",
       this.helpers.size ? `import { ${spec(this.helpers).join(", ")} } from ${J(this.options.helper)};` : "",
-      this.css.length ? `import ${this.cssVar} from "./${cssName}";` : "",
+      // Imported by name where nothing uses the name, it would be left out as an unused import.
+      this.css.length
+        ? `import ${new RegExp(`\\b${this.cssVar}\\b`).test(body) ? `${this.cssVar} from ` : ""}"./${cssName}";`
+        : "",
       ...decls
         .filter((d) => d.k === "import")
         .map((d) => this.importLine(d as Extract<Decl, { k: "import" }>)),
