@@ -1,27 +1,29 @@
 import { createTable } from "./bisque/internal/table.js"
-import { TableColumnHeader, TableSortTrigger, TableRow, TableCell } from "./bisque/table/table.rx"
+import { TableColumnDef, tableCell, TableHeader, TableSortTrigger, TableRow } from "./bisque/table/table.rx"
 
-table = createTable({ data: people, columns: columns, getRowId: row => row.id })
-ids = table.getRowModel().rows.map(row => row.id)
+columns: TableColumnDef[] = [
+  { key: "name", header: "Name" },
+  { key: "joined", header: "Joined", text: date => date.toLocaleString() },
+]
+table = createTable({ rows: people, columns: columns })
 
 <table>
   <thead>
-    {for group in table.getHeaderGroups() {
+    {for line in table.headers {
       <tr>
-        {for header in group.headers {
-          <TableColumnHeader header={header}>
-            <TableSortTrigger column={header.column}>{header.column.columnDef.header}</TableSortTrigger>
-          </TableColumnHeader>
+        {for cell in line.cells {
+          <TableHeader cell={cell}>
+            <TableSortTrigger column={table.column(cell.key)}>{cell.header}</TableSortTrigger>
+          </TableHeader>
         }}
       </tr>
     }}
   </thead>
   <tbody>
-    {for id in ids {
-      row = table.getRow(id)
+    {for row in table.rows {
       <TableRow row={row}>
-        {for cell in row.getVisibleCells() {
-          <TableCell cell={cell}>{cell.getValue()}</TableCell>
+        {for column in table.columns {
+          <td {...tableCell(column)}>{column.text(row)}</td>
         }}
       </TableRow>
     }}

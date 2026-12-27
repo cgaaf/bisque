@@ -1,5 +1,5 @@
 // Table beside app actions that are still waiting for their server (fixtures/held.rx): an option computed from a
-// held write, an `onSortingChange` that saves, and a server that sorts and pages (controlled state whose rows
+// held write, an `onSortChange` that saves, and a server that sorts and pages (controlled state whose rows
 // are a loading question of it). The table's own state must follow the user while a request is out.
 import { beforeEach, expect, test } from "vitest";
 import { mount } from "../test/browser.ts";
@@ -10,17 +10,17 @@ beforeEach(() => {
   resetServer();
   server.manual = true;
   server.lists = {
-    "page 0 ": ["Mira", "Otto"],
-    "page 1 ": ["Ines", "Aldo"],
-    "page 2 ": ["Bea", "Cleo"],
-    "page 0 name:asc": ["Aldo", "Bea"],
-    "page 1 name:asc": ["Cleo", "Ines"],
+    "page 1 ": ["Mira", "Otto"],
+    "page 2 ": ["Ines", "Aldo"],
+    "page 3 ": ["Bea", "Cleo"],
+    "page 1 name:asc": ["Aldo", "Bea"],
+    "page 2 name:asc": ["Cleo", "Ines"],
   };
 });
 
 async function setup() {
   const m = mount(held);
-  release("page 0 ");
+  release("page 1 ");
   await answered();
   const names = (table: string) =>
     [...m.getByTestId(table).querySelectorAll("tbody td:last-child")].map((cell) => cell.textContent);
@@ -52,7 +52,7 @@ test("the table's own state follows the user while an app action holds one of it
   expect(m.names("held")).toEqual(["Otto", "Mira"]);
 });
 
-test("the rows follow each press while the app's onSortingChange is still saving", async () => {
+test("the rows follow each press while the app's onSortChange is still saving", async () => {
   const m = await setup();
   const trigger = m.getByRole("button", { name: "Saving name" });
   await m.user.click(trigger);
@@ -63,7 +63,7 @@ test("the rows follow each press while the app's onSortingChange is still saving
   await expect.poll(() => m.names("saving")).toEqual(["Mira", "Otto", "Ines", "Aldo"]);
   await m.user.click(trigger);
   await expect.poll(() => m.names("saving")).toEqual(["Aldo", "Ines", "Mira", "Otto"]);
-  expect(waiting()).toEqual(["sorting 1", "sorting 1", "sorting 0", "sorting 1"]);
+  expect(waiting()).toEqual(["sort 1", "sort 1", "sort 0", "sort 1"]);
   releaseAll();
   await answered();
   expect(m.getByTestId("saved").textContent).toBe("name:asc");
@@ -81,26 +81,26 @@ test("a server that sorts and pages: the controls follow the press, the rows fol
   // The table's controls show the new page at once. A plain reader of the app's own source (the output)
   // waits for the rows, as the language has it.
   await expect.poll(() => previous.disabled).toBe(false);
-  expect(waiting()).toEqual(["page 1 "]);
+  expect(waiting()).toEqual(["page 2 "]);
   // The previous page's rows stay until the answer.
   expect(m.names("remote")).toEqual(["Mira", "Otto"]);
-  release("page 1 ");
+  release("page 2 ");
   await answered();
   expect(m.names("remote")).toEqual(["Ines", "Aldo"]);
   expect(m.getByTestId("remote-page").textContent).toBe("2");
 
-  // Sorting asks the server, and shows in the header at once.
+  // Sorting asks the server for the first page, and shows in the header at once.
   await m.user.click(m.getByRole("button", { name: "Remote name" }));
   await expect.poll(() => header().getAttribute("aria-sort")).toBe("ascending");
+  expect(previous.disabled).toBe(true);
   expect(waiting()).toEqual(["page 1 name:asc"]);
   release("page 1 name:asc");
   await answered();
-  expect(m.names("remote")).toEqual(["Cleo", "Ines"]);
-
-  // The last page: three pages of two for six rows.
-  await m.user.click(previous);
-  await expect.poll(() => previous.disabled).toBe(true);
-  release("page 0 name:asc");
-  await answered();
   expect(m.names("remote")).toEqual(["Aldo", "Bea"]);
+
+  await m.user.click(m.getByRole("button", { name: "Remote next" }));
+  await expect.poll(() => previous.disabled).toBe(false);
+  release("page 2 name:asc");
+  await answered();
+  expect(m.names("remote")).toEqual(["Cleo", "Ines"]);
 });

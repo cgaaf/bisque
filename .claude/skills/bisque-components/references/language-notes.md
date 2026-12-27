@@ -76,11 +76,16 @@ mount and cleanup, an action calling another action, and method calls on DOM obj
   its object is replaced; a keyed `source` does not, in either form. Hold the data in a plain source and loop
   over a keyed equation of it (`src/toast/toast.rx`).
 - **An object with methods of its own can't go through a store.** A keyed equation (`rows key id = …`) and a
-  `source` both wrap what they hold; a TanStack Table row read back from one fails in its own methods
-  (`this[memoKey] is not a function`). Loop over ids and look the object up in the row (`src/table/table.rx`).
+  `source` both wrap what they hold; a class instance read back from one fails in its own methods (a private field
+  isn't there on the proxy). Loop over the objects themselves and keep each one the same object for the same item
+  (`rowObjects` in `src/internal/impl/table.ts`).
 - **A source that holds an array or object is one store proxy for its whole life**, changed in place. A library
   that compares references never sees it change: read it with `deep` and pass a copy (`plain` in
   `src/internal/impl/table.ts`).
+- **Every action is a transaction, and a memo that reads `latest` through another memo runs again in each one.** In
+  a graph of any size, call `latest` in every memo (`createMemo(() => latest(compute))`, as `memo` in
+  `src/internal/impl/table.ts` does): one that asks for itself is left alone. Solid 2.0.4 can also loop without end
+  or miss an update in such a graph otherwise.
 - **No optional call**: `row.getIsSelected?.()` is `PARSE member near '()'`. Make the call in TypeScript.
 - **A `//` comment inside an element, before a child element, was rendered as text** (a docs demo). Put it
   above the view.

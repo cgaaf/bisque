@@ -1,0 +1,1 @@
+export pure fn items(count: number): { id: string; name: string; shelf: string; count: number }[]
