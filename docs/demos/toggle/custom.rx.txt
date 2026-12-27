@@ -1,6 +1,6 @@
 import { toggle } from "./bisque/toggle/toggle.rx"
-import { toggleGroup } from "./bisque/toggle-group/toggle-group.rx"
-import { toolbar } from "./bisque/toolbar/toolbar.rx"
+import { toggleGroup } from "./bisque/toggle-group/context.rx"
+import { toolbar } from "./bisque/toolbar/context.rx"
 
 // A toggle on a <span>: `native: false` adds the button role, a Tab stop, and Enter and Space.
 component SpanToggle(props: { children?: View }) {

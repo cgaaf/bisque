@@ -1,8 +1,8 @@
 import { mergeProps, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { ButtonProps, PartProps } from "../internal/types.rx"
 import { button, gateButtonHandlers } from "../button/button.rx"
-import { toggleGroup, ToggleGroupContext } from "../toggle-group/toggle-group.rx"
-import { toolbar, ToolbarContext } from "../toolbar/toolbar.rx"
+import { toggleGroup, ToggleGroupContext } from "../toggle-group/context.rx"
+import { toolbar, ToolbarContext } from "../toolbar/context.rx"
 
 export type ToggleOptions = {
   pressed?: boolean

@@ -19,7 +19,7 @@ import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, gua
 import { createFormReset } from "../internal/field.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { otpSlotPattern, otpRootPattern, otpInputMode, normalizeOtpValueWithDetails, normalizeOtpValue, replaceOtpValue, removeOtpCharacter, otpLength, otpCharAt, createSlotOrder, slotIndex, createSlotText, restoreSlot, selectSlot, focusSlot, isFullySelected, containsNode, clipboardText, isAndroid, createComposition, isRtl, createOTPWatch, createLabelFallback, joinIds } from "../internal/otp-field.js"
-import { field, FieldContext, fieldStateAttributes } from "../field/field.rx"
+import { field, FieldContext, fieldStateAttributes } from "../field/context.rx"
 import { separator, SeparatorOrientation } from "../separator/separator.rx"
 import { DivProps, InputProps, PartProps } from "../internal/types.rx"
 

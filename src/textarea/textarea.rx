@@ -1,6 +1,7 @@
 import { mergeProps } from "../internal/props.js"
 import { submitFrom } from "../internal/field.js"
-import { field, fieldControl } from "../field/field.rx"
+import { field } from "../field/context.rx"
+import { fieldControl } from "../field/control.rx"
 import { TextareaProps } from "../internal/types.rx"
 
 export type TextareaComponentProps = {

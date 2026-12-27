@@ -25,7 +25,7 @@
 import { mergeProps, mergePropsExcept, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { parseDate, dateToString } from "../internal/date.js"
 import { SegmentedFieldState, segmentedFieldState, segmentedFieldRoot, segmentedFieldInput, segmentedFieldSegment } from "../internal/segmented-field.rx"
-import { field } from "../field/field.rx"
+import { field } from "../field/context.rx"
 import { DivProps, SpanProps, PartProps, PlainDate, FieldOptions, KeyedSegment } from "../internal/types.rx"
 
 export type DateFieldContext = SegmentedFieldState & {

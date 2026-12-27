@@ -1,5 +1,6 @@
 import { mergeProps } from "../internal/props.js"
-import { field, fieldControl, FieldControlProps } from "../field/field.rx"
+import { field } from "../field/context.rx"
+import { fieldControl, FieldControlProps } from "../field/control.rx"
 
 export type InputComponentProps = FieldControlProps
 

@@ -122,7 +122,8 @@ export component DeleteProject() {
   `children` explicitly: a self-closing part with a spread passes none.
 - Every part with behaviour is also a props function, named like the part in camelCase (`PopoverClose` →
   `popoverClose`), that takes the family's context and returns the props the part spreads on its element. Read
-  the context with `use` (the context export is the family name in camelCase: `popover`, `dialog`) and combine
+  the context with `use` (the context export is the family name in camelCase: `popover`, `dialog`; Field, Toolbar, Toggle Group and
+  Checkbox Group keep theirs in `<family>/context.rx`) and combine
   props with `mergeProps` from the copy's `internal/props.js`. Check the function's signature in the family file:
   some take more arguments.
 
