@@ -174,7 +174,7 @@
         },
         {
           "name": "data-disabled",
-          "description": "Present when it can't be chosen: disabled itself, or `max` others are chosen."
+          "description": "Present when it can't be chosen: it or the question is disabled, or `max` others are chosen."
         },
         {
           "name": "data-ruled-out",
@@ -231,7 +231,7 @@
     },
     {
       "name": "QuestionLabel",
-      "type": "LabelProps",
+      "type": null,
       "element": "label",
       "description": "The answer's text. A press on it chooses the answer.",
       "props": [],
@@ -240,9 +240,9 @@
     },
     {
       "name": "QuestionRuleOut",
-      "type": "ButtonProps",
+      "type": null,
       "element": "button",
-      "description": "A button that rules the answer out, or in again. Its name is its `aria-label`, \"Rule out\" by default, followed by the answer's text. It is gone once the question can't be changed.",
+      "description": "A button that rules the answer out, or in again. Its name is its `aria-label`, \"Rule out\" by default, followed by the answer's text. It is disabled with the answer or the question, and gone once the question can't be changed.",
       "props": [],
       "dataAttributes": [],
       "cssVariables": []

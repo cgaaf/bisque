@@ -1,0 +1,59 @@
+import { QuestionRoot, QuestionChoice, QuestionControl, QuestionLabel, QuestionRuleOut, QuestionVerdict } from "../question.rx"
+import { FieldRoot, FieldLabel, FieldError } from "../../field/field.rx"
+import { Form } from "../../form/form.rx"
+
+component Choice(props: { value: string; disabled?: boolean }) {
+  <QuestionChoice value={props.value} disabled={props.disabled} data-testid={props.value}>
+    <QuestionControl />
+    <QuestionLabel>{props.value}</QuestionLabel>
+    <QuestionRuleOut>x</QuestionRuleOut>
+    <QuestionVerdict />
+  </QuestionChoice>
+}
+
+export default component Fixture() {
+  source sent := ""
+  source several: boolean := false
+  source shown: boolean := false
+  source struck := "none"
+  <div>
+    <form data-testid="plain">
+      <QuestionRoot aria-label="Walks" multiple required name="walks" defaultRuledOut={["Hill"]} onRuledOutChange={(next) => { struck := next.join("+") }}>
+        <Choice value="Hill" />
+        <Choice value="Lake" />
+      </QuestionRoot>
+      <button type="submit">Send plain</button>
+      <button type="reset">Reset plain</button>
+    </form>
+    <output data-testid="struck">{struck}</output>
+
+    <Form onFormSubmit={(values) => { sent := `${values.bread}/${values.kind}` }}>
+      <FieldRoot name="bread">
+        <FieldLabel>Bread</FieldLabel>
+        <QuestionRoot multiple required defaultValue={["Rye"]}><Choice value="Rye" /><Choice value="Oat" /></QuestionRoot>
+        <FieldError data-testid="bread-error" />
+      </FieldRoot>
+      <FieldRoot name="closed">
+        <FieldLabel>Closed</FieldLabel>
+        <QuestionRoot multiple required disabled><Choice value="Shut" /></QuestionRoot>
+      </FieldRoot>
+      <FieldRoot name="kind">
+        <FieldLabel>Kind</FieldLabel>
+        <QuestionRoot required multiple={several}><Choice value="Blue" /><Choice value="Red" /></QuestionRoot>
+        <FieldError data-testid="kind-error" />
+      </FieldRoot>
+      <button type="submit">Send</button>
+      <button type="reset">Reset</button>
+    </Form>
+    <button onClick={() => { several := !several }}>Several</button>
+    <output data-testid="sent">{sent}</output>
+
+    <QuestionRoot aria-label="Off" disabled defaultValue={["Ash"]}><Choice value="Ash" /></QuestionRoot>
+    <QuestionRoot aria-label="Two" multiple max={2} defaultValue={["One", "Three"]} answer={shown ? ["One", "Four"] : undefined}>
+      <Choice value="One" />
+      <Choice value="Three" />
+      <Choice value="Four" />
+    </QuestionRoot>
+    <button onClick={() => { shown := true }}>Show</button>
+  </div>
+}

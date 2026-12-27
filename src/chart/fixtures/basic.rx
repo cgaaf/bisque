@@ -30,7 +30,7 @@ export default component Fixture() {
     <ChartRoot aria-label="Balance" labels={["A", "B"]} series={[{ key: "in", label: "In", values: [30, 10] }, { key: "out", label: "Out", values: [-10, -20] }, { key: "gift", label: "Gifts", values: [10, null] }]} stacked>
       <ChartPlot style={{ width: "200px", height: "100px" }}><ChartColumns data-testid="stack" /></ChartPlot>
     </ChartRoot>
-    <ChartRoot aria-label="Beside" labels={["A"]} series={[{ key: "one", label: "One", values: [20] }, { key: "two", label: "Two", values: [10] }, { key: "three", label: "Three", values: [5] }]} max={20}>
+    <ChartRoot aria-label="Beside" labels={["A", "B"]} series={[{ key: "one", label: "One", values: [20, null] }, { key: "two", label: "Two", values: [10, 10] }, { key: "three", label: "Three", values: [5, 5] }]} max={20}>
       <ChartPlot style={{ width: "200px", height: "100px" }}><ChartColumns series={["one", "two"]} data-testid="beside" /></ChartPlot>
     </ChartRoot>
     <button onClick={() => { more := !more }}>More</button>

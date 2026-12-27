@@ -69,6 +69,26 @@ test("the arrow keys go from label to label, and each one's values are its spoke
   expect(app.queryByTestId("tooltip")).toBeNull();
 });
 
+test("what the keyboard reads comes back after the pointer, and stays within shorter data", async () => {
+  const app = mount(basic);
+  await app.user.click(app.getByText("More"));
+  slider(app).focus();
+  await app.user.keyboard("{ArrowLeft}");
+  expect(app.getByTestId("tooltip").textContent).toContain("May");
+  await over(app, 40);
+  expect(app.getByTestId("tooltip").textContent).toContain("Mar");
+  await app.user.hover(app.getByText("More"));
+  expect(app.getByTestId("tooltip").textContent).toContain("May");
+  // With the pointer resting on the plot, a key still moves on.
+  await over(app, 40);
+  await app.user.keyboard("{End}");
+  expect(app.getByTestId("tooltip").textContent).toContain("Jun");
+  app.getByText("More").click();
+  await frame();
+  expect(slider(app).getAttribute("aria-valuetext")).toBe("May: Visits 30, Loans 10");
+  expect(app.getByTestId("tooltip").textContent).toContain("May");
+});
+
 test("new data: the axis, the line and the slider follow; without any there is nothing to read", async () => {
   const app = mount(basic);
   await app.user.click(app.getByText("More"));
@@ -116,9 +136,14 @@ test("columns: stacked away from 0, or side by side", async () => {
   ]);
   expect([...first.children].map((bar) => bar.hasAttribute("data-outer"))).toEqual([false, true, true]);
   expect(box(second).left - box(first).left).toBeCloseTo(100, 0);
-  const beside = [...app.getByTestId("beside").children].map(box);
+  const [whole, partial] = app.getAllByTestId("beside");
+  const beside = [...whole.children].map(box);
   expect(beside.map(({ height }) => Math.round(height))).toEqual([100, 50]);
   expect(beside[1].left).toBeCloseTo(beside[0].right, 0);
+  // A missing value leaves its place empty.
+  const kept = box(partial.children[1]);
+  expect(kept.width).toBeCloseTo(beside[1].width, 0);
+  expect(kept.left - beside[1].left).toBeCloseTo(100, 0);
 });
 
 test("the table has a row for each label and a column for each series", () => {

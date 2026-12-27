@@ -44,8 +44,11 @@ function roundStep(step: number): number {
   return (lead <= 1 ? 1 : lead <= 2 ? 2 : lead <= 5 ? 5 : 10) * power;
 }
 
-// 3 * 0.1 is 0.30000000000000004.
-const clean = (value: number) => Number(value.toPrecision(12));
+/** Without the error of 3 * 0.1, which is 0.30000000000000004: to as many decimals as the step has. */
+function clean(value: number, step: number): number {
+  const decimals = Math.max(0, -Math.floor(Math.log10(step)));
+  return decimals > 100 ? value : Number(value.toFixed(decimals));
+}
 
 /**
  * The axis: about `count` round steps that hold every value. It starts at 0 unless `min` says otherwise. `min` and `max`
@@ -65,7 +68,7 @@ export function chartScale(
   const step = roundStep((to - from) / Math.max(1, count));
   const first = Math.floor(from / step);
   const last = Math.ceil(to / step);
-  const ticks = Array.from({ length: last - first + 1 }, (_, at) => clean((first + at) * step));
+  const ticks = Array.from({ length: last - first + 1 }, (_, at) => clean((first + at) * step, step));
   const low = from === min ? min : Math.min(ticks[0], from);
   const high = to === max ? max : Math.max(ticks[ticks.length - 1], to);
   return { low, high, ticks: ticks.filter((tick) => tick >= low && tick <= high) };
@@ -134,8 +137,10 @@ export function chartBars(
   let above = base;
   let below = base;
   const bars = series.flatMap(({ key, color, values }) => {
-    const value = values[index];
-    if (!isNumber(value)) return [];
+    const given = values[index];
+    // Side by side, a missing value keeps its place, with nothing in it.
+    if (!isNumber(given) && stacked) return [];
+    const value = isNumber(given) ? given : base;
     const negative = value < 0;
     const start = stacked ? (negative ? below : above) : base;
     const end = stacked ? start + value : value;

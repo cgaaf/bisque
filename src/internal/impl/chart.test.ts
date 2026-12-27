@@ -55,6 +55,12 @@ test("the axis holds every value and every stack, in even round steps", async ()
   );
 });
 
+test("the steps of large numbers that lie close together are apart", () => {
+  const values = [1_700_000_000_001, 1_700_000_000_009];
+  const { ticks } = chartScale([{ key: "a", label: "A", values }], false, 1_700_000_000_000, undefined, 4);
+  expect(ticks.map((tick) => tick - 1_700_000_000_000)).toEqual([0, 5, 10]);
+});
+
 test("a stack is as tall as the sum of its values, without gaps, on each side of 0", async () => {
   await fc.assert(
     fc.property(fc.array(fc.integer({ min: -100, max: 100 }), { minLength: 1, maxLength: 6 }), (values) => {

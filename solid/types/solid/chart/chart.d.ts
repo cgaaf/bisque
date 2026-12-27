@@ -12,6 +12,7 @@ export type ChartContext = {
     active: number | undefined;
     reading: ChartReading | undefined;
     setActive: (index: number | undefined) => void;
+    setPointed: (index: number | undefined) => void;
     names: PartProps;
 };
 export declare const chart: import("solid-js").Context<Accessor<ChartContext>>;

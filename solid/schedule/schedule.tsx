@@ -31,82 +31,73 @@ import { action, createMemo, omit } from "solid-js";
 import { mergeProps, createRef } from "../../src/internal/impl/props.ts";
 import { type DivProps, type PartProps } from "../types.tsx";
 
+
 // The types of the app's own rows, columns and items are `any`: `.rx` has no generics.
-export type ScheduleInstance = import("../../src/internal/impl/schedule.ts").Schedule;
+export type ScheduleInstance = import("../../src/internal/impl/schedule.ts").Schedule
 
-export type ScheduleRowInstance = import("../../src/internal/impl/schedule.ts").ScheduleRow;
+export type ScheduleRowInstance = import("../../src/internal/impl/schedule.ts").ScheduleRow
 
-export type ScheduleCellInstance = import("../../src/internal/impl/schedule.ts").ScheduleCell;
+export type ScheduleCellInstance = import("../../src/internal/impl/schedule.ts").ScheduleCell
 
-export type ScheduleItemInstance = import("../../src/internal/impl/schedule.ts").ScheduleItem;
+export type ScheduleItemInstance = import("../../src/internal/impl/schedule.ts").ScheduleItem
 
-export type ScheduleOptions = import("../../src/internal/impl/schedule.ts").ScheduleOptions;
+export type ScheduleOptions = import("../../src/internal/impl/schedule.ts").ScheduleOptions
 
 export type ScheduleRootProps = {
-  schedule: ScheduleInstance;
-} & DivProps;
+  schedule: ScheduleInstance
+} & DivProps
 
 // The grid. Name it with `aria-label` or `aria-labelledby`. What scrolls it is the nearest element that scrolls, or
 // the page.
 export function ScheduleRoot(props: ScheduleRootProps) {
-  const rest = omit(props, "schedule", "children");
-  return (
-    <div role="grid" aria-rowcount={props.schedule.rowCount + 1} {...rest}>
-      {props.children}
-    </div>
-  );
+const rest = omit(props, "schedule", "children");
+return <div role="grid" aria-rowcount={((props.schedule).rowCount + 1)} {...rest}>{(props.children)}</div>;
 }
 
 // The first row, above the ScheduleBody: a `<div role="columnheader">` for each column.
 export function ScheduleHeader(props: DivProps) {
-  const rest = omit(props, "children");
-  return (
-    <div role="row" aria-rowindex={1} {...rest}>
-      {props.children}
-    </div>
-  );
+const rest = omit(props, "children");
+return <div role="row" aria-rowindex={1} {...rest}>{(props.children)}</div>;
 }
 
 export type ScheduleBodyProps = {
-  schedule: ScheduleInstance;
-} & DivProps;
+  schedule: ScheduleInstance
+} & DivProps
 
 // What the rows are in: its own children, each with the attributes of `scheduleRow`. Its block padding is the room of
 // the rows that are left out. Rows and items move to their places when `layout` changes for as long as its
 // `transition-duration`, with its `transition-timing-function`; without one they are there at once.
 export function ScheduleBody(props: ScheduleBodyProps) {
-  const writeBody = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    schedule().ref(element);
-  });
-  const schedule = createMemo(() => props.schedule);
-  const rest = omit(props, "schedule", "children");
-  const setBody = createRef(writeBody);
-  const merged = createMemo(() =>
-    mergeProps({ role: "rowgroup", ref: setBody, style: schedule().room }, rest),
-  );
-  return <div {...merged()}>{props.children}</div>;
+const writeBody = action(function* (element: HTMLElement): Generator<unknown, void, any> {
+schedule().ref(element);
+});
+const schedule = createMemo(() => props.schedule);
+const rest = omit(props, "schedule", "children");
+const setBody = createRef(writeBody);
+const merged = createMemo(() => mergeProps({ role: "rowgroup", ref: setBody, style: schedule().room }, rest));
+return <div {...merged()}>{(props.children)}</div>;
 }
 
 // A row's attributes.
 export function scheduleRow(row: ScheduleRowInstance): PartProps {
-  return { role: "row", "aria-rowindex": row.index + 2, "data-row": row.id };
+return { role: "row", "aria-rowindex": (row.index + 2), "data-row": row.id };
 }
 
 // A cell's attributes. Its background and borders go on its `::before`, filling it (`position: absolute; inset: 0`), to
 // change height smoothly with its row when `layout` changes.
 export function scheduleCell(cell: ScheduleCellInstance): PartProps {
-  return { role: "gridcell", "data-cell": cell.id };
+return { role: "gridcell", "data-cell": cell.id };
 }
 
 // The attributes of the element in a cell that holds its items, and nothing else. Its block padding is the room of
 // those that are left out; space between items is its `gap`.
 export function scheduleItems(cell: ScheduleCellInstance): PartProps {
-  return { "data-items": cell.id, style: cell.room };
+return { "data-items": cell.id, style: cell.room };
 }
 
 // An item's attributes, for a button. All items are one stop for the Tab key; from there the arrow keys lead to the
 // others, rendered or not, with Home, End, Page Up and Page Down. An item may be of any height. As a cell's, its
 // background goes on its `::before` where `layout` changes.
 export function scheduleItem(item: ScheduleItemInstance): PartProps {
-  return { "data-item": item.id, tabindex: "-1" };
+return { "data-item": item.id, tabindex: "-1" };
 }

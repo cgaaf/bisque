@@ -6,6 +6,9 @@ import type { JSX } from "@solidjs/web";
 export type QuestionVerdictKind = "correct" | "incorrect" | "missed";
 export type QuestionContext = {
     multiple: boolean;
+    disabled: boolean;
+    name: string | undefined;
+    required: boolean;
     locked: boolean;
     full: boolean;
     revealed: boolean;
@@ -39,6 +42,7 @@ export type QuestionChoiceContext = {
     labelId: string;
     verdictId: string;
     disabled: boolean;
+    canRuleOut: boolean;
     verdict: QuestionVerdictKind | undefined;
 };
 export declare const questionChoice: import("solid-js").Context<Accessor<QuestionChoiceContext>>;
@@ -51,9 +55,9 @@ export type QuestionControlProps = {
     children?: JSX.Element;
 } & Omit<InputProps, "id" | "value" | "name" | "disabled" | "checked" | "defaultChecked" | "readOnly" | "readonly" | "required" | "type" | "children">;
 export declare function QuestionControl(props: QuestionControlProps): JSX.Element;
-export declare function QuestionLabel(props: LabelProps): JSX.Element;
-export declare function QuestionRuleOut(props: ButtonProps): JSX.Element;
+export declare function QuestionLabel(props: Omit<LabelProps, "id" | "for">): JSX.Element;
+export declare function QuestionRuleOut(props: Omit<ButtonProps, "id">): JSX.Element;
 export type QuestionVerdictProps = {
     getVerdictLabel?: (verdict: QuestionVerdictKind) => string;
-} & Omit<SpanProps, "children">;
+} & Omit<SpanProps, "children" | "id">;
 export declare function QuestionVerdict(props: QuestionVerdictProps): JSX.Element;

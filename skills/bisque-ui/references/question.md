@@ -73,7 +73,7 @@ Props type: `QuestionChoiceProps`
 | Data attribute | Meaning |
 | --- | --- |
 | `data-checked` | Present when the answer is chosen. |
-| `data-disabled` | Present when it can't be chosen: disabled itself, or `max` others are chosen. |
+| `data-disabled` | Present when it can't be chosen: it or the question is disabled, or `max` others are chosen. |
 | `data-ruled-out` | Present when it was ruled out. |
 | `data-verdict` | Once the question's `answer` is given: `correct` or `incorrect` for a chosen answer, `missed` for a right one that wasn't chosen. Absent for the others. |
 
@@ -98,13 +98,9 @@ Props type: `QuestionControlProps`
 
 Renders `<label>`. The answer's text. A press on it chooses the answer.
 
-Props type: `LabelProps`
-
 ## QuestionRuleOut
 
-Renders `<button>`. A button that rules the answer out, or in again. Its name is its `aria-label`, "Rule out" by default, followed by the answer's text. It is gone once the question can't be changed.
-
-Props type: `ButtonProps`
+Renders `<button>`. A button that rules the answer out, or in again. Its name is its `aria-label`, "Rule out" by default, followed by the answer's text. It is disabled with the answer or the question, and gone once the question can't be changed.
 
 ## QuestionVerdict
 

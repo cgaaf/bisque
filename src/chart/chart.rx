@@ -28,7 +28,10 @@ export type ChartContext = {
   active: number | undefined
   // What the chart says there.
   reading: ChartReading | undefined
+  // Reads a label from the keyboard, or from controls of the app's own, until it is told otherwise.
   setActive: (index: number | undefined) => void
+  // Reads the one under the pointer for as long as it is there.
+  setPointed: (index: number | undefined) => void
   // The chart's own `aria-label` and `aria-labelledby`, which name its slider and table too.
   names: PartProps
 }
@@ -56,15 +59,23 @@ export type ChartRootProps = {
 // The chart's data and what is being read of it. Name it with `aria-label` or `aria-labelledby`. It runs from left to
 // right in every language, as its lines do.
 export component ChartRoot(props: ChartRootProps) {
-  source active: number | undefined := undefined
+  source chosen: number | undefined := undefined
+  source pointed: number | undefined := undefined
   labels = props.labels
   series = props.series
   isStacked = props.stacked ?? false
   scale = chartScale(series, isStacked, props.min, props.max, props.tickCount ?? 4)
   format = chartFormat(props.locale, props.format)
+  // Data can get shorter while its end is being read.
+  asked = pointed ?? chosen
+  active = asked == undefined || labels.length == 0 ? undefined : asked < labels.length ? asked : labels.length - 1
   reading = readChart(labels, series, active, format)
   names = { "aria-label": props["aria-label"], "aria-labelledby": props["aria-labelledby"] }
-  action setActive(index: number | undefined) { active := index }
+  action setActive(index: number | undefined) {
+    chosen := index
+    if (index != undefined) { pointed := undefined }
+  }
+  action setPointed(index: number | undefined) { pointed := index }
 
   {if true {
     shared: ChartContext = createFields({
@@ -77,6 +88,7 @@ export component ChartRoot(props: ChartRootProps) {
       active: active,
       reading: reading,
       setActive: setActive,
+      setPointed: setPointed,
       names: names,
     })
     provide chart = shared
@@ -92,8 +104,8 @@ export component ChartRoot(props: ChartRootProps) {
 export component ChartPlot(props: DivProps) {
   c = use chart
   { children } = props
-  action read(event: PointerEvent) { if (c.labels.length > 0) { c.setActive(indexAtPointer(event, c.labels.length)) } }
-  action leave() { c.setActive(undefined) }
+  action read(event: PointerEvent) { if (c.labels.length > 0) { c.setPointed(indexAtPointer(event, c.labels.length)) } }
+  action leave() { c.setPointed(undefined) }
   own = {
     "data-reading": c.active == undefined ? undefined : "",
     style: { position: "relative", "touch-action": "pan-y" },

@@ -2,6 +2,7 @@ import { within } from "@testing-library/dom";
 import { expect, test } from "vitest";
 import { mount } from "../test/browser.ts";
 import basic from "./fixtures/basic.rx";
+import forms from "./fixtures/forms.rx";
 
 type App = ReturnType<typeof mount>;
 const input = (app: App, value: string) =>
@@ -114,4 +115,53 @@ test("controlled: the owner can refuse an answer; a disabled one can't be chosen
   await app.user.click(input(app, "Coffee"));
   expect(input(app, "Coffee").checked).toBe(true);
   expect(input(app, "Gone").disabled).toBe(true);
+});
+
+test("a form without fields: several answers are named, required and reset by the browser's own checkboxes", async () => {
+  const app = mount(forms);
+  const form = app.getByTestId<HTMLFormElement>("plain");
+  form.addEventListener("submit", (event) => event.preventDefault());
+  // The first checkbox is asked for, where the browser can show its message.
+  await app.user.click(app.getByText("Send plain"));
+  expect(document.activeElement).toBe(input(app, "Hill"));
+  await app.user.click(input(app, "Lake"));
+  expect(form.checkValidity()).toBe(true);
+  expect(new FormData(form).getAll("walks")).toEqual(["Lake"]);
+  // As many are ruled out after the reset as before it, but others.
+  await app.user.click(ruleOut(app, "Hill"));
+  await app.user.click(ruleOut(app, "Lake"));
+  await app.user.click(app.getByText("Reset plain"));
+  await expect.poll(() => app.getByTestId("struck").textContent).toBe("Hill");
+  expect(app.getByTestId("Hill").hasAttribute("data-ruled-out")).toBe(true);
+  expect(app.getByTestId("Lake").hasAttribute("data-ruled-out")).toBe(false);
+});
+
+test("a form with fields: a reset keeps a default answer, a disabled question asks for nothing, and the kind can change", async () => {
+  const app = mount(forms);
+  await app.user.click(app.getByText("Reset"));
+  await app.user.click(app.getByText("Several"));
+  await app.user.click(app.getByText("Send"));
+  await expect.poll(() => app.queryByTestId("kind-error")).not.toBeNull();
+  expect(app.queryByTestId("bread-error")).toBeNull();
+  expect(app.getByTestId("sent").textContent).toBe("");
+  await app.user.click(input(app, "Blue"));
+  await app.user.click(input(app, "Red"));
+  await app.user.click(app.getByText("Send"));
+  await expect.poll(() => app.getByTestId("sent").textContent).toBe('["Rye"]/["Blue","Red"]');
+  await app.user.click(app.getByText("Several"));
+  await app.user.click(app.getByText("Reset"));
+  await app.user.click(app.getByText("Send"));
+  await expect.poll(() => app.queryByTestId("kind-error")).not.toBeNull();
+});
+
+test("a disabled question can't be ruled out; a missed answer past the limit can still be read", async () => {
+  const app = mount(forms);
+  expect(ruleOut(app, "Ash")).toHaveProperty("disabled", true);
+  expect(app.getByTestId("Ash").hasAttribute("data-disabled")).toBe(true);
+  expect(input(app, "Four").disabled).toBe(true);
+  // One that only waits for the limit can be.
+  expect(ruleOut(app, "Four")).toHaveProperty("disabled", false);
+  await app.user.click(app.getByText("Show"));
+  expect(app.getByTestId("Four").getAttribute("data-verdict")).toBe("missed");
+  expect(input(app, "Four").disabled).toBe(false);
 });
