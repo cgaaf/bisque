@@ -23,7 +23,7 @@ export default component Fixture() {
           <OTPFieldInput aria-label="Character 2 of 6" />
           <OTPFieldInput />
         </div>
-        <OTPFieldSeparator data-testid="separator" />
+        <OTPFieldSeparator data-testid="separator">–</OTPFieldSeparator>
         <div>
           <OTPFieldInput />
           <OTPFieldInput />

@@ -118,8 +118,7 @@ export component DrawerPopup(props: DialogElementProps) {
   d = use drawer
   own = drawerPopup(c, d)
   merged = latest mergeProps(own, props)
-  mounted = c.mounted
-  <dialog {...merged}>{if mounted { {props.children} }}</dialog>
+  <dialog {...merged}>{if c.mounted() { {loading fallback {} { {props.children} }} }}</dialog>
 }
 
 // Holds the drawer's content. A mouse press inside it selects text instead of starting a swipe.

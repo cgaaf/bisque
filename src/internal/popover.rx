@@ -7,8 +7,9 @@ import { PartProps, Placement, PlacementProps } from "./types.rx"
 
 export type PopoverState = {
   open: boolean
-  // Whether it has ever been open: a popup renders its content from its first opening on.
-  mounted: boolean
+  // Whether it has ever been open: a popup renders its content from its first opening on. A function, so that this
+  // object isn't rebuilt when it changes.
+  mounted: () => boolean
   popupId: string
   trigger: HTMLElement | undefined
   popup: HTMLElement | undefined
@@ -39,7 +40,8 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
   setTrigger = createRef(writeTrigger)
   setPopup = createRef(writePopup)
 
-  mounted = createNativePopover(popup, isOpen, trigger, setOpen)
+  built = createNativePopover(popup, isOpen, trigger, setOpen)
+  fn mounted(): boolean => built
   placed = createPlacement(popup, trigger, isOpen)
 
   {

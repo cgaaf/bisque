@@ -114,8 +114,7 @@ export component PopoverPopup(props: PopoverPopupProps) {
   c = use popover
   own = popoverPopup(c, props)
   merged = latest mergePropsExcept(own, props, ["side", "align", "sideOffset", "alignOffset"])
-  mounted = c.mounted
-  <div {...merged}>{if mounted { {props.children} }}</div>
+  <div {...merged}>{if c.mounted() { {loading fallback {} { {props.children} }} }}</div>
 }
 
 export component PopoverTitle(props: HeadingProps) {

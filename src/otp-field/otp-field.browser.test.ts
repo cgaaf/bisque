@@ -90,6 +90,7 @@ test("renders a group of native text inputs, one per character, and a hidden inp
   expect(input.maxLength).toBe(6);
   expect(input.required).toBe(true);
   expect(getByTestId("separator").getAttribute("role")).toBe("separator");
+  expect(getByTestId("separator").textContent).toBe("–");
 });
 
 test("typing fills one slot after another, and the last one completes the code", async () => {
