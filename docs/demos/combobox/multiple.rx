@@ -1,9 +1,9 @@
 import { combobox, ComboboxRoot, ComboboxInput, ComboboxChips, ComboboxChip, ComboboxChipRemove, ComboboxPopup, ComboboxEmpty, ComboboxList, ComboboxItem, ComboboxItemIndicator } from "../../../src/combobox/combobox.rx"
 
-// One selected value. The context's `labels` names it.
+// One selected value. The context's `labelOf` names it.
 component Chip(props: { value: string }) {
   c = use combobox
-  label = c.labels.find((entry) => entry.value == props.value)?.label ?? props.value
+  label = c.labelOf(props.value) ?? props.value
   <ComboboxChip class="Chip" value={props.value}>
     {label}
     <ComboboxChipRemove class="ChipRemove" aria-label={`Remove ${label}`}>

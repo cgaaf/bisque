@@ -216,6 +216,8 @@ type ListFocusOptions = {
 type ListFocus = {
   // The item that is the list's Tab stop, and has focus while focus is in the list.
   active: string | undefined
+  // Whether `key` is that item. Rows ask this, so that a change runs a few of them and not all.
+  isActive: (key: string) => boolean
   // Its place in the list; -1 when no item is enabled.
   index: number
   // Makes an item the active one. Focus goes to it when focus is in the list.
@@ -291,6 +293,7 @@ type SelectionOptions = {
 type Selection = {
   value: string[]
   multiple: boolean
+  // Whether `key` is selected. Rows ask this, so that a change runs a few of them and not all.
   has: (key: string) => boolean
   // Selects `key` alone.
   select: (key: string) => void

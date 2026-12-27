@@ -9,7 +9,6 @@ export type Checked = [
   Conforms<Implementation["rangeBetween"], (keys: string[], from: string, to: string) => string[]>,
   Conforms<Implementation["withKeys"], (selected: string[], added: string[]) => string[]>,
   Conforms<Implementation["withoutKeys"], (selected: string[], removed: string[]) => string[]>,
-  Conforms<Implementation["keyTest"], (keys: string[]) => (key: string) => boolean>,
   Conforms<Implementation["createViewport"], (scroller: Accessor<HTMLElement | undefined>) => [Accessor<number>, Accessor<number>]>,
   Conforms<Implementation["firstRow"], (top: number, height: number, rowHeight: number, count: number, overscan: number) => number>,
   Conforms<Implementation["endRow"], (top: number, height: number, rowHeight: number, count: number, overscan: number) => number>,

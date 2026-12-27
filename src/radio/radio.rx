@@ -11,6 +11,7 @@ import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, gua
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
+import { createFields } from "../internal/shared.js"
 import { field, fieldGroupProps } from "../field/context.rx"
 import { DivProps, InputProps, SpanProps } from "../types.rx"
 
@@ -66,7 +67,6 @@ export component RadioGroup(props: RadioGroupProps) {
   isReadOnly = latest props.readOnly ?? false
   isRequired = latest props.required ?? false
   generatedName = createId("radio-group")
-  // A plain value, so the context below isn't rebuilt each time the field's context is.
   groupName = latest props.name ?? f?.name ?? generatedName
 
   effect (current) { if (f) { f.setValue($0) } }
@@ -105,7 +105,7 @@ export component RadioGroup(props: RadioGroupProps) {
   }
 
   {if true {
-    provide radioGroup = {
+    shared: RadioGroupContext = createFields({
       value: current,
       name: groupName,
       disabled: isDisabled,
@@ -115,7 +115,8 @@ export component RadioGroup(props: RadioGroupProps) {
       revision: revision,
       select: select,
       setInput: setInput,
-    }
+    })
+    provide radioGroup = shared
 
     { value, children } = safe
     inField = fieldGroupProps(f)
@@ -153,9 +154,8 @@ export type RadioRootProps = {
 export component RadioRoot(props: RadioRootProps) {
   g = use radioGroup
   source element: HTMLInputElement | undefined := undefined
-  // The group's context is a new object whenever its value changes. Each radio reads it into plain values first,
-  // so its own objects (`self`, `own`) are rebuilt only when something about this radio changed, not for every
-  // radio on every choice.
+  // Plain values first, so its own objects (`self`, `own`) are rebuilt only when something about this radio changed,
+  // not for every radio on every choice.
   isChecked = g.value == (latest props.value)
   isDisabled = g.disabled || (latest props.disabled ?? false)
   isReadOnly = g.readOnly || (latest props.readOnly ?? false)

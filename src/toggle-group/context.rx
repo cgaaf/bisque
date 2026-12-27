@@ -4,9 +4,13 @@ export type ToggleGroupContext = {
   present: boolean
   disabled: boolean
   value: string[]
+  // Whether a toggle is pressed. A toggle asks this rather than searching `value`, so that a change runs
+  // a few of them and not all.
+  isPressed: (value: string) => boolean
   setPressed: (value: string, pressed: boolean) => void
 }
 
 fn ignorePress(value: string, pressed: boolean): void => undefined
+fn neverPressed(value: string): boolean => false
 
-export context toggleGroup: lane ToggleGroupContext = { present: false, disabled: false, value: [], setPressed: ignorePress }
+export context toggleGroup: lane ToggleGroupContext = { present: false, disabled: false, value: [], isPressed: neverPressed, setPressed: ignorePress }

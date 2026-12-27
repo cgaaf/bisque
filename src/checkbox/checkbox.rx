@@ -64,9 +64,8 @@ export component CheckboxRoot(props: CheckboxRootProps) {
   safe: CheckboxRootProps = createSafeProps()
   _safe = guardProps(safe, props, ["checked", "indeterminate", "disabled"], ["indeterminate", "disabled"])
   givenChecked = safe.checked
-  isChecked = isParent ? groupAll().length > 0 && groupValue().length == groupAll().length : inGroup ? groupValue().includes(latest props.value ?? "") : givenChecked ?? uncontrolled
-  // Plain values first, then the objects built from them: a group's context is a new object on every change, and
-  // a box's own objects (`self`, `own`) should be rebuilt only when something about this box changed.
+  isChecked = isParent ? groupAll().length > 0 && groupValue().length == groupAll().length : inGroup ? group?.isChecked(latest props.value ?? "") ?? false : givenChecked ?? uncontrolled
+  // Plain values first, so a box's own objects (`self`, `own`) are rebuilt only when something about it changed.
   isIndeterminate = isParent ? groupValue().length > 0 && groupValue().length < groupAll().length : latest safe.indeterminate ?? false
   isDisabled = (latest safe.disabled ?? false) || (f?.disabled ?? false) || (group?.disabled ?? false)
   isReadOnly = latest props.readOnly ?? false

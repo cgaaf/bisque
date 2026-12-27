@@ -4,7 +4,7 @@
 // The DOM is the registry, as in ./roving.ts: an option carries `data-bisque-item`, its value as `data-value`,
 // `data-label` when its label differs from its text, and `data-disabled` while it can't be chosen.
 
-import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
+import { createEffect, createMemo, createSignal, untrack, type Accessor } from "solid-js";
 import { createLabelSearch } from "./list-data.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -197,66 +197,45 @@ export function createOutsidePress(
 export type ItemLabel = { value: string; label: string };
 
 /**
- * The label each value's item last showed, kept after the item is gone: a selected value goes on being named by its
- * label when a filter or a new answer from a server removes its item. Returns the labels and `register`, which an
- * item calls when it renders or its label changes. Nothing is unregistered, because nothing needs to be: a label
- * only names a value.
+ * The label of each value: the one among `given`, else the one its item last showed, kept after the item is gone: a
+ * selected value goes on being named by its label when a filter or a new answer from a server removes its item.
+ * Returns the labels and `register`, which an item calls when it renders or its label changes. Nothing is unregistered,
+ * because nothing needs to be: a label only names a value.
  *
- * Plain signals rather than a list source in .rx: an item registers from an effect, and a list source's store
- * proxies, written from there, are read untracked by Solid's dev tooling (`STRICT_READ_UNTRACKED`); and an item
- * removed with its `for` row can't call an action from its cleanup (`ACTION_CALLED_IN_OWNED_SCOPE`).
- */
-export function createLabels(): [Accessor<ItemLabel[]>, (value: string, label: string) => void] {
-  const [labels, setLabels] = createSignal<ItemLabel[]>([]);
-  // The updater form: items register in one flush, and a read of `labels` there gives the value from before it.
-  const register = (value: string, label: string) =>
-    setLabels((current) =>
-      current.some((entry) => entry.value === value && entry.label === label)
-        ? current
-        : [...current.filter((entry) => entry.value !== value), { value, label }],
-    );
-  return [labels, register];
-}
-
-/**
- * The label each value's item last showed in `container`, read from the items themselves (`data-value`, and
- * `data-label` else the text), and kept after the item is gone, as `createLabels` keeps them. Returns the labels and
- * `register`, for an item a consumer renders some other way.
+ * With a `container`, the labels are read from the items in it (`data-value`, and `data-label` else the text), and
+ * `register` is for an item a consumer renders some other way. An item whose label is its text measures it after it
+ * renders, and an effect that passed it on to a registry would make everything that reads both the item and the
+ * labels run twice for one change, the first time with the old labels (`EFFECT_RELAY_TEAR`). The labels are read when
+ * the items change, from a MutationObserver, and first in a microtask: outside the flush, so readers see each change
+ * once.
  *
- * The items aren't asked to register: an item whose label is its text measures it after it renders, and an effect
- * that passed it on to a registry would make everything that reads both the item and the labels run twice for one
- * change, the first time with the old labels (`EFFECT_RELAY_TEAR`). The labels are read when the items change,
- * from a MutationObserver, and first in a microtask: outside the flush, so readers see each change once.
+ * A signal says that a label was registered, and the labels are put together once after it: thousands of items register
+ * in one flush, and a copy of the labels for each of them would take the square of that.
  */
-export function createItemLabels(
+export function createLabels(
+  given: Accessor<ItemLabel[]>,
   container: Accessor<MaybeElement>,
-): [Accessor<ItemLabel[]>, (value: string, label: string) => void] {
-  const [labels, setLabels] = createSignal<ItemLabel[]>([]);
-  const register = (value: string, label: string) =>
-    setLabels((current) =>
-      current.some((entry) => entry.value === value && entry.label === label)
-        ? current
-        : [...current.filter((entry) => entry.value !== value), { value, label }],
-    );
+): [Accessor<ReadonlyMap<string, string>>, (value: string, label: string) => void] {
+  const kept = new Map<string, string>();
+  const [version, setVersion] = createSignal(0);
+  const labels = createMemo(() => {
+    version();
+    return new Map([...kept, ...given().map(({ value, label }): [string, string] => [value, label])]);
+  });
+  const register = (value: string, label: string) => {
+    if (kept.get(value) === label) return;
+    kept.set(value, label);
+    setVersion((count) => count + 1);
+  };
   createEffect(
     () => container(),
     (el) => {
       if (!el) return;
       const read = () => {
-        const found: ItemLabel[] = [];
         for (const item of el.querySelectorAll<HTMLElement>(ITEM)) {
           const value = item.getAttribute("data-value");
-          if (value !== null) found.push({ value, label: labelOf(item) });
+          if (value !== null) register(value, labelOf(item));
         }
-        if (found.length === 0) return;
-        setLabels((current) => {
-          const changed = found.filter(
-            (entry) => !current.some((known) => known.value === entry.value && known.label === entry.label),
-          );
-          if (changed.length === 0) return current;
-          const values = new Set(changed.map((entry) => entry.value));
-          return [...current.filter((entry) => !values.has(entry.value)), ...changed];
-        });
       };
       let live = true;
       queueMicrotask(() => {

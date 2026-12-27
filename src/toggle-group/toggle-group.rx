@@ -1,7 +1,8 @@
 import { mergePropsExcept, createSafeProps, guardProps } from "../internal/props.js"
 import { createRovingFocus } from "../internal/dom.js"
+import { createFields, createKeyTest } from "../internal/shared.js"
 import { DivProps } from "../types.rx"
-import { toggleGroup } from "./context.rx"
+import { toggleGroup, ToggleGroupContext } from "./context.rx"
 import { toolbar, toolbarGroup } from "../toolbar/context.rx"
 
 export type ToggleGroupOrientation = "horizontal" | "vertical"
@@ -25,14 +26,17 @@ export type ToggleGroupProps = {
 export component ToggleGroup(props: ToggleGroupProps) {
   bar = use toolbar
   barGroup = use toolbarGroup
-  source uncontrolled: string[] := peek(props.defaultValue ?? [])
+  initial = peek([...(props.defaultValue ?? [])])
+  // Held as it is given, not seeded with a list: a list would be a store, which is read item by item.
+  source uncontrolled: string[] | undefined := undefined
   // `value` and `disabled` are often read from an answer that can fail (`value={setting}` with
   // `setting = await load()`): a failure there is the app's to show, in its `errored` region, not the group's.
   safe: ToggleGroupProps = createSafeProps()
   _safe = guardProps(safe, props, ["value", "disabled"], ["disabled"])
   givenValue = safe.value
   givenDisabled = latest safe.disabled ?? false
-  current = givenValue ?? uncontrolled
+  current = givenValue ?? uncontrolled ?? initial
+  isPressed = createKeyTest(current)
   isDisabled = bar.disabled || barGroup.disabled || givenDisabled
   isMultiple = latest props.multiple ?? false
   dir = latest props.orientation ?? "horizontal"
@@ -52,7 +56,8 @@ export component ToggleGroup(props: ToggleGroupProps) {
   }
 
   {if true {
-    provide toggleGroup = { present: true, disabled: isDisabled, value: current, setPressed: setPressed }
+    shared: ToggleGroupContext = createFields({ present: true, disabled: isDisabled, value: current, isPressed: isPressed, setPressed: setPressed })
+    provide toggleGroup = shared
 
     { value, children } = safe
     own = {

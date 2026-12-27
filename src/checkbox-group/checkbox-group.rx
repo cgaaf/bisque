@@ -1,8 +1,9 @@
 import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { createFields, createKeyTest } from "../internal/shared.js"
 import { createFormReset, sameValue } from "../internal/field.js"
 import { field, fieldGroupProps } from "../field/context.rx"
 import { DivProps } from "../types.rx"
-import { checkboxGroup } from "./context.rx"
+import { checkboxGroup, CheckboxGroupContext } from "./context.rx"
 
 export type CheckboxGroupProps = {
   value?: string[]
@@ -17,16 +18,17 @@ export type CheckboxGroupProps = {
 // field's control.
 export component CheckboxGroup(props: CheckboxGroupProps) {
   f = use field
-  // Seeded with copies: a write to a list source replaces its contents in place, so a source seeded with the
-  // consumer's array would change that array, and two sources seeded with one array would change together.
-  source uncontrolled: string[] := peek([...(props.defaultValue ?? [])])
+  initial = peek([...(props.defaultValue ?? [])])
+  // Held as it is given, not seeded with a list: a list would be a store, which is read item by item.
+  source uncontrolled: string[] | undefined := undefined
   // `value` and `disabled` are often read from an answer that can fail (`value={saved}` with
   // `saved = await load()`): a failure there is the app's to show, in its `errored` region, not the group's.
   safe: CheckboxGroupProps = createSafeProps()
   _safe = guardProps(safe, props, ["value", "disabled"], ["disabled"])
   givenValue = safe.value
   givenDisabled = latest safe.disabled ?? false
-  current = givenValue ?? uncontrolled
+  current = givenValue ?? uncontrolled ?? initial
+  isChecked = createKeyTest(current)
   // The selection the parent box returns to after all and none, and where it is in that cycle.
   source saved: string[] := peek([...(givenValue ?? props.defaultValue ?? [])])
   source status: "mixed" | "on" | "off" := "mixed"
@@ -54,7 +56,7 @@ export component CheckboxGroup(props: CheckboxGroupProps) {
     notify(next)
   }
   action setChecked(value: string, checked: boolean) {
-    let next = checked ? (current.includes(value) ? [...current] : [...current, value]) : current.filter((other) => other != value)
+    let next = checked ? (isChecked(value) ? [...current] : [...current, value]) : current.filter((other) => other != value)
     commit(next)
     saved := next
     status := "mixed"
@@ -66,7 +68,7 @@ export component CheckboxGroup(props: CheckboxGroupProps) {
     let next = givenValue ?? [...initialValue]
     saved := [...next]
     status := "mixed"
-    if (givenValue == undefined && !sameValue(next, uncontrolled)) {
+    if (givenValue == undefined && !sameValue(next, current)) {
       uncontrolled := next
       notify(next)
     }
@@ -94,7 +96,8 @@ export component CheckboxGroup(props: CheckboxGroupProps) {
   }
 
   {if true {
-    provide checkboxGroup = { value: current, allValues: all, disabled: isDisabled, revision: revision, setChecked: setChecked, pressParent: pressParent }
+    shared: CheckboxGroupContext = createFields({ value: current, isChecked: isChecked, allValues: all, disabled: isDisabled, revision: revision, setChecked: setChecked, pressParent: pressParent })
+    provide checkboxGroup = shared
 
     { value, children } = safe
     group = fieldGroupProps(f)

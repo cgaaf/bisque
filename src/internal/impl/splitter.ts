@@ -505,7 +505,7 @@ function sameItems(a: SplitterItems, b: SplitterItems): boolean {
  * of its panels, in document order. Panels and handles don't register: they carry `data-bisque-splitter-panel` and
  * `data-bisque-splitter-handle`, and the root reads them, first in a microtask after it mounts, then whenever its
  * children or those attributes change (a MutationObserver), and outside the flush, so readers see each change once
- * (as `createItemLabels` does). The value changes only when what was read differs.
+ * (as `createLabels` does). The value changes only when what was read differs.
  */
 export function createSplitterRegistry(root: Accessor<MaybeElement>): Accessor<SplitterItems> {
   const [items, setItems] = createSignal<SplitterItems>({ panels: [], handles: [] });

@@ -99,6 +99,7 @@ test("a controlled value a loading question reads: `value={latest x}` shows the 
   await choose("plain", 1);
   expect(getByTestId("plain-popup").matches(":popover-open")).toBe(false);
   expect(getByTestId("trigger-plain-value").textContent).toBe("Apple");
+  expect(getByTestId("plain-popup").querySelector("[aria-selected=true]")?.textContent).toBe("Apple");
   releaseAll();
   await answered();
   expect(getByTestId("trigger-plain-value").textContent).toBe("Cherry");

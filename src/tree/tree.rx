@@ -7,6 +7,7 @@
 import { mergeProps, mergePropsExcept } from "../internal/props.js"
 import { treeRows, ancestorKeys, treeKey } from "../internal/tree.js"
 import { createKeptRows, withKeys, withoutKeys, rowKey } from "../internal/primitives.js"
+import { createFields } from "../internal/shared.js"
 import { createSelection, selectionItem, Selection } from "../primitives/selection.rx"
 import { createListFocus, listFocusItem, ListFocus } from "../primitives/list-focus.rx"
 import { DivProps, SpanProps, PartProps, TreeNode, TreeRow } from "../types.rx"
@@ -64,7 +65,8 @@ export fn createTree(ref items: TreeNode[], ref options: TreeOptions): Tree {
   action toggle(key: string) {
     setExpanded(expanded.includes(key) ? withoutKeys(expanded, [key]) : [...expanded, key])
   }
-  { rows: rows, expanded: expanded, setExpanded: setExpanded, toggle: toggle, selection: selection, focus: focus }
+  self: Tree = createFields({ rows: rows, expanded: expanded, setExpanded: setExpanded, toggle: toggle, selection: selection, focus: focus })
+  self
 }
 
 export context tree: Tree

@@ -6,6 +6,7 @@
 import { mergeProps, mergePropsExcept, withoutHandlers, createId, createSafeProps, guardProps } from "../internal/props.js"
 import { createRovingFocus, focusElement, focusListItem, clickElement } from "../internal/dom.js"
 import { createTypeahead, elementText, itemValue, createOnShow, createLabels, createItemObserver, hasFocus } from "../internal/listbox.js"
+import { createFields, createKeyTest } from "../internal/shared.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
 import { arrowStyle } from "../internal/native.js"
 import { field, fieldControlProps } from "../field/context.rx"
@@ -21,8 +22,11 @@ export type SelectContext = PopoverState & {
   multiple: boolean
   // The selected values: none or one, or any number when `multiple`.
   selected: string[]
-  // What names each value: the `items` prop, then what each item registered.
-  labels: SelectItemLabel[]
+  // Whether a value is selected. An option asks this rather than searching `selected`, so that a change runs
+  // a few of them and not all.
+  isSelected: (value: string) => boolean
+  // What names a value: its label in the `items` prop, else what its item registered.
+  labelOf: (value: string) => string | undefined
   disabled: boolean
   readOnly: boolean
   required: boolean
@@ -78,19 +82,17 @@ export type SelectRootProps = {
   children?: View
 }
 
-// What SelectValue shows for a value: its label; while the options are loading, nothing for a value it can't name
-// yet, rather than the raw value.
-fn nameFor(labels: SelectItemLabel[], value: string, loading: boolean): string => labels.find((entry) => entry.value == value)?.label ?? (loading ? "" : value)
-
 export component SelectRoot(props: SelectRootProps) {
   f = use field
   source single: string | null := peek(props.defaultValue ?? null)
-  source many: string[] := peek([...(props.defaultValues ?? [])])
-  [registered, registerLabel] = createLabels()
+  // Held as it is given, not seeded with a list: a list would be a store, which is read item by item.
+  initialMany = peek([...(props.defaultValues ?? [])])
+  source many: string[] | undefined := undefined
   source openFocus: SelectOpenFocus := "container"
   isMultiple = props.multiple ?? false
   currentSingle = props.value != undefined ? props.value : single
-  selected = isMultiple ? props.values ?? many : currentSingle == null ? [] : [currentSingle]
+  selected = isMultiple ? props.values ?? many ?? initialMany : currentSingle == null ? [] : [currentSingle]
+  isSelected = createKeyTest(selected)
   isDisabled = (props.disabled ?? false) || (f?.disabled ?? false)
   isReadOnly = props.readOnly ?? false
   isRequired = props.required ?? false
@@ -121,7 +123,8 @@ export component SelectRoot(props: SelectRootProps) {
   _safe = guardProps(safe, props, ["items", "loading"], [])
   givenLabels = safe.items ?? []
   isLoading = safe.loading ?? false
-  labels = [...givenLabels, ...registered]
+  [labels, registerLabel] = createLabels(givenLabels, undefined)
+  fn labelOf(value: string): string | undefined => labels.get(value)
   inputName = latest props.name ?? f?.name
   [match, resetMatch] = createTypeahead()
 
@@ -142,7 +145,7 @@ export component SelectRoot(props: SelectRootProps) {
   action choose(value: string) {
     if (isDisabled || isReadOnly) { return }
     if (isMultiple) {
-      let next = selected.includes(value) ? selected.filter((other) => other != value) : [...selected, value]
+      let next = isSelected(value) ? selected.filter((other) => other != value) : [...selected, value]
       many := next
       notifyValues(next)
       return
@@ -183,11 +186,12 @@ export component SelectRoot(props: SelectRootProps) {
   effect (selected) { if (f) { f.setValue(isMultiple ? $0 : $0.length > 0 ? $0[0] : null) } }
 
   {if true {
-    provide select = {
+    shared: SelectContext = createFields({
       ...state,
       multiple: isMultiple,
       selected: selected,
-      labels: labels,
+      isSelected: isSelected,
+      labelOf: labelOf,
       disabled: isDisabled,
       readOnly: isReadOnly,
       required: isRequired,
@@ -203,7 +207,8 @@ export component SelectRoot(props: SelectRootProps) {
       fieldFocus: fieldFocus,
       fieldBlur: fieldBlur,
       registerLabel: registerLabel,
-    }
+    })
+    provide select = shared
 
     {props.children}
     {if inputName != undefined || f != undefined {
@@ -218,24 +223,15 @@ export component SelectRoot(props: SelectRootProps) {
 }
 
 // The state attributes the trigger, value and icon share.
-//
-// The parts read each field of the context through an equation of its own. The context is one object, rebuilt
-// whenever any field changes: a props object built straight from it would be rebuilt each time with the same
-// content, and everything spread from it would run again (`UNSTABLE_MEMO_OUTPUT`). An equation of one field stops
-// the change when that field didn't.
 fn selectState(ref c: SelectContext): PartProps {
-  open = c.open
-  disabled = c.disabled
-  readOnly = c.readOnly
-  required = c.required
-  isLoading = c.loading
+  // An equation, for the attribute to change with the answer and not with every selection.
   empty = c.selected.length == 0
   {
-    "data-popup-open": open ? "" : undefined,
-    "data-disabled": disabled ? "" : undefined,
-    "data-readonly": readOnly ? "" : undefined,
-    "data-required": required ? "" : undefined,
-    "data-loading": isLoading ? "" : undefined,
+    "data-popup-open": c.open ? "" : undefined,
+    "data-disabled": c.disabled ? "" : undefined,
+    "data-readonly": c.readOnly ? "" : undefined,
+    "data-required": c.required ? "" : undefined,
+    "data-loading": c.loading ? "" : undefined,
     "data-placeholder": empty ? "" : undefined,
   }
 }
@@ -243,11 +239,6 @@ fn selectState(ref c: SelectContext): PartProps {
 // Spread on a <button>: `popovertarget` makes the browser open and close the popup on a click, Enter and Space,
 // and anchor the popup to it. The arrow keys open it through the select, and typing on the closed trigger selects.
 export fn selectTrigger(ref c: SelectContext): PartProps {
-  // popoverTriggerProps's fields, each read through its own equation: given the whole context it would be rebuilt
-  // on every change with the same content.
-  popupId = c.popupId
-  open = c.open
-  setTrigger = c.setTrigger
   // A click from the keyboard (Enter, Space) has no pointer detail: it opens on the selected item, else the
   // first. A pointer opens on the selected item, else on the list itself.
   action press(event: MouseEvent) {
@@ -270,20 +261,17 @@ export fn selectTrigger(ref c: SelectContext): PartProps {
     c.fieldBlur(event.relatedTarget)
   }
   state = selectState(c)
-  readOnly = c.readOnly
-  required = c.required
-  disabled = c.disabled
   {
     type: "button",
-    popovertarget: popupId,
-    "aria-expanded": open ? "true" : "false",
-    "aria-controls": popupId,
-    ref: setTrigger,
+    popovertarget: c.popupId,
+    "aria-expanded": c.open ? "true" : "false",
+    "aria-controls": c.popupId,
+    ref: c.setTrigger,
     role: "combobox",
     "aria-haspopup": "listbox",
-    "aria-readonly": readOnly ? "true" : undefined,
-    "aria-required": required ? "true" : undefined,
-    disabled: disabled ? true : undefined,
+    "aria-readonly": c.readOnly ? "true" : undefined,
+    "aria-required": c.required ? "true" : undefined,
+    disabled: c.disabled ? true : undefined,
     onClick: press,
     onKeyDown: keyDown,
     onFocus: focus,
@@ -311,11 +299,12 @@ export type SelectValueProps = {
   placeholder?: string
 } & SpanProps
 
-// The selected item's label (labels joined by ", " when `multiple`), or the placeholder.
+// The selected item's label (labels joined by ", " when `multiple`), or the placeholder. While the options are loading,
+// nothing for a value that has no label yet, rather than the raw value.
 export component SelectValue(props: SelectValueProps) {
   { placeholder } = props
   c = use select
-  text = c.selected.length == 0 ? latest placeholder ?? "" : c.selected.map((value) => nameFor(c.labels, value, c.loading)).filter((name) => name != "").join(", ")
+  text = c.selected.length == 0 ? latest placeholder ?? "" : c.selected.map((value) => c.labelOf(value) ?? (c.loading ? "" : value)).filter((name) => name != "").join(", ")
   state = selectState(c)
   merged = latest mergePropsExcept(state, props, ["placeholder"])
   <span {...merged}>{text}</span>
@@ -346,9 +335,6 @@ export type SelectPopupProps = {
 export fn selectPopup(ref c: SelectContext, ref place: PlacementProps): PartProps {
   _roving = createRovingFocus(c.popup, { orientation: "vertical", loop: false, tabStop: false })
   base = popoverPopupProps(c, "auto", place, () => "bottom", "start")
-  multiple = c.multiple
-  readOnly = c.readOnly
-  isLoading = c.loading
   action keyDown(event: KeyboardEvent) {
     if (event.key == "Tab") {
       // Tab leaves the select, so it closes.
@@ -367,10 +353,10 @@ export fn selectPopup(ref c: SelectContext, ref place: PlacementProps): PartProp
     style: { ...base.style, "min-width": "anchor-size(width)" },
     role: "listbox",
     tabindex: "-1",
-    "aria-multiselectable": multiple ? "true" : undefined,
-    "aria-readonly": readOnly ? "true" : undefined,
-    "aria-busy": isLoading ? "true" : undefined,
-    "data-loading": isLoading ? "" : undefined,
+    "aria-multiselectable": c.multiple ? "true" : undefined,
+    "aria-readonly": c.readOnly ? "true" : undefined,
+    "aria-busy": c.loading ? "true" : undefined,
+    "data-loading": c.loading ? "" : undefined,
     onKeyDown: keyDown,
     onFocusOut: focusOut,
   }
@@ -404,7 +390,7 @@ export type SelectItemProps = {
 } & DivProps
 
 export fn selectItem(ref c: SelectContext, ref value: string, ref label: string | undefined, ref disabled: boolean, ref highlighted: boolean, ref onHighlight: ((highlighted: boolean) => void)): PartProps {
-  isSelected = c.selected.includes(value)
+  isSelected = c.isSelected(value)
   action focus() { onHighlight(true) }
   action blur() { onHighlight(false) }
   action pointerMove(event: PointerEvent & { currentTarget: HTMLElement }) {
@@ -443,7 +429,7 @@ export component SelectItem(props: SelectItemProps) {
   source element: HTMLElement | undefined := undefined
   source textElement: HTMLElement | undefined := undefined
   isDisabled = props.disabled ?? false
-  isSelected = c.selected.includes(props.value)
+  isSelected = c.isSelected(props.value)
   action highlight(next: boolean) { highlighted := next }
   action setElement(el: HTMLElement) { element := el }
   action setText(el: HTMLElement) { textElement := el }
@@ -521,9 +507,7 @@ export component SelectSeparator(props: DivProps) {
 // Spread on an element inside the popup: it is placed on the popup's edge that faces the trigger, centred on the
 // trigger, and carries the popup's `data-side`. The shape (a rotated square, an SVG) is the stylesheet's.
 export fn selectArrow(ref c: SelectContext): PartProps {
-  // As popoverArrowProps, from the placement alone: given the whole context, that would be rebuilt on every change.
-  placement = c.placement
-  { "aria-hidden": "true", "data-side": placement?.side, style: arrowStyle(placement) }
+  { "aria-hidden": "true", "data-side": c.placement?.side, style: arrowStyle(c.placement) }
 }
 
 export component SelectArrow(props: DivProps) {

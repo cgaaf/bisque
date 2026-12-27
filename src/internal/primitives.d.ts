@@ -3,7 +3,6 @@ export declare function enabledKeys(items: import("./impl/list-data.ts").ListIte
 export declare function rangeBetween(keys: string[], from: string, to: string): string[];
 export declare function withKeys(selected: string[], added: string[]): string[];
 export declare function withoutKeys(selected: string[], removed: string[]): string[];
-export declare function keyTest(keys: string[]): (key: string) => boolean;
 export declare function createViewport(scroller: HTMLElement | undefined): [number, number];
 export declare function firstRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number;
 export declare function endRow(top: number, height: number, rowHeight: number, count: number, overscan: number): number;
