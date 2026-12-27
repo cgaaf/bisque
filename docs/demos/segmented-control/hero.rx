@@ -1,0 +1,10 @@
+import { SegmentedControlRoot, SegmentedControlItem, SegmentedControlIndicator } from "../../../src/segmented-control/segmented-control.rx"
+
+export component SegmentedControlHero() {
+  <SegmentedControlRoot class="SegmentedControlHero" aria-label="View" name="view" defaultValue="list">
+    <SegmentedControlIndicator class="Indicator" />
+    <SegmentedControlItem class="Item" value="list">List</SegmentedControlItem>
+    <SegmentedControlItem class="Item" value="board">Board</SegmentedControlItem>
+    <SegmentedControlItem class="Item" value="calendar">Calendar</SegmentedControlItem>
+  </SegmentedControlRoot>
+}

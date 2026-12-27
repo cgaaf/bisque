@@ -54,6 +54,7 @@ const COMPONENTS = [
   "progress",
   "radio",
   "scroll-area",
+  "segmented-control",
   "select",
   "separator",
   "slider",

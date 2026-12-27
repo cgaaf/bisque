@@ -39,6 +39,7 @@ Each family is one file, `<copy>/<family>/<family>.rx`. Read the family's own re
 | Progress | Shows how far a task that takes a while has got. | [progress.md](progress.md) |
 | Radio | A set of native radios of which one is checked. | [radio.md](radio.md) |
 | Scroll Area | A native scroll container with scrollbars you draw yourself. | [scroll-area.md](scroll-area.md) |
+| Segmented Control | A row of a few options, with an indicator that slides to the chosen one. | [segmented-control.md](segmented-control.md) |
 | Select | A button that opens a list of options to choose a value from. | [select.md](select.md) |
 | Separator | A line that divides content, horizontally or vertically. | [separator.md](separator.md) |
 | Slider | A range input with any number of thumbs that you can style. | [slider.md](slider.md) |
