@@ -79,7 +79,7 @@
     padding-inline-end: 0;
   }
 
-  [data-column="total"] {
+  [data-align="end"] {
     text-align: end;
   }
 

@@ -50,7 +50,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Splitter | Panels separated by bars that resize them, with a pointer or the keyboard. | [splitter.md](splitter.md) |
 | Stepper | A task split into steps, each a button that goes back to it, with Back and Next. | [stepper.md](stepper.md) |
 | Switch | A native checkbox with the switch role, for a setting that is on or off. | [switch.md](switch.md) |
-| Table | A data table on a native table element: sorting, filtering, selection, paging, column sizing and grouping, with TanStack Table keeping the state. | [table.md](table.md) |
+| Table | Sorting, filtering, selection, pages, groups, column layout and a hundred thousand rows, on a native table element. | [table.md](table.md) |
 | Table of Contents | A list of links to a document's sections that marks the one being read. | [table-of-contents.md](table-of-contents.md) |
 | Tabs | A set of panels on the same page, one shown at a time. | [tabs.md](tabs.md) |
 | Tags Input | A text input that turns what is typed into a list of removable tags. | [tags-input.md](tags-input.md) |

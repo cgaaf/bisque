@@ -1,11 +1,12 @@
-// How .rx may use ./table.js (implemented in ./impl/table.ts): TanStack Table's core on Solid signals.
-// One declaration per line: scripts/gen-dts.mjs turns this file into ./table.d.ts.
+// The table: its state and rows (./impl/table.ts), and what it needs from the page (./impl/table-view.ts).
+// `createTable` returns live views: read `table.rows` or `column.sorted` in an equation or in markup and it stays
+// up to date; call the methods from an action. Its objects can't go through a `source` or a keyed equation.
 export pure fn createTable(ref options: import("./impl/table.ts").TableOptions): import("./impl/table.ts").Table instantiates
+export pure fn createTableWindow(ref table: import("./impl/table.ts").Table, ref options: import("./impl/table-view.ts").TableWindowOptions): import("./impl/table-view.ts").TableWindow instantiates
+export fn dragColumn(column: import("./impl/table.ts").Column, event: PointerEvent): void
+export fn resizeKey(column: import("./impl/table.ts").Column, event: KeyboardEvent): void
+export fn fitColumn(column: import("./impl/table.ts").Column, from: Element): void
+export fn columnWidth(column: import("./impl/table.ts").Column, from: Element): number
+export pure fn createCheckbox(ref state: import("./impl/table-view.ts").CheckboxState): { ref: (box: HTMLInputElement) => void; settle: () => void } instantiates
 export pure fn filterText(value: unknown): string
-export fn callHandler(handler: ((event: any) => void) | undefined, event: Event): void
-export pure fn columnSizeLimits(column: import("./impl/table.ts").Column): { min: number; max: number }
-export fn nudgeColumnSize(column: import("./impl/table.ts").Column, delta: number): void
-export pure fn columnState(column: import("./impl/table.ts").Column): { sorted: "asc" | "desc" | undefined; resizing: boolean }
-export pure fn columnPlace(column: import("./impl/table.ts").Column, header: import("./impl/table.ts").Header | undefined): import("./impl/table.ts").ColumnPlace
-export pure fn rowState(row: import("./impl/table.ts").Row): { selected: boolean; expanded: boolean; grouped: boolean; pinned: "top" | "bottom" | undefined }
-export pure fn cellState(cell: import("./impl/table.ts").Cell): { grouped: boolean; aggregated: boolean; placeholder: boolean }
+export pure fn createTableCells(ref table: import("./impl/table.ts").Table, ref options: import("./impl/table-cells.ts").TableCellsOptions): import("./impl/table-cells.ts").TableCells instantiates

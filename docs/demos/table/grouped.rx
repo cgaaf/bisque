@@ -1,5 +1,5 @@
 import { createTable } from "../../../src/internal/table.js"
-import { TableColumnHeader, TableSortTrigger, TableRow, TableCell, TableExpandTrigger } from "../../../src/table/table.rx"
+import { TableColumnDef, tableCell, TableHeader, TableSortTrigger, TableRow, TableExpandTrigger } from "../../../src/table/table.rx"
 
 export component TableGrouped() {
   tasks = [
@@ -12,21 +12,20 @@ export component TableGrouped() {
     { id: "t7", title: "Onboarding checklist", team: "Growth", priority: "Medium", hours: 5 },
     { id: "t8", title: "Referral emails", team: "Growth", priority: "Low", hours: 3 },
   ]
-  // `aggregationFn` is what a group's row shows in the column: how many tasks, and their hours added up.
-  columns = [
-    { accessorKey: "team", header: "Team" },
-    { accessorKey: "priority", header: "Priority" },
-    { accessorKey: "title", header: "Task", aggregationFn: "count", enableGrouping: false },
-    { accessorKey: "hours", header: "Hours", aggregationFn: "sum", enableGrouping: false },
+  // `aggregate` is what a group's row shows in the column: how many tasks, and their hours added up.
+  columns: TableColumnDef[] = [
+    { key: "team", header: "Team" },
+    { key: "priority", header: "Priority" },
+    { key: "title", header: "Task", aggregate: "count", text: (value, row) => row == undefined ? `${value} tasks` : value },
+    { key: "hours", header: "Hours", align: "end", aggregate: "sum" },
   ]
   table = createTable({
-    data: tasks,
+    rows: tasks,
     columns: columns,
-    getRowId: row => row.id,
-    initialState: { grouping: ["team"], expanded: { "team:Platform": true } },
+    defaultState: { group: ["team"], expanded: ["team:Platform"] },
   })
-  ids = table.getRowModel().rows.map(row => row.id)
-  grouping = table.store.state.grouping
+  grouping = table.state.group.join(",")
+  allOpen = table.state.expanded == true
   options = [
     { label: "Team", value: "team" },
     { label: "Priority", value: "priority" },
@@ -34,62 +33,49 @@ export component TableGrouped() {
     { label: "Nothing", value: "" },
   ]
 
-  // In a group's row, the grouped column's cell names the group (`getIsGrouped`) and gets the button for the
-  // rows under it; a column with an `aggregationFn` holds the group's aggregate (`getIsAggregated`). Under a
-  // group, the grouped column's cell is a placeholder and stays empty.
-  action groupBy(event: Event & { currentTarget: HTMLSelectElement }) {
-    let value = event.currentTarget.value
-    table.setGrouping(value == "" ? [] : value.split(","))
-  }
-
+  // A group's row has a `group`: the column it is grouped by, its value and its rows. That column's cell names the
+  // group and gets the button for the rows under it, and stays empty in those rows.
   <div class="TableGrouped">
     <div class="Toolbar">
       <label class="GroupBy">
         Group by
-        <select onChange={groupBy}>
+        <select onChange={event => { table.set("group", event.currentTarget.value.split(",").filter(id => id != "")) }}>
           {for option in options {
-            <option value={option.value} selected={grouping.join(",") == option.value}>{option.label}</option>
+            <option value={option.value} selected={grouping == option.value}>{option.label}</option>
           }}
         </select>
       </label>
-      <button class="Button" type="button" onClick={() => { table.toggleAllRowsExpanded() }}>
-        {table.getIsAllRowsExpanded() ? "Collapse all" : "Expand all"}
+      <button class="Button" type="button" onClick={() => { table.set("expanded", allOpen ? [] : true) }}>
+        {allOpen ? "Collapse all" : "Expand all"}
       </button>
     </div>
     <div class="Scroller">
       <table class="Table">
         <thead>
           <tr>
-            {for header in table.getFlatHeaders() {
-              <TableColumnHeader class="Head" header={header}>
-                <TableSortTrigger class="Sort" column={header.column}>{header.column.columnDef.header}</TableSortTrigger>
-              </TableColumnHeader>
+            {for cell in table.headers[0].cells {
+              <TableHeader class="Head" cell={cell}>
+                <TableSortTrigger class="Sort" column={table.column(cell.key)}>{cell.header}</TableSortTrigger>
+              </TableHeader>
             }}
           </tr>
         </thead>
         <tbody>
-          {for id in ids {
-            row = table.getRow(id)
+          {for row in table.rows {
             <TableRow class="Row" row={row}>
-              {for cell in row.getVisibleCells() {
-                <TableCell class="Cell" cell={cell}>
-                  {if cell.getIsGrouped() {
+              {for column in table.columns {
+                <td class="Cell" {...tableCell(column)}>
+                  {if row.group?.column == column.id {
                     <TableExpandTrigger class="Expand" row={row}>
                       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                       </svg>
-                      {cell.getValue()}
+                      {column.text(row)}
                     </TableExpandTrigger>
-                  } else if cell.getIsAggregated() {
-                    {if cell.column.id == "title" {
-                      <span class="Muted">{`${cell.getValue()} tasks`}</span>
-                    } else if cell.column.id == "hours" {
-                      <strong>{cell.getValue()}</strong>
-                    }}
-                  } else if !cell.getIsPlaceholder() {
-                    {cell.getValue() ?? ""}
+                  } else if !column.grouped {
+                    {column.text(row)}
                   }}
-                </TableCell>
+                </td>
               }}
             </TableRow>
           }}

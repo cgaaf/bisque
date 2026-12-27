@@ -1,2 +1,4 @@
-// The module .rx imports. ./table.d.rx declares it; the implementation is TypeScript, in ./impl/table.ts.
+// See table.d.rx.
 export * from "./impl/table.ts";
+export * from "./impl/table-view.ts";
+export * from "./impl/table-cells.ts";

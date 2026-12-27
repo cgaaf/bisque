@@ -264,39 +264,41 @@ searching = results == null || pending? results
 
 ## Table
 
-Table is the one family with a dependency, TanStack Table 9's headless core, and `bisque copy` leaves it out
-unless the app has the package: `pnpm add @tanstack/table-core`, then `pnpm exec bisque copy <dir>` again.
-It has no Root and no context. `createTable` from `bisque/internal/table.js` makes the table object; the app
-loops over its header groups, rows and cells and writes native `<table>` elements, and each part takes the
-object it is about as a prop. [references/table.md](references/table.md) has the parts; TanStack Table's docs
-are the reference for the table's options and methods.
+`createTable` from `bisque/internal/table.js` holds a table's state and works out its rows; the app writes native
+`<table>` elements and loops over them, and each part takes the table, column or row it is about as a prop. There
+is no Root to nest in and no part for a cell. A table with nothing to sort, filter or select needs none of this:
+write the elements. [references/table.md](references/table.md) has the parts, and the docs' Table page the options.
 
 ```rx
-table = createTable({ data: people, columns: columns, getRowId: row => row.id })
-ids = table.getRowModel().rows.map(row => row.id)
+columns: TableColumnDef[] = [{ key: "name", header: "Name" }, { key: "total", header: "Total", align: "end", text: n => n.toFixed(2) }]
+table = createTable({ rows: orders, columns: columns, defaultState: { pageSize: 20 } })
 
 <tbody>
-  {for id in ids {
-    row = table.getRow(id)
+  {for row in table.rows {
     <TableRow row={row}>
-      {for cell in row.getVisibleCells() {
-        <TableCell cell={cell}>{cell.getValue()}</TableCell>
+      {for column in table.columns {
+        <td {...tableCell(column)}>{column.text(row)}</td>
       }}
     </TableRow>
   }}
 </tbody>
 ```
 
-- Loop over row ids, as above, not over the row objects: the core makes new rows whenever the data changes,
-  and a `for` would rebuild every row's elements.
-- Column definitions hold values, never markup, and there is no `flexRender`: branch on `cell.column.id` for a
-  cell with markup of its own.
-- An `on…Change` option (`onSortingChange`) receives the new value, never an updater function. Hold controlled
-  state in a `source` and pass it in `state`.
-- Never put a table, row, column or cell in a `source` or a keyed equation (`x key id = …`): the core's methods
-  fail on the wrapped copy. Data and state may be held in a `source`.
-- Pinning state needs both sides: `columnPinning: { start: ["name"], end: [] }`.
-- Rows are untyped: `row.original` and `cell.getValue()` are `any`.
+- State is plain data under one name each: `sort`, `filters`, `search`, `group`, `expanded`, `selected`, `page` (from
+  1), `pageSize`, `order`, `hidden`, `pinned`, `widths`, `pinnedRows`. Read `table.state.sort`, write
+  `table.set("sort", …)`, start with `defaultState`, or hold one in the app with `state` and its `on…Change`, which
+  gets the new value. `table.reset()` goes back to the start.
+- Column definitions hold values, never markup: branch on `column.id` for a cell with markup of its own.
+- `row.data` is your row, undefined in a group's row, which has `row.group`. Both are untyped (`any`).
+- Rows are followed by id: `row.id`, or what `rowId` returns. Without either, selection follows positions.
+- More than a few hundred rows: `createTableWindow(table, { rowHeight })`, loop over `window.rows` and wrap them in
+  `<TableBody window={window}>`. A wrapping row is measured; `rowHeight` is what most rows have.
+- Don't make a component for each cell: a `<td>` with `{...tableCell(column)}` is about three times faster to create.
+  With many rows on the page at once, `<tr {...tableRow(row)}>` in place of `TableRow` saves a component a row too.
+- Never put a table, row or column in a `source` or a keyed equation (`x key id = …`): both wrap it, and its methods
+  fail. The rows and the state may be held in a `source`.
+- Pages are a Pagination:
+  `<PaginationRoot page={table.page} pageCount={table.pageCount} onPageChange={page => { table.set("page", page) }}>`.
 
 ## Browsers
 

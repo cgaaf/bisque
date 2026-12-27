@@ -1,21 +1,19 @@
-source sorting: Sort[] := []
-source pagination := { pageIndex: 0, pageSize: 20 }
+source sort: Sort[] := []
+source page := 1
 
 // The server sorts and pages: the request is a question of the table's state.
-page = await fetchOrders(sorting, pagination.pageIndex, pagination.pageSize)
+answer = await fetchOrders(sort, page)
 
-action setSorting(next: Sort[]) { sorting := next }
-action setPagination(next: Paging) { pagination := next }
+action setSort(next: Sort[]) { sort := next }
+action setPage(next: number) { page := next }
 
 table = createTable({
-  data: page.rows,
+  rows: answer.rows,
   columns: columns,
-  getRowId: row => row.id,
-  // `manual…` turns the table's own stage off; it doesn't fetch anything.
-  manualSorting: true,
-  manualPagination: true,
-  rowCount: page.total,
-  state: { sorting: sorting, pagination: pagination },
-  onSortingChange: setSorting,
-  onPaginationChange: setPagination,
+  // These steps are the server's: the table shows the rows as they come.
+  manual: ["sort", "page"],
+  rowCount: answer.total,
+  state: { sort: sort, page: page, pageSize: 20 },
+  onSortChange: setSort,
+  onPageChange: setPage,
 })
