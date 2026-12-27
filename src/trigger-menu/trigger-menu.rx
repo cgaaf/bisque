@@ -72,7 +72,7 @@ export type TriggerMenuRootProps = {
   // Highlight the best match, so that Enter inserts it. Default: true.
   autoHighlight?: boolean
   // Whether the arrow keys go from the last item to the first. Default: true.
-  loop?: boolean
+  loopFocus?: boolean
   // Items are on their way: TriggerMenuEmpty stays empty and the list is `aria-busy`.
   loading?: boolean
   children?: View
@@ -107,7 +107,7 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
   current = triggers.find((trigger) => trigger.char == char)
   filter = current?.filter ?? "fuzzy"
   autoHighlight = latest props.autoHighlight ?? true
-  loop = latest props.loop ?? true
+  loop = latest props.loopFocus ?? true
   options = { filter: filter, autoHighlight: autoHighlight, loop: loop, quiet: true }
   action highlighted(value: string | undefined) {}
   [count, keys] = createOptionList(field, isOpen ? popup : undefined, query, options, highlighted)

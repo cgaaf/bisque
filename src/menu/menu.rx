@@ -6,7 +6,7 @@
 // roles. There is no Portal, Positioner or Backdrop part: the popup is the positioned element, styled with
 // `:popover-open` and `@starting-style`. It stays in the document while closed, its content from the first opening on.
 import { mergeProps, mergePropsExcept, withoutHandlers, createId } from "../internal/props.js"
-import { createRovingFocus, focusElement, clickElement, focusListItem } from "../internal/dom.js"
+import { createRovingFocus, createTypeahead, focusElement, clickElement, focusListItem } from "../internal/dom.js"
 import { createHoverIntent } from "../internal/overlay.js"
 import { createMenuFocus, adjacentItem } from "../internal/menu.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
@@ -229,7 +229,8 @@ export type MenuPopupProps = {
 export fn menuPopup(ref c: MenuContext, ref bar: MenubarContext, ref place: PlacementProps): PartProps {
   fn defaultSide(): "right" | "bottom" => c.isSubmenu || (bar.present && bar.orientation == "vertical") ? "right" : "bottom"
   base = popoverPopupProps(c, "auto", place, defaultSide, "start")
-  _roving = createRovingFocus(c.popup, { orientation: "vertical", loop: true, typeahead: true, tabStop: false })
+  typeahead = createTypeahead()
+  _roving = createRovingFocus(c.popup, { orientation: "vertical", loop: true, typeahead: typeahead, tabStop: false })
   action keyDown(event: KeyboardEvent & { currentTarget: HTMLElement; target: HTMLElement }) {
     // A submenu's popup is inside this one, so its key events bubble through here: leave them to it.
     if (event.defaultPrevented || event.target.closest("[popover]") != event.currentTarget) { return }

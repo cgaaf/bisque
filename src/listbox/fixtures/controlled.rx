@@ -29,7 +29,7 @@ export default component Fixture() {
     </ListboxRoot>
     <output data-testid="asked">{asked}</output>
 
-    <ListboxRoot aria-label="Days" orientation="horizontal" loop selectionFollowsFocus defaultValue="mon" style="display: flex">
+    <ListboxRoot aria-label="Days" orientation="horizontal" loopFocus selectionFollowsFocus defaultValue="mon" style="display: flex">
       <ListboxItem value="mon">Mon</ListboxItem>
       <ListboxItem value="tue">Tue</ListboxItem>
       <ListboxItem value="wed" disabled>Wed</ListboxItem>

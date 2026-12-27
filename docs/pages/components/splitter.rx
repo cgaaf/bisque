@@ -94,7 +94,7 @@ export default component Page() {
     <h3 id="controlled">Controlling it</h3>
     <p>
       Pass <code>sizes</code> and <code>onSizesChange</code> to hold the layout yourself.{" "}
-      <code>onSizesChange</code> is called on every change, many times during a drag; <code>onSizesCommit</code>{" "}
+      <code>onSizesChange</code> is called on every change, many times during a drag; <code>onSizesCommitted</code>{" "}
       when a change is final: on release, on each key and on a reset. Both get the sizes and a{" "}
       <code>details</code> object whose <code>reason</code> is <code>drag</code>, <code>keyboard</code> or{" "}
       <code>reset</code>. Sizes you pass that don't sum to 100 or break a panel's bounds are corrected; a list
@@ -104,7 +104,7 @@ export default component Page() {
 
     <h3 id="saving">Saving the layout</h3>
     <p>
-      To keep a layout, save it in <code>onSizesCommit</code>, to a server or to storage: the splitter has no
+      To keep a layout, save it in <code>onSizesCommitted</code>, to a server or to storage: the splitter has no
       storage option of its own. The handler is called in a change of its own, so it can be an action that waits
       for a server, and the panels can be dragged and stepped again while the save is out. Read a saved layout
       back as <code>defaultSizes</code>.

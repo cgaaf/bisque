@@ -99,7 +99,7 @@ export component StepperList({ loopFocus = true, children, ...rest }: StepperLis
   c = use stepper
   source element: HTMLElement | undefined := undefined
   axis = c.orientation
-  _roving = createRovingFocus(element, { orientation: axis, loop: loopFocus, typeahead: false, tabStop: true })
+  _roving = createRovingFocus(element, { orientation: axis, loop: loopFocus, tabStop: true })
   action writeElement(el: HTMLElement) {
     element := el
     c.setList(el)

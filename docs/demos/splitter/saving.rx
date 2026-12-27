@@ -15,7 +15,7 @@ export component SplitterSaving() {
     }
   }
   <div class="SplitterSaving">
-    <SplitterRoot class="Group" defaultSizes={[40, 60]} onSizesCommit={saveLayout}>
+    <SplitterRoot class="Group" defaultSizes={[40, 60]} onSizesCommitted={saveLayout}>
       <SplitterPanel class="Panel" id="list">Inbox</SplitterPanel>
       <SplitterHandle class="Handle" aria-label="Resize inbox" />
       <SplitterPanel class="Panel" id="reader">Message</SplitterPanel>

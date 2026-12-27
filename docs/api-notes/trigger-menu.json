@@ -6,7 +6,7 @@
       "onInsert": "Called with an item's value and the trigger once the item is in the text.",
       "onMatchChange": "Called with the trigger and what is typed after it as they change, and with `undefined` when the menu closes. Use it to ask a server.",
       "autoHighlight": "Whether the best match is highlighted, so that <kbd>Enter</kbd> or <kbd>Tab</kbd> inserts it.",
-      "loop": "Whether the arrow keys go from the last item to the first.",
+      "loopFocus": "Whether the arrow keys go from the last item to the first.",
       "loading": "Items are on their way: the popup stays open, TriggerMenuEmpty stays empty and the list is `aria-busy`."
     }
   },

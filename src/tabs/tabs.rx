@@ -127,7 +127,7 @@ export component TabsList(props: TabsListProps) {
   // Through an equation, so the options object is rebuilt when the orientation changes, not with every change
   // of the context (the indicator's rect moves on each selection).
   axis = c.orientation
-  _roving = createRovingFocus(c.list, { orientation: axis, loop: latest props.loopFocus ?? true, typeahead: false, tabStop: false })
+  _roving = createRovingFocus(c.list, { orientation: axis, loop: latest props.loopFocus ?? true, tabStop: false })
   provide tabsListOptions = { activateOnFocus: latest props.activateOnFocus ?? false }
   own = tabsList(c)
   { children } = props

@@ -4,7 +4,7 @@ export component SplitterControlled() {
   source sizes: number[] := [50, 50]
   source committed: number[] := [50, 50]
   <div class="SplitterControlled">
-    <SplitterRoot class="Group" sizes={sizes} onSizesChange={(next) => { sizes := next }} onSizesCommit={(next) => { committed := next }}>
+    <SplitterRoot class="Group" sizes={sizes} onSizesChange={(next) => { sizes := next }} onSizesCommitted={(next) => { committed := next }}>
       <SplitterPanel class="Panel" id="left">Left</SplitterPanel>
       <SplitterHandle class="Handle" aria-label="Resize" />
       <SplitterPanel class="Panel" id="right">Right</SplitterPanel>
@@ -15,7 +15,7 @@ export component SplitterControlled() {
     </div>
     <dl class="Readout">
       <div><dt>onSizesChange</dt><dd>{sizes.map((size) => size.toFixed(1)).join(" / ")}</dd></div>
-      <div><dt>onSizesCommit</dt><dd>{committed.map((size) => size.toFixed(1)).join(" / ")}</dd></div>
+      <div><dt>onSizesCommitted</dt><dd>{committed.map((size) => size.toFixed(1)).join(" / ")}</dd></div>
     </dl>
   </div>
 }

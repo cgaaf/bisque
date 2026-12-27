@@ -10,7 +10,7 @@
 // and is the positioned element, styled with `:popover-open` and `@starting-style`.
 import { mergeProps, mergePropsExcept, withoutHandlers, createId } from "../internal/props.js"
 import { createHoverIntent } from "../internal/overlay.js"
-import { createCompositeFocus } from "../internal/composite-focus.js"
+import { createRovingFocus } from "../internal/dom.js"
 import { activationDirection, containsTarget, focusFirstIn, createContentFocus } from "../internal/navigation-menu.js"
 import { createPopoverState, popoverPopupProps, popoverArrowProps, PopoverState } from "../internal/popover.rx"
 import { DivProps, ButtonProps, AnchorProps, NavProps, ListProps, ListItemProps, SpanProps, PartProps, PlacementProps } from "../internal/types.rx"
@@ -109,7 +109,7 @@ export component NavigationMenuList(props: ListProps) {
   nav = use navigationMenu
   source element: HTMLElement | undefined := undefined
   action setElement(el: HTMLElement) { element := el }
-  _focus = createCompositeFocus(element, { orientation: nav.orientation, loop: false, homeEnd: true })
+  _focus = createRovingFocus(element, { orientation: nav.orientation, loop: false, tabStop: true })
   own = navigationMenuList(nav, setElement)
   { children } = props
   merged = latest mergeProps(own, props)

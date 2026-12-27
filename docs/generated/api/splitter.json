@@ -18,7 +18,7 @@
           "type": "number[]",
           "default": null,
           "required": false,
-          "description": "The panels' sizes in percent, one per panel in document order. Pass it with `onSizesChange` to control the layout. A list without one size per panel is ignored and the panels' defaults apply; one that doesn't sum to 100 or breaks a panel's bounds is corrected. Pass it with only `onSizesCommit` and the handles follow the pointer and keys by themselves, then show `sizes` again once the owner's `onSizesCommit` has run."
+          "description": "The panels' sizes in percent, one per panel in document order. Pass it with `onSizesChange` to control the layout. A list without one size per panel is ignored and the panels' defaults apply; one that doesn't sum to 100 or breaks a panel's bounds is corrected. Pass it with only `onSizesCommitted` and the handles follow the pointer and keys by themselves, then show `sizes` again once the owner's `onSizesCommitted` has run."
         },
         {
           "name": "defaultSizes",
@@ -35,7 +35,7 @@
           "description": "Called on every change, many times during a drag, with the new sizes and details whose `reason` is `drag`, `keyboard` or `reset`. It is called in a change of its own, after the one that resized the panels."
         },
         {
-          "name": "onSizesCommit",
+          "name": "onSizesCommitted",
           "type": "(sizes: number[], details: SplitterChangeDetails) => void",
           "default": null,
           "required": false,

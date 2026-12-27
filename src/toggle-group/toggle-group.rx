@@ -1,5 +1,5 @@
 import { mergePropsExcept, createSafeProps, guardProps } from "../internal/props.js"
-import { createCompositeFocus } from "../internal/composite-focus.js"
+import { createRovingFocus } from "../internal/dom.js"
 import { DivProps } from "../internal/types.rx"
 import { toggleGroup } from "./context.rx"
 import { toolbar, toolbarGroup } from "../toolbar/context.rx"
@@ -38,7 +38,7 @@ export component ToggleGroup(props: ToggleGroupProps) {
   dir = latest props.orientation ?? "horizontal"
   source element: HTMLElement | undefined := undefined
   action setElement(el: HTMLElement) { element := el }
-  _focus = createCompositeFocus(bar.present ? undefined : element, { orientation: dir, loop: latest props.loopFocus ?? true, homeEnd: true })
+  _focus = createRovingFocus(bar.present ? undefined : element, { orientation: dir, loop: latest props.loopFocus ?? true, tabStop: true })
 
   action setPressed(value: string, pressed: boolean) {
     let others = current.filter((v) => v != value)

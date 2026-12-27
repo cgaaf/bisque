@@ -57,7 +57,7 @@ export type SplitterRootProps = {
   // Every change: each move of a drag, each key.
   onSizesChange?: (sizes: number[], details: SplitterChangeDetails) => void
   // When a change is final: on release after a drag, and on each key. Where to save a layout.
-  onSizesCommit?: (sizes: number[], details: SplitterChangeDetails) => void
+  onSizesCommitted?: (sizes: number[], details: SplitterChangeDetails) => void
   // How far an arrow key moves a handle, in percent. Default: 10.
   keyboardStep?: number
   // The handles ignore the pointer and the keys and leave the tab order. Default: false.
@@ -72,7 +72,7 @@ export component SplitterRoot(props: SplitterRootProps) {
   source ownSizes: number[] | undefined := peek(props.defaultSizes == undefined ? undefined : [...props.defaultSizes])
   source ownIds: string[] := []
   // The layout this splitter moved to and is showing until its owner has answered the commit, as Slider does: an
-  // owner that writes `sizes` only in `onSizesCommit` still sees the handle follow the pointer, then sees what it
+  // owner that writes `sizes` only in `onSizesCommitted` still sees the handle follow the pointer, then sees what it
   // decided.
   source draft: number[] | undefined := undefined
   source draftIds: string[] := []
@@ -115,7 +115,7 @@ export component SplitterRoot(props: SplitterRootProps) {
   // The draft is cleared in a change of its own right after the owner's commit handler has run (a nested
   // `onFlush`), never in the owner's change: a write there would join its hold.
   action commit(next: number[], reason: SplitterChangeReason) {
-    let report = props.onSizesCommit
+    let report = props.onSizesCommitted
     onFlush(() => {
       if (report) { report([...next], { reason: reason }) }
       onFlush(() => { endDraft(next) })
@@ -160,7 +160,7 @@ export component SplitterRoot(props: SplitterRootProps) {
 
   own = splitterRoot(self)
   { children } = safe
-  merged = latest mergePropsExcept(own, safe, ["orientation", "sizes", "defaultSizes", "onSizesChange", "onSizesCommit", "keyboardStep", "disabled"])
+  merged = latest mergePropsExcept(own, safe, ["orientation", "sizes", "defaultSizes", "onSizesChange", "onSizesCommitted", "keyboardStep", "disabled"])
   <div {...merged}>{children}</div>
 }
 

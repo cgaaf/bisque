@@ -11,7 +11,7 @@ export type ListFocusOptions = {
   // The item that is the Tab stop at first, such as the selected one. Default: the first enabled item.
   defaultActive?: string
   // Whether the arrow keys go round the ends. Default: false.
-  loop?: boolean
+  loopFocus?: boolean
   // Which items take over from the active one when it goes away, best first. Default: the nearest to where it was.
   successors?: (key: string) => string[]
   // Called when a key moved focus, with the item it moved to and the one it left. `selection.follow` fits here.
@@ -45,7 +45,7 @@ export fn createListFocus(ref items: ListItem[], ref options: ListFocusOptions):
     // A key pressed in a control inside a row (an input, a button) is that control's.
     let from = rowKey(event.target, true)
     if (from == undefined) { return }
-    let index = move(event, items, active.index, options.loop ?? false, element)
+    let index = move(event, items, active.index, options.loopFocus ?? false, element)
     if (index == undefined || index == active.index) { return }
     let key = items[index].key
     activate(key)

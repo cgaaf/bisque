@@ -34,7 +34,7 @@ export default component Page() {
       <code>createListFocus(items, options)</code>, from <code>primitives/list-focus.rx</code>, makes a vertical
       list one Tab stop, with the arrow keys, Home, End, PageUp, PageDown and typeahead on the labels. Spread{" "}
       <code>focus.list</code> on the element that holds the rows and{" "}
-      <code>listFocusItem(focus, item)</code> on each row. The options are <code>loop</code>,{" "}
+      <code>listFocusItem(focus, item)</code> on each row. The options are <code>loopFocus</code>,{" "}
       <code>defaultActive</code>, the key of the first Tab stop, and <code>onMove</code>. Give{" "}
       <code>onMove</code> a selection's <code>follow</code> and Shift with a key that moves focus selects on the
       way.

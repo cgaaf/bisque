@@ -14,7 +14,7 @@ export default component Fixture() {
   source mountExpands := 0
   <main style="width: 400px">
     // 1. Two panels, uncontrolled, defaults from the panels.
-    <SplitterRoot data-testid="two" style="width: 408px; height: 40px" onSizesCommit={() => { commits := commits + 1 }} onSizesChange={() => { changes := changes + 1 }}>
+    <SplitterRoot data-testid="two" style="width: 408px; height: 40px" onSizesCommitted={() => { commits := commits + 1 }} onSizesChange={() => { changes := changes + 1 }}>
       <SplitterPanel id="left" defaultSize={40} data-testid="two-left">Left</SplitterPanel>
       <SplitterHandle aria-label="Two" style="width: 8px" />
       <SplitterPanel id="right" data-testid="two-right">Right</SplitterPanel>
@@ -73,7 +73,7 @@ export default component Fixture() {
     </SplitterRoot>
 
     // 7. Controlled by what is committed only, and controlled with no handler at all.
-    <SplitterRoot data-testid="commit-only" sizes={commitOnly} onSizesCommit={(next) => { commitOnly := next }} style="width: 400px; height: 40px">
+    <SplitterRoot data-testid="commit-only" sizes={commitOnly} onSizesCommitted={(next) => { commitOnly := next }} style="width: 400px; height: 40px">
       <SplitterPanel id="a">A</SplitterPanel>
       <SplitterHandle aria-label="Commit only" />
       <SplitterPanel id="b">B</SplitterPanel>

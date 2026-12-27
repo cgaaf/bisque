@@ -1,8 +1,9 @@
-// Keyboard navigation inside a composite widget (menu, listbox, tabs, toolbar, radio group).
+// Keyboard navigation inside a composite widget (menu, listbox, tabs, toolbar, toggle group).
 //
 // The DOM is the registry: a part marks itself an item with `data-bisque-item`, and a disabled one also carries
 // `data-disabled`. Nothing registers with its parent, so items can be added, removed and reordered freely.
 import { createEffect, untrack, type Accessor } from "solid-js";
+import { createLabelSearch } from "./list-data.ts";
 
 type MaybeElement = HTMLElement | undefined;
 
@@ -10,17 +11,19 @@ const LIST = "data-bisque-list";
 const ITEM = "[data-bisque-item]";
 
 export type RovingOptions = {
-  orientation: "horizontal" | "vertical" | "both";
+  orientation: "horizontal" | "vertical";
   /** Whether the arrow keys wrap around at the ends. */
   loop: boolean;
-  /** Whether typing a character moves focus to the next item whose text starts with it. */
-  typeahead: boolean;
+  /** Moves focus to an item by typing the start of its text: what `createTypeahead` returns. */
+  typeahead?: (key: string, items: HTMLElement[], index: number) => number;
   /**
    * Whether the list is one Tab stop (tabs, toolbar, radio group): one item has `tabindex="0"`, the others
    * `-1`. That item is the one marked `data-bisque-current`, else the last one focused, else the first.
    * In a popup (menu, listbox) this is false and the part gives every item `tabindex="-1"`.
    */
   tabStop: boolean;
+  /** Whether Home and End move to the first and last item. Default: true. */
+  homeEnd?: boolean;
 };
 
 /** Whether `item` is `container`'s own item, not one of a list nested inside it (a submenu, tabs in a panel). */
@@ -32,6 +35,7 @@ function belongsTo(item: HTMLElement, container: HTMLElement): boolean {
 
 /** A disabled item is skipped, unless it is marked `data-focusable` (a toolbar button that stays reachable). */
 function isFocusable(item: HTMLElement): boolean {
+  if ((item as HTMLButtonElement).disabled) return false;
   return !item.hasAttribute("data-disabled") || item.hasAttribute("data-focusable");
 }
 
@@ -52,6 +56,23 @@ export function focusListItem(container: MaybeElement, which: "first" | "last" |
   (target ?? container).focus();
 }
 
+/**
+ * Whether a key belongs to the text field it was pressed in: anything but an arrow key with no text left to cross.
+ * The field's handler can't stop the list's: Solid delegates `onKeyDown` to the document, which runs after it.
+ */
+function staysInField({ target, shiftKey }: KeyboardEvent, step: number): boolean {
+  const { selectionStart: start, selectionEnd: end, value } = target as HTMLInputElement;
+  // Undefined for what isn't a field, null for one without a caret, such as a checkbox.
+  if (typeof start !== "number") return false;
+  return !step || shiftKey || start !== end || (step > 0 ? start < value.length : start > 0);
+}
+
+/** For `typeahead`: the place of the item whose text starts with what was typed, or -1. */
+export function createTypeahead(): (key: string, items: HTMLElement[], index: number) => number {
+  const [find] = createLabelSearch();
+  return (key, items, index) => find(key, items.length, index, (at) => items[at].textContent?.trim());
+}
+
 export function createRovingFocus(container: Accessor<MaybeElement>, options: Accessor<RovingOptions>): void {
   // Options are read when used, never tracked: changing one must not tear the listeners down.
   const current = () => untrack(options);
@@ -60,11 +81,8 @@ export function createRovingFocus(container: Accessor<MaybeElement>, options: Ac
     (el) => {
       if (!el) return;
       el.setAttribute(LIST, "");
-      let typed = "";
-      let typedAt = 0;
 
       const syncTabStop = (focused?: HTMLElement) => {
-        if (!current().tabStop) return;
         const items = listItems(el);
         const stop =
           focused ??
@@ -82,36 +100,28 @@ export function createRovingFocus(container: Accessor<MaybeElement>, options: Ac
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
         const target = event.target as HTMLElement;
         if (target !== el && !belongsTo(target, el)) return;
-        const { orientation, loop, typeahead } = current();
+        const { orientation, loop, typeahead, homeEnd = true } = current();
+        const { key } = event;
+        const vertical = orientation === "vertical";
+        const step =
+          key === (vertical ? "ArrowDown" : "ArrowRight")
+            ? 1
+            : key === (vertical ? "ArrowUp" : "ArrowLeft")
+              ? -1
+              : 0;
         const items = listItems(el);
-        if (items.length === 0) return;
+        if (items.length === 0 || staysInField(event, step)) return;
         const index = items.indexOf(document.activeElement as HTMLElement);
-        const vertical = orientation !== "horizontal";
-        const horizontal = orientation !== "vertical";
-        let next: number | undefined;
-        if ((vertical && event.key === "ArrowDown") || (horizontal && event.key === "ArrowRight")) {
-          next = index + 1 < items.length ? index + 1 : loop ? 0 : index;
-        } else if ((vertical && event.key === "ArrowUp") || (horizontal && event.key === "ArrowLeft")) {
-          next = index === -1 ? items.length - 1 : index > 0 ? index - 1 : loop ? items.length - 1 : index;
-        } else if (event.key === "Home") next = 0;
-        else if (event.key === "End") next = items.length - 1;
-        else if (typeahead && event.key.length === 1 && event.key !== " ") {
-          const now = Date.now();
-          typed = now - typedAt > 500 ? event.key : typed + event.key;
-          typedAt = now;
-          // The same letter again cycles through the items that start with it; other input narrows the search.
-          const repeated = Array.from(typed).every((character) => character === typed[0]);
-          const query = (repeated ? typed[0] : typed).toLowerCase();
-          const from = repeated ? index + 1 : Math.max(index, 0);
-          const ordered = [...items.slice(from), ...items.slice(0, from)];
-          const match = ordered.find((item) =>
-            (item.textContent ?? "").trim().toLowerCase().startsWith(query),
-          );
-          if (match) next = items.indexOf(match);
-        }
-        if (next === undefined) return;
+        const last = items.length - 1;
+        let next = -1;
+        if (step > 0) next = index < last ? index + 1 : loop ? 0 : last;
+        else if (step < 0) next = index > 0 ? index - 1 : loop || index < 0 ? last : 0;
+        else if (homeEnd && key === "Home") next = 0;
+        else if (homeEnd && key === "End") next = last;
+        else if (typeahead && key.length === 1 && key !== " ") next = typeahead(key, items, index);
+        if (next < 0) return;
         event.preventDefault();
-        items[next]?.focus();
+        items[next].focus();
       };
 
       const onFocusIn = (event: FocusEvent) => {
@@ -120,20 +130,25 @@ export function createRovingFocus(container: Accessor<MaybeElement>, options: Ac
       };
 
       el.addEventListener("keydown", onKeyDown);
+      const stop = () => el.removeEventListener("keydown", onKeyDown);
+      if (!current().tabStop) return stop;
       el.addEventListener("focusin", onFocusIn);
       syncTabStop();
-      const observer =
-        typeof MutationObserver === "function" ? new MutationObserver(() => syncTabStop()) : undefined;
-      observer?.observe(el, {
+      const observer = new MutationObserver(() => {
+        // The item that has focus stays the stop.
+        const active = document.activeElement as HTMLElement;
+        syncTabStop(listItems(el).includes(active) ? active : undefined);
+      });
+      observer.observe(el, {
         subtree: true,
         childList: true,
         attributes: true,
-        attributeFilter: ["data-disabled", "data-bisque-current"],
+        attributeFilter: ["data-disabled", "data-focusable", "disabled", "data-bisque-current"],
       });
       return () => {
-        el.removeEventListener("keydown", onKeyDown);
+        stop();
         el.removeEventListener("focusin", onFocusIn);
-        observer?.disconnect();
+        observer.disconnect();
       };
     },
   );

@@ -3,7 +3,8 @@
 // One declaration per line: scripts/gen-dts.mjs turns this file into ./dom.d.ts.
 export pure fn createPresence(ref present: boolean, ref element: HTMLElement | undefined): [ref boolean, ref "starting" | "ending" | undefined]
 export pure fn createKeptFocus(ref container: HTMLElement | undefined, ref active: boolean) instantiates
-export pure fn createRovingFocus(ref container: HTMLElement | undefined, ref options: { orientation: "horizontal" | "vertical" | "both"; loop: boolean; typeahead: boolean; tabStop: boolean }) instantiates
+export pure fn createRovingFocus(ref container: HTMLElement | undefined, ref options: { orientation: "horizontal" | "vertical"; loop: boolean; typeahead?: (key: string, items: HTMLElement[], index: number) => number; tabStop: boolean; homeEnd?: boolean }) instantiates
+export pure fn createTypeahead(): (key: string, items: HTMLElement[], index: number) => number instantiates
 export fn focusElement(element: HTMLElement | undefined): void
 export fn clickElement(element: HTMLElement | undefined): void
 export fn focusListItem(container: HTMLElement | undefined, which: "first" | "last" | "current"): void

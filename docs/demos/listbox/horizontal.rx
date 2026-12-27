@@ -3,7 +3,7 @@ import { ListboxRoot, ListboxItem } from "../../../src/listbox/listbox.rx"
 export component ListboxHorizontal() {
   source size: string | null := "m"
   <div class="ListboxHorizontal">
-    <ListboxRoot class="List" aria-label="Size" orientation="horizontal" loop selectionFollowsFocus value={size} onValueChange={(next) => { size := next }}>
+    <ListboxRoot class="List" aria-label="Size" orientation="horizontal" loopFocus selectionFollowsFocus value={size} onValueChange={(next) => { size := next }}>
       <ListboxItem class="Item" value="xs">XS</ListboxItem>
       <ListboxItem class="Item" value="s">S</ListboxItem>
       <ListboxItem class="Item" value="m">M</ListboxItem>
