@@ -219,33 +219,35 @@ export component ListboxRoot(props: ListboxRootProps) {
     if (f) { f.setInput(element) }
   }
 
-  provide listbox = { multiple: isMultiple, selected: selected, disabled: isDisabled, orientation: axis, press: press }
+  {if true {
+    provide listbox = { multiple: isMultiple, selected: selected, disabled: isDisabled, orientation: axis, press: press }
 
-  { value, disabled, required, name, children } = safe
-  inField = fieldGroupProps(f)
-  own = mergeProps(inField, {
-    role: "listbox",
-    "aria-multiselectable": isMultiple ? "true" : undefined,
-    "aria-orientation": axis,
-    "aria-disabled": isDisabled ? "true" : undefined,
-    "aria-required": isRequired ? "true" : undefined,
-    "data-orientation": axis,
-    "data-multiple": isMultiple ? "" : undefined,
-    "data-disabled": isDisabled ? "" : undefined,
-    ref: setElement,
-    onKeyDown: keyDown,
-    onFocusOut: focusOut,
-  })
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "multiple", "disabled", "required", "name", "orientation", "loopFocus", "selectionFollowsFocus"])
-  <div {...merged}>{children}</div>
-  // Outside the listbox, which may own only options and groups. The first input is what Field validates
-  // (`required`); a single value is submitted from it, a multiple one from an input per value.
-  {if inputName != undefined || f != undefined {
-    <input hidden aria-hidden="true" tabindex="-1" name={isMultiple ? undefined : inputName} value={selected.join(",")} required={isRequired} disabled={isDisabled} ref={setInput} />
-  }}
-  {if isMultiple && inputName != undefined {
-    {for entry in selected {
-      <input type="hidden" name={inputName} value={entry} disabled={isDisabled} />
+    { value, disabled, required, name, children } = safe
+    inField = fieldGroupProps(f)
+    own = mergeProps(inField, {
+      role: "listbox",
+      "aria-multiselectable": isMultiple ? "true" : undefined,
+      "aria-orientation": axis,
+      "aria-disabled": isDisabled ? "true" : undefined,
+      "aria-required": isRequired ? "true" : undefined,
+      "data-orientation": axis,
+      "data-multiple": isMultiple ? "" : undefined,
+      "data-disabled": isDisabled ? "" : undefined,
+      ref: setElement,
+      onKeyDown: keyDown,
+      onFocusOut: focusOut,
+    })
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "multiple", "disabled", "required", "name", "orientation", "loopFocus", "selectionFollowsFocus"])
+    <div {...merged}>{children}</div>
+    // Outside the listbox, which may own only options and groups. The first input is what Field validates
+    // (`required`); a single value is submitted from it, a multiple one from an input per value.
+    {if inputName != undefined || f != undefined {
+      <input hidden aria-hidden="true" tabindex="-1" name={isMultiple ? undefined : inputName} value={selected.join(",")} required={isRequired} disabled={isDisabled} ref={setInput} />
+    }}
+    {if isMultiple && inputName != undefined {
+      {for entry in selected {
+        <input type="hidden" name={inputName} value={entry} disabled={isDisabled} />
+      }}
     }}
   }}
 }
@@ -299,6 +301,8 @@ export component ListboxItem(props: ListboxItemProps) {
   c = use listbox
   isDisabled = (latest props.disabled ?? false) || c.disabled
   isSelected = c.selected.includes(props.value)
+  // Not in a scope of its own: only the parts inside an option read this, and a scope for each option costs a tenth of
+  // a long list's opening.
   provide listboxItemState = { selected: isSelected, disabled: isDisabled }
   { value, label, children } = props
   own = listboxItem(c, latest value, latest label, isDisabled)
@@ -333,10 +337,12 @@ export context listboxGroup: ListboxGroupContext
 export component ListboxGroup(props: DivProps) {
   source labelId: string | undefined := undefined
   action setLabelId(id: string | undefined) { labelId := id }
-  provide listboxGroup = { labelId: labelId, setLabelId: setLabelId }
-  { children } = props
-  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, props)
-  <div {...merged}>{children}</div>
+  {if true {
+    provide listboxGroup = { labelId: labelId, setLabelId: setLabelId }
+    { children } = props
+    merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, props)
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export component ListboxGroupLabel(props: DivProps) {

@@ -93,11 +93,13 @@ export component CheckboxGroup(props: CheckboxGroupProps) {
     }
   }
 
-  provide checkboxGroup = { value: current, allValues: all, disabled: isDisabled, revision: revision, setChecked: setChecked, pressParent: pressParent }
+  {if true {
+    provide checkboxGroup = { value: current, allValues: all, disabled: isDisabled, revision: revision, setChecked: setChecked, pressParent: pressParent }
 
-  { value, children } = safe
-  group = fieldGroupProps(f)
-  own = mergeProps(group, { role: "group", "data-disabled": isDisabled ? "" : undefined, ref: setElement })
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "allValues", "disabled"])
-  <div {...merged}>{children}</div>
+    { value, children } = safe
+    group = fieldGroupProps(f)
+    own = mergeProps(group, { role: "group", "data-disabled": isDisabled ? "" : undefined, ref: setElement })
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "allValues", "disabled"])
+    <div {...merged}>{children}</div>
+  }}
 }

@@ -140,28 +140,30 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
   setField = createRef(writeField)
   setPopup = createRef(writePopup)
 
-  provide triggerMenu = {
-    popover: popover,
-    open: isOpen,
-    shown: shown,
-    char: char,
-    query: query,
-    count: count,
-    loading: isLoading,
-    mounted: mounted,
-    listId: `${id}-list`,
-    anchorName: `--${id}`,
-    x: x,
-    y: y,
-    height: height,
-    setField: setField,
-    setPopup: setPopup,
-    setHasEmpty: setHasEmpty,
-    keyDown: keyDown,
-    choose: choose,
-    start: start,
-  }
-  {props.children}
+  {if true {
+    provide triggerMenu = {
+      popover: popover,
+      open: isOpen,
+      shown: shown,
+      char: char,
+      query: query,
+      count: count,
+      loading: isLoading,
+      mounted: mounted,
+      listId: `${id}-list`,
+      anchorName: `--${id}`,
+      x: x,
+      y: y,
+      height: height,
+      setField: setField,
+      setPopup: setPopup,
+      setHasEmpty: setHasEmpty,
+      keyDown: keyDown,
+      choose: choose,
+      start: start,
+    }
+    {props.children}
+  }}
 }
 
 // For the field that is written in. A text keeps its `textbox` role: only in a single line is it a combobox.
@@ -304,9 +306,11 @@ export context triggerMenuGroup: TriggerMenuGroupContext
 // Groups items under a label. Hidden while none of them match.
 export component TriggerMenuGroup(props: DivProps) {
   labelId = createId("trigger-menu-group")
-  provide triggerMenuGroup = { labelId: labelId }
-  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, "data-bisque-group": "" }, props)
-  <div {...merged}>{props.children}</div>
+  {if true {
+    provide triggerMenuGroup = { labelId: labelId }
+    merged = latest mergeProps({ role: "group", "aria-labelledby": labelId, "data-bisque-group": "" }, props)
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 export component TriggerMenuGroupLabel({ children, ...rest }: DivProps) {

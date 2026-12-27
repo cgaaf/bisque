@@ -114,34 +114,36 @@ export component CarouselRoot(props: CarouselRootProps) {
   setRoot = createRef(writeRoot)
   setViewport = createRef(writeViewport)
 
-  provide carousel = {
-    page: page,
-    pageCount: count,
-    layout: layout,
-    previous: previous,
-    next: next,
-    orientation: orientation,
-    align: align,
-    playing: isPlaying,
-    paused: paused,
-    viewportId: viewportId,
-    getSlideLabel: getSlideLabel,
-    goTo: goTo,
-    setPlaying: setPlaying,
-    setViewport: setViewport,
-  }
-  own = {
-    role: "region",
-    "aria-roledescription": "carousel",
-    "data-orientation": orientation,
-    "data-playing": isPlaying ? "" : undefined,
-    "data-paused": isPlaying && paused ? "" : undefined,
-    style: { "--carousel-interval": `${interval}ms` },
-    ref: setRoot,
-    onFocusIn: focusIn,
-  }
-  merged = latest mergePropsExcept(own, safe, ["page", "defaultPage", "onPageChange", "slidesPerPage", "align", "loop", "playing", "defaultPlaying", "onPlayingChange", "interval", "orientation", "getSlideLabel"])
-  <div {...merged}>{props.children}</div>
+  {if true {
+    provide carousel = {
+      page: page,
+      pageCount: count,
+      layout: layout,
+      previous: previous,
+      next: next,
+      orientation: orientation,
+      align: align,
+      playing: isPlaying,
+      paused: paused,
+      viewportId: viewportId,
+      getSlideLabel: getSlideLabel,
+      goTo: goTo,
+      setPlaying: setPlaying,
+      setViewport: setViewport,
+    }
+    own = {
+      role: "region",
+      "aria-roledescription": "carousel",
+      "data-orientation": orientation,
+      "data-playing": isPlaying ? "" : undefined,
+      "data-paused": isPlaying && paused ? "" : undefined,
+      style: { "--carousel-interval": `${interval}ms` },
+      ref: setRoot,
+      onFocusIn: focusIn,
+    }
+    merged = latest mergePropsExcept(own, safe, ["page", "defaultPage", "onPageChange", "slidesPerPage", "align", "loop", "playing", "defaultPlaying", "onPlayingChange", "interval", "orientation", "getSlideLabel"])
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 // The part that scrolls. Give the slides their size in it with CSS: `flex: 0 0 100%` shows one, a third shows three.

@@ -122,23 +122,25 @@ export component ToastProvider(props: ToastProviderProps) {
   action receivedClose(id: string | undefined) { onFlush(() => { close(id) }) }
   _subscription = subscribeToastManager(manager, received, receivedUpdate, receivedClose)
 
-  provide toast = {
-    toasts: toasts,
-    manager: manager,
-    timeout: timeout,
-    expanded: isExpanded,
-    focused: focused,
-    paused: isPaused,
-    viewport: viewport,
-    setViewport: setViewport,
-    setHovering: setHovering,
-    setFocused: setFocused,
-    setHeight: setHeight,
-    close: close,
-    remove: remove,
-  }
+  {if true {
+    provide toast = {
+      toasts: toasts,
+      manager: manager,
+      timeout: timeout,
+      expanded: isExpanded,
+      focused: focused,
+      paused: isPaused,
+      viewport: viewport,
+      setViewport: setViewport,
+      setHovering: setHovering,
+      setFocused: setFocused,
+      setHeight: setHeight,
+      close: close,
+      remove: remove,
+    }
 
-  {props.children}
+    {props.children}
+  }}
 }
 
 // The live region the toasts are rendered in, spread on the element that holds them. It is a `popover="manual"`
@@ -257,45 +259,47 @@ export component ToastRoot(props: ToastRootProps) {
     if ($0) { handOffToastFocus(element) }
   }
 
-  provide toastRoot = {
-    toast: t,
-    expanded: c.expanded,
-    titleId: titleId,
-    descriptionId: descriptionId,
-    setTitleId: setTitleId,
-    setDescriptionId: setDescriptionId,
-    close: closeThis,
-  }
+  {if true {
+    provide toastRoot = {
+      toast: t,
+      expanded: c.expanded,
+      titleId: titleId,
+      descriptionId: descriptionId,
+      setTitleId: setTitleId,
+      setDescriptionId: setDescriptionId,
+      close: closeThis,
+    }
 
-  urgent = t.priority == "high"
-  own = {
-    role: urgent ? "alertdialog" : "dialog",
-    tabindex: "0",
-    "aria-modal": "false",
-    "aria-labelledby": titleId,
-    "aria-describedby": descriptionId,
-    "aria-hidden": urgent && !c.focused ? "true" : undefined,
-    inert: t.limited ? true : undefined,
-    "data-bisque-toast": "",
-    "data-type": t.type,
-    "data-expanded": c.expanded ? "" : undefined,
-    "data-limited": t.limited ? "" : undefined,
-    "data-swiping": swipe.swiping ? "" : undefined,
-    "data-swipe-direction": swipe.direction,
-    "data-ending-style": closing ? "" : undefined,
-    style: {
-      "--toast-index": `${closing ? t.index : t.visibleIndex}`,
-      "--toast-offset-y": `${t.offsetY}px`,
-      "--toast-height": t.height > 0 ? `${t.height}px` : undefined,
-      "--toast-swipe-movement-x": `${swipe.x}px`,
-      "--toast-swipe-movement-y": `${swipe.y}px`,
-    },
-    ref: setElement,
-    onKeyDown: keyDown,
-  }
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["toast", "swipeDirection", "swipeThreshold"])
-  <div {...merged}>{children}</div>
+    urgent = t.priority == "high"
+    own = {
+      role: urgent ? "alertdialog" : "dialog",
+      tabindex: "0",
+      "aria-modal": "false",
+      "aria-labelledby": titleId,
+      "aria-describedby": descriptionId,
+      "aria-hidden": urgent && !c.focused ? "true" : undefined,
+      inert: t.limited ? true : undefined,
+      "data-bisque-toast": "",
+      "data-type": t.type,
+      "data-expanded": c.expanded ? "" : undefined,
+      "data-limited": t.limited ? "" : undefined,
+      "data-swiping": swipe.swiping ? "" : undefined,
+      "data-swipe-direction": swipe.direction,
+      "data-ending-style": closing ? "" : undefined,
+      style: {
+        "--toast-index": `${closing ? t.index : t.visibleIndex}`,
+        "--toast-offset-y": `${t.offsetY}px`,
+        "--toast-height": t.height > 0 ? `${t.height}px` : undefined,
+        "--toast-swipe-movement-x": `${swipe.x}px`,
+        "--toast-swipe-movement-y": `${swipe.y}px`,
+      },
+      ref: setElement,
+      onKeyDown: keyDown,
+    }
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["toast", "swipeDirection", "swipeThreshold"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 // Holds a toast's text and buttons. `data-behind` is on every toast but the frontmost.

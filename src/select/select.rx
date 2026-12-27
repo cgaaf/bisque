@@ -182,35 +182,37 @@ export component SelectRoot(props: SelectRootProps) {
 
   effect (selected) { if (f) { f.setValue(isMultiple ? $0 : $0.length > 0 ? $0[0] : null) } }
 
-  provide select = {
-    ...state,
-    multiple: isMultiple,
-    selected: selected,
-    labels: labels,
-    disabled: isDisabled,
-    readOnly: isReadOnly,
-    required: isRequired,
-    loading: isLoading,
-    openFocus: openFocus,
-    setOpenFocus: setOpenFocus,
-    openWith: openWith,
-    focusTrigger: focusTrigger,
-    choose: choose,
-    typeClosed: typeClosed,
-    typeOpen: typeOpen,
-    resetTypeahead: resetTypeahead,
-    fieldFocus: fieldFocus,
-    fieldBlur: fieldBlur,
-    registerLabel: registerLabel,
-  }
+  {if true {
+    provide select = {
+      ...state,
+      multiple: isMultiple,
+      selected: selected,
+      labels: labels,
+      disabled: isDisabled,
+      readOnly: isReadOnly,
+      required: isRequired,
+      loading: isLoading,
+      openFocus: openFocus,
+      setOpenFocus: setOpenFocus,
+      openWith: openWith,
+      focusTrigger: focusTrigger,
+      choose: choose,
+      typeClosed: typeClosed,
+      typeOpen: typeOpen,
+      resetTypeahead: resetTypeahead,
+      fieldFocus: fieldFocus,
+      fieldBlur: fieldBlur,
+      registerLabel: registerLabel,
+    }
 
-  {props.children}
-  {if inputName != undefined || f != undefined {
-    <input hidden aria-hidden="true" tabindex="-1" name={isMultiple ? undefined : inputName} value={selected.join(",")} required={isRequired} disabled={isDisabled} ref={setInput} />
-  }}
-  {if isMultiple && inputName != undefined {
-    {for entry in selected {
-      <input type="hidden" name={inputName} value={entry} disabled={isDisabled} />
+    {props.children}
+    {if inputName != undefined || f != undefined {
+      <input hidden aria-hidden="true" tabindex="-1" name={isMultiple ? undefined : inputName} value={selected.join(",")} required={isRequired} disabled={isDisabled} ref={setInput} />
+    }}
+    {if isMultiple && inputName != undefined {
+      {for entry in selected {
+        <input type="hidden" name={inputName} value={entry} disabled={isDisabled} />
+      }}
     }}
   }}
 }
@@ -453,6 +455,8 @@ export component SelectItem(props: SelectItemProps) {
     if ($0) { c.registerLabel(peek(props.value), peek(props.label) ?? elementText(peek(textElement) ?? $0)) }
   }
 
+  // Not in a scope of its own: only the parts inside an option read this, and a scope for each option costs a tenth of
+  // a long list's opening.
   provide selectItemState = { selected: isSelected, disabled: isDisabled, highlighted: highlighted, setText: setText }
 
   { value, label, children } = props
@@ -491,10 +495,12 @@ export context selectGroup: SelectGroupContext
 export component SelectGroup(props: DivProps) {
   source labelId: string | undefined := undefined
   action setLabelId(id: string | undefined) { labelId := id }
-  provide selectGroup = { labelId: labelId, setLabelId: setLabelId }
-  { children } = props
-  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, props)
-  <div {...merged}>{children}</div>
+  {if true {
+    provide selectGroup = { labelId: labelId, setLabelId: setLabelId }
+    { children } = props
+    merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, props)
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export component SelectGroupLabel(props: DivProps) {

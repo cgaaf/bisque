@@ -128,12 +128,14 @@ export component ContextMenuTrigger(props: DivProps) {
     place({ x: corner.x, y: corner.y, width: 0, height: 0 })
     c.openWith("first-item")
   }
-  provide triggerActions = { openAt: openAt }
-  _longPress = createLongPress(!c.disabled, element, 500, longPress)
-  own = contextMenuTrigger(c, setElement, place)
-  anchor = contextMenuAnchor(c, point)
-  merged = latest mergeProps(own, props)
-  <div {...merged}><span {...anchor} />{props.children}</div>
+  {if true {
+    provide triggerActions = { openAt: openAt }
+    _longPress = createLongPress(!c.disabled, element, 500, longPress)
+    own = contextMenuTrigger(c, setElement, place)
+    anchor = contextMenuAnchor(c, point)
+    merged = latest mergeProps(own, props)
+    <div {...merged}><span {...anchor} />{props.children}</div>
+  }}
 }
 
 // The menu. Default: below the point and starting at it (`side="bottom"`, `align="start"`).

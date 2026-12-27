@@ -51,16 +51,18 @@ export component ToggleGroup(props: ToggleGroupProps) {
     }
   }
 
-  provide toggleGroup = { present: true, disabled: isDisabled, value: current, setPressed: setPressed }
+  {if true {
+    provide toggleGroup = { present: true, disabled: isDisabled, value: current, setPressed: setPressed }
 
-  { value, children } = safe
-  own = {
-    role: "group",
-    "data-orientation": dir,
-    "data-disabled": isDisabled ? "" : undefined,
-    "data-multiple": isMultiple ? "" : undefined,
-    ref: setElement,
-  }
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "multiple", "disabled", "orientation", "loopFocus"])
-  <div {...merged}>{children}</div>
+    { value, children } = safe
+    own = {
+      role: "group",
+      "data-orientation": dir,
+      "data-disabled": isDisabled ? "" : undefined,
+      "data-multiple": isMultiple ? "" : undefined,
+      ref: setElement,
+    }
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "multiple", "disabled", "orientation", "loopFocus"])
+    <div {...merged}>{children}</div>
+  }}
 }

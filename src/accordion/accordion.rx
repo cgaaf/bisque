@@ -63,22 +63,24 @@ export component AccordionRoot(props: AccordionRootProps) {
     }
   }
 
-  provide accordion = {
-    value: current,
-    disabled: isDisabled,
-    orientation: axis,
-    loopFocus: latest props.loopFocus ?? true,
-    setItemOpen: setItemOpen,
-  }
+  {if true {
+    provide accordion = {
+      value: current,
+      disabled: isDisabled,
+      orientation: axis,
+      loopFocus: latest props.loopFocus ?? true,
+      setItemOpen: setItemOpen,
+    }
 
-  own = {
-    "data-bisque-accordion": "",
-    "data-orientation": axis,
-    "data-disabled": isDisabled ? "" : undefined,
-  }
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["value", "defaultValue", "onValueChange", "multiple", "disabled", "orientation", "loopFocus"])
-  <div {...merged}>{children}</div>
+    own = {
+      "data-bisque-accordion": "",
+      "data-orientation": axis,
+      "data-disabled": isDisabled ? "" : undefined,
+    }
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["value", "defaultValue", "onValueChange", "multiple", "disabled", "orientation", "loopFocus"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export type AccordionItemContext = {
@@ -158,17 +160,19 @@ export component AccordionItem(props: AccordionItemProps) {
     setOpen: setOpen,
     setPanel: setPanel,
   }
-  provide accordionItem = self
+  {if true {
+    provide accordionItem = self
 
-  state = itemState(root, self)
-  own = {
-    ...state,
-    open: initiallyOpen ? true : undefined,
-    ref: setDetails,
-  }
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["value", "disabled", "onOpenChange"])
-  <details {...merged}>{children}</details>
+    state = itemState(root, self)
+    own = {
+      ...state,
+      open: initiallyOpen ? true : undefined,
+      ref: setDetails,
+    }
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["value", "disabled", "onOpenChange"])
+    <details {...merged}>{children}</details>
+  }}
 }
 
 // Spread on a <summary> that is the first child of the item's <details>: the toggling, focusability and the

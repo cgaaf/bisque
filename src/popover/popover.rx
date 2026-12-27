@@ -49,9 +49,11 @@ export component PopoverRoot(props: PopoverRootProps) {
   action setTitleId(id: string | undefined) { titleId := id }
   action setDescriptionId(id: string | undefined) { descriptionId := id }
 
-  provide popover = { ...state, titleId: titleId, descriptionId: descriptionId, setTitleId: setTitleId, setDescriptionId: setDescriptionId }
+  {if true {
+    provide popover = { ...state, titleId: titleId, descriptionId: descriptionId, setTitleId: setTitleId, setDescriptionId: setDescriptionId }
 
-  {props.children}
+    {props.children}
+  }}
 }
 
 export type PopoverTriggerProps = {

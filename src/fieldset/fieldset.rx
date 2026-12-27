@@ -29,11 +29,13 @@ export component FieldsetRoot(props: FieldsetRootProps) {
   action writeElement(fieldset: HTMLElement) { element := fieldset }
   setElement = createRef(writeElement)
 
-  provide fieldset = { disabled: isDisabled }
+  {if true {
+    provide fieldset = { disabled: isDisabled }
 
-  { children } = safe
-  merged = latest mergePropsExcept({ disabled: isDisabled ? true : undefined, ref: setElement }, safe, ["disabled"])
-  <fieldset {...merged}>{children}</fieldset>
+    { children } = safe
+    merged = latest mergePropsExcept({ disabled: isDisabled ? true : undefined, ref: setElement }, safe, ["disabled"])
+    <fieldset {...merged}>{children}</fieldset>
+  }}
 }
 
 // The fieldset's name. Make it the fieldset's first child: only that legend names it. Style a disabled one with

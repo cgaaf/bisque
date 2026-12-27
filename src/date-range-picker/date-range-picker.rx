@@ -281,12 +281,14 @@ export component DateRangePickerRoot(props: DateRangePickerRootProps) {
     setEndIncomplete: setEndIncomplete,
   }
 
-  provide dateRangePicker = self
+  {if true {
+    provide dateRangePicker = self
 
-  {props.children}
-  {if hasInputs {
-    <input type="date" hidden aria-hidden="true" tabindex="-1" name={startName} form={props.form} min={minText} max={maxText} step="any" value={startText} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setStartInput} />
-    <input type="date" hidden aria-hidden="true" tabindex="-1" name={endName} form={props.form} min={minText} max={maxText} step="any" value={endText} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setEndInput} />
+    {props.children}
+    {if hasInputs {
+      <input type="date" hidden aria-hidden="true" tabindex="-1" name={startName} form={props.form} min={minText} max={maxText} step="any" value={startText} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setStartInput} />
+      <input type="date" hidden aria-hidden="true" tabindex="-1" name={endName} form={props.form} min={minText} max={maxText} step="any" value={endText} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setEndInput} />
+    }}
   }}
 }
 
@@ -314,32 +316,34 @@ export type DateRangePickerFieldProps = DivProps
 component DateRangePickerSide(props: DateRangePickerFieldProps & { side: "start" | "end" }) {
   p = use dateRangePicker
   // The field inside is not the Field's control: the picker is.
-  provide field = undefined
-  // `children` is read only as `props.children`, below the field's provision (DatePickerGroup says why).
-  { side: _side, ...rest } = props
-  isStart = props.side == "start"
-  own = { "aria-label": isStart ? "Start date" : "End date" }
-  merged = latest mergeOuterProps(own, rest)
-  // Each field of the context through an equation of its own (DatePickerGroup says why).
-  value = (isStart ? p.start : p.end) ?? null
-  onType = isStart ? p.typeStart : p.typeEnd
-  onIncomplete = isStart ? p.setStartIncomplete : p.setEndIncomplete
-  low = p.min
-  high = p.max
-  loc = p.locale
-  placeholder = p.placeholderValue
-  isDisabled = p.disabled
-  isReadOnly = p.readOnly
-  isRequired = p.required
-  // The field doesn't see the FieldRoot, so the picker gives it the Field's description and error ids and the side's
-  // own invalid state (the group shows the picker's): unavailable, part of a reversed range, or the Field's verdict.
-  // A date outside min/max the field marks itself; a partial one counts once the Field has validated it.
-  isInvalid = (isStart ? p.startUnavailable : p.endUnavailable) || p.reversed || p.field?.state.valid == false
-  describedBy = p.field?.describedBy
-  <DateFieldRoot {...merged} invalid={isInvalid} describedBy={describedBy} value={value} onValueChange={onType} min={low} max={high} locale={loc} placeholderValue={placeholder} disabled={isDisabled} readOnly={isReadOnly} required={isRequired}>
-    {props.children}
-    <DatePickerFieldState onIncomplete={onIncomplete} />
-  </DateFieldRoot>
+  {if true {
+    provide field = undefined
+    // `children` is read only as `props.children`, below the field's provision (DatePickerGroup says why).
+    { side: _side, ...rest } = props
+    isStart = props.side == "start"
+    own = { "aria-label": isStart ? "Start date" : "End date" }
+    merged = latest mergeOuterProps(own, rest)
+    // Each field of the context through an equation of its own (DatePickerGroup says why).
+    value = (isStart ? p.start : p.end) ?? null
+    onType = isStart ? p.typeStart : p.typeEnd
+    onIncomplete = isStart ? p.setStartIncomplete : p.setEndIncomplete
+    low = p.min
+    high = p.max
+    loc = p.locale
+    placeholder = p.placeholderValue
+    isDisabled = p.disabled
+    isReadOnly = p.readOnly
+    isRequired = p.required
+    // The field doesn't see the FieldRoot, so the picker gives it the Field's description and error ids and the side's
+    // own invalid state (the group shows the picker's): unavailable, part of a reversed range, or the Field's verdict.
+    // A date outside min/max the field marks itself; a partial one counts once the Field has validated it.
+    isInvalid = (isStart ? p.startUnavailable : p.endUnavailable) || p.reversed || p.field?.state.valid == false
+    describedBy = p.field?.describedBy
+    <DateFieldRoot {...merged} invalid={isInvalid} describedBy={describedBy} value={value} onValueChange={onType} min={low} max={high} locale={loc} placeholderValue={placeholder} disabled={isDisabled} readOnly={isReadOnly} required={isRequired}>
+      {props.children}
+      <DatePickerFieldState onIncomplete={onIncomplete} />
+    </DateFieldRoot>
+  }}
 }
 
 export component DateRangePickerStart(props: DateRangePickerFieldProps) {
@@ -407,24 +411,26 @@ export component DateRangePickerCalendar(props: DateRangePickerCalendarProps) {
     pop.setOpen(false)
   }
   // The calendar submits nothing and is not the Field's control: the picker is.
-  provide field = undefined
-  named = props["aria-label"] != undefined || props["aria-labelledby"] != undefined
-  // Each field of the context through an equation of its own (DatePickerGroup says why).
-  name = named ? undefined : p.labelledBy
-  // A reversed range is invalid and not shown.
-  value = p.reversed ? null : p.value ?? null
-  onSelect = p.select
-  low = p.min
-  high = p.max
-  check = p.isDateUnavailable
-  loc = p.locale
-  firstDay = p.firstDayOfWeek
-  isDisabled = p.disabled
-  isReadOnly = p.readOnly
-  isOpen = pop.open
-  follow = p.follow
-  <RangeCalendarRoot aria-labelledby={name} {...props} value={value} onValueChange={onSelect} onSelectionComplete={done} min={low} max={high} isDateUnavailable={check} locale={loc} firstDayOfWeek={firstDay} disabled={isDisabled} readOnly={isReadOnly} autoFocus={isOpen}>
-    {props.children}
-    <DatePickerMonthFollower follow={follow} />
-  </RangeCalendarRoot>
+  {if true {
+    provide field = undefined
+    named = props["aria-label"] != undefined || props["aria-labelledby"] != undefined
+    // Each field of the context through an equation of its own (DatePickerGroup says why).
+    name = named ? undefined : p.labelledBy
+    // A reversed range is invalid and not shown.
+    value = p.reversed ? null : p.value ?? null
+    onSelect = p.select
+    low = p.min
+    high = p.max
+    check = p.isDateUnavailable
+    loc = p.locale
+    firstDay = p.firstDayOfWeek
+    isDisabled = p.disabled
+    isReadOnly = p.readOnly
+    isOpen = pop.open
+    follow = p.follow
+    <RangeCalendarRoot aria-labelledby={name} {...props} value={value} onValueChange={onSelect} onSelectionComplete={done} min={low} max={high} isDateUnavailable={check} locale={loc} firstDayOfWeek={firstDay} disabled={isDisabled} readOnly={isReadOnly} autoFocus={isOpen}>
+      {props.children}
+      <DatePickerMonthFollower follow={follow} />
+    </RangeCalendarRoot>
+  }}
 }

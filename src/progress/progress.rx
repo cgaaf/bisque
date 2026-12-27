@@ -56,22 +56,24 @@ export component ProgressRoot(props: ProgressRootProps) {
     setLabelId: setLabelId,
   }
 
-  provide progress = self
+  {if true {
+    provide progress = self
 
-  { value, getAriaValueText, children } = props
-  valueText = getAriaValueText ? getAriaValueText(range.formatted, latest value) : range.clamped == null ? "indeterminate progress" : range.formatted
-  state = progressState(self)
-  own = {
-    role: "progressbar",
-    "aria-valuemin": low,
-    "aria-valuemax": high,
-    "aria-valuenow": range.clamped ?? undefined,
-    "aria-valuetext": valueText,
-    "aria-labelledby": labelId,
-    ...state,
-  }
-  merged = latest mergePropsExcept(own, props, ["value", "min", "max", "format", "locale", "getAriaValueText"])
-  <div {...merged}>{children}</div>
+    { value, getAriaValueText, children } = props
+    valueText = getAriaValueText ? getAriaValueText(range.formatted, latest value) : range.clamped == null ? "indeterminate progress" : range.formatted
+    state = progressState(self)
+    own = {
+      role: "progressbar",
+      "aria-valuemin": low,
+      "aria-valuemax": high,
+      "aria-valuenow": range.clamped ?? undefined,
+      "aria-valuetext": valueText,
+      "aria-labelledby": labelId,
+      ...state,
+    }
+    merged = latest mergePropsExcept(own, props, ["value", "min", "max", "format", "locale", "getAriaValueText"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export fn progressTrack(ref c: ProgressContext): PartProps {

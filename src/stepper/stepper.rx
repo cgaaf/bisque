@@ -73,21 +73,23 @@ export component StepperRoot(props: StepperRootProps) {
   }
   action setList(element: HTMLElement) { list := element }
 
-  provide stepper = {
-    value: current,
-    steps: steps,
-    orientation: axis,
-    linear: isLinear,
-    next: next,
-    previous: previous,
-    rootId: rootId,
-    select: select,
-    setList: setList,
-  }
+  {if true {
+    provide stepper = {
+      value: current,
+      steps: steps,
+      orientation: axis,
+      linear: isLinear,
+      next: next,
+      previous: previous,
+      rootId: rootId,
+      select: select,
+      setList: setList,
+    }
 
-  { value, defaultValue, onValueChange, linear, orientation, children, ...rest } = props
-  merged = mergeProps({ role: "group", "data-orientation": axis }, rest)
-  <div {...merged}>{children}</div>
+    { value, defaultValue, onValueChange, linear, orientation, children, ...rest } = props
+    merged = mergeProps({ role: "group", "data-orientation": axis }, rest)
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export type StepperListProps = {
@@ -146,29 +148,31 @@ export component StepperItem(props: StepperItemProps) {
   action setTitleId(id: string | undefined) { titleId := id }
   action setDescriptionId(id: string | undefined) { descriptionId := id }
 
-  provide stepperItem = {
-    value: name,
-    status: status,
-    disabled: isOut,
-    titleId: titleId,
-    descriptionId: descriptionId,
-    setTitleId: setTitleId,
-    setDescriptionId: setDescriptionId,
-  }
+  {if true {
+    provide stepperItem = {
+      value: name,
+      status: status,
+      disabled: isOut,
+      titleId: titleId,
+      descriptionId: descriptionId,
+      setTitleId: setTitleId,
+      setDescriptionId: setDescriptionId,
+    }
 
-  { value, disabled, completed, children, ...rest } = props
-  own = {
-    // What createSteps reads.
-    "data-bisque-step": isDisabled ? "disabled" : isCompleted ? "completed" : "",
-    "data-value": name,
-    "data-complete": status == "complete" ? "" : undefined,
-    "data-current": status == "current" ? "" : undefined,
-    "data-upcoming": status == "upcoming" ? "" : undefined,
-    "data-disabled": isOut ? "" : undefined,
-    "data-orientation": c.orientation,
-  }
-  merged = mergeProps(own, rest)
-  <li {...merged}>{children}</li>
+    { value, disabled, completed, children, ...rest } = props
+    own = {
+      // What createSteps reads.
+      "data-bisque-step": isDisabled ? "disabled" : isCompleted ? "completed" : "",
+      "data-value": name,
+      "data-complete": status == "complete" ? "" : undefined,
+      "data-current": status == "current" ? "" : undefined,
+      "data-upcoming": status == "upcoming" ? "" : undefined,
+      "data-disabled": isOut ? "" : undefined,
+      "data-orientation": c.orientation,
+    }
+    merged = mergeProps(own, rest)
+    <li {...merged}>{children}</li>
+  }}
 }
 
 // The step's button. One out of reach keeps its place among the arrow keys, so people still hear what is ahead.

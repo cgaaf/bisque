@@ -34,8 +34,10 @@ export type TooltipProviderProps = {
 // Groups tooltips: once one has opened, moving to another opens it without the delay, and closes the first.
 export component TooltipProvider(props: TooltipProviderProps) {
   group = createHoverGroup(latest props.timeout ?? 400)
-  provide tooltipProvider = { delay: latest props.delay, closeDelay: latest props.closeDelay, group: group }
-  {props.children}
+  {if true {
+    provide tooltipProvider = { delay: latest props.delay, closeDelay: latest props.closeDelay, group: group }
+    {props.children}
+  }}
 }
 
 export type TooltipContext = PopoverState & {
@@ -76,13 +78,15 @@ export component TooltipRoot(props: TooltipRootProps) {
     if ($0 && state.open) { state.setOpen(false) }
   }
 
-  provide tooltip = {
-    ...state,
-    disabled: isDisabled,
-    hoverablePopup: !(latest props.disableHoverablePopup ?? false),
-  }
+  {if true {
+    provide tooltip = {
+      ...state,
+      disabled: isDisabled,
+      hoverablePopup: !(latest props.disableHoverablePopup ?? false),
+    }
 
-  {props.children}
+    {props.children}
+  }}
 }
 
 export type TooltipTriggerProps = {

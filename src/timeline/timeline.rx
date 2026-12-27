@@ -27,17 +27,19 @@ export component TimelineRoot(props: TimelineRootProps) {
   action writeElement(next: HTMLElement) { element := next }
   setElement = createRef(writeElement)
 
-  provide timeline = { feed: isFeed }
+  {if true {
+    provide timeline = { feed: isFeed }
 
-  { feed, busy, ...rest } = props
-  own = {
-    role: isFeed ? "feed" : "list",
-    "aria-busy": isBusy ? "true" : undefined,
-    "data-busy": isBusy ? "" : undefined,
-    ref: setElement,
-  }
-  merged = latest mergeProps(own, rest)
-  <div {...merged}>{props.children}</div>
+    { feed, busy, ...rest } = props
+    own = {
+      role: isFeed ? "feed" : "list",
+      "aria-busy": isBusy ? "true" : undefined,
+      "data-busy": isBusy ? "" : undefined,
+      ref: setElement,
+    }
+    merged = latest mergeProps(own, rest)
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 export type TimelineItemContext = { id: string }
@@ -51,25 +53,27 @@ export type TimelineItemProps = {
 export component TimelineItem(props: TimelineItemProps) {
   c = use timeline
   id = createId("timeline")
-  provide timelineItem = { id: id }
+  {if true {
+    provide timelineItem = { id: id }
 
-  { status, ...rest } = props
-  // An article of a feed takes focus, so it needs a name.
-  article = c.feed ? {
-    role: "article",
-    tabindex: "0",
-    "aria-labelledby": `${id}-title`,
-    "aria-describedby": `${id}-time ${id}-description`,
-    "data-bisque-article": "",
-  } : { role: "listitem" }
-  own = mergeProps(article, {
-    "aria-current": status == "current" ? "step" : undefined,
-    "data-complete": status == "complete" ? "" : undefined,
-    "data-current": status == "current" ? "" : undefined,
-    "data-upcoming": status == "upcoming" ? "" : undefined,
-  })
-  merged = latest mergeProps(own, rest)
-  <div {...merged}>{props.children}</div>
+    { status, ...rest } = props
+    // An article of a feed takes focus, so it needs a name.
+    article = c.feed ? {
+      role: "article",
+      tabindex: "0",
+      "aria-labelledby": `${id}-title`,
+      "aria-describedby": `${id}-time ${id}-description`,
+      "data-bisque-article": "",
+    } : { role: "listitem" }
+    own = mergeProps(article, {
+      "aria-current": status == "current" ? "step" : undefined,
+      "data-complete": status == "complete" ? "" : undefined,
+      "data-current": status == "current" ? "" : undefined,
+      "data-upcoming": status == "upcoming" ? "" : undefined,
+    })
+    merged = latest mergeProps(own, rest)
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 // Names the event.

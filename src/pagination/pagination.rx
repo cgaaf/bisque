@@ -87,12 +87,14 @@ export component PaginationRoot(props: PaginationRootProps) {
     }
   }
 
-  provide pagination = { page: current, pageCount: total, items: items, setPage: setPage }
+  {if true {
+    provide pagination = { page: current, pageCount: total, items: items, setPage: setPage }
 
-  { page, children } = safe
-  own = { "aria-label": "Pagination" }
-  merged = latest mergePropsExcept(own, safe, ["page", "defaultPage", "onPageChange", "count", "pageSize", "pageCount", "siblingCount", "boundaryCount"])
-  <nav {...merged}>{children}</nav>
+    { page, children } = safe
+    own = { "aria-label": "Pagination" }
+    merged = latest mergePropsExcept(own, safe, ["page", "defaultPage", "onPageChange", "count", "pageSize", "pageCount", "siblingCount", "boundaryCount"])
+    <nav {...merged}>{children}</nav>
+  }}
 }
 
 export type PaginationItemOptions = {

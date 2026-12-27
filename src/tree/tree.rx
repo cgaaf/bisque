@@ -95,11 +95,13 @@ export type TreeRootProps = {
 } & Omit<DivProps, "children">
 
 export component TreeRoot(props: TreeRootProps) {
-  provide tree = props.tree
-  { tree: given, children } = props
-  own = treeRoot(given)
-  merged = mergePropsExcept(own, props, ["tree"])
-  <div {...merged}>{children}</div>
+  {if true {
+    provide tree = props.tree
+    { tree: given, children } = props
+    own = treeRoot(given)
+    merged = mergePropsExcept(own, props, ["tree"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export type TreeItemContext = {
@@ -135,11 +137,13 @@ export type TreeItemProps = {
 export component TreeItem(props: TreeItemProps) {
   t = use tree
   toggle = t.toggle
-  provide treeItemState = { row: props.row, toggle: toggle }
-  { row, children } = props
-  own = treeItem(t, row)
-  merged = mergePropsExcept(own, props, ["row"])
-  <div {...merged}>{children}</div>
+  {if true {
+    provide treeItemState = { row: props.row, toggle: toggle }
+    { row, children } = props
+    own = treeItem(t, row)
+    merged = mergePropsExcept(own, props, ["row"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 // Opens and closes its branch with a press, without selecting it. It is for the pointer only: the keyboard has Left and

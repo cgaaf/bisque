@@ -196,17 +196,19 @@ export component SliderRoot(props: SliderRootProps) {
     changeThumb: changeThumb,
   }
 
-  provide slider = self
+  {if true {
+    provide slider = self
 
-  { value, children } = safe
-  state = sliderState(self)
-  own = {
-    role: "group",
-    "aria-labelledby": f?.labelId,
-    ...state,
-  }
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onValueCommitted", "min", "max", "step", "largeStep", "minStepsBetweenValues", "orientation", "disabled", "name", "form", "format", "locale"])
-  <div {...merged}>{children}</div>
+    { value, children } = safe
+    state = sliderState(self)
+    own = {
+      role: "group",
+      "aria-labelledby": f?.labelId,
+      ...state,
+    }
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onValueCommitted", "min", "max", "step", "largeStep", "minStepsBetweenValues", "orientation", "disabled", "name", "form", "format", "locale"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 // The area that takes pointer presses: a press moves the nearest thumb there, then dragging moves it. Thumbs

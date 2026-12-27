@@ -40,3 +40,19 @@ component CloseLink({ children, ...rest }: AnchorProps) {
 - It gives behavior, not the element's own meaning: add `role` and `tabindex` when you swap a button for something else.
 - Some work on one element only, because the browser's feature does: `popovertarget` needs a `<button>`, and a
   disclosure's trigger must be the `<summary>` of its `<details>`. The reference says what each part renders.
+
+## A context of your own
+
+Write `provide`, and the markup that follows it, inside `{if true { … }}`. ReactiveScript 0.4 otherwise lets the
+component's later siblings see the context too, in a production build only.
+
+```rx
+context density: "compact" | "roomy" = "roomy"
+
+component Compact(props: { children?: View }) {
+  {if true {
+    provide density = "compact"
+    {props.children}
+  }}
+}
+```

@@ -110,16 +110,18 @@ export component DateFieldRoot(props: DateFieldRootProps) {
   date = parseDate(text, undefined)
   self = latest { ...state, value: date }
 
-  provide dateField = self
+  {if true {
+    provide dateField = self
 
-  { value, min, max, disabled, required, name, form, children } = safe
-  inputName = (latest name) ?? f?.name
-  own = dateFieldRoot(self)
-  withId = { ...own, id: rootId }
-  merged = latest mergePropsExcept(withId, safe, ["value", "defaultValue", "onValueChange", "min", "max", "locale", "invalid", "describedBy", "placeholderValue", "disabled", "readOnly", "required", "name", "form", "emptyText", "incompleteMessage", "id"])
-  <div {...merged}>{children}</div>
-  {if inputName != undefined || f != undefined {
-    <input type="date" hidden aria-hidden="true" tabindex="-1" name={inputName} form={form} min={minText == "" ? undefined : minText} max={maxText == "" ? undefined : maxText} step="any" value={self.text} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setHidden} />
+    { value, min, max, disabled, required, name, form, children } = safe
+    inputName = (latest name) ?? f?.name
+    own = dateFieldRoot(self)
+    withId = { ...own, id: rootId }
+    merged = latest mergePropsExcept(withId, safe, ["value", "defaultValue", "onValueChange", "min", "max", "locale", "invalid", "describedBy", "placeholderValue", "disabled", "readOnly", "required", "name", "form", "emptyText", "incompleteMessage", "id"])
+    <div {...merged}>{children}</div>
+    {if inputName != undefined || f != undefined {
+      <input type="date" hidden aria-hidden="true" tabindex="-1" name={inputName} form={form} min={minText == "" ? undefined : minText} max={maxText == "" ? undefined : maxText} step="any" value={self.text} disabled={isDisabled} readonly={isReadOnly} required={isRequired} ref={setHidden} />
+    }}
   }}
 }
 

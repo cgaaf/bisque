@@ -109,17 +109,19 @@ export component Form(props: FormRootProps) {
     }
   }
 
-  provide form = {
-    registry: registry,
-    errors: errors,
-    validationMode: props.validationMode ?? "onSubmit",
-    submitted: submitted,
-    submitting: submission.pending,
-    answer: submission.answer,
-    clearError: clearError,
-  }
+  {if true {
+    provide form = {
+      registry: registry,
+      errors: errors,
+      validationMode: props.validationMode ?? "onSubmit",
+      submitted: submitted,
+      submitting: submission.pending,
+      answer: submission.answer,
+      clearError: clearError,
+    }
 
-  { children } = props
-  merged = latest mergePropsExcept({ novalidate: true, "data-submitting": submission.pending ? "" : undefined, "aria-busy": submission.pending ? "true" : undefined, onSubmit: submit, ref: setElement }, props, ["validationMode", "errors", "onFormSubmit", "onFormError", "onSubmit"])
-  <form {...merged}>{children}</form>
+    { children } = props
+    merged = latest mergePropsExcept({ novalidate: true, "data-submitting": submission.pending ? "" : undefined, "aria-busy": submission.pending ? "true" : undefined, onSubmit: submit, ref: setElement }, props, ["validationMode", "errors", "onFormSubmit", "onFormError", "onSubmit"])
+    <form {...merged}>{children}</form>
+  }}
 }

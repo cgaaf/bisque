@@ -314,24 +314,26 @@ export component OTPFieldRoot(props: OTPFieldRootProps) {
     slotFocused: slotFocused,
   }
 
-  provide otpField = self
+  {if true {
+    provide otpField = self
 
-  { defaultValue, disabled, required, name, form, id, children } = safe
-  inputName = (latest name) ?? f?.name
-  state = rootState(self)
-  own = {
-    ...state,
-    role: "group",
-    "aria-labelledby": groupLabel,
-    "aria-describedby": joinIds(props["aria-describedby"] ? `${props["aria-describedby"]}` : undefined, f?.describedBy),
-    ref: setRoot,
-    onFocusIn: focusIn,
-    onFocusOut: focusOut,
-  }
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onValueComplete", "onValueInvalid", "validationType", "normalizeValue", "length", "autoComplete", "inputMode", "mask", "autoSubmit", "disabled", "readOnly", "required", "name", "form", "id"])
-  <div {...merged}>{children}</div>
-  {if slotCount > 0 {
-    <input type="text" ref={setHidden} id={inputName == undefined ? `${firstId}-hidden-input` : undefined} name={inputName} form={latest form} defaultValue={initialValue} autocomplete={self.autoComplete} inputmode={self.inputMode} minlength={slotCount} maxlength={slotCount} pattern={otpRootPattern(validation, slotCount)} disabled={isDisabled} readonly={isReadOnly} required={isRequired} aria-hidden="true" tabindex="-1" style={{ position: "absolute", width: "1px", height: "1px", margin: "-1px", padding: "0", border: "0", overflow: "hidden", clip: "rect(0 0 0 0)", "clip-path": "inset(50%)", "white-space": "nowrap" }} onFocus={hiddenFocus} onInput={fill} />
+    { defaultValue, disabled, required, name, form, id, children } = safe
+    inputName = (latest name) ?? f?.name
+    state = rootState(self)
+    own = {
+      ...state,
+      role: "group",
+      "aria-labelledby": groupLabel,
+      "aria-describedby": joinIds(props["aria-describedby"] ? `${props["aria-describedby"]}` : undefined, f?.describedBy),
+      ref: setRoot,
+      onFocusIn: focusIn,
+      onFocusOut: focusOut,
+    }
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onValueComplete", "onValueInvalid", "validationType", "normalizeValue", "length", "autoComplete", "inputMode", "mask", "autoSubmit", "disabled", "readOnly", "required", "name", "form", "id"])
+    <div {...merged}>{children}</div>
+    {if slotCount > 0 {
+      <input type="text" ref={setHidden} id={inputName == undefined ? `${firstId}-hidden-input` : undefined} name={inputName} form={latest form} defaultValue={initialValue} autocomplete={self.autoComplete} inputmode={self.inputMode} minlength={slotCount} maxlength={slotCount} pattern={otpRootPattern(validation, slotCount)} disabled={isDisabled} readonly={isReadOnly} required={isRequired} aria-hidden="true" tabindex="-1" style={{ position: "absolute", width: "1px", height: "1px", margin: "-1px", padding: "0", border: "0", overflow: "hidden", clip: "rect(0 0 0 0)", "clip-path": "inset(50%)", "white-space": "nowrap" }} onFocus={hiddenFocus} onInput={fill} />
+    }}
   }}
 }
 

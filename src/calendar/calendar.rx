@@ -498,19 +498,21 @@ export component CalendarRoot(props: CalendarRootProps) {
   }
   state = calendarRootState(props, f, input, undefined, "single")
   self = state.context
-  provide calendar = self
-  safe: CalendarRootProps = createSafeProps()
-  _safe = guardProps(safe, props, ["value", "disabled"], [])
-  { value, name, disabled, required, children } = safe
-  own = state.root
-  inputs = state.inputs
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onSelectionComplete", "name", "month", "defaultMonth", "onMonthChange", "min", "max", "isDateUnavailable", "disabled", "readOnly", "required", "locale", "firstDayOfWeek", "fixedWeeks", "numberOfMonths", "timeZone", "today", "autoFocus", "showWeekNumbers", "weekNumberLabel"])
-  // The input a form submits (the ISO date, "" for none). Not `type="hidden"`, so a FieldRoot can validate it
-  // (`required`); without a name or a field it submits nothing and constrains nothing.
-  <div {...merged}>
-    {children}
-    <input hidden aria-hidden="true" tabindex="-1" name={inputs.name} value={inputs.value} required={inputs.show && inputs.required} disabled={inputs.disabled} ref={writeInput} />
-  </div>
+  {if true {
+    provide calendar = self
+    safe: CalendarRootProps = createSafeProps()
+    _safe = guardProps(safe, props, ["value", "disabled"], [])
+    { value, name, disabled, required, children } = safe
+    own = state.root
+    inputs = state.inputs
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onSelectionComplete", "name", "month", "defaultMonth", "onMonthChange", "min", "max", "isDateUnavailable", "disabled", "readOnly", "required", "locale", "firstDayOfWeek", "fixedWeeks", "numberOfMonths", "timeZone", "today", "autoFocus", "showWeekNumbers", "weekNumberLabel"])
+    // The input a form submits (the ISO date, "" for none). Not `type="hidden"`, so a FieldRoot can validate it
+    // (`required`); without a name or a field it submits nothing and constrains nothing.
+    <div {...merged}>
+      {children}
+      <input hidden aria-hidden="true" tabindex="-1" name={inputs.name} value={inputs.value} required={inputs.show && inputs.required} disabled={inputs.disabled} ref={writeInput} />
+    </div>
+  }}
 }
 
 // A calendar for picking a range of days: the first press sets its start, the second its end.
@@ -525,19 +527,21 @@ export component RangeCalendarRoot(props: RangeCalendarRootProps) {
   action writeEndInput(element: HTMLInputElement) { endInput := element }
   state = calendarRootState(props, f, input, endInput, "range")
   self = state.context
-  provide calendar = self
-  safe: RangeCalendarRootProps = createSafeProps()
-  _safe = guardProps(safe, props, ["value", "disabled"], [])
-  { value, name, disabled, required, children } = safe
-  own = state.root
-  inputs = state.inputs
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onSelectionComplete", "allowsNonContiguousRanges", "name", "startName", "endName", "month", "defaultMonth", "onMonthChange", "min", "max", "isDateUnavailable", "disabled", "readOnly", "required", "locale", "firstDayOfWeek", "fixedWeeks", "numberOfMonths", "timeZone", "today", "autoFocus", "showWeekNumbers", "weekNumberLabel"])
-  // The start and end a form submits, as CalendarRoot's input.
-  <div {...merged}>
-    {children}
-    <input hidden aria-hidden="true" tabindex="-1" name={inputs.startName} value={inputs.start} required={inputs.show && inputs.required} disabled={inputs.disabled} ref={writeInput} />
-    <input type="hidden" name={inputs.endName} value={inputs.end} disabled={inputs.disabled} ref={writeEndInput} />
-  </div>
+  {if true {
+    provide calendar = self
+    safe: RangeCalendarRootProps = createSafeProps()
+    _safe = guardProps(safe, props, ["value", "disabled"], [])
+    { value, name, disabled, required, children } = safe
+    own = state.root
+    inputs = state.inputs
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onSelectionComplete", "allowsNonContiguousRanges", "name", "startName", "endName", "month", "defaultMonth", "onMonthChange", "min", "max", "isDateUnavailable", "disabled", "readOnly", "required", "locale", "firstDayOfWeek", "fixedWeeks", "numberOfMonths", "timeZone", "today", "autoFocus", "showWeekNumbers", "weekNumberLabel"])
+    // The start and end a form submits, as CalendarRoot's input.
+    <div {...merged}>
+      {children}
+      <input hidden aria-hidden="true" tabindex="-1" name={inputs.startName} value={inputs.start} required={inputs.show && inputs.required} disabled={inputs.disabled} ref={writeInput} />
+      <input type="hidden" name={inputs.endName} value={inputs.end} disabled={inputs.disabled} ref={writeEndInput} />
+    </div>
+  }}
 }
 
 // ---- Header ----
@@ -716,11 +720,13 @@ export component CalendarGrid(props: CalendarGridProps) {
   fixed = c.fixedWeeks
   // Keyed by month too: a week shared by two months (its days outside one of them) is a different row in each.
   weeks = monthGrid(shown, { locale: loc, firstDayOfWeek: first, fixedWeeks: fixed }).map((week) => ({ ...week, key: `${monthKey}/${week.key}` }))
-  provide calendarGridState = { month: shown, offset: m.offset, weeks: weeks }
-  { offset, children } = props
-  own = calendarGrid(c, { offset: offset })
-  merged = latest mergePropsExcept(own, props, ["offset"])
-  <table {...merged}>{children}</table>
+  {if true {
+    provide calendarGridState = { month: shown, offset: m.offset, weeks: weeks }
+    { offset, children } = props
+    own = calendarGrid(c, { offset: offset })
+    merged = latest mergePropsExcept(own, props, ["offset"])
+    <table {...merged}>{children}</table>
+  }}
 }
 
 export type CalendarGridHeaderProps = {
@@ -924,11 +930,13 @@ export type CalendarDayCellProps = { day: CalendarDay } & TableCellProps
 export component CalendarDayCell(props: CalendarDayCellProps) {
   c = use calendar
   s = calendarDayState(c, props.day)
-  provide calendarCell = s
-  own = calendarDayCell(s)
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["day"])
-  <td {...merged}>{children}</td>
+  {if true {
+    provide calendarCell = s
+    own = calendarDayCell(s)
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["day"])
+    <td {...merged}>{children}</td>
+  }}
 }
 
 // A day's button: presses select it, the arrow keys and the rest move focus (handled on the button, so keys typed

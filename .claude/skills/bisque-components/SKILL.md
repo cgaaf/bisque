@@ -98,6 +98,9 @@ Conventions the existing families follow, and consumers will rely on:
    The same applies to a thin wrapper around a providing part: take `props` whole and write
    `<Inner {...props}>{props.children}</Inner>`. If the context has a default there is no error at all; the
    children just read the default.
+   Write the `provide` and all that follows it inside `{if true { … }}`. In a production build ReactiveScript 0.4
+   gives a component no scope of its own, so a bare `provide` also reaches the component's later siblings: a checkbox
+   after a FieldRoot became that field's control. The development build hides it. `src/test/scope.test.ts` checks.
 2. **Render children explicitly** beneath a `provide`: `{children}`. Children that arrive only through a spread
    are invisible to the checker (`CONTEXT_NOT_FOUND`), and a self-closing `<Inner {...props} />` passes none: its
    own empty children win over the spread's.

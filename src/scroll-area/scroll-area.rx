@@ -113,24 +113,26 @@ export component ScrollAreaRoot(props: ScrollAreaRootProps) {
     setScrollbarY: setScrollbarY,
     setScrollbarX: setScrollbarX,
   }
-  provide scrollArea = self
+  {if true {
+    provide scrollArea = self
 
-  state = overflowState(self)
-  own = {
-    role: "presentation",
-    "data-scrolling": m.scrollingX || m.scrollingY ? "" : undefined,
-    style: {
-      "--scroll-area-corner-width": `${self.cornerWidth}px`,
-      "--scroll-area-corner-height": `${self.cornerHeight}px`,
-    },
-    onPointerEnter: hover,
-    onPointerMove: hover,
-    onPointerLeave: leave,
-    ...state,
-  }
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["overflowEdgeThreshold"])
-  <div {...merged}>{children}</div>
+    state = overflowState(self)
+    own = {
+      role: "presentation",
+      "data-scrolling": m.scrollingX || m.scrollingY ? "" : undefined,
+      style: {
+        "--scroll-area-corner-width": `${self.cornerWidth}px`,
+        "--scroll-area-corner-height": `${self.cornerHeight}px`,
+      },
+      onPointerEnter: hover,
+      onPointerMove: hover,
+      onPointerLeave: leave,
+      ...state,
+    }
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["overflowEdgeThreshold"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 // The element that scrolls. Its native scrollbars are hidden (`scrollbar-width: none`); it is focusable while it
@@ -227,12 +229,14 @@ export fn scrollAreaScrollbar(ref c: ScrollAreaContext, ref orientation: ScrollA
 export component ScrollAreaScrollbar(props: ScrollAreaScrollbarProps) {
   c = use scrollArea
   axis = latest props.orientation ?? "vertical"
-  provide scrollAreaScrollbarOptions = { orientation: axis }
-  { keepMounted, children } = props
-  own = scrollAreaScrollbar(c, axis)
-  merged = latest mergePropsExcept(own, props, ["orientation", "keepMounted"])
-  {if (keepMounted ?? false) || (axis == "vertical" ? c.hasOverflowY : c.hasOverflowX) {
-    <div {...merged}>{children}</div>
+  {if true {
+    provide scrollAreaScrollbarOptions = { orientation: axis }
+    { keepMounted, children } = props
+    own = scrollAreaScrollbar(c, axis)
+    merged = latest mergePropsExcept(own, props, ["orientation", "keepMounted"])
+    {if (keepMounted ?? false) || (axis == "vertical" ? c.hasOverflowY : c.hasOverflowX) {
+      <div {...merged}>{children}</div>
+    }}
   }}
 }
 

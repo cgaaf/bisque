@@ -129,32 +129,34 @@ export component ColorPickerRoot(props: ColorPickerRootProps) {
   setHidden = createRef(writeHidden)
   getChannelLabel = props.getChannelLabel ?? channelName
 
-  provide colorPicker = {
-    value: value,
-    color: color,
-    space: space,
-    gamut: gamut,
-    disabled: isDisabled,
-    readOnly: isReadOnly,
-    revision: revision,
-    groupName: groupName,
-    getChannelLabel: getChannelLabel,
-    change: change,
-  }
-  inField = fieldGroupProps(f)
-  own = mergeProps(inField, {
-    role: "group",
-    "aria-disabled": isDisabled ? "true" : undefined,
-    "data-disabled": isDisabled ? "" : undefined,
-    "data-readonly": isReadOnly ? "" : undefined,
-    "data-out-of-gamut": isInGamut(color, gamut) ? undefined : "",
-    style: { "--color-picker-color": value },
-  })
-  merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onValueCommitted", "space", "format", "gamut", "disabled", "readOnly", "name", "form", "getChannelLabel"])
-  <div {...merged}>
-    <input type="hidden" ref={setHidden} name={props.name ?? f?.name} form={props.form} value={value} disabled={isDisabled} />
-    {props.children}
-  </div>
+  {if true {
+    provide colorPicker = {
+      value: value,
+      color: color,
+      space: space,
+      gamut: gamut,
+      disabled: isDisabled,
+      readOnly: isReadOnly,
+      revision: revision,
+      groupName: groupName,
+      getChannelLabel: getChannelLabel,
+      change: change,
+    }
+    inField = fieldGroupProps(f)
+    own = mergeProps(inField, {
+      role: "group",
+      "aria-disabled": isDisabled ? "true" : undefined,
+      "data-disabled": isDisabled ? "" : undefined,
+      "data-readonly": isReadOnly ? "" : undefined,
+      "data-out-of-gamut": isInGamut(color, gamut) ? undefined : "",
+      style: { "--color-picker-color": value },
+    })
+    merged = latest mergePropsExcept(own, safe, ["value", "defaultValue", "onValueChange", "onValueCommitted", "space", "format", "gamut", "disabled", "readOnly", "name", "form", "getChannelLabel"])
+    <div {...merged}>
+      <input type="hidden" ref={setHidden} name={props.name ?? f?.name} form={props.form} value={value} disabled={isDisabled} />
+      {props.children}
+    </div>
+  }}
 }
 
 export type ColorPickerAreaContext = { x: ColorChannel; y: ColorChannel }
@@ -172,26 +174,28 @@ export component ColorPickerArea(props: ColorPickerAreaProps) {
   c = use colorPicker
   x = latest props.x ?? defaultChannel(c.space, "x")
   y = latest props.y ?? defaultChannel(c.space, "y")
-  provide colorPickerArea = { x: x, y: y }
-  background = areaGradient(c.color, x, y)
-  action move(event: PointerEvent & { currentTarget: HTMLElement }) {
-    let point = dragPoint(event, event.currentTarget)
-    if (point) {
-      c.change(withChannel(withChannel(c.color, x, point.x * channelRange(x).max), y, point.y * channelRange(y).max), false)
+  {if true {
+    provide colorPickerArea = { x: x, y: y }
+    background = areaGradient(c.color, x, y)
+    action move(event: PointerEvent & { currentTarget: HTMLElement }) {
+      let point = dragPoint(event, event.currentTarget)
+      if (point) {
+        c.change(withChannel(withChannel(c.color, x, point.x * channelRange(x).max), y, point.y * channelRange(y).max), false)
+      }
     }
-  }
-  action press(event: PointerEvent & { currentTarget: HTMLElement }) {
-    if (!event.defaultPrevented && startDrag(event, event.currentTarget)) { move(event) }
-  }
-  action end() { c.change(c.color, true) }
-  own = {
-    style: { position: "relative", "touch-action": "none", "--color-area-background": background },
-    onPointerDown: press,
-    onPointerMove: move,
-    onLostPointerCapture: end,
-  }
-  merged = latest mergePropsExcept(own, props, ["x", "y"])
-  <div {...merged}>{props.children}</div>
+    action press(event: PointerEvent & { currentTarget: HTMLElement }) {
+      if (!event.defaultPrevented && startDrag(event, event.currentTarget)) { move(event) }
+    }
+    action end() { c.change(c.color, true) }
+    own = {
+      style: { position: "relative", "touch-action": "none", "--color-area-background": background },
+      onPointerDown: press,
+      onPointerMove: move,
+      onLostPointerCapture: end,
+    }
+    merged = latest mergePropsExcept(own, props, ["x", "y"])
+    <div {...merged}>{props.children}</div>
+  }}
 }
 
 // Paints the area, for the channels no gradient draws, such as oklch's. Colors outside the gamut stay clear. `width` and

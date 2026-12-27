@@ -133,18 +133,20 @@ export component MenuRoot(props: MenuRootProps) {
 
   _focus = createMenuFocus(state, openFocus, () => true)
 
-  provide menu = {
-    ...state,
-    menuId: menuId,
-    openFocus: openFocus,
-    openWith: openWith,
-    disabled: isDisabled,
-    closeTree: closeTree,
-    isSubmenu: false,
-    moveInMenubar: moveInMenubar,
-  }
+  {if true {
+    provide menu = {
+      ...state,
+      menuId: menuId,
+      openFocus: openFocus,
+      openWith: openWith,
+      disabled: isDisabled,
+      closeTree: closeTree,
+      isSubmenu: false,
+      moveInMenubar: moveInMenubar,
+    }
 
-  {props.children}
+    {props.children}
+  }}
 }
 
 // Spread on a <button>. `popovertarget` is there so the browser doesn't count a press on the trigger as a press
@@ -407,10 +409,12 @@ export component MenuRadioGroup(props: MenuRadioGroupProps) {
       onFlush(() => { report(value) })
     }
   }
-  provide menuRadioGroup = { value: current, select: select }
-  { value, children } = props
-  merged = latest mergePropsExcept({ role: "group" }, props, ["value", "defaultValue", "onValueChange"])
-  <div {...merged}>{children}</div>
+  {if true {
+    provide menuRadioGroup = { value: current, select: select }
+    { value, children } = props
+    merged = latest mergePropsExcept({ role: "group" }, props, ["value", "defaultValue", "onValueChange"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export type MenuRadioItemProps = {
@@ -454,10 +458,12 @@ export context menuGroup: MenuGroupContext
 export component MenuGroup(props: DivProps) {
   source labelId: string | undefined := undefined
   action setLabelId(id: string | undefined) { labelId := id }
-  provide menuGroup = { labelId: labelId, setLabelId: setLabelId }
-  { children } = props
-  merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, props)
-  <div {...merged}>{children}</div>
+  {if true {
+    provide menuGroup = { labelId: labelId, setLabelId: setLabelId }
+    { children } = props
+    merged = latest mergeProps({ role: "group", "aria-labelledby": labelId }, props)
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export component MenuGroupLabel(props: DivProps) {
@@ -527,18 +533,20 @@ component SubmenuProvider(props: MenuSubmenuRootProps & { parent: MenuContext })
 
   _focus = createMenuFocus(state, openFocus, () => parent.open)
 
-  provide menu = {
-    ...state,
-    menuId: state.popupId,
-    openFocus: openFocus,
-    openWith: openWith,
-    disabled: isDisabled,
-    closeTree: closeTree,
-    isSubmenu: true,
-    moveInMenubar: parent.moveInMenubar,
-  }
+  {if true {
+    provide menu = {
+      ...state,
+      menuId: state.popupId,
+      openFocus: openFocus,
+      openWith: openWith,
+      disabled: isDisabled,
+      closeTree: closeTree,
+      isSubmenu: true,
+      moveInMenubar: parent.moveInMenubar,
+    }
 
-  {props.children}
+    {props.children}
+  }}
 }
 
 export type MenuSubmenuTriggerProps = {

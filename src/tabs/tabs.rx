@@ -77,24 +77,26 @@ export component TabsRoot(props: TabsRootProps) {
 
   [rect, direction] = createSelectedTab(list, current, axis)
 
-  provide tabs = {
-    value: current,
-    orientation: axis,
-    direction: direction,
-    rect: rect,
-    tabStop: tabStop,
-    rootId: rootId,
-    list: list,
-    select: select,
-    setList: setList,
-    upsertTab: upsertTab,
-    removeTab: removeTab,
-  }
+  {if true {
+    provide tabs = {
+      value: current,
+      orientation: axis,
+      direction: direction,
+      rect: rect,
+      tabStop: tabStop,
+      rootId: rootId,
+      list: list,
+      select: select,
+      setList: setList,
+      upsertTab: upsertTab,
+      removeTab: removeTab,
+    }
 
-  { value, children } = props
-  own = { "data-orientation": axis, "data-activation-direction": direction }
-  merged = mergePropsExcept(own, props, ["value", "defaultValue", "onValueChange", "orientation"])
-  <div {...merged}>{children}</div>
+    { value, children } = props
+    own = { "data-orientation": axis, "data-activation-direction": direction }
+    merged = mergePropsExcept(own, props, ["value", "defaultValue", "onValueChange", "orientation"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export type TabsListContext = {
@@ -128,11 +130,13 @@ export component TabsList(props: TabsListProps) {
   // of the context (the indicator's rect moves on each selection).
   axis = c.orientation
   _roving = createRovingFocus(c.list, { orientation: axis, loop: latest props.loopFocus ?? true, tabStop: false })
-  provide tabsListOptions = { activateOnFocus: latest props.activateOnFocus ?? false }
-  own = tabsList(c)
-  { children } = props
-  merged = latest mergePropsExcept(own, props, ["activateOnFocus", "loopFocus"])
-  <div {...merged}>{children}</div>
+  {if true {
+    provide tabsListOptions = { activateOnFocus: latest props.activateOnFocus ?? false }
+    own = tabsList(c)
+    { children } = props
+    merged = latest mergePropsExcept(own, props, ["activateOnFocus", "loopFocus"])
+    <div {...merged}>{children}</div>
+  }}
 }
 
 export type TabsTabProps = {
