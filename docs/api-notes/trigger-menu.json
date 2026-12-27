@@ -45,14 +45,13 @@
     }
   },
   "TriggerMenuItem": {
-    "description": "One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it.",
+    "description": "One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it, so its `onClick` runs for them too, before the text changes.",
     "props": {
       "value": "What `onInsert` is called with. Unique in its list.",
       "label": "The text to search and insert, when it isn't the text shown.",
       "keywords": "More words that find it. They aren't shown.",
       "insert": "The text to insert, instead of the trigger, the label and a space. Empty, it only takes the trigger away.",
-      "disabled": "The item can't be chosen, and the arrow keys skip it.",
-      "onClick": "Runs once the text has changed, for a press or <kbd>Enter</kbd>, so it may move focus, such as to a dialog."
+      "disabled": "The item can't be chosen, and the arrow keys skip it."
     },
     "dataAttributes": {
       "data-highlighted": "Present on the item that <kbd>Enter</kbd> inserts.",

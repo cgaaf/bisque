@@ -11,5 +11,5 @@ export type Checked = [
   Conforms<Implementation["barOf"], (span: import("./impl/tree.ts").TreeNode, range: WaterfallRange) => { start: number; size: number }>,
   Conforms<Implementation["stepOf"], (range: WaterfallRange, most: number) => number>,
   Conforms<Implementation["ticksOf"], (range: WaterfallRange, origin: number, most: number) => number[]>,
-  Conforms<Implementation["formatTime"], (milliseconds: number, step: number, locale: string | undefined) => string>,
+  Conforms<Implementation["formatTime"], (milliseconds: number, step: number | undefined, locale: string | undefined) => string>,
 ];

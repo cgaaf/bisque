@@ -93,7 +93,7 @@ export component ImageCropperRoot(props: ImageCropperRootProps) {
   // The owner's crop is not what shows: an image has loaded, or the ratio changed. One rounded to whole pixels is.
   effect (crop) {
     let next = $0
-    if (next != undefined && (given == undefined || !isRounding(given, next))) { onFlush(() => { report(next) }) }
+    if (next != undefined && limits && (given == undefined || !isRounding(given, next, limits))) { onFlush(() => { report(next) }) }
   }
 
   action step(next: CropStep) {

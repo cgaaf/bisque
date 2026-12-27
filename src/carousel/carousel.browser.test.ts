@@ -201,6 +201,7 @@ const rested = async (app: App) => {
 
 test("with scroll padding, a person can scroll on after a button", async () => {
   const app = mount(basic);
+  // As much as 10px: 50% of 300, less 140.
   await press(app, "padded");
   await press(app, "toggle");
   await press(app, "toggle");

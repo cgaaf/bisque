@@ -10,7 +10,7 @@ export type CropChanges = import("./impl/image-cropper.ts").CropChanges
 export pure fn firstCrop(limits: CropLimits, part: number): ImageCrop
 export pure fn fitCrop(crop: ImageCrop, limits: CropLimits): ImageCrop
 export pure fn sameCrop(a: ImageCrop, b: ImageCrop): boolean
-export pure fn isRounding(given: ImageCrop, fitted: ImageCrop): boolean
+export pure fn isRounding(given: ImageCrop, fitted: ImageCrop, limits: CropLimits): boolean
 export pure fn shownSize(crop: ImageCrop, image: { width: number; height: number }): { width: number; height: number }
 export pure fn zoomOf(crop: ImageCrop, limits: CropLimits): number
 export pure fn furthestZoom(crop: ImageCrop, limits: CropLimits): number

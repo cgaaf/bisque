@@ -131,7 +131,7 @@ describe("crops", () => {
       const [x, y, width, height] = [crop.x, crop.y, crop.width, crop.height].map(Math.round);
       const rounded = { ...crop, x, y, width: Math.max(1, width), height: Math.max(1, height) };
       const fitted = fitCrop(rounded, limits);
-      expect({ limits, crop, rounded, fitted, same: isRounding(rounded, fitted) }).toMatchObject({
+      expect({ limits, crop, rounded, fitted, same: isRounding(rounded, fitted, limits) }).toMatchObject({
         same: true,
       });
     }

@@ -69,9 +69,10 @@ export function fitCrop(crop: ImageCrop, limits: CropLimits): ImageCrop {
 }
 
 /** Whether `fitted` is `given` but for the whole pixels it was rounded to, which rarely have the exact ratio. */
-export function isRounding(given: ImageCrop, fitted: ImageCrop): boolean {
-  const ratio = fitted.width / fitted.height;
-  return sameCrop(given, fitted, 1 + Math.max(ratio, 1 / ratio));
+export function isRounding(given: ImageCrop, fitted: ImageCrop, limits: CropLimits): boolean {
+  const { aspectRatio: ratio } = limits;
+  // Half a pixel of the height is more of the width where that is longer.
+  return sameCrop(given, fitted, 1 + ALMOST + (ratio === undefined ? 0 : Math.max(ratio, 1 / ratio) / 4));
 }
 
 /** The crop to start with: in the middle, at `part` of the largest. */
@@ -206,7 +207,7 @@ export type CropImageOptions = {
 /** Makes a new image from the crop of `source`, an image or its URL. */
 export async function cropImage(
   source: string | HTMLImageElement,
-  crop: ImageCrop,
+  given: ImageCrop,
   options: CropImageOptions = {},
 ): Promise<Blob> {
   let image = source;
@@ -217,6 +218,16 @@ export async function cropImage(
     image.src = source as string;
     await image.decode();
   }
+  const { naturalWidth, naturalHeight } = image;
+  // One that was rounded may be a little outside.
+  const crop = fitCrop(given, {
+    width: naturalWidth,
+    height: naturalHeight,
+    aspectRatio: undefined,
+    minWidth: 1,
+    minHeight: 1,
+    maxZoom: 1,
+  });
   const width = Math.max(1, Math.round(options.width ?? crop.width));
   const height = Math.max(1, Math.round((width * crop.height) / crop.width));
   const canvas = new OffscreenCanvas(width, height);
@@ -227,7 +238,6 @@ export async function cropImage(
   }
   context.imageSmoothingQuality = "high";
   context.scale(width / crop.width, height / crop.height);
-  const { naturalWidth, naturalHeight } = image;
   const shown = shownSize(crop, { width: naturalWidth, height: naturalHeight });
   context.translate(shown.width / 2 - crop.x, shown.height / 2 - crop.y);
   if (crop.flipped === true) context.scale(-1, 1);

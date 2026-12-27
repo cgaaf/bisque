@@ -2,14 +2,7 @@
 // line breaks, the caret, pasting and undo. A token is an element in it that isn't editable, which every engine moves
 // past and deletes as one. The page is the state, and `../token-input.d.rx` declares how `.rx` may call it.
 import { createEffect, type Accessor } from "solid-js";
-import {
-  caretIn,
-  editorOf,
-  insertContent,
-  lengthAfterCaret,
-  placeCaret,
-  tokenElement,
-} from "./text-editor.ts";
+import { caretIn, editorOf, insertContent, placeCaret, textAround, tokenElement } from "./text-editor.ts";
 import { formatTokens, parseTokens, type Token } from "./token-text.ts";
 
 export type { Token } from "./token-text.ts";
@@ -46,12 +39,16 @@ function read(element: HTMLElement): string {
   return formatTokens(content);
 }
 
-/** The caret stays where it was in what it was before: an owner may change what is typed. */
+/** The caret stays after what is before it, or else before what is after it: an owner may change what is typed. */
 function write(element: HTMLElement, value: string): void {
-  const after = lengthAfterCaret(element);
+  const around = textAround(element);
   const nodes = parseTokens(value).map((piece) => (typeof piece === "string" ? piece : tokenElement(piece)));
   element.replaceChildren(...nodes, ...(value.endsWith("\n") ? ["\n"] : []));
-  if (after !== undefined) placeCaret(element, after);
+  if (!around) return;
+  const [before, after] = around;
+  placeCaret(element, 0);
+  const text = textAround(element)![0];
+  placeCaret(element, text.startsWith(before) ? text.length - before.length : after.length);
 }
 
 /** What is selected, if there are tokens in it. */

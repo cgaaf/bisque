@@ -54,8 +54,8 @@ export type TriggerMenuContext = {
   setPopup: (element: HTMLElement) => void
   setHasEmpty: (present: boolean) => void
   keyDown: (event: KeyboardEvent) => void
-  // Puts an item in the text: `insert`, else the trigger, the label and a space. `then` runs once it is there.
-  choose: (value: string, label: string, insert: string | undefined, then: () => void) => void
+  // Puts an item in the text: `insert`, else the trigger, the label and a space.
+  choose: (value: string, label: string, insert: string | undefined) => void
   // Types a trigger at the caret, which opens its menu.
   start: (char: string) => void
 }
@@ -123,13 +123,10 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
       if (event.key == "Escape") { actions.dismiss() }
     }
   }
-  action choose(value: string, label: string, insert: string | undefined, then: (() => void)) {
+  action choose(value: string, label: string, insert: string | undefined) {
     let used = char
     let report = props.onInsert
-    let inserted = () => {
-      if (report) { report(value, used) }
-      then()
-    }
+    let inserted = () => { if (report) { report(value, used) } }
     if (insert == undefined) {
       actions.insertItem({ type: current?.type ?? "mention", value: value, label: label }, inserted)
     } else {
@@ -276,19 +273,15 @@ export type TriggerMenuItemProps = {
   // that does something.
   insert?: string
   disabled?: boolean
-  // Runs once the text is changed, so it may move focus elsewhere, such as to a dialog. Enter and Tab press it too.
-  onClick?: (event: MouseEvent) => void
-} & Omit<DivProps, "value" | "disabled" | "onClick">
+} & Omit<DivProps, "value" | "disabled">
 
-// One suggestion.
+// One suggestion. Enter and Tab press it, so an `onClick` here runs for them too.
 export component TriggerMenuItem(props: TriggerMenuItemProps) {
   c = use triggerMenu
-  { value, label, keywords, insert, disabled = false, onClick, ...rest } = props
+  { value, label, keywords, insert, disabled = false, ...rest } = props
   isDisabled = latest disabled
   action press(event: MouseEvent & { currentTarget: HTMLElement }) {
-    if (isDisabled) { return }
-    let handler = props.onClick
-    c.choose(props.value, props.label ?? elementText(event.currentTarget), props.insert, () => { if (handler) { handler(event) } })
+    if (!isDisabled) { c.choose(props.value, props.label ?? elementText(event.currentTarget), props.insert) }
   }
   own = {
     role: "option",

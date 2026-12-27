@@ -166,6 +166,7 @@ test("an item that opens a dialog changes the text first", async () => {
   await expect.poll(() => document.activeElement).toBe(until);
   expect(field.value).toBe("");
   expect(until.value).toBe("noon");
+  await expect.poll(() => text(app, "text")).toBe("");
 });
 
 test("a name of more words doesn't open the menu again once a later trigger is gone", async () => {
@@ -180,6 +181,13 @@ test("a name of more words doesn't open the menu again once a later trigger is g
   expect(shown(app)).toBe(false);
   await app.user.keyboard("{Enter}");
   expect(text(app, "sent")).toBe("1");
+  // One that is still being typed does.
+  await app.user.keyboard("@ada l");
+  field.blur();
+  await expect.poll(() => shown(app)).toBe(false);
+  field.focus();
+  await app.user.keyboard("o");
+  await expect.poll(() => shown(app)).toBe(true);
 });
 
 test("a button types after what is selected", async () => {

@@ -46,10 +46,10 @@ export fn createWaterfall(ref spans: WaterfallSpan[], ref options: WaterfallOpti
   range = options.range ?? whole
   maxTicks = options.maxTicks ?? 6
   step = stepOf(range, maxTicks)
-  fn format(milliseconds: number): string => options.format ? options.format(milliseconds) : formatTime(milliseconds, step, options.locale)
+  fn format(milliseconds: number, apart: number | undefined): string => options.format ? options.format(milliseconds) : formatTime(milliseconds, apart, options.locale)
   getBarLabel = options.getBarLabel ?? defaultBarLabel
-  ticks = ticksOf(range, origin, maxTicks).map((time) => ({ time: time, label: format(time - origin) }))
-  fn barLabel(row: TreeRow): string => getBarLabel(spanOf(row.item), format(spanOf(row.item).start - origin), format(spanOf(row.item).duration))
+  ticks = ticksOf(range, origin, maxTicks).map((time) => ({ time: time, label: format(time - origin, step) }))
+  fn barLabel(row: TreeRow): string => getBarLabel(spanOf(row.item), format(spanOf(row.item).start - origin, step), format(spanOf(row.item).duration, undefined))
   { tree: spanTree, rows: spanTree.rows, range: range, ticks: ticks, origin: origin, barLabel: barLabel }
 }
 

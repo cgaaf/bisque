@@ -84,15 +84,20 @@ const UNITS = [
 ] as const;
 
 /**
- * A length of time, in the largest unit it has one of: "340 ms", "1.2 sec", "3.5 min". Times that are `step` apart read
- * differently: a unit in which that takes more than two decimals is too large.
+ * A length of time, in the largest unit it has one of: "340 ms", "1.2 sec", "3.5 min". Times that are `step` apart, if
+ * given, read differently: a unit in which that takes more than two decimals is too large.
  */
-export function formatTime(milliseconds: number, step: number, locale: string | undefined): string {
+export function formatTime(
+  milliseconds: number,
+  step: number | undefined,
+  locale: string | undefined,
+): string {
   const [unit, size] = UNITS.find(([, large]) => {
-    const parts = (step / large) * 100;
-    return Math.abs(milliseconds) >= large && parts >= 1 && Math.abs(parts - Math.round(parts)) < 1e-6;
+    if (Math.abs(milliseconds) < large) return false;
+    const parts = ((step ?? large) / large) * 100;
+    return parts >= 1 && Math.abs(parts - Math.round(parts)) < 1e-6;
   }) ?? ["millisecond", 1];
-  const maximumFractionDigits = Math.max(2, Math.ceil(-Math.log10(step / size)));
+  const maximumFractionDigits = Math.max(2, Math.ceil(-Math.log10((step ?? size) / size)));
   return new Intl.NumberFormat(locale, { style: "unit", unit, maximumFractionDigits }).format(
     milliseconds / size,
   );

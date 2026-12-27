@@ -66,6 +66,7 @@ describe("a waterfall's axis", () => {
       read(5_400_000, 1_800_000),
       read(0, 1),
     ]).toEqual(["340 ms", "1.2 sec", "1.5 min", "1.5 hr", "0 ms"]);
+    expect(formatTime(3_600_000, undefined, "en")).toBe("1 hr");
     // Zoomed in on a late time.
     expect([read(60_020, 20), read(12_005, 5), read(3_610_000, 10_000)]).toEqual([
       "60.02 sec",

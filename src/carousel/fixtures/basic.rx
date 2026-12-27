@@ -39,7 +39,7 @@ export default component App() {
   }}
   <button onClick={() => { shown := !shown }}>toggle</button>
   <button onClick={() => { width := "100px" }}>three in view</button>
-  <button onClick={() => { padding := "10px" }}>padded</button>
+  <button onClick={() => { padding := "calc(50% - 140px)" }}>padded</button>
   <button onClick={() => { align := "center"; width := "100px"; perPage := 2 }}>centered</button>
   <button onClick={() => { count := 0 }}>no slides</button>
   <button onClick={() => { count := 5 }}>five slides</button>

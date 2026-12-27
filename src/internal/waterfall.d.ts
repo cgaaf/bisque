@@ -7,4 +7,4 @@ export declare function positionOf(time: number, range: WaterfallRange): number;
 export declare function barOf(span: import("./impl/tree.ts").TreeNode, range: WaterfallRange): { start: number; size: number };
 export declare function stepOf(range: WaterfallRange, most: number): number;
 export declare function ticksOf(range: WaterfallRange, origin: number, most: number): number[];
-export declare function formatTime(milliseconds: number, step: number, locale: string | undefined): string;
+export declare function formatTime(milliseconds: number, step: number | undefined, locale: string | undefined): string;

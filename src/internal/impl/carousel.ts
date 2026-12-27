@@ -29,6 +29,18 @@ export function prefersReducedMotion(): boolean {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** A length of CSS with percentages of `room`, in pixels. */
+function resolve(value: string, room: number): number {
+  const probe = document.createElement("div");
+  probe.style.cssText = `position: fixed; visibility: hidden; width: ${room}px`;
+  const inner = probe.appendChild(document.createElement("div"));
+  inner.style.width = value;
+  document.body.append(probe);
+  const { width } = inner.getBoundingClientRect();
+  probe.remove();
+  return width;
+}
+
 /** Positions along the axis the viewport scrolls in, from where its content starts: rightmost for right-to-left text. */
 function along(viewport: HTMLElement, vertical: boolean) {
   const backwards = !vertical && getComputedStyle(viewport).direction === "rtl";
@@ -39,8 +51,7 @@ function along(viewport: HTMLElement, vertical: boolean) {
     const value = getComputedStyle(element).getPropertyValue(
       `scroll-${kind}-${side === "before" ? before : after}`,
     );
-    const size = Number.parseFloat(value) || 0;
-    return value.endsWith("%") ? (size / 100) * room : size;
+    return /^(auto|[\d.]+px)$/.test(value) ? Number.parseFloat(value) || 0 : resolve(value, room);
   };
   const at = () => (vertical ? viewport.scrollTop : Math.abs(viewport.scrollLeft));
   return {

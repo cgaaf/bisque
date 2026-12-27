@@ -3,7 +3,7 @@
 import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
 import { editorOf, type TextEditor } from "./text-editor.ts";
 import type { Token } from "./token-text.ts";
-import { findTrigger, type Trigger } from "./trigger-match.ts";
+import { findTrigger, type FoundTrigger, type Trigger } from "./trigger-match.ts";
 
 type MaybeElement = HTMLElement | undefined;
 
@@ -37,6 +37,9 @@ export type TriggerMenuActions = {
  */
 const afterwards = queueMicrotask;
 
+const follows = ({ char, query }: FoundTrigger, name: string) =>
+  /^(\s|$)/.test(`${char}${query}`.slice(name.length)) && `${char}${query}`.startsWith(name);
+
 const NONE: TriggerMatch = { open: false, char: "", query: "", x: 0, y: 0, height: 0 };
 
 /**
@@ -53,6 +56,8 @@ export function createTriggerMatch(
   /** Where the open trigger is in the text, and the one that was dismissed or answered. */
   let at = -1;
   let done = -1;
+  /** The names that were put in the text, with their triggers: words after one don't search for it again. */
+  const chosen: string[] = [];
 
   const write = (next: TriggerMatch) => {
     const before = current;
@@ -70,8 +75,7 @@ export function createTriggerMatch(
     const text = editor.before();
     const found = text === undefined ? undefined : findTrigger(text, untrack(triggers));
     if (found?.start !== done) done = -1;
-    // A name of more words that was chosen earlier, before the caret again, doesn't open it.
-    const opens = typed && !/\s/.test(found?.query ?? "");
+    const opens = typed && found !== undefined && !chosen.some((name) => follows(found, name));
     if (!found || found.start === done || !(opens || (current.open && found.start === at))) return close();
     at = found.start;
     const { char, query } = found;
@@ -116,8 +120,11 @@ export function createTriggerMatch(
     dismiss();
     afterwards(() => {
       const editor = editorOf(untrack(field)!);
-      editor.replace(char.length + query.length, ...content(editor, char));
-      then();
+      const [text, token] = content(editor, char);
+      if (text.startsWith(char)) chosen.push(text.trimEnd());
+      editor.replace(char.length + query.length, text, token);
+      // Once the owner of the text has it.
+      setTimeout(then);
     });
   };
   return [

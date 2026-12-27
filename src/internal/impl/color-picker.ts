@@ -46,15 +46,15 @@ export function createRelease(input: Accessor<HTMLInputElement | undefined>, onR
       if (!element) return;
       const listeners = new AbortController();
       const { signal } = listeners;
-      let isPressed = false;
-      const release = () => {
-        if (!isPressed) return;
-        isPressed = false;
+      let pressed: number | undefined;
+      const release = (event: PointerEvent) => {
+        if (event.pointerId !== pressed) return;
+        pressed = undefined;
         setTimeout(() => {
           if (!signal.aborted) onRelease();
         });
       };
-      element.addEventListener("pointerdown", () => void (isPressed = true), { signal });
+      element.addEventListener("pointerdown", ({ pointerId }) => void (pressed = pointerId), { signal });
       // On the window: an input that was disabled during the press hears nothing.
       window.addEventListener("pointerup", release, { signal });
       window.addEventListener("pointercancel", release, { signal });

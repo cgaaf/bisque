@@ -17,7 +17,8 @@ export type TextEditor = {
   boxAt: (back: number) => { x: number; y: number; height: number };
   /**
    * Puts `content` in the place of the `back` characters before the caret, as one step to undo. A `token` goes before
-   * it where the field takes tokens, and is left out where it doesn't.
+   * it where the field takes tokens, and is left out where it doesn't. Focus may be elsewhere by then, such as in a
+   * dialog that an item opened: commands go where focus is, so the text is written then, which can't be undone.
    */
   replace: (back: number, content: string, token?: Token) => void;
   /** Whether the field takes tokens. */
@@ -28,6 +29,9 @@ type TextField = HTMLInputElement | HTMLTextAreaElement;
 
 const insertText = (text: string) =>
   text === "" ? document.execCommand("delete") : document.execCommand("insertText", false, text);
+
+/** Says that the text changed, as the browser does when it is typed. */
+const tellInput = (element: HTMLElement) => element.dispatchEvent(new InputEvent("input", { bubbles: true }));
 
 /** What the text before the caret is laid out by. */
 const LAYOUT = [
@@ -89,8 +93,13 @@ function fieldEditor(field: TextField): TextEditor {
     leaveSelection: () => field.setSelectionRange(field.selectionEnd, field.selectionEnd),
     boxAt: (back) => boxInField(field, caret() - back),
     replace: (back, content) => {
-      field.setSelectionRange(caret() - back, caret());
-      insertText(content);
+      if (document.activeElement === field) {
+        field.setSelectionRange(caret() - back, caret());
+        insertText(content);
+      } else {
+        field.setRangeText(content, caret() - back, caret(), "end");
+        tellInput(field);
+      }
     },
   };
 }
@@ -130,9 +139,11 @@ export function insertContent(element: HTMLElement, content: readonly (string | 
   if (token) getSelection()!.collapse(token.parentNode, [...token.parentNode!.childNodes].indexOf(token) + 1);
 }
 
-/** How many characters of the text are after the caret, if it is in `element`. A token is one. */
-export function lengthAfterCaret(element: HTMLElement): number | undefined {
-  return document.activeElement === element ? contentEditor(element).textAfter()?.length : undefined;
+/** The text of a token input before and after the caret, if it is in it. A token reads as U+FFFC. */
+export function textAround(element: HTMLElement): [before: string, after: string] | undefined {
+  const { before, textAfter } = contentEditor(element);
+  const text = before();
+  return text === undefined ? undefined : [text, textAfter()!];
 }
 
 /** Puts the caret so that `length` characters are after it. */
@@ -164,12 +175,16 @@ function startOf(element: HTMLElement, caret: Range, back: number): [Node, numbe
   return node ? [node, offset - back] : [element, 0];
 }
 
+/** Where the caret of each token input was last seen: it goes with focus, and a field's doesn't. */
+const carets = new WeakMap<HTMLElement, Range>();
+
 function contentEditor(element: HTMLElement): TextEditor & { textAfter: () => string | undefined } {
   const read = (from: "before" | "after") => {
     const caret = caretIn(element);
     if (!caret || document.activeElement !== element) return undefined;
     const range = document.createRange();
     range.selectNodeContents(element);
+    carets.set(element, caret.cloneRange());
     if (from === "before") range.setEnd(caret.startContainer, caret.startOffset);
     else range.setStart(caret.startContainer, caret.startOffset);
     const content = range.cloneContents();
@@ -196,10 +211,20 @@ function contentEditor(element: HTMLElement): TextEditor & { textAfter: () => st
       return { x: box.left - corner.left, y: box.top - corner.top, height: box.height };
     },
     replace: (back, content, token) => {
-      const caret = caretIn(element);
+      const isFocused = document.activeElement === element;
+      const caret = isFocused ? caretIn(element) : carets.get(element);
       if (!caret) return;
       const { startContainer, startOffset } = caret;
       const [node, offset] = startOf(element, caret, back);
+      if (!isFocused) {
+        caret.setStart(node, offset);
+        caret.deleteContents();
+        const added = document.createDocumentFragment();
+        added.append(...(token ? [tokenElement(token)] : []), content);
+        caret.insertNode(added);
+        tellInput(element);
+        return;
+      }
       if (back > 0) getSelection()!.setBaseAndExtent(node, offset, startContainer, startOffset);
       if (token) insertContent(element, content === "" ? [token] : [token, content]);
       else insertText(content);

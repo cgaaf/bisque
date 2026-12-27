@@ -164,6 +164,21 @@ test("an owner that changes what is typed keeps the caret where it was", async (
   expect(loud.textContent).toBe("ABC");
   await app.user.keyboard("{ArrowLeft}{ArrowLeft}xy");
   expect(loud.textContent).toBe("AXYBC");
+  const short = box(app, "Short");
+  toEnd(short);
+  await app.user.keyboard("o{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}xy");
+  expect(short.textContent).toBe("hxyel");
+});
+
+test("a suggestion goes in when focus has gone elsewhere", async () => {
+  const app = mount(basic);
+  const message = box(app, "Message");
+  message.focus();
+  await app.user.keyboard("Hi @gr");
+  await expect.poll(() => app.getByTestId("popup").matches(":popover-open")).toBe(true);
+  app.getByRole("option", { name: "Grace Hopper" }).click();
+  message.blur();
+  await expect.poll(() => sent(app)).toBe("Hi [@Grace Hopper](mention:grace) ");
 });
 
 test("what is sent is what shows, also when the owner doesn't take it", async () => {

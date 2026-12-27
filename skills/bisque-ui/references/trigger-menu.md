@@ -135,7 +135,7 @@ Renders `<div>`. The items of one trigger. Name it with `aria-label`.
 
 ## TriggerMenuItem
 
-Renders `<div>`. One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it.
+Renders `<div>`. One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it, so its `onClick` runs for them too, before the text changes.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -144,7 +144,6 @@ Renders `<div>`. One suggestion. <kbd>Enter</kbd> and <kbd>Tab</kbd> press it.
 | `keywords` | `string[]` |  | More words that find it. They aren't shown. |
 | `insert` | `string` |  | The text to insert, instead of the trigger, the label and a space. Empty, it only takes the trigger away. |
 | `disabled` | `boolean` | `false` | The item can't be chosen, and the arrow keys skip it. |
-| `onClick` | `(event: MouseEvent) => void` |  | Runs once the text has changed, for a press or <kbd>Enter</kbd>, so it may move focus, such as to a dialog. |
 
 | Data attribute | Meaning |
 | --- | --- |
