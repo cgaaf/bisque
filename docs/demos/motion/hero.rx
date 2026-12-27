@@ -1,0 +1,22 @@
+import { MotionRoot } from "../../../src/motion/motion.rx"
+
+export component MotionHero() {
+  source stops: string[] := ["Bakery", "Library", "Old mill"]
+  spare = ["Harbor", "Bakery", "Market hall", "Library", "Old mill", "Swimming pool"].find((name) => !stops.includes(name))
+  action add() { if (spare) { stops := [stops[0] ?? spare, ...(stops.length > 0 ? [spare] : []), ...stops.slice(1)] } }
+  action remove(name: string) { stops := stops.filter((each) => each != name) }
+  action turn() { stops := stops.toReversed() }
+  <div class="MotionHero">
+    <MotionRoot class="Stops" change={stops}>
+      {for name in stops {
+        <div class="Stop">{name}<button class="Remove" type="button" aria-label={`Remove ${name}`} onClick={() => { remove(name) }}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+        </button></div>
+      }}
+    </MotionRoot>
+    <div class="Actions">
+      <button class="Button" type="button" disabled={spare == undefined} onClick={add}>Add a stop</button>
+      <button class="Button" type="button" onClick={turn}>Turn around</button>
+    </div>
+  </div>
+}

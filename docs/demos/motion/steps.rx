@@ -1,0 +1,26 @@
+import { MotionRoot } from "../../../src/motion/motion.rx"
+
+export component MotionSteps() {
+  steps = [
+    { title: "Pick a day", text: "The boat goes on Saturdays and Sundays, from May to October." },
+    { title: "Bring a coat", text: "It is colder on the water than on the pier. There are blankets on board, and the cabin is heated in spring." },
+    { title: "Come early", text: "Boarding ends five minutes before." },
+  ]
+  source at := 0
+  source back: boolean := false
+  action go(by: number) {
+    back := by < 0
+    at := at + by
+  }
+  <div class="MotionSteps">
+    <MotionRoot class="Steps" change={at} data-back={back ? "" : undefined}>
+      {for step in [steps[at]] {
+        <section class="Step"><h4 class="Title">{step.title}</h4><p class="Text">{step.text}</p></section>
+      }}
+    </MotionRoot>
+    <div class="Actions">
+      <button class="Button" type="button" aria-disabled={at == 0 ? "true" : undefined} onClick={() => { if (at > 0) { go(-1) } }}>Back</button>
+      <button class="Button" type="button" aria-disabled={at == steps.length - 1 ? "true" : undefined} onClick={() => { if (at < steps.length - 1) { go(1) } }}>Next</button>
+    </div>
+  </div>
+}

@@ -55,6 +55,17 @@ test("the axis holds every value and every stack, in even round steps", async ()
   );
 });
 
+test("the smallest number there is has an axis", () => {
+  const { low, high } = chartScale(
+    [{ key: "a", label: "A", values: [5e-324] }],
+    false,
+    undefined,
+    undefined,
+    1,
+  );
+  expect([low, high]).toEqual([0, 1e-300]);
+});
+
 test("the steps of large numbers that lie close together are apart", () => {
   const values = [1_700_000_000_001, 1_700_000_000_009];
   const { ticks } = chartScale([{ key: "a", label: "A", values }], false, 1_700_000_000_000, undefined, 4);

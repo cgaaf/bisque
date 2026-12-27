@@ -1,0 +1,39 @@
+import { MotionRoot, motionRoot } from "../motion.rx"
+
+component Row(props: { id: string }) {
+  <li class="Row" data-testid={props.id}>{props.id}</li>
+}
+
+export default component Fixture() {
+  source order: string[] := ["a", "b", "c"]
+  source more: boolean := false
+  source other := 0
+  action set(next: string) { order := next == "" ? [] : next.split("") }
+  action toggle() { more := !more }
+  action count() { other := other + 1 }
+  // A new list each time `other` changes, which holds the same.
+  moving = motionRoot([other < 0, order])
+  <style>
+    :global(.Rows), :global(.Form) { width: 200px; margin: 0; padding: 0; transition: height 200ms linear }
+    :global(.Rows) { display: grid; gap: 10px; border: 2px solid; list-style: none }
+    :global(.Rows[data-other]) { padding-block-start: 10px }
+    :global(.Row) { height: 40px }
+    :global([data-entering]) { animation: 200ms linear appear }
+    :global([data-ending-style]) { animation: 200ms linear reverse forwards appear }
+    :global(.Rows[data-clipped] [data-ending-style]) { animation: 200ms linear forwards close }
+    :global(.Inner) { display: block; opacity: 1; transition: opacity 200ms; @starting-style { opacity: 0 } }
+    @keyframes appear { from { opacity: 0 } }
+    @keyframes close { from { clip-path: inset(0) } to { clip-path: inset(0 0 100%) } }
+  </style>
+  <input aria-label="Order" value={order.join("")} onInput={(event) => { set(event.currentTarget.value) }} />
+  <button type="button" onClick={toggle}>More</button>
+  <button type="button" onClick={count}>Other {other}</button>
+  <ul class="Rows" data-testid="rows" data-other={other > 0 ? "" : undefined} {...moving}>{for id in order { <Row id={id} /> }}</ul>
+  <form data-testid="whole">
+    <MotionRoot class="Form" data-testid="form" change={more}>
+      <p>First</p>
+      {if more { <p data-testid="more"><input type="radio" name="extra" value="1" checked required aria-label="Extra" /></p> }}
+      <p data-testid="last">Last</p>
+    </MotionRoot>
+  </form>
+}

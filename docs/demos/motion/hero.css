@@ -1,0 +1,94 @@
+.MotionHero {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 20rem);
+
+  /* How long and how: its height goes this way, and what moves in it with it. */
+  .Stops {
+    display: grid;
+    gap: 0.5rem;
+    transition: height 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .Stop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+    border: 1px solid light-dark(#e4e4e8, #2a2a31);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #1c1c21);
+    font-size: 0.9375rem;
+  }
+
+  /* It opens and closes at the pace of what is below it. */
+  .Stop[data-entering] {
+    animation: MotionHeroOpen 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .Stop[data-ending-style] {
+    animation: MotionHeroOpen 300ms cubic-bezier(0.8, 0, 0.8, 0.2) reverse forwards;
+  }
+
+  .Remove {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.375rem;
+    background: none;
+    color: light-dark(#6b6b76, #9a9aa6);
+  }
+
+  .Remove:hover {
+    background: light-dark(#f2f2f5, #26262c);
+  }
+
+  .Actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .Button {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #1c1c21);
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  .Button:hover:not(:disabled) {
+    background: light-dark(#f2f2f5, #26262c);
+  }
+
+  .Button:disabled {
+    opacity: 0.5;
+  }
+
+  :is(.Button, .Remove):focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .Stops {
+      transition: none;
+    }
+  }
+}
+
+@keyframes MotionHeroOpen {
+  from {
+    clip-path: inset(0 0 100%);
+    opacity: 0;
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}

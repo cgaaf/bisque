@@ -1,0 +1,2 @@
+// Moves the children of an element to their new places when `change` is a new value (./impl/motion.ts).
+export pure fn createMotion(ref element: HTMLElement | undefined, ref change: unknown): void instantiates

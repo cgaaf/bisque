@@ -34,6 +34,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Menu | A list of actions in a popup, opened from a button and driven from the keyboard. | [menu.md](menu.md) |
 | Menubar | A row of menus, as at the top of a desktop application. | [menubar.md](menubar.md) |
 | Meter | A measurement within a known range, such as disk usage or a battery level. | [meter.md](meter.md) |
+| Motion | Smooth movement for what an app adds, removes and rearranges. | [motion.md](motion.md) |
 | Native Select | The browser's own select, for a short list, that works with Field. | [native-select.md](native-select.md) |
 | Navigation Menu | A site's main links, with panels of more links that open from it. | [navigation-menu.md](navigation-menu.md) |
 | Number Field | A text input for numbers, with buttons and a scrub area to step the value. | [number-field.md](number-field.md) |

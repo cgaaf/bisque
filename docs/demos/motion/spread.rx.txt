@@ -1,0 +1,6 @@
+import { motionRoot } from "./bisque/motion/motion.rx"
+
+moving = motionRoot(order)
+<ul class="Rows" {...moving}>
+  {for id in order { <Row id={id} /> }}
+</ul>

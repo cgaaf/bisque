@@ -46,4 +46,9 @@
   attribute. Collapsible panels expose `--collapsible-panel-height` and `-width`.
 - Popovers can't close late. Transition `display` and `overlay` with `allow-discrete`: Chrome animates out,
   Firefox and Safari close at once. Nothing breaks either way.
+- What the app adds, removes or reorders: put it directly in `MotionRoot` with `change={…}`, what it depends on. The
+  others glide to their new places and the container's height goes along, for as long as the container's
+  `transition: height 300ms ease` says. Style `[data-entering]` and `[data-ending-style]` of the children with
+  `@keyframes`. Where a part holds the children itself (a list, a card), spread `motionRoot(change)` on it.
+  A row of a table has no exit.
 - `prefers-reduced-motion`: removing the animations is enough; the parts continue when there are none.

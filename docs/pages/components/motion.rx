@@ -1,0 +1,67 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { MotionHero } from "../../demos/motion/hero.rx"
+import { MotionSteps } from "../../demos/motion/steps.rx"
+
+export default component Page() {
+  <DocsPage title="Motion" subtitle="Smooth movement for what an app adds, removes and rearranges.">
+    <Demo source="motion/hero"><MotionHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>One part, around the elements that come, go and change places. They are its direct children:</p>
+    <Code file="motion/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      The browser animates a change of style. A new place comes from layout, and an element that is gone has no style left
+      to animate. The library notes where each child is before a change and where it is after it, and has the browser move
+      it from the one to the other with <code>translate</code>, which needs no layout. The children's own entrance and exit
+      are your CSS.
+    </p>
+    <p>
+      View Transitions do this too, and all browsers have them. They aren't used: a document has one at a time, so a second
+      change makes the first jump to its end, and while one runs a press lands on its pictures and not on the page. Here a
+      change on the way goes on from where everything is, and the page can be used throughout. View Transitions remain the
+      better choice between two whole pages.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="change">What it depends on</h3>
+    <p>
+      Say in <code>change</code> what the children depend on: a value, or a list of several, such as{" "}
+      <code>{"change={[visited, other]}"}</code>. They move when it changes and at no other time, so nothing is measured
+      while someone types.
+    </p>
+    <p>
+      How long and how is the container's own <code>transition</code>, such as <code>height 300ms ease</code>. Its height
+      changes along with what is in it. Without a duration nothing moves, which is all it takes for reduced motion.
+    </p>
+
+    <h3 id="enter-leave">Entering and leaving</h3>
+    <p>
+      A new child has <code>data-entering</code> until its own animation has ended. One that was taken out stays where it
+      was with <code>data-ending-style</code> until its own has: it is out of the flow, can't be reached, and its inputs no
+      longer belong to the form. Style both with <code>@keyframes</code>. Without any, a child appears and is gone at once
+      while the others still move. So is a row of a table, which can't leave the columns.
+    </p>
+
+    <h3 id="steps">One after the other</h3>
+    <p>With one child at a time the old one leaves as the new one comes. An attribute of your own can say which way.</p>
+    <Demo source="motion/steps"><MotionSteps /></Demo>
+
+    <h3 id="spread">On a part of its own</h3>
+    <p>
+      Where another element holds the children, such as a list or a{" "}
+      <a href={href("components/sortable")}>Sortable</a>, spread <code>motionRoot</code> on it:
+    </p>
+    <Code file="motion/spread.rx.txt" />
+    <p>
+      A Sortable moves its items itself while one is dragged, and has them in place at the drop. Leave a drop out of{" "}
+      <code>change</code> there, and count what else moves them.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="motion" />
+  </DocsPage>
+}
