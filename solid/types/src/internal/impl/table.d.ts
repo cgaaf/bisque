@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type Group, type Nodes } from "./table-data.ts";
 type Any = any;

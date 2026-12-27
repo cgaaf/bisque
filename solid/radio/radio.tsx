@@ -1,3 +1,5 @@
+// Generated from src/radio/radio.rx: change that.
+
 // Radios on the native <input type="radio">, styleable whole with `appearance: none`. Radios that share a `name`
 // are one Tab stop (the checked radio, else the first), and the browser moves between them and checks them with
 // the arrow keys, skipping disabled ones; it also provides Space, label association, form submission, `required`

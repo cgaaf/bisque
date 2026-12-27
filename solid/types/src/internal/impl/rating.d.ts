@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 /** The score a radio's value stands for. "" is no score: no radio has that value. */
 export declare const asScore: (text: string) => number | null;
 export declare const scoresPerStar: (step: number) => number;

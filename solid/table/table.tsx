@@ -1,3 +1,5 @@
+// Generated from src/table/table.rx: change that.
+
 // Table: sorting, filtering, selection, pages, groups, trees, column layout and rows by the thousand, on a native
 // `<table>`.
 //

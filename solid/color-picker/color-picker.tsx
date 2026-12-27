@@ -1,3 +1,5 @@
+// Generated from src/color-picker/color-picker.rx: change that.
+
 // Choosing a color: an area for two channels at once, a slider per channel, a text that reads any CSS color, and
 // presets. The value is a CSS color.
 //

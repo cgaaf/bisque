@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type ActiveItem, type ListItem } from "./list-data.ts";
 export { enabledKeys, endRow, firstRow, rangeBetween, renderedRows, withKeys, withoutKeys, } from "./list-data.ts";

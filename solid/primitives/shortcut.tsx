@@ -1,3 +1,5 @@
+// Generated from src/primitives/shortcut.rx: change that.
+
 // A keyboard shortcut for the page, or for one part of it, and its keys as text for the button that does the same.
 // For a key that belongs to one element, an `onKeyDown` there with `matchesShortcut` is enough.
 import { createMemo, type Accessor } from "solid-js";

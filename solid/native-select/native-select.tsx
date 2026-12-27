@@ -1,3 +1,5 @@
+// Generated from src/native-select/native-select.rx: change that.
+
 import {
   action,
   createMemo,

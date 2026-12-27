@@ -1,3 +1,5 @@
+// Generated from src/date-field/date-field.rx: change that.
+
 // Date Field: a date entered through one spinbutton per segment (month / day / year, in the locale's order with its
 // literals), as React Aria's DateField does; Base UI has none. ARIA: each editable segment is a `spinbutton` with
 // `aria-valuenow`/`-min`/`-max`/`-valuetext` and a label, inside a `group` labelled by the field.

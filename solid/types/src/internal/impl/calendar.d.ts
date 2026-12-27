@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type DateConstraints, type Locale } from "./date.ts";
 type PlainDate = Temporal.PlainDate;

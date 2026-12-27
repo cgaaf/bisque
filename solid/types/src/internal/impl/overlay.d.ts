@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 type MaybeElement = HTMLElement | undefined;
 /** What these need of a popover's state (`PopoverState` in ../popover.rx). */

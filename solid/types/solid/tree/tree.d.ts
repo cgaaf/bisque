@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type Selection } from "../primitives/selection.tsx";
 import { type ListFocus } from "../primitives/list-focus.tsx";

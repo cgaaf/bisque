@@ -20,6 +20,8 @@ function isSame(a: unknown, b: unknown): boolean {
  */
 export function watch<T extends readonly unknown[]>(inputs: () => T, run: (values: T) => unknown): void {
   let last: T | undefined;
+  // Solid undoes the last run before this one, the same values or not. Then it has to be done again.
+  let undone = false;
   createEffect(
     () =>
       inputs().map((value) =>
@@ -27,10 +29,15 @@ export function watch<T extends readonly unknown[]>(inputs: () => T, run: (value
       ) as unknown as T,
     {
       effect: (values) => {
-        if (last && values.every((value, at) => isSame(value, last![at]))) return;
+        if (last && !undone && values.every((value, at) => isSame(value, last![at]))) return;
         last = values;
+        undone = false;
         const undo = untrack(() => run(values));
-        return typeof undo === "function" ? () => untrack(undo as () => void) : undefined;
+        if (typeof undo !== "function") return;
+        return () => {
+          undone = true;
+          untrack(undo as () => void);
+        };
       },
       // What failed shows where it is read. The next answer runs this again.
       error: () => {

@@ -1,3 +1,5 @@
+// Generated from src/image-cropper/image-cropper.rx: change that.
+
 // Choosing the part of an image to keep. In a box, a selection moves over the whole image and its handles resize it.
 // In a frame, the selection stays still and the image is panned and zoomed under it, as for a profile picture.
 //

@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 export declare const storedValue: (key: Accessor<string>) => Accessor<string | undefined>;
 export declare function storeValue(key: string, value: string): void;

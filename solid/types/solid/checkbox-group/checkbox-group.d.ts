@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type DivProps } from "../types.tsx";
 export type CheckboxGroupProps = {
     value?: string[];

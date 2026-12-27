@@ -1,3 +1,5 @@
+// Generated from src/switch/switch.rx: change that.
+
 // A switch: a native <input type="checkbox" role="switch">, styleable whole with `appearance: none`. The browser
 // provides the on state, Space, label association, form submission, `required` validation and the style hooks
 // `:checked`, `:disabled`, `:focus-visible` and `:user-invalid`, and exposes the checked state as the switch's.

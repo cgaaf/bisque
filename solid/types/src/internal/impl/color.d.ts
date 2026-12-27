@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 export type ColorSpace = "hsv" | "hsl" | "srgb" | "oklch";
 export type ColorChannel = "hue" | "saturation" | "brightness" | "lightness" | "chroma" | "red" | "green" | "blue" | "alpha";
 export type ColorFormat = "hex" | "hsl" | "srgb" | "oklch";

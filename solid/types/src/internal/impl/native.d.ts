@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 /**
  * Runs an element's exit animation, then calls `done`.

@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type DivProps, type ButtonProps, type AnchorProps, type InputProps, type PartProps } from "../types.tsx";
 import { type ToolbarOrientation, type ToolbarContext, type ToolbarGroupContext } from "./context.tsx";

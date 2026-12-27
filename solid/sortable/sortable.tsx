@@ -1,3 +1,5 @@
+// Generated from src/sortable/sortable.rx: change that.
+
 // Sortable: reordering the items of a list by drag and drop, and moving items between lists that share a group.
 //
 // Base UI has no such component. The behaviour follows React Aria's drag and drop model for its reorderable

@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Locale, type TimeGranularity } from "./date.ts";
 import { type Accessor } from "solid-js";
 type PlainTime = Temporal.PlainTime;

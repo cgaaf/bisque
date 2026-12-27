@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 type PlainDate = Temporal.PlainDate;
 type PlainTime = Temporal.PlainTime;
 type PlainYearMonth = Temporal.PlainYearMonth;

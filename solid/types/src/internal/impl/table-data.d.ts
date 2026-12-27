@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 type Any = any;
 /** Nothing to sort, search or count: these go last, whichever way a column is sorted. */
 export declare function isEmpty(value: unknown): boolean;

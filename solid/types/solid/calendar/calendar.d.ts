@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type DivProps, type ButtonProps, type SpanProps, type TableProps, type TableSectionProps, type TableHeaderCellProps, type TableCellProps, type SelectElementProps, type PartProps, type PlainDate, type PlainYearMonth, type DateRange, type CalendarDay, type CalendarWeek, type WeekdayName } from "../types.tsx";
 import type { JSX } from "@solidjs/web";

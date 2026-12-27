@@ -1,3 +1,5 @@
+// Generated from src/field/control.rx: change that.
+
 // A text input as a field's control: what FieldControl and Input share. Apart from field.rx, so that an Input on a page
 // without fields doesn't load them.
 import { action, createMemo, createSignal, onFlush, untrack, type Accessor } from "solid-js";

@@ -1,3 +1,5 @@
+// Generated from src/calendar/calendar.rx: change that.
+
 // A month grid for picking a day (CalendarRoot) or a range of days (RangeCalendarRoot). The parts are those of a
 // Base UI-style Calendar (the Solid port in solid-bedrock: root, day grid, header cells, day cell and button, month
 // label, previous/next month, month and year selects, week number). The keyboard and grid semantics follow the

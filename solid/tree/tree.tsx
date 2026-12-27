@@ -1,3 +1,5 @@
+// Generated from src/tree/tree.rx: change that.
+
 // A tree view: items inside items, opened and closed in place, with selection. The WAI-ARIA Authoring Practices tree
 // pattern.
 //

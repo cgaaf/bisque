@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type SegmentedFieldState } from "../internal/segmented-field.tsx";
 import { type DivProps, type SpanProps, type PartProps, type PlainDate, type KeyedSegment } from "../types.tsx";

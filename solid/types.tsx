@@ -1,3 +1,5 @@
+// Generated from src/types.rx: change that.
+
 // Types the parts share, as names .rx can import.
 //
 // They are aliases of the definitions in internal/impl/types.ts, written with `import("…")` on purpose: the compiler

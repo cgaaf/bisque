@@ -1,3 +1,5 @@
+// Generated from src/listbox/listbox.rx: change that.
+
 // An always-visible list of options, with single or multiple selection: the WAI-ARIA Authoring Practices "Listbox"
 // pattern (https://www.w3.org/WAI/ARIA/apg/patterns/listbox/). Base UI has no listbox; React Aria (ListBox), Ark UI,
 // Kobalte, Bits UI and Headless UI do, and the parts here are named after Select's, whose popup is the same list.

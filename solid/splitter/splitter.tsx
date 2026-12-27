@@ -1,3 +1,5 @@
+// Generated from src/splitter/splitter.rx: change that.
+
 // Splitter: panels separated by handles that resize them. Base UI has no such component; the behaviour follows
 // the WAI-ARIA Authoring Practices Window Splitter pattern (https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/):
 // each handle is a focusable `separator` whose value is the size of the panel before it (the primary pane), moved

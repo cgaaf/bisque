@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 export { mergeProps } from "../src/internal/impl/props.ts";
 export { preventDefaultBehavior } from "../src/internal/impl/props.ts";
 export { createId } from "../src/internal/impl/props.ts";
@@ -29,3 +31,4 @@ export { activeShortcuts } from "../src/internal/impl/shortcut.ts";
 export { insertToken } from "../src/internal/impl/token-input.ts";
 export { parseTokens } from "../src/internal/impl/token-input.ts";
 export { formatTokens } from "../src/internal/impl/token-input.ts";
+export type * from "../src/functions.js";

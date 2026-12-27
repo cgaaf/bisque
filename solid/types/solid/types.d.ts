@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 export type PartProps = import("../src/internal/impl/types.ts").PartProps;
 export type TransitionStatus = "starting" | "ending" | undefined;
 export type DivProps = import("../src/internal/impl/types.ts").ElementProps<"div">;

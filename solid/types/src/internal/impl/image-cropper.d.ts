@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type CropEdges, type CropLimits, type ImageCrop } from "./crop.ts";
 export { cropImage, firstCrop, fitCrop, flipCrop, furthestZoom, isRounding, sameCrop, shownSize, turnCrop, zoomCrop, zoomOf, } from "./crop.ts";

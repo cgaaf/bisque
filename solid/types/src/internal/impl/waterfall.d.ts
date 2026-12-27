@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import type { TreeNode } from "./tree.ts";
 /** A span, in milliseconds, with those it started. A tree's item: see TreeNode. */
 export interface WaterfallSpan extends TreeNode {

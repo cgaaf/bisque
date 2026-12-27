@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import type { Color, ColorSpace, ColorChannel, ColorFormat, ColorGamut } from "../../src/internal/color-picker.d.ts";
 import { type ButtonProps, type CanvasProps, type DivProps, type InputProps, type SpanProps } from "../types.tsx";

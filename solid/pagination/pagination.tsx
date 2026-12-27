@@ -1,3 +1,5 @@
+// Generated from src/pagination/pagination.rx: change that.
+
 // Pagination: previous and next, numbered pages and ellipses, in a <nav>. Base UI has none; the parts follow Ark
 // UI, Kobalte and Bits UI, and the ARIA is the platform's: a `<nav>` landmark with a label, ordinary buttons or
 // links, and `aria-current="page"` on the current page.

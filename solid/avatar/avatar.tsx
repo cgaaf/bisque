@@ -1,3 +1,5 @@
+// Generated from src/avatar/avatar.rx: change that.
+
 import {
   Show,
   action,

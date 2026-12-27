@@ -1,3 +1,5 @@
+// Generated from src/popover/popover.rx: change that.
+
 // A popover on the native `popover` attribute. The browser provides the top layer, closing on Escape and on a
 // press outside, focus order (the popup follows its trigger), and the placement against the trigger with CSS
 // anchor positioning. This family adds the open state and ARIA labelling. There is no Portal, Positioner or

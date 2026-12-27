@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 /**
  * Runs `run` when `value` changes, and what it returned before the next run and at the end.

@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import type { CarouselAlign, CarouselLayout } from "../../src/internal/carousel.d.ts";
 import { type ButtonProps, type DivProps } from "../types.tsx";

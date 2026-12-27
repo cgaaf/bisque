@@ -1,3 +1,5 @@
+// Generated from src/navigation-menu/navigation-menu.rx: change that.
+
 // Site navigation: a list of links and of triggers that each open a panel of content. Each item's Content is a
 // `popover="auto"` element declared beside its trigger and placed against it with CSS anchor positioning. The
 // browser provides the top layer, closing on Escape and on a press outside, one open at a time (showing one

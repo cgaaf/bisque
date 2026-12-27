@@ -1,3 +1,5 @@
+// Generated from src/separator/separator.rx: change that.
+
 // A separator is an <hr>, which has the separator role and is horizontal by default; `aria-orientation` is written
 // only when it is vertical. Style it with `hr`, and a vertical one with `[aria-orientation="vertical"]`.
 import { createMemo, latest, type Accessor } from "solid-js";

@@ -1,3 +1,5 @@
+// Generated from src/password-input/password-input.rx: change that.
+
 // A password field with a button that shows what is typed. The field is an Input: a native <input type="password">
 // that works in a Field. The library adds the button, and hides the text again when the form is sent.
 import {

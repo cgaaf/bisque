@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 type MaybeElement = HTMLElement | undefined;
 /** The element id a same-document fragment link points at (`"#intro"` gives `"intro"`), else undefined. */

@@ -1,3 +1,5 @@
+// Generated from src/time-picker/time-picker.rx: change that.
+
 // Time Picker: a Time Field, a trigger button and a popup of time options, behind one `Temporal.PlainTime` value.
 // Base UI has none, and no headless library ships a canonical one (React Aria and Ark stop at TimeField; Kobalte's
 // and MUI's pickers are the models). It is a composition of tested parts, not new behaviour:

@@ -1,3 +1,5 @@
+// Generated from src/internal/popover.rx: change that.
+
 // What every anchored popup shares (popover, menu, select, tooltip): open state that may be controlled, the
 // trigger and popup elements, and a native `popover` element kept in step with that state. The browser provides
 // the top layer, light dismiss, Escape and the placement against the trigger (../internal/native.js).

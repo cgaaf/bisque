@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type DivProps, type ButtonProps, type SpanProps, type ListItemProps, type PartProps } from "../types.tsx";
 import type { JSX } from "@solidjs/web";

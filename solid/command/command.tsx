@@ -1,3 +1,5 @@
+// Generated from src/command/command.rx: change that.
+
 // A field over a list of actions: a command palette, a menu that can be searched. It is a combobox whose list is
 // always open: focus stays in the field, and `aria-activedescendant` names the highlighted command. It has no popup
 // of its own, so put it in a Dialog or a Popover for one.

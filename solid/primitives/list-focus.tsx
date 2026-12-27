@@ -1,3 +1,5 @@
+// Generated from src/primitives/list-focus.rx: change that.
+
 // Keyboard focus in a list or a grid held as data: one Tab stop, the arrow keys, Home, End, PageUp, PageDown and
 // typeahead. For a widget that isn't in the catalogue.
 //

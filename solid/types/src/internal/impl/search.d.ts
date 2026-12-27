@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import type { ListItem } from "./list-data.ts";
 import { type TextFilter } from "./text-match.ts";
 /** A piece of a text, and whether it is what was searched for. */

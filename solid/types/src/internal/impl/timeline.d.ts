@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 /**
  * Numbers the articles in `container` (undefined while it isn't a feed), and moves focus between them with Page

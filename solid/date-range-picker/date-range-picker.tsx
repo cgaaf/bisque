@@ -1,3 +1,5 @@
+// Generated from src/date-range-picker/date-range-picker.rx: change that.
+
 // Date Range Picker: two Date Fields (start and end) in one group, a button, and a Range Calendar in a Popover,
 // behind one value. Base UI has none; behaviour and ARIA follow React Aria's DateRangePicker (one `group` named by
 // the label, holding a start and an end field, each its own group named "Start date" / "End date", and the button;

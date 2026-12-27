@@ -1,3 +1,5 @@
+// Generated from src/carousel/carousel.rx: change that.
+
 // Slides shown a page at a time. The viewport scrolls and snaps natively, so swipes, trackpads and the scrollbar work,
 // and so does the page before any script runs. The library reads which page is showing and scrolls to another: for
 // the buttons, the indicators, the arrow keys, rotation and the owner.

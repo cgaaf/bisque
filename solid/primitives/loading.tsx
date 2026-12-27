@@ -1,3 +1,5 @@
+// Generated from src/primitives/loading.rx: change that.
+
 // When to ask a server for a list: after a pause in typing, and when its end comes near. The asking itself, and
 // dropping an answer that is out of date, is the language's (`results = await search(settled)`).
 import { action, createMemo, createSignal, type Accessor } from "solid-js";

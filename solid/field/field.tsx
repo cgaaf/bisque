@@ -1,3 +1,5 @@
+// Generated from src/field/field.rx: change that.
+
 import {
   For,
   Show,

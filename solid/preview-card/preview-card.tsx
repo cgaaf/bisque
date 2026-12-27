@@ -1,3 +1,5 @@
+// Generated from src/preview-card/preview-card.rx: change that.
+
 // A card that previews what a link points to, shown while the link is hovered or focused. It is supplementary:
 // the link works without it, so the popup takes no role and focus never moves into it on its own.
 //

@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type SpanProps, type ImageProps } from "../types.tsx";
 export type ImageLoadingStatus = "idle" | "loading" | "loaded" | "error";

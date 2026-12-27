@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 export interface ListItem {
     key: string;
     label?: string;

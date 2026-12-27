@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 export type ShortcutOptions = {
     /** Whether it runs while someone types in a field: `modifier` is only with Command, Control or Alt. */

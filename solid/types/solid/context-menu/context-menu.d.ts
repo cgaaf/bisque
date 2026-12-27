@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type MenuContext, type MenuPopupProps } from "../menu/menu.tsx";
 import { type DivProps, type ButtonProps, type AnchorProps, type PartProps } from "../types.tsx";

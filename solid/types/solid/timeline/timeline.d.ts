@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type DivProps, type TimeProps } from "../types.tsx";
 export type TimelineStatus = "complete" | "current" | "upcoming";

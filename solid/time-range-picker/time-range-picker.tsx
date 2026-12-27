@@ -1,3 +1,5 @@
+// Generated from src/time-range-picker/time-range-picker.rx: change that.
+
 // Time Range Picker: a start and an end time, each a Time Picker (../time-picker/time-picker.rx), in one labelled
 // `role="group"`. Base UI has none; React Aria's TimeField docs compose a range from two fields the same way. It is a
 // composition: TimeRangePickerStart and TimeRangePickerEnd are TimePickerRoots, controlled by this root, so inside

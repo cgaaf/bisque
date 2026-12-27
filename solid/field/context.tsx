@@ -1,3 +1,5 @@
+// Generated from src/field/context.rx: change that.
+
 // What a control needs of the field it may sit in: the context and the props it gives. Apart from field.rx, so that a
 // checkbox on a page without fields doesn't load the field's own parts, validation and form.
 import { action, createContext, createMemo, type Accessor } from "solid-js";

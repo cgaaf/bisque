@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type FieldOptions, type FieldSegment, type SegmentKind, type SegmentValues } from "./date.ts";
 type PlainDate = Temporal.PlainDate;

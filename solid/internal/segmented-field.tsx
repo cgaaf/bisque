@@ -1,3 +1,5 @@
+// Generated from src/internal/segmented-field.rx: change that.
+
 // The segmented field Date Field and Time Field share (src/date-field, src/time-field): one spinbutton per segment
 // (month / day / year; hour / minute / second / AM-PM), in the locale's order with its literals, inside a group.
 // Behaviour reference: React Aria's DateField and TimeField (useDateField, useDateSegment); Base UI has none.

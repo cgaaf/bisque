@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type DivProps, type PartProps } from "../types.tsx";
 export type ScheduleInstance = import("../../src/internal/impl/schedule.ts").Schedule;
 export type ScheduleRowInstance = import("../../src/internal/impl/schedule.ts").ScheduleRow;

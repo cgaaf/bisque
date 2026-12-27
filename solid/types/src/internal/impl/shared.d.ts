@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 /**
  * Runs what makes a computation under an owner made here, whichever computation asks for it first. From no owner, as the

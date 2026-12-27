@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import type { WaterfallSpan, WaterfallRange } from "../../src/internal/waterfall.d.ts";
 import { type Tree, type TreeOptions } from "../tree/tree.tsx";

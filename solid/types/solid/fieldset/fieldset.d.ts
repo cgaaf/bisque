@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type FieldsetProps, type LegendProps } from "../types.tsx";
 export type FieldsetContext = {

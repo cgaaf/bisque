@@ -1,3 +1,5 @@
+// Generated from src/toolbar/context.rx: change that.
+
 // Apart from toolbar.rx: a toggle reads it without loading the toolbar's parts.
 import { createContext, type Accessor } from "solid-js";
 

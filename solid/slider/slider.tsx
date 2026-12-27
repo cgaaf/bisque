@@ -1,3 +1,5 @@
+// Generated from src/slider/slider.rx: change that.
+
 import {
   action,
   createContext,

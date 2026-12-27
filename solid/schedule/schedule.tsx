@@ -1,3 +1,5 @@
+// Generated from src/schedule/schedule.rx: change that.
+
 // Schedule: a grid whose cells each hold any number of items, for a month of shifts, a week, or people by dates. Only
 // what is in view is rendered, down to the items of a single cell, so its cost doesn't grow with how much there is.
 //

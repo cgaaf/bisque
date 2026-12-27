@@ -1,3 +1,5 @@
+// Generated from src/otp-field/otp-field.rx: change that.
+
 // A one-time code entered one character per slot, after Base UI's OTP Field: a group of native text inputs, one per
 // character, and a visually hidden input that holds the whole code for the form.
 //

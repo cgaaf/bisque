@@ -1,3 +1,5 @@
+// Generated from src/autocomplete/autocomplete.rx: change that.
+
 // An input with suggestions: its text is the value, and the options only help to fill it in. It is Combobox
 // underneath (InputListRoot in ../combobox/combobox.rx, with the same list navigation): the parts read the
 // `combobox` context, so a custom part imports `combobox` and the `combobox*` props functions from there. The

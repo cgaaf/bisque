@@ -1,3 +1,5 @@
+// Generated from src/checkbox/checkbox.rx: change that.
+
 // A checkbox on the native <input type="checkbox">, which can be styled whole with `appearance: none`. The browser
 // provides the checked state, Space, label association, form submission, `required` validation and the style hooks
 // `:checked`, `:indeterminate`, `:disabled`, `:focus-visible` and `:user-invalid`. This family adds a controlled

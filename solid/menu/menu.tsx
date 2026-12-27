@@ -1,3 +1,5 @@
+// Generated from src/menu/menu.rx: change that.
+
 // A menu on the native `popover` attribute. The browser provides the top layer, closing on Escape and on a press
 // outside, nesting (a submenu's popup sits inside its parent's, so the browser keeps the parent open while it is
 // open and closes it with the parent), and the placement against the trigger with CSS anchor positioning. The

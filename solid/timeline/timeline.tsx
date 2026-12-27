@@ -1,3 +1,5 @@
+// Generated from src/timeline/timeline.rx: change that.
+
 // Dated events in order. A timeline is a list, and the browser has everything a list needs: this family adds the
 // status of an event and, for one that loads more as people scroll, the feed pattern of the ARIA guide. The marker
 // and the line between events are CSS (`::before` and `::after` of an item).

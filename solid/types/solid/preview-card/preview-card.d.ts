@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type PopoverState } from "../internal/popover.tsx";
 import { type DivProps, type AnchorProps, type PartProps, type PlacementProps } from "../types.tsx";

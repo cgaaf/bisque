@@ -1,3 +1,5 @@
+// Generated from src/button/button.rx: change that.
+
 import { action, createMemo, createSignal, latest, omit, type Accessor } from "solid-js";
 import { mergeProps, createRef } from "../../src/internal/impl/props.ts";
 import { createFocusKeeper } from "../../src/internal/impl/focus-keeper.ts";

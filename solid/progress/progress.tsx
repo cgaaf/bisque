@@ -1,3 +1,5 @@
+// Generated from src/progress/progress.rx: change that.
+
 import { action, createContext, createMemo, createSignal, latest, useContext, type Accessor } from "solid-js";
 import { watch } from "../watch.ts";
 import { mergeProps, mergePropsExcept, createId } from "../../src/internal/impl/props.ts";

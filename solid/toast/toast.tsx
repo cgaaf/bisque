@@ -1,3 +1,5 @@
+// Generated from src/toast/toast.rx: change that.
+
 // Toasts: short messages that appear without taking focus and go away by themselves.
 //
 // The viewport is a `popover="manual"` element, open for as long as it is mounted, so the toasts are in the top

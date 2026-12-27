@@ -1,3 +1,5 @@
+// Generated from src/number-field/number-field.rx: change that.
+
 import {
   Show,
   action,

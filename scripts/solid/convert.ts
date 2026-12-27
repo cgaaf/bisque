@@ -234,7 +234,10 @@ class Printer {
     });
     const paths = new Set<string>();
     walk(scope, (o) => {
-      if (o.k === "write" && o.target.path.length) paths.add(o.target.name);
+      // `x.y := 1`, and `x := v => { v.y = 1 }`, which changes the draft it is given.
+      const edits =
+        o.k === "write" && o.e.k === "fn" && o.e.stmts && !some(o.e.stmts, (x) => x.k === "return");
+      if (o.k === "write" && (o.target.path.length || edits)) paths.add(o.target.name);
     });
     for (const d of decls)
       switch (d.k) {
@@ -411,7 +414,10 @@ class Printer {
     for (const d of rest) if (d.k === "fn") emit(d, this.fn(d, env));
     for (const d of rest) if (d.k === "action") emit(d, exp(d) + this.action(d, env));
     const temps = new Set<string>();
-    for (const d of order(rest.filter(({ k }) => k === "source" || k === "eq"))) {
+    for (const d of order(
+      rest.filter(({ k }) => k === "source" || k === "eq"),
+      rest.filter(({ k }) => k === "fn"),
+    )) {
       if (d.k !== "source" && d.k !== "eq") continue;
       const b = env.vars.get(d.name)!;
       if (b.kind === "inline" || temps.has(d.name)) continue;
@@ -827,6 +833,8 @@ class Printer {
         .map((c) => (this.scoped.has(c) ? `${this.cssVar}[${J(this.scoped.get(c))}]` : J(c)));
       return `class={${all.length > 1 ? `[${all.join(", ")}]` : all[0]}}`;
     }
+    if (a.name === "class" && element && a.e.k !== "lit" && this.scoped.size > 0)
+      throw new Unsupported("a computed class where the view has a <style>: use a class map");
     if (a.e.k === "lit" && typeof a.e.v === "string" && !/["\\\n&{]/.test(a.e.v))
       return `${a.name}="${a.e.v}"`;
     if (a.name === "ref" && element && a.e.k !== "fn") return `ref={${this.once(a.e, env)}}`;
@@ -993,21 +1001,21 @@ function flatten(d: { decls: Decl[]; view: Markup[] }): {
   };
 }
 const exp = (d: Decl) => ((d as any).isDefault ? "export default " : (d as any).exported ? "export " : "");
-/** Equations are unordered in .rx; a `const` has to come after what it reads. */
-function order(decls: Decl[]): Decl[] {
+/** Equations are unordered in .rx; a `const` has to come after what it reads, also through the functions it calls. */
+function order(decls: Decl[], functions: Decl[]): Decl[] {
+  const bodies = new Map(functions.map((d) => [(d as { name: string }).name, d]));
   const by = new Map(decls.map((d) => [(d as { name: string }).name, d]));
   const done = new Set<Decl>();
   const out: Decl[] = [];
   const visit = (d: Decl) => {
     if (done.has(d)) return;
     done.add(d);
-    walk((d as any).e ?? (d as any).init, (o) => {
-      if (o.k === "id" || o.k === "pre") {
-        const t = by.get(o.name);
-        if (t && t !== d) visit(t);
-      }
+    walk(d.k === "fn" ? [d.decls, d.tail] : ((d as any).e ?? (d as any).init), (o) => {
+      if (o.k !== "id" && o.k !== "pre") return;
+      const read = by.get(o.name) ?? bodies.get(o.name);
+      if (read && read !== d) visit(read);
     });
-    out.push(d);
+    if (by.has((d as { name: string }).name)) out.push(d);
   };
   decls.forEach(visit);
   return out;

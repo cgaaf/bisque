@@ -1,3 +1,5 @@
+// Generated from src/rating/rating.rx: change that.
+
 // A score picked from a row of stars. It is a RadioGroup, whose state, form, Field and keyboard it keeps: every
 // score is a native radio, laid transparent over the star (or the half of it) that it picks. The library adds the
 // number, how much of each star the score covers, the preview under a pointer, and clearing the score.

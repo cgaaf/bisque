@@ -1,3 +1,5 @@
+// Generated from src/waterfall/waterfall.rx: change that.
+
 // Spans of time on a shared axis: a trace, a page's requests, the steps of a build. The WAI-ARIA Authoring Practices
 // treegrid pattern, moving by row.
 //

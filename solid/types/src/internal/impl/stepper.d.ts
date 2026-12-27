@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 /** `state` is how the app marked the step: `disabled`, `completed` or neither. */
 export type StepEntry = {

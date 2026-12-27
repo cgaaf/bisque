@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 export type ToolbarOrientation = "horizontal" | "vertical";
 export type ToolbarContext = {

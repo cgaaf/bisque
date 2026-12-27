@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 export type Trigger = {
     /** What opens the menu: `@`, `/`, `#`, or more than one character, such as `[[`. */
     char: string;

@@ -1,3 +1,5 @@
+// Generated from src/tags-input/tags-input.rx: change that.
+
 // A text input that turns what is typed into a list of removable tags: free text, no option list. Base UI has no
 // such component and the APG has no exact pattern; the behaviour follows the tags inputs of Ark UI, Bits UI and
 // Melt UI, with React Aria's TagGroup as the guide for the keys that move between and remove tags.

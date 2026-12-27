@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type DatePickerShared, type DatePickerPopupProps, type DatePickerCalendarProps } from "../date-picker/date-picker.tsx";
 import { type DivProps, type SpanProps, type ButtonProps, type PartProps, type PlainDate, type DateRange } from "../types.tsx";

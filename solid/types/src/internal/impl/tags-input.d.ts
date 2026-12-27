@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 /** Why an entry was refused. */
 export type TagsInputInvalidReason = "duplicate" | "max" | "invalid";
 export type TagsInputInvalidDetails = {

@@ -1,3 +1,5 @@
+// Generated from src/toggle-group/context.rx: change that.
+
 // Apart from toggle-group.rx: a toggle reads it without loading the group.
 // `present` is false outside a group: a toggle reads this context with or without one.
 import { createContext, type Accessor } from "solid-js";

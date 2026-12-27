@@ -1,3 +1,5 @@
+// Generated from src/alert-dialog/alert-dialog.rx: change that.
+
 // A dialog that interrupts to ask for a decision: always modal, `role="alertdialog"`, and not dismissed by a
 // press outside (Escape still closes it). It is Dialog underneath: the parts read the `dialog` context from
 // ../dialog/dialog.rx, so a custom part imports `dialog` and the `dialog*` props functions from there. Like

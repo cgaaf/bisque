@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type DivProps } from "../types.tsx";
 import type { JSX } from "@solidjs/web";
 export type ToggleGroupOrientation = "horizontal" | "vertical";

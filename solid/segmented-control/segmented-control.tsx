@@ -1,3 +1,5 @@
+// Generated from src/segmented-control/segmented-control.rx: change that.
+
 // A radio group drawn as one row of segments: each segment is a <label> around a native radio, so the keyboard, the
 // form and the names are the browser's. Unlike RadioGroup it hides its radios, and it has an indicator.
 //

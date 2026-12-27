@@ -1,3 +1,5 @@
+// Generated from src/select/select.rx: change that.
+
 // A select on a custom listbox. A styleable native <select> (`appearance: base-select`) isn't shipped in Firefox
 // yet, so the roles, selection, typeahead and keyboard navigation are the library's. The popup is a native
 // `popover`: the trigger opens and closes it with `popovertarget`, and the browser provides the top layer,

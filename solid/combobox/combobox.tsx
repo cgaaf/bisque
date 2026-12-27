@@ -1,3 +1,5 @@
+// Generated from src/combobox/combobox.rx: change that.
+
 // An input that filters a list of options. Focus stays in the input: the highlighted option is named by
 // `aria-activedescendant`, not focused. Autocomplete (../autocomplete) is the same interaction where the input's
 // text is the value: both are built on InputListRoot below, and its parts read the `combobox` context.

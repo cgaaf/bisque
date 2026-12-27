@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type DialogContext } from "../dialog/dialog.tsx";
 import { type ButtonProps, type DialogElementProps, type DivProps, type HeadingProps, type ParagraphProps, type PartProps } from "../types.tsx";

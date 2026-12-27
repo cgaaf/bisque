@@ -1,3 +1,5 @@
+// Generated from src/menubar/menubar.rx: change that.
+
 // A bar of menus (File, Edit, View…). Each menu in it is a MenuRoot with its MenuTrigger and popup parts, from
 // ../menu/menu.rx: inside a MenubarRoot they become one composite. The triggers are one Tab stop moved through
 // with the arrow keys, at most one menu is open, ArrowLeft and ArrowRight in an open menu move to the

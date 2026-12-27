@@ -1,3 +1,5 @@
+// Generated from src/accordion/accordion.rx: change that.
+
 // A set of disclosures, each item a native <details>. The browser holds each item's open state, toggles it from
 // its <summary> (click, Enter, Space), hides closed content (`::details-content`) and opens it for find-in-page.
 // This family adds the value (which items are open, controlled or not), `disabled`, arrow-key movement between

@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type PartProps, type Placement, type PlacementProps } from "../types.tsx";
 export type PopoverState = {

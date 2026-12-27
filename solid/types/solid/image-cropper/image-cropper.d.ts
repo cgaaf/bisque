@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import type { ImageCrop, CropLimits, CropDrag, CropChanges, CropHandlePosition } from "../../src/internal/image-cropper.d.ts";
 import { type ButtonProps, type DivProps, type ImageProps, type InputProps } from "../types.tsx";

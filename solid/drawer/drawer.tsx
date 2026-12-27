@@ -1,3 +1,5 @@
+// Generated from src/drawer/drawer.rx: change that.
+
 // A panel that slides in from an edge of the screen and can be swiped back out. It is Dialog underneath
 // (../dialog/dialog.rx): the popup is a native <dialog>, so the browser provides the top layer, the inert page,
 // focus moving in and back, Escape and the ::backdrop. This family adds swipe to dismiss along `swipeDirection`.

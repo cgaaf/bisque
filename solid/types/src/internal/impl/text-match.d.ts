@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 /** Which part of the label matched, as offsets into it: [start, end). */
 export type TextRange = [number, number];
 export type TextMatch = {

@@ -1,3 +1,5 @@
+// Generated from src/functions.js: change that.
+
 // Joins a part's props with the caller's, for an element of your own: classes and styles are joined, and of two
 // handlers the caller's runs first.
 export { mergeProps } from "../src/internal/impl/props.ts";
@@ -78,3 +80,5 @@ export { insertToken } from "../src/internal/impl/token-input.ts";
 export { parseTokens } from "../src/internal/impl/token-input.ts";
 // The value for pieces of text and tokens.
 export { formatTokens } from "../src/internal/impl/token-input.ts";
+
+export type * from "../src/functions.js";

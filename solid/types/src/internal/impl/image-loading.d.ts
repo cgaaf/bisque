@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 export type ImageLoadingStatus = "idle" | "loading" | "loaded" | "error";
 /** Where an avatar's image reports how it is loading, so its root (and the fallback) can read it. */

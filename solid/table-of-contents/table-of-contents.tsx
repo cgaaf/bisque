@@ -1,3 +1,5 @@
+// Generated from src/table-of-contents/table-of-contents.rx: change that.
+
 // Table of Contents: an "On this page" list of links to a document's sections that marks the one being read
 // (scroll spy). Base UI has no such component; the parts follow Ark UI's and Melt UI's table of contents, and the
 // ARIA is a `<nav>` landmark of ordinary links with `aria-current="location"` (WAI-ARIA 1.2: "the current

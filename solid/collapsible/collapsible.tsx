@@ -1,3 +1,5 @@
+// Generated from src/collapsible/collapsible.rx: change that.
+
 // A disclosure on the native <details> element. The browser holds the open state, toggles it from the <summary>
 // (click, Enter, Space), hides the content (`::details-content`) and opens it for find-in-page. This family adds a
 // controlled `open`, `disabled`, the panel's measured size and the exit animation. Style it with `[open]`:

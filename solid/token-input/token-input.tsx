@@ -1,3 +1,5 @@
+// Generated from src/token-input/token-input.rx: change that.
+
 // A text with tokens in it: people who are mentioned, files that are attached. Each token is moved, deleted and copied
 // as one. The browser does the editing (see ../internal/impl/token-input.ts).
 //

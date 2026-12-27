@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type FieldContext } from "./context.tsx";
 import { type InputProps, type PartProps } from "../types.tsx";

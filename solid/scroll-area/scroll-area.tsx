@@ -1,3 +1,5 @@
+// Generated from src/scroll-area/scroll-area.rx: change that.
+
 import {
   Show,
   action,

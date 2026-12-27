@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import type { Token } from "./token-text.ts";
 export type TextEditor = {
     /** The text before the caret, or undefined without one: no focus, or a selection. A token reads as U+FFFC. */

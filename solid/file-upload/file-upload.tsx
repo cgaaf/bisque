@@ -1,3 +1,5 @@
+// Generated from src/file-upload/file-upload.rx: change that.
+
 // Choosing files, through the browser's picker or by dropping them on a zone, with a list of the chosen files that
 // can be removed. Base UI has no such component; the set of parts is the one Ark UI (FileUpload), React Aria
 // (FileTrigger, DropZone) and Kobalte ship, cut to those that carry behaviour. WAI-ARIA has no drop-zone pattern: keyboard and screen-reader users choose files through the

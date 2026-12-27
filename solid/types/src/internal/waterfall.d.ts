@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 // Generated from waterfall.d.rx by scripts/gen-dts.mjs. Do not edit.
 export type WaterfallSpan = import("./impl/waterfall.ts").WaterfallSpan;
 export type WaterfallRange = import("./impl/waterfall.ts").WaterfallRange;

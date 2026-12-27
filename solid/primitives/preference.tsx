@@ -1,3 +1,5 @@
+// Generated from src/primitives/preference.rx: change that.
+
 // A choice the browser remembers, such as a list or a grid, or a colour scheme: kept in localStorage, the same in
 // every component that asks for it and in the site's other tabs, and put on the page for CSS to follow.
 import { action, createMemo, type Accessor } from "solid-js";

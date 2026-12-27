@@ -1,3 +1,5 @@
+// Generated from src/primitives/selection.rx: change that.
+
 // Selection over a list held as data: which keys are selected, and the ways to change that. For a widget that isn't
 // in the catalogue. Where a Listbox fits, use it: it is this and more, with a form value.
 //

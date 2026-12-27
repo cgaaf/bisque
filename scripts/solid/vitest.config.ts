@@ -13,10 +13,10 @@ export default defineConfig({
   plugins: [onSolid(), solid()],
   test: {
     ...base.test,
-    dir: path.join(top, "src"),
-    include: ["**/*.test.ts"],
+    dir: top,
+    include: ["src/**/*.test.ts", "scripts/solid/test/*.test.ts"],
     // What is in `test` is about ReactiveScript itself.
-    exclude: [...(base.test?.exclude ?? []), "**/test/**"],
+    exclude: [...(base.test?.exclude ?? []), "src/test/**"],
     setupFiles: [path.join(top, "src/test/setup.ts")],
     // Solid's own packages too, or a test and a component would each load one.
     server: { deps: { inline: [/solid/] } },

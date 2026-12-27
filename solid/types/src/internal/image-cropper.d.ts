@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 // Generated from image-cropper.d.rx by scripts/gen-dts.mjs. Do not edit.
 export type ImageCrop = import("./impl/crop.ts").ImageCrop;
 export type CropLimits = import("./impl/crop.ts").CropLimits;

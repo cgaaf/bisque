@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type Color, type ColorChannel, type ColorGamut } from "./color.ts";
 export { areaGradient, channelGradient, channelName, channelRange, channelText, channelValue, defaultChannel, intoGamut, isInGamut, readColor, readColorOrBlack, sameColor, valueOf, withChannel, } from "./color.ts";

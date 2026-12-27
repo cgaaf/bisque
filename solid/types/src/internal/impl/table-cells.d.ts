@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import type { Column, Row, Table } from "./table.ts";
 import type { TableWindow } from "./table-view.ts";

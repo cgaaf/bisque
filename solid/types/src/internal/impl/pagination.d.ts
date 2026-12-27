@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 /** One thing to render: a page button, or an ellipsis standing for the pages it hides. */
 export type PaginationEntry = {
     type: "page";

@@ -1,3 +1,5 @@
+// Generated from src/tabs/tabs.rx: change that.
+
 import {
   Show,
   action,

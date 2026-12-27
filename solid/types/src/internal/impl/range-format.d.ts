@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 export type RangeValue = {
     /** The value clamped to [min, max]; null when there is no finite value (an indeterminate progress bar). */
     clamped: number | null;

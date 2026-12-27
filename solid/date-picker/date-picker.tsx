@@ -1,3 +1,5 @@
+// Generated from src/date-picker/date-picker.rx: change that.
+
 // Date Picker: a Date Field, a button, and a Calendar in a Popover, behind one value. Base UI has none; behaviour and
 // ARIA follow React Aria's DatePicker (a `group` holding the field and the button, the button named "Calendar" plus
 // the picker's label with `aria-haspopup="dialog"`, the popup a dialog named by the picker's label) and the WAI-ARIA

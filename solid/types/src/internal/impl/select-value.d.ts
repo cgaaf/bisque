@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 /**
  * Selects the option of `value` in a native <select>, and answers the value the select has: `undefined` until it

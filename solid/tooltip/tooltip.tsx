@@ -1,3 +1,5 @@
+// Generated from src/tooltip/tooltip.rx: change that.
+
 // A tooltip on the native `popover` attribute. The browser provides the top layer and the placement against the
 // trigger with CSS anchor positioning (opened with `showPopover({ source: trigger })`, so the trigger is its
 // anchor). It is `popover="manual"`: hover-triggered popovers (`interestfor`, `popover="hint"`) aren't shipped in

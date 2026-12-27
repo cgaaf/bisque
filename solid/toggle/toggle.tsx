@@ -1,3 +1,5 @@
+// Generated from src/toggle/toggle.rx: change that.
+
 import {
   action,
   createMemo,

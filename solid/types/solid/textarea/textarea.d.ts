@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type TextareaProps } from "../types.tsx";
 export type TextareaComponentProps = {
     value?: string;

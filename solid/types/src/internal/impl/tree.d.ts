@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import type { ListItem } from "./list-data.ts";
 export interface TreeNode extends ListItem {
     /** What is inside. An item with a list is a branch, also when the list is empty (not loaded yet, say). */

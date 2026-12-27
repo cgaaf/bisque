@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type DivProps, type InputProps, type KbdProps } from "../types.tsx";
 export type CommandFilter = "fuzzy" | "contains" | "startsWith" | false | ((label: string, query: string) => boolean | number);

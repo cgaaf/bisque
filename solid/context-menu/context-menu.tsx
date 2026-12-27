@@ -1,3 +1,5 @@
+// Generated from src/context-menu/context-menu.rx: change that.
+
 // A menu that opens at the pointer: right-click (or the keyboard's context-menu key, Shift+F10, or a long press
 // on touch) inside the trigger area. It is Menu underneath: every part below reads the `menu` context from
 // ../menu/menu.rx, so a custom part imports `menu` and the `menu*` props functions from there.

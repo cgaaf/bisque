@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type RadioGroupProps } from "../radio/radio.tsx";
 import { type LabelProps, type SpanProps } from "../types.tsx";

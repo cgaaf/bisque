@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 /** The keys of a schedule's rows, of each row's cells, and of each cell's items. */
 export type Grid = {
     rows: readonly string[];

@@ -1,3 +1,5 @@
+// Generated from src/input/input.rx: change that.
+
 import { action, createMemo, latest, omit, onFlush, untrack, useContext } from "solid-js";
 import { mergeProps } from "../../src/internal/impl/props.ts";
 import { field } from "../field/context.tsx";

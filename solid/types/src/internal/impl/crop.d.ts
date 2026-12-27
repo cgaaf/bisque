@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 /** The part of an image to keep, in its own pixels, from the top left of the image as it shows, turned and mirrored. */
 export type ImageCrop = {
     x: number;

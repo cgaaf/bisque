@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type ButtonProps, type InputProps, type SpanProps, type TableProps, type TableSectionProps, type TableHeaderCellProps, type TableRowProps, type PartProps } from "../types.tsx";
 export type TableInstance = import("../../src/internal/impl/table.ts").Table;

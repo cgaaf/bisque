@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 /** A piece of the text that is moved and deleted as one. */
 export type Token = {
     /** What kind it is, such as `mention` or `file`: letters, digits, `_` and `-`. */

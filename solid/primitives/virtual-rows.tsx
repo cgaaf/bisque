@@ -1,3 +1,5 @@
+// Generated from src/primitives/virtual-rows.rx: change that.
+
 // A long list that renders only the rows in view, for rows that are all the same height.
 //
 // Reach for `content-visibility: auto` first: it is one declaration, keeps every row in the document (so the

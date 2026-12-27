@@ -1,3 +1,5 @@
+// Generated from src/stepper/stepper.rx: change that.
+
 // A task split into steps: an ordered list of buttons, a panel for the current one, and Back and Next.
 //
 // The list is one Tab stop with the arrow keys between its steps (HTML has nothing to lean

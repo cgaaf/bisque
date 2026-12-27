@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type Token } from "./token-text.ts";
 export type { Token } from "./token-text.ts";

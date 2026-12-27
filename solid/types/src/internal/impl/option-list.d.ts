@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 import { type TextFilter } from "./text-match.ts";
 type MaybeElement = HTMLElement | undefined;

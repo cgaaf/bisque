@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 // Generated from carousel.d.rx by scripts/gen-dts.mjs. Do not edit.
 export type CarouselAlign = import("./impl/carousel.ts").CarouselAlign;
 export type CarouselLayout = import("./impl/carousel.ts").CarouselLayout;

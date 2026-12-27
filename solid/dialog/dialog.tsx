@@ -1,3 +1,5 @@
+// Generated from src/dialog/dialog.rx: change that.
+
 // A dialog on the native <dialog> element. The browser provides the top layer, the inert page behind it, focus
 // moving in and back out, Escape and the ::backdrop; this family adds the open state, ARIA labelling and the
 // exit animation. There is no Portal and no Backdrop part: the popup is the <dialog>, styled with `[open]`,

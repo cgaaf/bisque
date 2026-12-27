@@ -1,3 +1,5 @@
+// Generated from src/trigger-menu/trigger-menu.rx: change that.
+
 // Suggestions while someone writes: people after `@`, commands after `/`. Focus stays in the text, as in Command, and
 // the popup is placed at the trigger. The text is a Textarea, an Input or a TokenInput inside the root.
 //

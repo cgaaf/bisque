@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 // Generated from color-picker.d.rx by scripts/gen-dts.mjs. Do not edit.
 export type ColorSpace = import("./impl/color.ts").ColorSpace;
 export type ColorChannel = import("./impl/color.ts").ColorChannel;

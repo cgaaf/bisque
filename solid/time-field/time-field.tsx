@@ -1,3 +1,5 @@
+// Generated from src/time-field/time-field.rx: change that.
+
 // Time Field: a time of day entered through one spinbutton per segment (hour / minute / second / AM-PM, in the
 // locale's order with its literals), as React Aria's TimeField does; Base UI has none. ARIA: each editable segment is
 // a `spinbutton` with `aria-valuenow`/`-min`/`-max`/`-valuetext` and a label, inside a `group` labelled by the field.

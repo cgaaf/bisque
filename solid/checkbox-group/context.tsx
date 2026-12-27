@@ -1,3 +1,5 @@
+// Generated from src/checkbox-group/context.rx: change that.
+
 // Apart from checkbox-group.rx: a checkbox reads it without loading the group.
 // Read optionally by CheckboxRoot: a box with a `value` inside a group is checked while the group's value holds it;
 // a `parent` box checks or clears them all.

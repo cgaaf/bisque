@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type Accessor } from "solid-js";
 type MaybeElement = HTMLElement | undefined;
 /** What an app passes to `add` (and, without `id`, to `update`). */

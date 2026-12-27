@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import { type AutocompleteMode } from "../combobox/combobox.tsx";
 import { type DivProps, type ButtonProps, type SpanProps, type InputProps } from "../types.tsx";
 import type { JSX } from "@solidjs/web";

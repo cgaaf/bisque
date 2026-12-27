@@ -1,3 +1,5 @@
+// Generated from src: change that.
+
 import type { JSX } from "@solidjs/web";
 /** What a native element takes: `class`, `id`, `data-*`, `aria-*`, handlers, `ref`, `children`. */
 export type HTMLProps<E extends HTMLElement = HTMLElement> = JSX.HTMLAttributes<E>;
