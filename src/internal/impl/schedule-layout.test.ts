@@ -99,6 +99,10 @@ class Page {
       ),
     );
   }
+  placeOf(key: string): number {
+    const [row, column, index] = key.split("/").map(Number);
+    return this.layout.place({ row, cell: `${row}-${column}`, index }).top - this.scroll;
+  }
   settle(): void {
     this.stopped = false;
     const [anchor] = this.seen();
@@ -108,8 +112,8 @@ class Page {
       const changed = this.measure();
       // What is rendered next is where the new sizes put it.
       this.window = this.layout.window({ top: this.scroll, height: this.height }, OVERSCAN, this.extra);
-      const now = anchor && this.drawn().get(anchor[0]);
-      const moved = now ? now.top - anchor[1].top : 0;
+      // By the arithmetic: smaller heights than reckoned with can leave it out of what is rendered for a round.
+      const moved = anchor ? this.placeOf(anchor[0]) - anchor[1].top : 0;
       const to = Math.min(Math.max(0, this.scroll + moved), scrollable(this));
       this.stopped ||= to !== this.scroll + moved;
       const same = Math.abs(to - this.scroll) < 1e-6;
@@ -170,7 +174,9 @@ test("everything in view is rendered, where it would be if nothing were left out
         const places: [number | undefined, number][] = [];
         for (const { row, cells } of page.window.rows)
           cells.forEach((_, column) => {
-            const at = drawn.get(`row ${row}`)!.top;
+            const { top: at, bottom } = drawn.get(`row ${row}`)!;
+            // Above the view a row's heights are still reckoned: what it holds isn't there yet, nor seen.
+            if (bottom <= 0) return;
             let top = at + shape.head;
             for (const item of page.items(`${row}-${column}`)) {
               if (top + item.height > 0 && top < page.height) places.push([drawn.get(item.key)?.top, top]);
