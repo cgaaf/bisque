@@ -1,0 +1,101 @@
+// A conversation that a person reads while it is written. The browser scrolls it and holds the reader's place
+// (`overflow-anchor`). This family adds where it is scrolled to: it opens at its end, and what the person asks next goes to
+// the top, with room below it for the reply. The reply then grows down the page, and nothing moves under the reader.
+import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
+import { focusElement } from "../internal/dom.js"
+import { createConversation } from "../internal/conversation.js"
+import { createKeyTest } from "../internal/shared.js"
+import { ButtonProps, DivProps, PartProps } from "../types.rx"
+
+export type ConversationContext = {
+  // Whether the end of what is said is in view.
+  atEnd: boolean
+  // Whether the turn with this id was added last.
+  isCurrent: (id: string) => boolean
+  scrollToEnd: () => void
+  focusViewport: () => void
+  setViewport: (element: HTMLElement) => void
+}
+
+export context conversation: ConversationContext
+
+// Holds the viewport and what lies over it.
+export component ConversationRoot(props: DivProps) {
+  source viewport: HTMLElement | undefined := undefined
+  action setViewport(element: HTMLElement) { viewport := element }
+  [current, atEnd, scrollToEnd] = createConversation(viewport)
+  action focusViewport() { focusElement(viewport) }
+  isCurrent = createKeyTest(current == undefined ? [] : [current])
+
+  {if true {
+    provide conversation = { atEnd: atEnd, isCurrent: isCurrent, scrollToEnd: scrollToEnd, focusViewport: focusViewport, setViewport: setViewport }
+    { children } = props
+    merged = latest mergeProps({ "data-at-end": atEnd ? "" : undefined }, props)
+    <div {...merged}>{children}</div>
+  }}
+}
+
+export type ConversationViewportProps = {
+  // A reply is being written: screen readers wait and read it when it is done. Default: false.
+  busy?: boolean
+} & DivProps
+
+// What scrolls: a log, which screen readers follow. Give it a height, an `overflow` and an `aria-label`. The turns are its
+// children.
+export component ConversationViewport(props: ConversationViewportProps) {
+  c = use conversation
+  action writeElement(element: HTMLElement) { c.setViewport(element) }
+  setElement = createRef(writeElement)
+  isBusy = latest props.busy ?? false
+  own = {
+    role: "log",
+    // Safari doesn't let the keyboard reach what scrolls.
+    tabindex: "0",
+    "aria-busy": isBusy ? "true" : undefined,
+    ref: setElement,
+  }
+  { children } = props
+  merged = latest mergePropsExcept(own, props, ["busy"])
+  <div {...merged}>{children}</div>
+}
+
+// Spread on the element that holds what a person asked and all that answers it.
+export fn conversationTurn(ref c: ConversationContext): PartProps {
+  id = createId("turn")
+  isCurrent = c.isCurrent(id)
+  {
+    "data-bisque-turn": id,
+    "data-current": isCurrent ? "" : undefined,
+    // As high as the view, so that it can be scrolled to the top while there is little in it. Of a viewport without a
+    // height of its own, this is nothing.
+    style: isCurrent ? { "min-height": "100%" } : undefined,
+  }
+}
+
+// What a person asked and all that answers it.
+export component ConversationTurn(props: DivProps) {
+  c = use conversation
+  own = conversationTurn(c)
+  { children } = props
+  merged = latest mergeProps(own, props)
+  <div {...merged}>{children}</div>
+}
+
+export fn conversationScrollButton(ref c: ConversationContext): PartProps {
+  hidden = c.atEnd
+  // The button goes away, and what it scrolled takes its focus.
+  action press() {
+    c.focusViewport()
+    c.scrollToEnd()
+  }
+  { type: "button", hidden: hidden ? true : undefined, onClick: press }
+}
+
+// Goes to the end. It is hidden while the end is in view.
+export component ConversationScrollButton(props: ButtonProps) {
+  c = use conversation
+  own = conversationScrollButton(c)
+  { children } = props
+  merged = latest mergeProps(own, props)
+  <button {...merged}>{children}</button>
+}

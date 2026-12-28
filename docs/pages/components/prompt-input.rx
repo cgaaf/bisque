@@ -1,0 +1,49 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { PromptInputHero } from "../../demos/prompt-input/hero.rx"
+
+export default component Page() {
+  <DocsPage title="Prompt Input" subtitle="What a person writes to an assistant: a field that grows, and one button that sends and then stops the reply.">
+    <Demo source="prompt-input/hero"><PromptInputHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>A form with a field and a button. Whatever else belongs to a message goes in the form too.</p>
+    <Code file="prompt-input/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      It is a <code>{"<form>"}</code> with a <code>{"<textarea>"}</code> and a submit button. The browser submits it, and{" "}
+      <code>field-sizing: content</code> in your CSS makes the field as high as its text. The library adds the keys, what
+      the button does, and what happens to the text.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="keys">Enter and new lines</h3>
+    <p>
+      Enter sends and Shift+Enter starts a new line. The keyboard on a touch screen has no Shift+Enter, so there Enter starts
+      a new line and the button sends. Enter that picks a word from an input method, as for Japanese, sends nothing.
+    </p>
+
+    <h3 id="stop">Stopping a reply</h3>
+    <p>
+      While <code>replying</code> is true the button stops the reply. It is one button, so what has the focus stays where it
+      is, and the second press of a double click doesn't stop what the first one asked for. Name it for what it does. The
+      next message can be typed meanwhile. Enter doesn't send it before the reply has ended, and never stops the reply.
+    </p>
+
+    <h3 id="failing">When it can't be sent</h3>
+    <p>
+      The text leaves the field at once. Return the promise of the request from <code>onSend</code>: nothing more can be sent
+      until it has ended, and if it fails the text is back in the field, before what was typed since. Say so in{" "}
+      <code>onSendError</code>.
+    </p>
+    <Code file="prompt-input/failing.rx.txt" />
+    <p>
+      The messages themselves go in a <a href={href("components/conversation")}>Conversation</a>.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="prompt-input" />
+  </DocsPage>
+}

@@ -1,0 +1,30 @@
+{
+  "PromptInputRoot": {
+    "description": "The form. It holds the text, sends it, and puts it back if that fails.",
+    "props": {
+      "value": "The text. Pass it with `onValueChange` to control it.",
+      "defaultValue": "The text at first, when it isn't controlled.",
+      "onValueChange": "Called with the text when it changes, also when it is sent and the field is emptied.",
+      "onSend": "Called with the text, without space around it, when a person sends it. Return a promise, or be an action that awaits, and nothing more can be sent until it ends. If it rejects, the text is back in the field, before what was typed since.",
+      "onSendError": "Called when `onSend` throws or its promise rejects. Without it the failure is reported to the page as an uncaught error.",
+      "replying": "A reply is being written. The next text can be typed, and is sent once this is false.",
+      "onStop": "Stops the reply. With it the button is a stop button while `replying`.",
+      "disabled": "Nothing can be typed or sent."
+    },
+    "dataAttributes": {
+      "data-replying": "Present while a reply is written.",
+      "data-sending": "Present while the text is on its way.",
+      "data-disabled": "Present when it is disabled."
+    }
+  },
+  "PromptInputField": {
+    "description": "The text, a Textarea. Enter sends it and Shift+Enter starts a new line; on a touch screen Enter starts a new line. `field-sizing: content` makes it as high as its text."
+  },
+  "PromptInputSend": {
+    "description": "Sends the text, and stops the reply while one is written. Name it for each. It keeps the focus when there is nothing to send: it has `aria-disabled`, not `disabled`.",
+    "dataAttributes": {
+      "data-disabled": "Present while a press does nothing: there is no text, the last one is on its way, or a reply can't be stopped.",
+      "data-replying": "Present while it stops the reply."
+    }
+  }
+}

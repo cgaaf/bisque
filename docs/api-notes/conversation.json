@@ -1,0 +1,20 @@
+{
+  "ConversationRoot": {
+    "description": "Holds the viewport, and what lies over it. Render it once the conversation is loaded: a first turn that comes into an empty one counts as asked.",
+    "dataAttributes": { "data-at-end": "Present while the end is in view." }
+  },
+  "ConversationViewport": {
+    "description": "What scrolls: a `log`, which a keyboard reaches. Give it a height, an `overflow` and an `aria-label`. The turns are its direct children.",
+    "props": { "busy": "A reply is being written: a screen reader waits, and reads it when it is done." }
+  },
+  "ConversationTurn": {
+    "description": "What a person asked and all that answers it. One that is added goes to the top of the view, with room below it for the reply.",
+    "dataAttributes": {
+      "data-current": "Present on the turn that was added last. It is at least as high as the view.",
+      "data-bisque-turn": null
+    }
+  },
+  "ConversationScrollButton": {
+    "description": "Goes to the end. It is hidden while the end is in view."
+  }
+}

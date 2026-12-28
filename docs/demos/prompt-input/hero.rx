@@ -1,0 +1,13 @@
+import { PromptInputRoot, PromptInputField, PromptInputSend } from "../../../src/prompt-input/prompt-input.rx"
+
+export component PromptInputHero() {
+  source replying: boolean := false
+  source sent := ""
+  <div class="PromptInputHero">
+    <PromptInputRoot class="Prompt" replying={replying} onSend={(text) => { sent := text; replying := true }} onStop={() => { replying := false }}>
+      <PromptInputField class="Field" aria-label="Message" placeholder="Ask anything" />
+      <PromptInputSend class="Send">{replying ? "Stop" : "Send"}</PromptInputSend>
+    </PromptInputRoot>
+    <p class="Sent" role="status">{sent == "" ? "Nothing sent yet" : replying ? `Answering “${sent}”` : `“${sent}” was sent`}</p>
+  </div>
+}
