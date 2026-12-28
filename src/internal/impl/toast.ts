@@ -3,11 +3,8 @@
 // auto-dismiss timers, window focus, F6, measuring a toast). `../toast.d.rx` declares how `.rx` may call them,
 // through the `../toast.js` facade.
 import { createEffect, createSignal, onCleanup, untrack, type Accessor } from "solid-js";
-<<<<<<< Updated upstream
 import { afterAnimations } from "./animations.ts";
-=======
 import { whenConnected } from "./native.ts";
->>>>>>> Stashed changes
 
 type MaybeElement = HTMLElement | undefined;
 

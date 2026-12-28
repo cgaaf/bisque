@@ -6,12 +6,13 @@ import { createNativeDialog, createNativePopover } from "./native.ts";
 import { createToastLayer } from "./toast.ts";
 
 /** An element as a template gives it: it belongs to the template's document until it is attached. */
-function held<T extends HTMLElement>(html: string): T {
+function held(html: string): HTMLElement {
   const template = document.createElement("template");
   template.innerHTML = html;
-  return template.content.firstElementChild!.cloneNode(true) as T;
+  return template.content.firstElementChild!.cloneNode(true) as HTMLElement;
 }
 
+const none = () => undefined;
 let dispose = () => {};
 const own = (make: () => void) =>
   createRoot((end) => {
@@ -33,7 +34,7 @@ test("the toast layer is shown once it is in the page", async () => {
 });
 
 test("a dialog that starts open opens once it is in the page", async () => {
-  const el = held<HTMLDialogElement>(`<dialog></dialog>`);
+  const el = held(`<dialog></dialog>`) as HTMLDialogElement;
   own(() => {
     createNativeDialog(
       () => el,
@@ -53,7 +54,6 @@ test("a popover opens once it is in the page, unless it closed before", async ()
   const closes = held(`<div popover="manual"></div>`);
   const [open, setOpen] = createSignal(true);
   own(() => {
-    const none = () => undefined;
     createNativePopover(
       () => stays,
       () => true,
