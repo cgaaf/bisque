@@ -1,0 +1,161 @@
+{
+  "family": "trace",
+  "parts": [
+    {
+      "name": "TraceRoot",
+      "type": "TraceRootProps",
+      "element": "details",
+      "description": "Details with a line that opens them, a `<details>`. It goes anywhere: on its own, or in a TraceStep.",
+      "props": [
+        {
+          "name": "status",
+          "type": "TraceStatusKind",
+          "default": null,
+          "required": false,
+          "description": "How far it is. In a TraceStep it is that step’s status, unless this is given."
+        },
+        {
+          "name": "openWhileRunning",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "It is open while its status is `running` or `waiting` and closes after that, until the person opens or closes it, or uses what is in it."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": null,
+          "required": false,
+          "description": "Whether it is open. Pass it with `onOpenChange` to control it."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Whether it is open at first. Once this is given, `openWhileRunning` does nothing."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "default": null,
+          "required": false,
+          "description": "Called when the person opens or closes it, and not when `openWhileRunning` does."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Whether it can’t be opened or closed."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when it is disabled."
+        },
+        {
+          "name": "data-status",
+          "description": "Its status."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TraceTrigger",
+      "type": "SummaryProps",
+      "element": "summary",
+      "description": "The `<summary>` that opens the details: what is done, in words. It is the first child of the root.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when the details are disabled."
+        },
+        {
+          "name": "data-status",
+          "description": "The status of the details."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TracePanel",
+      "type": "DivProps",
+      "element": "div",
+      "description": "The details. It is a Collapsible’s panel, and closes with a transition the same way.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-ending-style",
+          "description": "Present while it closes."
+        }
+      ],
+      "cssVariables": [
+        {
+          "name": "--collapsible-panel-height",
+          "description": "The height of its content: in px while it opens and closes, `auto` once it is open."
+        },
+        {
+          "name": "--collapsible-panel-width",
+          "description": "The width of its content: in px while it opens and closes, `auto` once it is open."
+        }
+      ]
+    },
+    {
+      "name": "TraceList",
+      "type": "DivProps",
+      "element": "div",
+      "description": "Steps, in order: a `list`.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "TraceStep",
+      "type": "TraceStepProps",
+      "element": "div",
+      "description": "One step, a `listitem`: a line of text, or a TraceRoot for one with details.",
+      "props": [
+        {
+          "name": "status",
+          "type": "TraceStatusKind",
+          "default": "\"done\"",
+          "required": false,
+          "description": "How far it is."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-status",
+          "description": "Its status."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "TraceStatus",
+      "type": "TraceStatusProps",
+      "element": "span",
+      "description": "Says the status in words, for who can’t see an icon or a color. It goes in a TraceStep, or in the TraceTrigger of details that have a status.",
+      "props": [
+        {
+          "name": "getStatusLabel",
+          "type": "(status: TraceStatusKind) => string",
+          "default": "\"Not started\", \"In progress\", \"Waiting for you\", \"Done\", \"Failed\" and \"Canceled\"",
+          "required": false,
+          "description": "The words for each status, instead of `Not started`, `In progress`, `Waiting for you`, `Done`, `Failed` and `Canceled`."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-status",
+          "description": "The status."
+        }
+      ],
+      "cssVariables": []
+    }
+  ],
+  "functions": []
+}

@@ -1,0 +1,54 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { TraceHero } from "../../demos/trace/hero.rx"
+
+export default component Page() {
+  <DocsPage title="Trace" subtitle="What an assistant does, step by step, and how each step went.">
+    <Demo source="trace/hero"><TraceHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>
+      There are two halves, and either works without the other: steps in a list, and details with a line that opens them. A
+      step can be details, and details can hold steps.
+    </p>
+    <Code file="trace/anatomy.rx.txt" />
+
+    <h2 id="status">Status</h2>
+    <p>
+      A step is <code>pending</code>, <code>running</code>, <code>waiting</code> for a person, <code>done</code>,
+      <code>failed</code> or <code>canceled</code>, which also stands for refused and skipped. The parts carry it as
+      <code>data-status</code> for the styles, and a <code>TraceStatus</code> says it in words. Hide it from sight if an icon
+      says the same, and leave it for a screen reader.
+    </p>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="reasoning">Reasoning, open while it is written</h3>
+    <p>
+      With <code>openWhileRunning</code> the details are open while the status is <code>running</code> or
+      <code>waiting</code>, and close after that.
+      The person has the last word: once they open or close them, press something in them, or move the focus there, nothing
+      closes or opens on its own.
+    </p>
+    <p>
+      How long it took is for the app to say, from the times its server kept. A clock in the page would start again with
+      each reload.
+    </p>
+
+    <h3 id="tool">A tool call</h3>
+    <p>
+      Details with a <code>status</code> of their own, with what was asked and what came back in the panel. For one that needs
+      a yes, use <code>waiting</code> and put the buttons in the panel, with <code>openWhileRunning</code>.
+    </p>
+
+    <h3 id="plan">A plan to approve</h3>
+    <p>
+      Render the steps as <code>pending</code> with one button under them. When it is pressed, the same list says how each
+      step goes. Give the steps a key, so that each one stays the same element while its status changes, as in
+      a <a href={href("components/conversation")}>Conversation</a>.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="trace" />
+  </DocsPage>
+}

@@ -1,0 +1,13 @@
+import { TraceRoot, TraceTrigger, TracePanel } from "../trace.rx"
+import { load } from "../../test/settings-server.js"
+
+// A status that comes with a server's answer.
+export default component Fixture() {
+  status = await load("status", "running") -> "pending"
+  <div>
+    <button onClick={() => { refresh status }}>again</button>
+    {errored fallback(e) { <p>{e.message}</p> } {
+      <TraceRoot data-testid="job" status={status == "running" ? "running" : "pending"} title={status} openWhileRunning><TraceTrigger>A job</TraceTrigger><TracePanel>Its details</TracePanel></TraceRoot>
+    }}
+  </div>
+}

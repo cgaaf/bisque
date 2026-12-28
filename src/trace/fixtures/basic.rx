@@ -1,0 +1,27 @@
+import { TraceRoot, TraceTrigger, TracePanel, TraceList, TraceStep, TraceStatus, TraceStatusKind } from "../trace.rx"
+
+export default component Fixture() {
+  source status: TraceStatusKind := "running"
+  source opened := ""
+  statuses: TraceStatusKind[] = ["pending", "running", "waiting", "done", "failed", "canceled"]
+  <div>
+    {for each in statuses { <button onClick={() => { status := each }}>{each}</button> }}
+    <TraceRoot data-testid="reasoning" status={status} openWhileRunning onOpenChange={(next) => { opened := `${opened}${next ? "open" : "close"},` }}>
+      <TraceTrigger data-testid="line">{status == "running" ? "Thinking" : "Thought about it"} <TraceStatus data-testid="own" /></TraceTrigger>
+      <TracePanel data-testid="thoughts"><p>Some thoughts</p><input aria-label="in thoughts" /></TracePanel>
+    </TraceRoot>
+    <output data-testid="opened">{opened}</output>
+    <TraceList aria-label="Steps">
+      <TraceStep>A step <TraceStatus /></TraceStep>
+      <TraceStep data-testid="step" status={status} class="mine">
+        <TraceStatus data-testid="status" />
+        <TraceRoot data-testid="tool">
+          <TraceTrigger>A tool</TraceTrigger>
+          <TracePanel><TraceRoot data-testid="nested"><TraceTrigger>Nested</TraceTrigger><TracePanel>In it</TracePanel></TraceRoot></TracePanel>
+        </TraceRoot>
+      </TraceStep>
+      <TraceStep status="failed"><TraceStatus getStatusLabel={(each) => `It ${each}`} /></TraceStep>
+    </TraceList>
+    <TraceRoot data-testid="shut" status={status} openWhileRunning defaultOpen={false}><TraceTrigger>Shut</TraceTrigger><TracePanel>Text</TracePanel></TraceRoot>
+  </div>
+}

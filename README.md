@@ -24,7 +24,7 @@ Dialog, Drawer, Field, Fieldset, File Upload, Form, Image Cropper, Input, Listbo
 Native Select, Navigation Menu, Number Field, OTP Field, Pagination, Password Input, Popover, Preview Card, Progress,
 Prompt Input, Question, Radio, Rating, Schedule, Scroll Area, Segmented Control, Select, Separator, Slider, Sortable,
 Splitter, Stepper, Switch, Table, Table of Contents, Tabs, Tags Input, Textarea, Time Field, Time Picker, Time Range
-Picker, Timeline, Toast, Toggle, Toggle Group, Token Input, Toolbar, Tooltip, Tree, Trigger Menu, Waterfall.
+Picker, Timeline, Toast, Toggle, Toggle Group, Token Input, Toolbar, Tooltip, Trace, Tree, Trigger Menu, Waterfall.
 
 For a widget that isn't one of these, `src/primitives/` has selection, keyboard focus in a list or a grid, and long
 lists (rendering only the rows in view) as separate functions that work on your data. It also has keyboard shortcuts, stored

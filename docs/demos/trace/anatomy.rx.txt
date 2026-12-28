@@ -1,0 +1,16 @@
+import { TraceRoot, TraceTrigger, TracePanel, TraceList, TraceStep, TraceStatus } from "./bisque/trace/trace.rx"
+
+<TraceRoot status="running" openWhileRunning>
+  <TraceTrigger>Looking for a quiet beach</TraceTrigger>
+  <TracePanel>
+    <TraceList>
+      <TraceStep status="done">Read the tide tables <TraceStatus /></TraceStep>
+      <TraceStep status="running">
+        <TraceRoot>
+          <TraceTrigger>Compare three beaches <TraceStatus /></TraceTrigger>
+          <TracePanel>What was asked, and what came back</TracePanel>
+        </TraceRoot>
+      </TraceStep>
+    </TraceList>
+  </TracePanel>
+</TraceRoot>
