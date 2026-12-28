@@ -3,6 +3,7 @@
 // auto-dismiss timers, window focus, F6, measuring a toast). `../toast.d.rx` declares how `.rx` may call them,
 // through the `../toast.js` facade.
 import { createEffect, createSignal, onCleanup, untrack, type Accessor } from "solid-js";
+import { afterAnimations } from "./animations.ts";
 
 type MaybeElement = HTMLElement | undefined;
 
@@ -463,9 +464,7 @@ export function createExitWait(
       };
       // The ending style has to be applied before the animations it starts can be found.
       const id = requestAnimationFrame(() => {
-        const running = el?.getAnimations({ subtree: true }) ?? [];
-        if (running.length === 0) finish();
-        else void Promise.allSettled(running.map((animation) => animation.finished)).then(finish);
+        afterAnimations(el, finish);
       });
       return () => {
         cancelled = true;

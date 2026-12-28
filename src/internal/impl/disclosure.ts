@@ -5,6 +5,7 @@
 // The browser does the rest: it holds the open state, toggles on a click, Enter or Space on the <summary>, hides
 // the content (`::details-content`), opens a closed <details> for find-in-page, and keeps one open per `name`.
 import { createEffect, untrack, type Accessor } from "solid-js";
+import { afterAnimations } from "./animations.ts";
 import { animateOut } from "./native.ts";
 
 type MaybeElement = HTMLElement | undefined;
@@ -97,14 +98,11 @@ export function createDisclosure(
         let cancelFrame = nextFrame(() => {
           // By the second frame the open transition, if the stylesheet has one, is running.
           cancelFrame = nextFrame(() => {
-            const settle = () => {
+            afterAnimations(p, () => {
               if (cancelled) return;
               p.style.setProperty(heightVar, "auto");
               p.style.setProperty(widthVar, "auto");
-            };
-            const running = p.getAnimations({ subtree: true });
-            if (running.length === 0) settle();
-            else void Promise.allSettled(running.map((animation) => animation.finished)).then(settle);
+            });
           });
         });
         return () => {

@@ -3,6 +3,7 @@
 import { createEffect, createMemo, createSignal, flush, untrack, type Accessor } from "solid-js";
 import { latest } from "./latest.ts";
 import { actionDepth } from "solid-js/internal";
+import { afterAnimations } from "./animations.ts";
 import { lockScroll } from "./dom.ts";
 import { unfocused } from "./focus-keeper.ts";
 
@@ -29,9 +30,7 @@ export function animateOut(element: HTMLElement, done: () => void): () => void {
   };
   // The attribute has to be styled before the animations it starts can be found.
   const cancelFrame = nextFrame(() => {
-    const running = element.getAnimations({ subtree: true });
-    if (running.length === 0) finish();
-    else void Promise.allSettled(running.map((animation) => animation.finished)).then(finish);
+    afterAnimations(element, finish);
   });
   return () => {
     abandoned = true;
