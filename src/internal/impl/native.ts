@@ -305,11 +305,18 @@ export function createNativePopover(
     },
   );
 
-  const sync = (el: HTMLElement) => {
+  const sync = (el: HTMLElement, last = false) => {
     if (!el.isConnected) return;
     const wanted = untrack(open);
-    if (wanted && !shown(el)) el.showPopover({ source: untrack(source) });
-    else if (!wanted && shown(el)) el.hidePopover();
+    try {
+      if (wanted && !shown(el)) el.showPopover({ source: untrack(source) });
+      else if (!wanted && shown(el)) el.hidePopover();
+    } catch (error) {
+      // The browser refuses in the middle of showing or hiding another: a menu that closes gives focus back to its
+      // trigger, and that opens the trigger's tooltip. By the next frame it is done.
+      if (last) throw error;
+      requestAnimationFrame(() => sync(el, true));
+    }
   };
 
   createEffect(
