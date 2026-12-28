@@ -78,6 +78,8 @@ export fn contextMenuTrigger(ref c: MenuContext, ref setElement: ElementRef, ref
 
 // Spread on an empty <span> inside the area: the element the popup is anchored to.
 export fn contextMenuAnchor(ref c: MenuContext, ref point: ContextMenuPoint): PartProps {
+  // An equation of its own, as in popoverTriggerProps: the ref changes the state these props would be made again from.
+  setTrigger = c.setTrigger
   {
     "aria-hidden": "true",
     "data-bisque-context-menu-anchor": "",
@@ -89,7 +91,7 @@ export fn contextMenuAnchor(ref c: MenuContext, ref point: ContextMenuPoint): Pa
       height: `${point.height}px`,
       "pointer-events": "none",
     },
-    ref: c.setTrigger,
+    ref: setTrigger,
   }
 }
 

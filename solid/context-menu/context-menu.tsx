@@ -131,6 +131,8 @@ export function contextMenuAnchor(
   c: Accessor<MenuContext>,
   point: Accessor<ContextMenuPoint>,
 ): Accessor<PartProps> {
+  // An equation of its own, as in popoverTriggerProps: the ref changes the state these props would be made again from.
+  const setTrigger = createMemo(() => c().setTrigger);
   return createMemo<PartProps>(() => ({
     "aria-hidden": "true",
     "data-bisque-context-menu-anchor": "",
@@ -142,7 +144,7 @@ export function contextMenuAnchor(
       height: `${point().height}px`,
       "pointer-events": "none",
     },
-    ref: c().setTrigger,
+    ref: setTrigger(),
   }));
 }
 
