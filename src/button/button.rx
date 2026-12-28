@@ -37,8 +37,8 @@ export fn button(ref o: ButtonOptions): PartProps {
   }
   action keyDown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
     if (disabled) {
-      // A focusable disabled button keeps focus moving (Tab) but does nothing else.
-      if (focusable && event.key != "Tab") { event.preventDefault() }
+      // A focusable disabled button keeps focus moving (Tab) and what is around it closing (Escape), but does nothing else.
+      if (focusable && event.key != "Tab" && event.key != "Escape") { event.preventDefault() }
       return
     }
     if (native || event.target != event.currentTarget) { return }

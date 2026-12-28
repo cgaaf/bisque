@@ -39,8 +39,8 @@ export function button(o: Accessor<ButtonOptions>): Accessor<PartProps> {
     event: KeyboardEvent & { currentTarget: HTMLElement },
   ): Generator<unknown, void, any> {
     if (disabled()) {
-      // A focusable disabled button keeps focus moving (Tab) but does nothing else.
-      if (focusable() && event.key !== "Tab") {
+      // A focusable disabled button keeps focus moving (Tab) and what is around it closing (Escape), but does nothing else.
+      if (focusable() && event.key !== "Tab" && event.key !== "Escape") {
         event.preventDefault();
       }
       return;

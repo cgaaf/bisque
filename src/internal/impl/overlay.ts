@@ -319,14 +319,18 @@ export function createHoverIntent(
       }
       // Programmatic focus after a pointer interaction (focus returned when a menu closes) isn't focus-visible.
       if (isOpen() || !matchesFocusVisible(event.target)) return;
-      scheduleOpen(current().focusDelay, "focus");
+      // Focus moves inside a change too: a dialog that leaves the page gives it back, or loses it with the element
+      // that had it. The popup's own change follows that one.
+      queueMicrotask(() => {
+        if (event.target === document.activeElement) scheduleOpen(current().focusDelay, "focus");
+      });
     },
     blur(event: FocusEvent) {
       pointerFocus = false;
       if (!current().focus) return;
       clearOpen();
       if (within(untrack(popup), event.relatedTarget)) return;
-      if (isOpen()) change(false, "focus");
+      if (isOpen()) queueMicrotask(() => change(false, "focus"));
     },
   };
 
@@ -345,7 +349,7 @@ export function createHoverIntent(
       const next = event.relatedTarget;
       if (!current().focus || next === null) return;
       if (within(untrack(popup), next) || within(untrack(trigger), next)) return;
-      if (isOpen()) change(false, "focus");
+      if (isOpen()) queueMicrotask(() => change(false, "focus"));
     },
   };
 
