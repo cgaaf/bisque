@@ -330,3 +330,25 @@ test("the popup carries the side it is on, and its arrow sits on the edge facing
   expect(Math.abs(box.left + box.width / 2 - (anchor.left + anchor.width / 2))).toBeLessThanOrEqual(1);
   expect(Math.abs(box.top + box.height / 2 - popup.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
 });
+
+test("a focus that leaves and comes straight back keeps the tooltip", async () => {
+  const { getByRole, getByTestId, user } = await start(basic);
+  const popup = getByTestId("popup");
+  const trigger = getByRole("button", { name: "Bold" });
+  await keyboardFocus(user, trigger);
+  await expect.poll(() => shown(popup)).toBe(true);
+  trigger.blur();
+  trigger.focus();
+  await sleep(50);
+  expect(shown(popup)).toBe(true);
+});
+
+test("opens on keyboard focus inside a shadow root", async () => {
+  const { container, getByRole, getByTestId, user } = await start(basic);
+  const popup = getByTestId("popup");
+  const trigger = getByRole("button", { name: "Bold" });
+  const page = container.firstElementChild!;
+  container.attachShadow({ mode: "open" }).append(page);
+  await keyboardFocus(user, trigger);
+  await expect.poll(() => shown(popup)).toBe(true);
+});

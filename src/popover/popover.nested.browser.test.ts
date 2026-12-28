@@ -45,3 +45,18 @@ test("a popover emptied by the change that closes it gives focus back to its tri
   await user.click(getByRole("button", { name: "Apply December" }));
   await expect.poll(() => document.activeElement).toBe(trigger);
 });
+
+test("focus lost long before the popover closes isn't given to its trigger", async () => {
+  const { user, getByRole, getByTestId } = mount(nested);
+  await user.click(getByRole("button", { name: "People" }));
+  const outer = getByTestId("outer");
+  const next = getByRole("button", { name: "Next" });
+  await user.click(next);
+  // A row that is deleted by its own button.
+  next.remove();
+  expect(document.activeElement).toBe(document.body);
+  outer.hidePopover();
+  await expect.poll(() => outer.matches(":popover-open")).toBe(false);
+  await new Promise((done) => setTimeout(done, 50));
+  expect(document.activeElement).toBe(document.body);
+});

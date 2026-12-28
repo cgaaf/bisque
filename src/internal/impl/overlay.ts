@@ -271,6 +271,12 @@ export function createHoverIntent(
     stopTracking = () => document.removeEventListener("pointermove", onMove);
   }
 
+  // Once the change that moved the focus is over, which may have put it back.
+  function closeUnfocused() {
+    const focused = [untrack(trigger), untrack(popup)].some((el) => el?.matches(":focus-within"));
+    if (!focused) change(false, "focus");
+  }
+
   const triggerHandlers = {
     pointerenter(event: PointerEvent) {
       if (!isMouseLike(event)) return;
@@ -321,8 +327,9 @@ export function createHoverIntent(
       if (isOpen() || !matchesFocusVisible(event.target)) return;
       // Focus moves inside a change too: a dialog that leaves the page gives it back, or loses it with the element
       // that had it. The popup's own change follows that one.
+      const el = event.target as Element;
       queueMicrotask(() => {
-        if (event.target === document.activeElement) scheduleOpen(current().focusDelay, "focus");
+        if (el.matches(":focus")) scheduleOpen(current().focusDelay, "focus");
       });
     },
     blur(event: FocusEvent) {
@@ -330,7 +337,7 @@ export function createHoverIntent(
       if (!current().focus) return;
       clearOpen();
       if (within(untrack(popup), event.relatedTarget)) return;
-      if (isOpen()) queueMicrotask(() => change(false, "focus"));
+      if (isOpen()) queueMicrotask(closeUnfocused);
     },
   };
 
@@ -349,7 +356,7 @@ export function createHoverIntent(
       const next = event.relatedTarget;
       if (!current().focus || next === null) return;
       if (within(untrack(popup), next) || within(untrack(trigger), next)) return;
-      if (isOpen()) queueMicrotask(() => change(false, "focus"));
+      if (isOpen()) queueMicrotask(closeUnfocused);
     },
   };
 

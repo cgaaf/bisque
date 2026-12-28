@@ -178,3 +178,15 @@ test("controlled, with its own delays: leaving asks the owner to close it, resti
   await user.click(getByRole("button", { name: "Show" }));
   expect(shown(popup)).toBe(true);
 });
+
+test("Escape with focus in the card closes it for good", async () => {
+  const { getByRole, getByTestId, user } = await start(basic);
+  const popup = getByTestId("popup");
+  await keyboardFocus(user, getByRole("link", { name: "Typography" }));
+  await expect.poll(() => shown(popup)).toBe(true);
+  getByRole("link", { name: "Read more about type" }).focus();
+  await user.keyboard("{Escape}");
+  await expect.poll(() => shown(popup)).toBe(false);
+  await sleep(800);
+  expect(shown(popup)).toBe(false);
+});

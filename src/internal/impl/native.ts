@@ -253,19 +253,11 @@ export function createNativePopover(
   const [built, build] = createContent();
   // Whether focus was in the popup when it closed.
   let hadFocus = false;
-  // What was focused in it last: an owner that empties the popup as it closes takes the focused element out first.
-  let last: EventTarget | null = null;
-  const onFocus = (event: FocusEvent) => {
-    last = event.target;
-  };
   // A `popovertarget` button opens the element before `open` follows, and a frame can be drawn in between.
   const onBeforeToggle = (event: Event) => {
     if ((event as ToggleEvent).newState === "open") return build();
     const el = event.currentTarget as HTMLElement;
-    hadFocus =
-      el.contains(el.ownerDocument.activeElement) ||
-      (last instanceof Element && !last.isConnected && unfocused(el.ownerDocument));
-    last = null;
+    hadFocus ||= el.contains(el.ownerDocument.activeElement);
   };
   createEffect(
     () => element(),
@@ -274,9 +266,14 @@ export function createNativePopover(
       const onToggle = (event: Event) => {
         const isOpen = (event as ToggleEvent).newState === "open";
         // The browser gives focus back for the first popover of a stack only: closing one opened from another leaves
-        // it on the body, or on what is now hidden.
+        // it on the body, or on what is now hidden. Not for a `manual` one: the focus would open a preview card again.
         const active = el.ownerDocument.activeElement;
-        if (!isOpen && hadFocus && (unfocused(el.ownerDocument) || el.contains(active)))
+        if (
+          !isOpen &&
+          hadFocus &&
+          el.popover === "auto" &&
+          (unfocused(el.ownerDocument) || el.contains(active))
+        )
           untrack(source)?.focus({ preventScroll: true });
         hadFocus = false;
         if (isOpen !== untrack(open)) onOpenChange(isOpen);
@@ -284,10 +281,8 @@ export function createNativePopover(
         queueMicrotask(() => sync(el));
       };
       el.addEventListener("beforetoggle", onBeforeToggle);
-      el.addEventListener("focusin", onFocus);
       el.addEventListener("toggle", onToggle);
       return () => {
-        el.removeEventListener("focusin", onFocus);
         el.removeEventListener("beforetoggle", onBeforeToggle);
         el.removeEventListener("toggle", onToggle);
         if (el.isConnected && shown(el)) el.hidePopover();
@@ -303,7 +298,13 @@ export function createNativePopover(
   };
 
   createEffect(
-    () => [element(), open()] as const,
+    () => {
+      const el = element();
+      const isOpen = open();
+      // Here, ahead of the change to the page: an owner that empties the popup as it closes takes focus out with it.
+      if (el && !isOpen && shown(el)) hadFocus = el.contains(el.ownerDocument.activeElement);
+      return [el, isOpen] as const;
+    },
     ([el, isOpen]) => {
       if (!el) return;
       if (!isOpen || untrack(built)) sync(el);
