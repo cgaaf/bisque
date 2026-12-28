@@ -44,7 +44,7 @@ export function animateOut(element: HTMLElement, done: () => void): () => void {
  * before the content is attached, and the browser opens nothing that isn't. Returns a function that stops waiting.
  */
 export function whenConnected(el: HTMLElement, then: () => void): () => void {
-  let cancel = () => {};
+  let cancel: (() => void) | undefined;
   // Looked at in each frame, ahead of its paint: nothing tells of an attachment inside a shadow root.
   const look = () => {
     if (el.isConnected) then();
