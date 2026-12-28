@@ -482,8 +482,8 @@ export function createTriggerGroup(
     const { open, setOpen } = untrack(popover);
     const moves = open && to.isNew;
     if (moves) setOpen(false);
-    // Once the app has been told that it closed, or its action is over.
-    if (moves || actionDepth > 0) queueMicrotask(go);
+    // Once the app has been told that it closed, or the action or the effect that moved the focus is over.
+    if (moves || actionDepth > 0 || event.type === "focusin") queueMicrotask(go);
     else go();
   };
   const handlers: Handlers =
