@@ -4,6 +4,7 @@
 // through the `../toast.js` facade.
 import { createEffect, createSignal, onCleanup, untrack, type Accessor } from "solid-js";
 import { afterAnimations } from "./animations.ts";
+import { whenConnected } from "./native.ts";
 
 type MaybeElement = HTMLElement | undefined;
 
@@ -422,7 +423,9 @@ export function createToastLayer(viewport: Accessor<MaybeElement>): void {
     () => viewport(),
     (el) => {
       if (!el) return;
-      if (!el.matches(":popover-open")) el.showPopover();
+      const stopWaiting = whenConnected(el, () => {
+        if (!el.matches(":popover-open")) el.showPopover();
+      });
       // `toggle` doesn't bubble; a capture listener on the document still sees every dialog's.
       const onToggle = (event: Event) => {
         const dialog = event.target as HTMLElement;
@@ -436,6 +439,7 @@ export function createToastLayer(viewport: Accessor<MaybeElement>): void {
       };
       document.addEventListener("toggle", onToggle, true);
       return () => {
+        stopWaiting();
         document.removeEventListener("toggle", onToggle, true);
         if (el.isConnected && el.matches(":popover-open")) el.hidePopover();
       };
