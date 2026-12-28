@@ -1,0 +1,20 @@
+import { TraceRoot, TraceTrigger, TracePanel, TraceList, TraceStep, TraceStatus } from "../../../src/trace/trace.rx"
+
+export component TraceHero() {
+  steps = [{ at: 0, words: "Read the tide tables" }, { at: 1, words: "Compared three beaches" }, { at: 2, words: "Looked at the wind" }]
+  source done := 1
+  isDone = done == steps.length
+  <div class="TraceHero">
+    <TraceRoot class="Root" status={isDone ? "done" : "running"} openWhileRunning>
+      <TraceTrigger class="Trigger">{isDone ? "Looked for a quiet beach" : "Looking for a quiet beach"}</TraceTrigger>
+      <TracePanel class="Panel">
+        <TraceList class="List" aria-label="Steps">
+          {for step in steps {
+            <TraceStep class="Step" status={step.at < done ? "done" : step.at == done ? "running" : "pending"}>{step.words} <TraceStatus class="Status" /></TraceStep>
+          }}
+        </TraceList>
+      </TracePanel>
+    </TraceRoot>
+    <button class="Next" type="button" onClick={() => { done := isDone ? 0 : done + 1 }}>{isDone ? "Start again" : "Finish a step"}</button>
+  </div>
+}

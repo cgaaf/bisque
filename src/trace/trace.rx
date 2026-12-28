@@ -1,0 +1,114 @@
+// What an assistant, or anything that takes a while, does: steps that each have a status, and details that are open while
+// they are worked on. It makes a chain of thought, a tool call, a queue, reasoning or a plan, whichever its steps are. The
+// details are a Collapsible, so a native <details>. Its parts take `props.children` as they are: what is in them reads its
+// context.
+import { mergeProps, mergePropsExcept, createSafeProps, guardProps } from "../internal/props.js"
+import { CollapsibleRoot, CollapsibleRootProps, CollapsibleTrigger, CollapsiblePanel } from "../collapsible/collapsible.rx"
+import { DivProps, SpanProps, SummaryProps } from "../types.rx"
+
+// `waiting` is for a person, such as an approval. `canceled` didn't happen because someone or something decided so: it was
+// refused, stopped or skipped.
+export type TraceStatusKind = "pending" | "running" | "waiting" | "done" | "failed" | "canceled"
+
+// The status of the step, or of the details, that a part is in. The panel of the details has none, for the steps in it.
+export context traceStep: lane TraceStatusKind | undefined = undefined
+
+export type TraceContext = {
+  // It is used by the person: what they opened, or have something selected in, isn't closed for them.
+  keepOpen: () => void
+}
+export context trace: lane TraceContext
+
+export type TraceRootProps = {
+  // How far it is. Inside a TraceStep it is that step's status, unless this is given.
+  status?: TraceStatusKind
+  // It is open while its status is `running` or `waiting` and closes after that, until the person opens or closes it, or
+  // uses what is in it. Default: false.
+  openWhileRunning?: boolean
+} & CollapsibleRootProps
+
+// Details with a line that opens them: a TraceTrigger and a TracePanel.
+export component TraceRoot(props: TraceRootProps) {
+  step = use traceStep
+  // The status is often read from an answer that can fail: a failure is the app's to show, in its `errored` region.
+  safe: TraceRootProps = createSafeProps()
+  _safe = guardProps(safe, props, ["status", "open", "openWhileRunning", "disabled"], ["status", "disabled"])
+  // What the person chose. Before that it follows the status.
+  source chosen: boolean | undefined := peek(props.defaultOpen)
+  status = latest safe.status ?? step
+  isOpen = safe.open ?? chosen ?? (safe.openWhileRunning == true && (status == "running" || status == "waiting"))
+  action setOpen(next: boolean) {
+    chosen := next
+    if (props.onOpenChange) {
+      let report = props.onOpenChange
+      onFlush(() => { report(next) })
+    }
+  }
+  action keepOpen() { chosen := chosen ?? true }
+
+  {if true {
+    provide trace = { keepOpen: keepOpen }
+    provide traceStep = status
+    merged = latest mergePropsExcept({ "data-status": status }, safe, ["status", "openWhileRunning", "open", "defaultOpen", "onOpenChange"])
+    <CollapsibleRoot {...merged} open={isOpen} onOpenChange={setOpen}>{props.children}</CollapsibleRoot>
+  }}
+}
+
+// The line that opens the details: what is done, in words.
+export component TraceTrigger(props: SummaryProps) {
+  status = use traceStep
+  merged = latest mergeProps({ "data-status": status }, props)
+  <CollapsibleTrigger {...merged}>{props.children}</CollapsibleTrigger>
+}
+
+// The details.
+export component TracePanel(props: DivProps) {
+  c = use trace
+  keepOpen = c.keepOpen
+  // A press that ends as one: a finger that scrolls past isn't using it.
+  own = { onClick: keepOpen, onFocusIn: keepOpen }
+  {if true {
+    provide traceStep = undefined
+    merged = latest mergeProps(own, props)
+    <CollapsiblePanel {...merged}>{props.children}</CollapsiblePanel>
+  }}
+}
+
+// Steps, in order. Its role is written out, because Safari doesn't announce a list without markers as one.
+export component TraceList(props: DivProps) {
+  { children } = props
+  merged = latest mergeProps({ role: "list" }, props)
+  <div {...merged}>{children}</div>
+}
+
+export type TraceStepProps = {
+  // Default: "done".
+  status?: TraceStatusKind
+} & DivProps
+
+// One step: a line of text, or a TraceRoot for one with details.
+export component TraceStep(props: TraceStepProps) {
+  status = latest props.status ?? "done"
+  {if true {
+    provide traceStep = status
+    { children } = props
+    merged = latest mergePropsExcept({ role: "listitem", "data-status": status }, props, ["status"])
+    <div {...merged}>{children}</div>
+  }}
+}
+
+export type TraceStatusProps = {
+  // The words for each status. Default: "Not started", "In progress", "Waiting for you", "Done", "Failed" and "Canceled".
+  getStatusLabel?: (status: TraceStatusKind) => string
+} & Omit<SpanProps, "children">
+
+fn defaultLabel(status: TraceStatusKind): string => status == "pending" ? "Not started" : status == "running" ? "In progress" : status == "waiting" ? "Waiting for you" : status == "failed" ? "Failed" : status == "canceled" ? "Canceled" : "Done"
+
+// Says the status in words, for who can't see an icon or a color. It goes in a TraceStep, or in the TraceTrigger of details
+// that have a status.
+export component TraceStatus(props: TraceStatusProps) {
+  step = use traceStep
+  getLabel = latest props.getStatusLabel ?? defaultLabel
+  merged = latest mergePropsExcept({ "data-status": step }, props, ["getStatusLabel"])
+  {if step != undefined { <span {...merged}>{getLabel(step)}</span> }}
+}
