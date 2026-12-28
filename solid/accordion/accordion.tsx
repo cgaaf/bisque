@@ -25,7 +25,13 @@ import {
   type Accessor,
 } from "solid-js";
 import { latest } from "../watch.ts";
-import { mergeProps, mergePropsExcept, createId, createRef } from "../../src/internal/impl/props.ts";
+import {
+  mergeProps,
+  mergePropsExcept,
+  createId,
+  createElement,
+  createRef,
+} from "../../src/internal/impl/props.ts";
 import { createDisclosure, focusAdjacentTrigger } from "../../src/internal/impl/disclosure.ts";
 import { createKeptFocus } from "../internal/dom.ts";
 import { createFields, createKeyTest } from "../../src/internal/impl/shared.ts";
@@ -178,12 +184,9 @@ export function AccordionItem(props: AccordionItemProps) {
   const writeDetails = action(function* (element: HTMLDetailsElement): Generator<unknown, void, any> {
     setDetailsSignal(element);
   });
-  const writePanel = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setPanelSignal(element);
-  });
   const root = useContext(accordion);
   const [details, setDetailsSignal] = createSignal<HTMLDetailsElement | undefined>(undefined);
-  const [panel, setPanelSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [panel, setPanel] = createElement();
   const fallbackValue = createId("accordion-item");
   const triggerId = createId("accordion-trigger");
   const panelId = createId("accordion-panel");
@@ -193,7 +196,6 @@ export function AccordionItem(props: AccordionItemProps) {
   // Rendered once, so an open item doesn't animate in on mount; the driver keeps it in step after that.
   const initiallyOpen = createMemo(() => untrack(() => isOpen()));
   const setDetails = createRef(writeDetails);
-  const setPanel = createRef(writePanel);
   createDisclosure(details, panel, isOpen, "accordion-panel", setOpen);
   // Content that loads or fails inside the open panel replaces what had focus: focus stays in the panel.
   createKeptFocus(panel, isOpen);

@@ -30,7 +30,7 @@
 // from scrolling from then on, so a swipe over the list still scrolls it.
 //
 // Not done: a wrapping grid (items are measured along one axis per list).
-import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createElement, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createSortable, createOrderCache, cachedOrder, sortableMessages, moveInOrder, moveInLists, sameOrder, sameLists, copyLists } from "../internal/sortable.js"
 import { DivProps, ListProps, ListItemProps, ButtonProps, PartProps } from "../types.rx"
 
@@ -145,7 +145,7 @@ export component SortableGroup(props: SortableGroupProps) {
   source uncontrolled: SortableLists := peek(copyLists(props.defaultValue))
   // The order this group moved to on a drop and shows until its owner's `onValueChange` has run (see Slider).
   source draft: SortableLists | undefined := undefined
-  source element: HTMLElement | undefined := undefined
+  [element, setElement] = createElement()
   source message := ""
   safe: SortableGroupProps = createSafeProps()
   _safe = guardProps(safe, props, ["value", "disabled"], [])
@@ -155,8 +155,6 @@ export component SortableGroup(props: SortableGroupProps) {
   texts = sortableMessages(latest props.messages)
   instructionsId = createId("sortable-instructions")
 
-  action writeElement(el: HTMLElement) { element := el }
-  setElement = createRef(writeElement)
   action announce(text: string) { message := text }
   action endDraft(next: SortableLists) {
     let shown = draft
@@ -270,7 +268,7 @@ export component SortableRoot(props: SortableRootProps) {
   // The order this list moved to on a drop and shows until its owner's `onValueChange` has run: an owner that
   // saves before writing `value` shows the old order meanwhile, an optimistic one its guess (see Slider's draft).
   source draft: string[] | undefined := undefined
-  source element: HTMLElement | undefined := undefined
+  [element, setElement] = createElement()
   source message := ""
   listId = props.listId ?? ""
   safe: SortableRootProps = createSafeProps()
@@ -288,8 +286,6 @@ export component SortableRoot(props: SortableRootProps) {
   ownInstructions = createId("sortable-instructions")
   instructionsId = g.present ? g.instructionsId : ownInstructions
 
-  action writeElement(el: HTMLElement) { element := el }
-  setElement = createRef(writeElement)
   action announce(text: string) { message := text }
   action endDraft(next: string[]) {
     let shown = draft

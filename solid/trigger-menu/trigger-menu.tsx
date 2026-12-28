@@ -23,7 +23,7 @@ import {
   mergePropsExcept,
   withoutHandlers,
   createId,
-  createRef,
+  createElement,
   createSafeProps,
   guardProps,
 } from "../../src/internal/impl/props.ts";
@@ -149,18 +149,12 @@ export function TriggerMenuRoot(props: TriggerMenuRootProps) {
   const start = action(function* (next: string): Generator<unknown, void, any> {
     actions.start(next);
   });
-  const writeField = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setFieldSignal(element);
-  });
   const setHasEmpty = action(function* (present: boolean): Generator<unknown, void, any> {
     writeHasEmpty(present);
   });
-  const writePopup = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setPopupSignal(element);
-  });
-  const [field, setFieldSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [field, setField] = createElement();
   // The popup again, apart from the popover's state: whether that opens depends on what is counted in this element.
-  const [popup, setPopupSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [popup, setPopup] = createElement();
   const [hasEmpty, writeHasEmpty] = createSignal<boolean>(false);
   const id = createId("trigger-menu");
   const triggers = createMemo(() => latest(() => props.triggers));
@@ -200,8 +194,6 @@ export function TriggerMenuRoot(props: TriggerMenuRootProps) {
   const shown = createMemo(() => isOpen() && (count() > 0 || hasEmpty() || isLoading()));
   const popover = createPopoverState(shown, false, () => undefined);
   const mounted = createOnce(isOpen);
-  const setField = createRef(writeField);
-  const setPopup = createRef(writePopup);
   return (
     <TriggerMenuProvider
       value={createMemo(() => ({

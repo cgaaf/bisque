@@ -10,7 +10,7 @@
 // for every case is know which section is in view (`:target-current` / `scroll-target-group` are Chrome only);
 // that is `createTableOfContents` in ../internal/impl/table-of-contents.ts. There is no List or Item part: they
 // would be a `<ul>` and an `<li>` with nothing to add, and nesting is just a list inside an item.
-import { mergeProps, mergePropsExcept, createRef } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createElement } from "../internal/props.js"
 import { targetId, createTableOfContents, createActiveLinkRect } from "../internal/table-of-contents.js"
 import { NavProps, AnchorProps, SpanProps, PartProps } from "../types.rx"
 
@@ -40,9 +40,7 @@ export type TableOfContentsRootProps = {
 // The sections followed are the targets of the fragment links inside the root (`href="#id"`), read from the DOM,
 // so a list rendered from content that arrives later needs nothing more.
 export component TableOfContentsRoot(props: TableOfContentsRootProps) {
-  source nav: HTMLElement | undefined := undefined
-  action writeNav(element: HTMLElement) { nav := element }
-  setNav = createRef(writeNav)
+  [nav, setNav] = createElement()
   // Called from a scroll frame or the click itself, never inside a change of the component's own.
   action report(id: string | undefined) {
     if (props.onActiveChange) {

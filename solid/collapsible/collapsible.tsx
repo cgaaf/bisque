@@ -15,7 +15,13 @@ import {
   type Accessor,
 } from "solid-js";
 import { latest } from "../watch.ts";
-import { mergeProps, mergePropsExcept, createId, createRef } from "../../src/internal/impl/props.ts";
+import {
+  mergeProps,
+  mergePropsExcept,
+  createId,
+  createElement,
+  createRef,
+} from "../../src/internal/impl/props.ts";
 import { createDisclosure } from "../../src/internal/impl/disclosure.ts";
 import { createKeptFocus } from "../internal/dom.ts";
 import { type DetailsProps, type SummaryProps, type DivProps, type PartProps } from "../types.tsx";
@@ -59,19 +65,15 @@ export function CollapsibleRoot(props: CollapsibleRootProps) {
   const writeDetails = action(function* (element: HTMLDetailsElement): Generator<unknown, void, any> {
     setDetailsSignal(element);
   });
-  const writePanel = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setPanelSignal(element);
-  });
   const [uncontrolled, setUncontrolled] = createSignal<boolean>(untrack(() => props.defaultOpen ?? false));
   const [details, setDetailsSignal] = createSignal<HTMLDetailsElement | undefined>(undefined);
-  const [panel, setPanelSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [panel, setPanel] = createElement();
   const isOpen = createMemo(() => props.open ?? uncontrolled());
   const isDisabled = createMemo(() => latest(() => props.disabled) ?? false);
   // Rendered once, so an open disclosure doesn't animate in on mount; the driver keeps it in step after that.
   const initiallyOpen = createMemo(() => untrack(() => isOpen()));
   const panelId = createId("collapsible-panel");
   const setDetails = createRef(writeDetails);
-  const setPanel = createRef(writePanel);
   createDisclosure(details, panel, isOpen, "collapsible-panel", setOpen);
   // Content that loads or fails inside the open panel replaces what had focus: focus stays in the panel.
   createKeptFocus(panel, isOpen);

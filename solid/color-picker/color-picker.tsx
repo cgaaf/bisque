@@ -21,6 +21,7 @@ import {
   mergePropsExcept,
   withoutHandlers,
   createId,
+  createInputElement,
   createRef,
   createSafeProps,
   guardProps,
@@ -168,9 +169,6 @@ export function ColorPickerRoot(props: ColorPickerRootProps) {
       f()!.reset(next);
     }
   });
-  const writeHidden = action(function* (element: HTMLInputElement): Generator<unknown, void, any> {
-    setHiddenSignal(element);
-  });
   const f = useContext(field);
   const [uncontrolled, setUncontrolled] = createSignal<string>(
     untrack(() => props.defaultValue ?? "#000000"),
@@ -181,7 +179,7 @@ export function ColorPickerRoot(props: ColorPickerRootProps) {
   // Between a change and its commit the parts show `made`, whatever the owner's value is, as Slider does.
   const [changing, setChanging] = createSignal(false);
   const [revision, setRevision] = createSignal(0);
-  const [hidden, setHiddenSignal] = createSignal<HTMLInputElement | undefined>(undefined);
+  const [hidden, setHidden] = createInputElement();
   const groupName = createId("color-picker");
   // Often read from an answer that can fail: that is the app's to show, not the picker's.
   const safe: ColorPickerRootProps = createSafeProps();
@@ -209,7 +207,6 @@ export function ColorPickerRoot(props: ColorPickerRootProps) {
   const color = createMemo(() => known() ?? readColorOrBlack(current(), space(), gamut(), made()?.color));
   const value = createMemo(() => valueOf(color(), props.format, gamut()));
   createFormReset(hidden, reset);
-  const setHidden = createRef(writeHidden);
   const getChannelLabel = createMemo(() => props.getChannelLabel ?? channelName);
   const inField = fieldGroupProps(f);
   const own = createMemo(() =>
@@ -420,9 +417,6 @@ export function ColorPickerAreaThumb(props: DivProps) {
 
 // One of the area's range inputs, out of sight in the thumb.
 function AreaInput(props: { channel: ColorChannel; current: boolean; moved: number }) {
-  const write = action(function* (next: HTMLInputElement): Generator<unknown, void, any> {
-    writeElement(next);
-  });
   const change = action(function* (
     event: Event & { currentTarget: HTMLInputElement },
   ): Generator<unknown, void, any> {
@@ -432,8 +426,7 @@ function AreaInput(props: { channel: ColorChannel; current: boolean; moved: numb
   const current = createMemo(() => props.current);
   const moved = createMemo(() => props.moved);
   const c = useContext(colorPicker);
-  const [element, writeElement] = createSignal<HTMLInputElement | undefined>(undefined);
-  const setElement = createRef(write);
+  const [element, setElement] = createInputElement();
   createShownValue(
     element,
     createMemo(() => channelText(c().color, channel())),
@@ -476,9 +469,6 @@ export type ColorPickerSliderProps = {
 
 // Edits one channel: a native range input. Style its thumb with `::-webkit-slider-thumb` and `::-moz-range-thumb`.
 export function ColorPickerSlider(props: ColorPickerSliderProps) {
-  const write = action(function* (next: HTMLInputElement): Generator<unknown, void, any> {
-    writeElement(next);
-  });
   const drag = action(function* (
     event: Event & { currentTarget: HTMLInputElement },
   ): Generator<unknown, void, any> {
@@ -494,8 +484,7 @@ export function ColorPickerSlider(props: ColorPickerSliderProps) {
     c().change(c().color, true);
   });
   const c = useContext(colorPicker);
-  const [element, writeElement] = createSignal<HTMLInputElement | undefined>(undefined);
-  const setElement = createRef(write);
+  const [element, setElement] = createInputElement();
   const channel = createMemo(() => latest(() => props.channel) ?? defaultChannel(c().space, "slider"));
   const isVertical = createMemo(() => (latest(() => props.orientation) ?? "horizontal") === "vertical");
   const text = createMemo(() => channelText(c().color, channel()));
@@ -537,17 +526,13 @@ export type ColorPickerChannelInputProps = {
 // Edits one channel as a number: a native number input, which sets the color on Enter, when it is left and with its
 // arrows.
 export function ColorPickerChannelInput(props: ColorPickerChannelInputProps) {
-  const write = action(function* (next: HTMLInputElement): Generator<unknown, void, any> {
-    writeElement(next);
-  });
   const change = action(function* (
     event: Event & { currentTarget: HTMLInputElement },
   ): Generator<unknown, void, any> {
     c().change(withChannel(c().color, channel(), event.currentTarget.valueAsNumber), true);
   });
   const c = useContext(colorPicker);
-  const [element, writeElement] = createSignal<HTMLInputElement | undefined>(undefined);
-  const setElement = createRef(write);
+  const [element, setElement] = createInputElement();
   const channel = createMemo(() => latest(() => props.channel));
   createShownValue(
     element,
@@ -569,9 +554,6 @@ export function ColorPickerChannelInput(props: ColorPickerChannelInputProps) {
 // The value as text. It reads any CSS color on Enter or when it is left; text that isn't one goes back to the value, and
 // so does all of it on Escape.
 export function ColorPickerInput(props: Omit<InputProps, "value">) {
-  const write = action(function* (next: HTMLInputElement): Generator<unknown, void, any> {
-    writeElement(next);
-  });
   const change = action(function* (
     event: Event & { currentTarget: HTMLInputElement },
   ): Generator<unknown, void, any> {
@@ -585,8 +567,7 @@ export function ColorPickerInput(props: Omit<InputProps, "value">) {
     }
   });
   const c = useContext(colorPicker);
-  const [element, writeElement] = createSignal<HTMLInputElement | undefined>(undefined);
-  const setElement = createRef(write);
+  const [element, setElement] = createInputElement();
   const value = createMemo(() => c().value);
   createShownValue(
     element,
@@ -631,16 +612,12 @@ export type ColorPickerSwatchItemProps = {
 // One preset: a native radio, checked while the picker has its color, however that is written. Name it with
 // `aria-label`; its name is the value until then.
 export function ColorPickerSwatchItem(props: ColorPickerSwatchItemProps) {
-  const write = action(function* (next: HTMLInputElement): Generator<unknown, void, any> {
-    writeElement(next);
-  });
   // Gray keeps the hue that was there.
   const pick = action(function* (): Generator<unknown, void, any> {
     c().change(readColorOrBlack(value(), c().space, c().gamut, c().color), true);
   });
   const c = useContext(colorPicker);
-  const [element, writeElement] = createSignal<HTMLInputElement | undefined>(undefined);
-  const setElement = createRef(write);
+  const [element, setElement] = createInputElement();
   const value = createMemo(() => latest(() => props.value));
   const color = createMemo(() => readColorOrBlack(value(), c().space, c().gamut, undefined));
   const isChecked = createMemo(() => sameColor(color(), c().color));

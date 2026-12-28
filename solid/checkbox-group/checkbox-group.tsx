@@ -5,7 +5,7 @@ import { latest, watch } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,
-  createRef,
+  createElement,
   createSafeProps,
   guardProps,
 } from "../../src/internal/impl/props.ts";
@@ -66,9 +66,6 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
       f()!.reset(next);
     }
   });
-  const writeElement = action(function* (div: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(div);
-  });
   const pressParent = action(function* (): Generator<unknown, void, any> {
     if (saved().length === 0 || saved().length === all().length) {
       commit(current().length === all().length ? [] : [...all()]);
@@ -112,14 +109,13 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
   );
   const [status, setStatus] = createSignal<"mixed" | "on" | "off">("mixed");
   const [revision, setRevision] = createSignal(0);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   // What a form reset puts back. Each box's `defaultChecked` is whether this list holds its value.
   const initialValue = createMemo(() => untrack(() => [...current()]));
   const all = createMemo(() => latest(() => props.allValues) ?? []);
   const isDisabled = createMemo(() => givenDisabled() || (f()?.disabled ?? false));
   // The group answers a reset for all its boxes, so it is reported once.
   createFormReset(element, reset);
-  const setElement = createRef(writeElement);
   const shared = createFields(
     createMemo(() => ({
       value: current(),

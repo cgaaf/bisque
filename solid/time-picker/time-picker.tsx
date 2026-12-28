@@ -58,7 +58,7 @@ import { latest, watch } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,
-  createRef,
+  createElement,
   createSafeProps,
   guardProps,
 } from "../../src/internal/impl/props.ts";
@@ -767,9 +767,6 @@ export type TimePickerOptionsProps = {
 
 // One listbox of whole times every `interval` minutes, from 00:00: the scheduling variant, instead of the columns.
 export function TimePickerOptions(props: TimePickerOptionsProps) {
-  const remember = action(function* (list: HTMLElement): Generator<unknown, void, any> {
-    writeElement(list);
-  });
   const c = useContext(timePicker);
   const interval = createMemo(() => (props.interval === undefined ? 30 : props.interval));
   const locale = createMemo(() => c().locale);
@@ -784,8 +781,7 @@ export function TimePickerOptions(props: TimePickerOptionsProps) {
   );
   const optionsNow = createMemo(() => (dense() ? [] : allTimes()));
   const options = createProjection(() => optionsNow(), [], { key: "value" });
-  const [element, writeElement] = createSignal<HTMLElement | undefined>(undefined);
-  const setElement = createRef(remember);
+  const [element, setElement] = createElement();
   const own = timePickerOptions(c, interval);
   createTimeOptionWindow(
     element,

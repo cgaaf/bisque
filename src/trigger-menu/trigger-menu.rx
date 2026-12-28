@@ -2,7 +2,7 @@
 // the popup is placed at the trigger. The text is a Textarea, an Input or a TokenInput inside the root.
 //
 // What is typed is read from the field itself, so the field keeps its own value, and undo takes back a choice.
-import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId, createElement, createSafeProps, guardProps } from "../internal/props.js"
 import { createOptionList } from "../internal/option-list.js"
 import { createTriggerMatch } from "../internal/trigger-menu.js"
 import { createPopoverState, popoverPopupProps, PopoverState } from "../internal/popover.rx"
@@ -79,9 +79,9 @@ export type TriggerMenuRootProps = {
 }
 
 export component TriggerMenuRoot(props: TriggerMenuRootProps) {
-  source field: HTMLElement | undefined := undefined
+  [field, setField] = createElement()
   // The popup again, apart from the popover's state: whether that opens depends on what is counted in this element.
-  source popup: HTMLElement | undefined := undefined
+  [popup, setPopup] = createElement()
   source hasEmpty: boolean := false
   id = createId("trigger-menu")
   triggers = latest props.triggers
@@ -134,11 +134,7 @@ export component TriggerMenuRoot(props: TriggerMenuRootProps) {
     }
   }
   action start(next: string) { actions.start(next) }
-  action writeField(element: HTMLElement) { field := element }
   action setHasEmpty(present: boolean) { hasEmpty := present }
-  action writePopup(element: HTMLElement) { popup := element }
-  setField = createRef(writeField)
-  setPopup = createRef(writePopup)
 
   {if true {
     provide triggerMenu = {

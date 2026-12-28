@@ -26,7 +26,7 @@
 //
 // Not here: editing a tag in place (Ark's double-click edit), and right-to-left arrow keys (ArrowLeft always
 // moves toward the first tag).
-import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createElement, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { focusElement } from "../internal/dom.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { createInputValue } from "../internal/listbox.js"
@@ -143,7 +143,7 @@ export component TagsInputRoot(props: TagsInputRootProps) {
   source highlighted: number | undefined := undefined
   source announcement := ""
   source input: HTMLInputElement | undefined := undefined
-  source element: HTMLElement | undefined := undefined
+  [element, setElement] = createElement()
   // `value`, `disabled` and `readOnly` are often read from an answer that can fail (`value={saved}` with
   // `saved = await load()`): a failure there is the app's to show, in its `errored` region, not the root's.
   safe: TagsInputRootProps = createSafeProps()
@@ -288,9 +288,7 @@ export component TagsInputRoot(props: TagsInputRootProps) {
     input := next
     if (f) { f.setInput(next) }
   }
-  action writeElement(next: HTMLElement) { element := next }
   setInput = createRef(writeInput)
-  setElement = createRef(writeElement)
 
   self: TagsInputContext = createFields({
     value: current,

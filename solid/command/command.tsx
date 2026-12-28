@@ -22,7 +22,8 @@ import {
   mergeProps,
   withoutHandlers,
   createId,
-  createRef,
+  createElement,
+  createInputElement,
   createSafeProps,
   guardProps,
 } from "../../src/internal/impl/props.ts";
@@ -169,18 +170,9 @@ export function CommandRoot(props: CommandRootProps) {
   const run = action(function* (value: string): Generator<unknown, void, any> {
     keys.run(value);
   });
-  const writeRoot = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setRootSignal(element);
-  });
-  const writeInput = action(function* (element: HTMLInputElement): Generator<unknown, void, any> {
-    setInputSignal(element);
-  });
-  const writeList = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setListSignal(element);
-  });
-  const [root, setRootSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const [input, setInputSignal] = createSignal<HTMLInputElement | undefined>(undefined);
-  const [list, setListSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [root, setRoot] = createElement();
+  const [input, setInput] = createInputElement();
+  const [list, setList] = createElement();
   const [typed, setTyped] = createSignal<string>(untrack(() => props.defaultQuery ?? ""));
   // Held as they are given, not seeded with a list: a list would be a store, which compares item by item.
   const initialPages = createMemo(() => untrack(() => [...(props.defaultPages ?? [])]));
@@ -211,9 +203,6 @@ export function CommandRoot(props: CommandRootProps) {
   }));
   const [count, keys] = createOptionList(input, list, query, options, highlighted);
   createInputValue(input, query);
-  const setRoot = createRef(writeRoot);
-  const setInput = createRef(writeInput);
-  const setList = createRef(writeList);
   const rest = omit(
     props,
     "onAction",

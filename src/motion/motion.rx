@@ -7,15 +7,13 @@
 // is, the container's height with it. `transition: height 200ms ease` on the container is how long and how, and none is
 // no movement. A child that is new has `data-entering` while its own animation runs, and one that is gone is kept with
 // `data-ending-style` while its animation does: style both with `@keyframes`. A row of a table has no exit.
-import { mergePropsExcept, createRef } from "../internal/props.js"
+import { mergePropsExcept, createElement } from "../internal/props.js"
 import { createMotion } from "../internal/motion.js"
 import { DivProps, PartProps } from "../types.rx"
 
 // Spread on the element that holds the children, where that is a part of its own, such as a SortableRoot or a card.
 export fn motionRoot(ref change: unknown): PartProps {
-  source element: HTMLElement | undefined := undefined
-  action write(next: HTMLElement) { element := next }
-  setElement = createRef(write)
+  [element, setElement] = createElement()
   _motion = createMotion(element, change)
   { ref: setElement }
 }

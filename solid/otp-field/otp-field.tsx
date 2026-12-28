@@ -33,6 +33,7 @@ import {
   mergeProps,
   mergePropsExcept,
   createId,
+  createInputElement,
   createRef,
   createSafeProps,
   guardProps,
@@ -545,9 +546,6 @@ export function otpFieldInput(
   c: Accessor<OTPFieldContext>,
   ariaLabel: Accessor<string | undefined>,
 ): Accessor<PartProps> {
-  const writeElement = action(function* (input: HTMLInputElement): Generator<unknown, void, any> {
-    setElementSignal(input);
-  });
   const mouseDown = action(function* (event: MouseEvent): Generator<unknown, void, any> {
     if (event.defaultPrevented || c().disabled) {
       return;
@@ -672,10 +670,9 @@ export function otpFieldInput(
     event.preventDefault();
     c().enter(index(), text, "input-paste", event.currentTarget);
   });
-  const [element, setElementSignal] = createSignal<HTMLInputElement | undefined>(undefined);
+  const [element, setElement] = createInputElement();
   // An IME composition in progress: its text is the IME's, shown as it is and entered once it ends.
   const composition = createComposition();
-  const setElement = createRef(writeElement);
   const index = createMemo(() => slotIndex(c().slots, element()));
   const slotChar = createMemo(() => otpCharAt(c().value, index()));
   const last = createMemo(() => (c().length > 1 ? c().length - 1 : 0));

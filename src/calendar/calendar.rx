@@ -56,7 +56,7 @@
 //   stays open; the next Escape closes the popup as usual.
 // - Otherwise the visible month doesn't follow a controlled `value`: pass `month` to choose it, or call
 //   `c.focusDate(value)`.
-import { mergeProps, mergePropsExcept, withoutHandlers, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createElement, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset, setInputValue, isEmptyView } from "../internal/field.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { isSameDay, isSameMonth, isDateInRange, isMonthInRange, isWeekend, today, monthGrid, weekdayNames, formatDayLabel, formatDayNumber, formatWeekNumber, monthOptions, yearOptions, dateMoveForKey, moveDate, normalizeRange, isInRange, isRangeStart, isRangeEnd, previewRange, rangeHasDisabledDate, dateToString } from "../internal/date.js"
@@ -243,7 +243,7 @@ fn calendarRootState(ref props: CalendarCoreProps, ref f: FieldContext | undefin
   source pendingRange: Pending := { anchor: undefined, hover: undefined }
   source focused: { date: PlainDate | undefined } := { date: undefined }
   source request: FocusRequest := { key: "", count: 0 }
-  source element: HTMLElement | undefined := undefined
+  [element, setElement] = createElement()
 
   // `value` is often read from an answer that can fail: a failure there is the app's to show, not the calendar's.
   // `null` is a controlled "nothing"; undefined leaves the calendar uncontrolled.
@@ -425,8 +425,6 @@ fn calendarRootState(ref props: CalendarCoreProps, ref f: FieldContext | undefin
     if (f) { f.reset(isRange ? start == undefined || end == undefined ? null : { start: dateToString(start), end: dateToString(end) } : date == undefined ? null : dateToString(date)) }
   }
   _reset = createFormReset(element, reset)
-  action writeElement(div: HTMLElement) { element := div }
-  setElement = createRef(writeElement)
 
   // Read through `latest` whole: a plain object below `latest` reads runs twice per action, the second time new
   // but equal, and every part below would run again (UNSTABLE_MEMO_OUTPUT, ../../.claude/skills/bisque-components/

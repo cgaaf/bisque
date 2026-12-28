@@ -3,7 +3,7 @@
 //
 // The sliders, the numbers and the presets are native inputs with `form=""`, which belong to no form: the form they are
 // in neither validates nor submits them. A hidden input holds the value for it.
-import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId, createInputElement, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createCheckedInput } from "../internal/checked-input.js"
 import { createShownValue, showValue } from "../internal/shown-value.js"
@@ -65,7 +65,7 @@ export component ColorPickerRoot(props: ColorPickerRootProps) {
   // Between a change and its commit the parts show `made`, whatever the owner's value is, as Slider does.
   source changing := false
   source revision := 0
-  source hidden: HTMLInputElement | undefined := undefined
+  [hidden, setHidden] = createInputElement()
   groupName = createId("color-picker")
   // Often read from an answer that can fail: that is the app's to show, not the picker's.
   safe: ColorPickerRootProps = createSafeProps()
@@ -125,8 +125,6 @@ export component ColorPickerRoot(props: ColorPickerRootProps) {
     }
     if (f) { f.reset(next) }
   }
-  action writeHidden(element: HTMLInputElement) { hidden := element }
-  setHidden = createRef(writeHidden)
   getChannelLabel = props.getChannelLabel ?? channelName
 
   {if true {
@@ -267,9 +265,7 @@ export component ColorPickerAreaThumb(props: DivProps) {
 // One of the area's range inputs, out of sight in the thumb.
 component AreaInput({ channel, current, moved }: { channel: ColorChannel; current: boolean; moved: number }) {
   c = use colorPicker
-  source element: HTMLInputElement | undefined := undefined
-  action write(next: HTMLInputElement) { element := next }
-  setElement = createRef(write)
+  [element, setElement] = createInputElement()
   _shown = createShownValue(element, channelText(c.color, channel), c.revision)
   effect (moved) { if (moved > 0 && current) { focusElement(element) } }
   action change(event: Event & { currentTarget: HTMLInputElement }) {
@@ -298,9 +294,7 @@ export type ColorPickerSliderProps = {
 // Edits one channel: a native range input. Style its thumb with `::-webkit-slider-thumb` and `::-moz-range-thumb`.
 export component ColorPickerSlider(props: ColorPickerSliderProps) {
   c = use colorPicker
-  source element: HTMLInputElement | undefined := undefined
-  action write(next: HTMLInputElement) { element := next }
-  setElement = createRef(write)
+  [element, setElement] = createInputElement()
   channel = latest props.channel ?? defaultChannel(c.space, "slider")
   isVertical = (latest props.orientation ?? "horizontal") == "vertical"
   text = channelText(c.color, channel)
@@ -343,9 +337,7 @@ export type ColorPickerChannelInputProps = {
 // arrows.
 export component ColorPickerChannelInput(props: ColorPickerChannelInputProps) {
   c = use colorPicker
-  source element: HTMLInputElement | undefined := undefined
-  action write(next: HTMLInputElement) { element := next }
-  setElement = createRef(write)
+  [element, setElement] = createInputElement()
   channel = latest props.channel
   _shown = createShownValue(element, channelText(c.color, channel), c.revision)
   action change(event: Event & { currentTarget: HTMLInputElement }) {
@@ -361,9 +353,7 @@ export component ColorPickerChannelInput(props: ColorPickerChannelInputProps) {
 // so does all of it on Escape.
 export component ColorPickerInput(props: Omit<InputProps, "value">) {
   c = use colorPicker
-  source element: HTMLInputElement | undefined := undefined
-  action write(next: HTMLInputElement) { element := next }
-  setElement = createRef(write)
+  [element, setElement] = createInputElement()
   value = c.value
   _shown = createShownValue(element, value, c.revision)
   action change(event: Event & { currentTarget: HTMLInputElement }) {
@@ -415,9 +405,7 @@ export type ColorPickerSwatchItemProps = {
 // `aria-label`; its name is the value until then.
 export component ColorPickerSwatchItem(props: ColorPickerSwatchItemProps) {
   c = use colorPicker
-  source element: HTMLInputElement | undefined := undefined
-  action write(next: HTMLInputElement) { element := next }
-  setElement = createRef(write)
+  [element, setElement] = createInputElement()
   value = latest props.value
   color = readColorOrBlack(value, c.space, c.gamut, undefined)
   isChecked = sameColor(color, c.color)

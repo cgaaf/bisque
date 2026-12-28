@@ -20,7 +20,7 @@
 //
 // Never put a table, row or column in a `source` or a keyed equation: both wrap it in a store, which breaks it.
 // The data and the state (`rows`, `state`) are fine there.
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createInputElement, createRef } from "../internal/props.js"
 import { dragColumn, resizeKey, fitColumn, columnWidth, createCheckbox, filterText } from "../internal/table.js"
 import { createInputValue } from "../internal/listbox.js"
 import { ButtonProps, InputProps, SpanProps, TableProps, TableSectionProps, TableHeaderCellProps, TableRowProps, PartProps } from "../types.rx"
@@ -314,9 +314,7 @@ export type TableColumnFilterProps = {
 // A text input that filters by its column. For anything else (a list of choices from `column.counts`, a range
 // between the ends of `column.range`) call `column.setFilter` from a control of your own.
 export component TableColumnFilter({ column, children, ...rest }: TableColumnFilterProps) {
-  source element: HTMLInputElement | undefined := undefined
-  action writeElement(input: HTMLInputElement) { element := input }
-  setElement = createRef(writeElement)
+  [element, setElement] = createInputElement()
   // Written to the input only when it differs, so a filter set elsewhere (a reset button) shows, and typing
   // is never overwritten.
   _value = createInputValue(element, filterText(column.filter))
@@ -337,9 +335,7 @@ export type TableSearchProps = {
 
 // A search input over every column: rows are kept that have each of its words in some column.
 export component TableSearch({ table, children, ...rest }: TableSearchProps) {
-  source element: HTMLInputElement | undefined := undefined
-  action writeElement(input: HTMLInputElement) { element := input }
-  setElement = createRef(writeElement)
+  [element, setElement] = createInputElement()
   text = table.state.search
   _value = createInputValue(element, text)
   action input(event: InputEvent & { currentTarget: HTMLInputElement }) { table.set("search", event.currentTarget.value) }

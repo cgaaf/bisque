@@ -1,7 +1,7 @@
 // What every anchored popup shares (popover, menu, select, tooltip): open state that may be controlled, the
 // trigger and popup elements, and a native `popover` element kept in step with that state. The browser provides
 // the top layer, light dismiss, Escape and the placement against the trigger (../internal/native.js).
-import { createId, createRef } from "./props.js"
+import { createId, createElement } from "./props.js"
 import { createNativePopover, createPlacement, createPopupProps, arrowStyle } from "./native.js"
 import { PartProps, Placement, PlacementProps } from "../types.rx"
 
@@ -25,8 +25,8 @@ export type PopoverState = {
 // `controlled` is the `open` prop (undefined when the consumer leaves it out), `initial` the `defaultOpen` one.
 export fn createPopoverState(ref controlled: boolean | undefined, initial: boolean, ref onOpenChange: (((open: boolean) => void) | undefined)): PopoverState {
   source uncontrolled: boolean := initial
-  source trigger: HTMLElement | undefined := undefined
-  source popup: HTMLElement | undefined := undefined
+  [trigger, setTrigger] = createElement()
+  [popup, setPopup] = createElement()
   isOpen = controlled ?? uncontrolled
   popupId = createId("popup")
 
@@ -37,10 +37,6 @@ export fn createPopoverState(ref controlled: boolean | undefined, initial: boole
     if (next) { onFlush(() => { present() }) }
     if (onOpenChange) { onOpenChange(next) }
   }
-  action writeTrigger(element: HTMLElement) { trigger := element }
-  action writePopup(element: HTMLElement) { popup := element }
-  setTrigger = createRef(writeTrigger)
-  setPopup = createRef(writePopup)
 
   [built, present] = createNativePopover(popup, isOpen, trigger, setOpen)
   fn mounted(): boolean => built

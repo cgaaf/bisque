@@ -18,7 +18,7 @@ import {
   mergeProps,
   mergePropsExcept,
   createId,
-  createRef,
+  createElement,
   createSafeProps,
   guardProps,
 } from "../../src/internal/impl/props.ts";
@@ -127,18 +127,12 @@ export function CarouselRoot(props: CarouselRootProps) {
       setPlaying(false);
     }
   });
-  const writeRoot = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setRootSignal(element);
-  });
-  const writeViewport = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setViewportSignal(element);
-  });
   const [uncontrolled, setUncontrolled] = createSignal<number>(untrack(() => props.defaultPage ?? 1));
   const [started, setStarted] = createSignal<boolean>(
     untrack(() => (props.defaultPlaying ?? false) && !prefersReducedMotion()),
   );
-  const [root, setRootSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const [viewport, setViewportSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [root, setRoot] = createElement();
+  const [viewport, setViewport] = createElement();
   const viewportId = createId("carousel");
   // Often read from an answer that can fail: that is the app's to show.
   const safe: CarouselRootProps = createSafeProps();
@@ -174,8 +168,6 @@ export function CarouselRoot(props: CarouselRootProps) {
     page,
     turn,
   );
-  const setRoot = createRef(writeRoot);
-  const setViewport = createRef(writeViewport);
   const own = createMemo(() => ({
     role: "region",
     "aria-roledescription": "carousel",
@@ -288,12 +280,8 @@ export function CarouselViewport(props: DivProps) {
 
 // One slide.
 export function CarouselItem(props: DivProps) {
-  const write = action(function* (next: HTMLElement): Generator<unknown, void, any> {
-    writeElement(next);
-  });
   const c = useContext(carousel);
-  const [element, writeElement] = createSignal<HTMLElement | undefined>(undefined);
-  const setElement = createRef(write);
+  const [element, setElement] = createElement();
   const layout = createMemo(() => c().layout);
   const index = createMemo(() => layout().slides.findIndex((slide) => slide === element()));
   const page = createMemo(() => layout().pageOf[index()]);

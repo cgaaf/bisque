@@ -48,6 +48,7 @@ import {
   mergeProps,
   mergePropsExcept,
   createId,
+  createElement,
   createRef,
   createSafeProps,
   guardProps,
@@ -224,9 +225,6 @@ export function sortableGroup(g: Accessor<SortableGroupContext>): Accessor<PartP
 // Lists that share a group: an item can be dragged from one into another. The group owns every list's order;
 // give each SortableRoot inside it a `listId`.
 export function SortableGroup(props: SortableGroupProps) {
-  const writeElement = action(function* (el: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(el);
-  });
   const announce = action(function* (text: string): Generator<unknown, void, any> {
     setMessage(text);
   });
@@ -292,7 +290,7 @@ export function SortableGroup(props: SortableGroupProps) {
   );
   // The order this group moved to on a drop and shows until its owner's `onValueChange` has run (see Slider).
   const [draft, setDraft] = createSignal<SortableLists | undefined>(undefined);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   const [message, setMessage] = createSignal("");
   const safe: SortableGroupProps = createSafeProps();
   guardProps(
@@ -306,7 +304,6 @@ export function SortableGroup(props: SortableGroupProps) {
   const lists = createMemo(() => draft() ?? givenValue() ?? uncontrolled());
   const texts = createMemo(() => sortableMessages(latest(() => props.messages)));
   const instructionsId = createId("sortable-instructions");
-  const setElement = createRef(writeElement);
   const drag = createSortable(
     element,
     createMemo(() => ({ disabled: givenDisabled(), messages: texts() })),
@@ -398,9 +395,6 @@ export function sortableRoot(c: Accessor<SortableContext>): Accessor<PartProps> 
 
 // One list. It owns its order, or, in a SortableGroup, shows the group's order for its `listId`.
 export function SortableRoot(props: SortableRootProps) {
-  const writeElement = action(function* (el: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(el);
-  });
   const announce = action(function* (text: string): Generator<unknown, void, any> {
     setMessage(text);
   });
@@ -467,7 +461,7 @@ export function SortableRoot(props: SortableRootProps) {
   // The order this list moved to on a drop and shows until its owner's `onValueChange` has run: an owner that
   // saves before writing `value` shows the old order meanwhile, an optimistic one its guess (see Slider's draft).
   const [draft, setDraft] = createSignal<string[] | undefined>(undefined);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   const [message, setMessage] = createSignal("");
   const listId = createMemo(() => props.listId ?? "");
   const safe: SortableRootProps = createSafeProps();
@@ -491,7 +485,6 @@ export function SortableRoot(props: SortableRootProps) {
   const texts = createMemo(() => (g().present ? g().messages : ownTexts()));
   const ownInstructions = createId("sortable-instructions");
   const instructionsId = createMemo(() => (g().present ? g().instructionsId : ownInstructions));
-  const setElement = createRef(writeElement);
   // In a group the group's element runs the drag, across all its lists.
   const ownDrag = createSortable(
     createMemo(() => (g().present ? undefined : element())),

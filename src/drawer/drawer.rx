@@ -7,7 +7,7 @@
 // and `[data-swiping]::backdrop` matches while it is dragged. A custom part reads both contexts: `dialog` (and the
 // `dialog*` props functions) from ../dialog/dialog.rx, and `drawer` from here.
 import { DialogRoot, DialogTrigger, DialogTitle, DialogDescription, DialogClose, dialog, dialogPopup, DialogContext } from "../dialog/dialog.rx"
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createElement } from "../internal/props.js"
 import { createSwipe } from "../internal/swipe.js"
 import { ButtonProps, DialogElementProps, DivProps, HeadingProps, ParagraphProps, PartProps } from "../types.rx"
 
@@ -49,7 +49,7 @@ export type DrawerRootProps = {
 
 export component DrawerRoot(props: DrawerRootProps) {
   source uncontrolled: boolean := peek(props.defaultOpen ?? false)
-  source popup: HTMLElement | undefined := undefined
+  [popup, setPopup] = createElement()
   source swipeDismissed: boolean := false
   isOpen = props.open ?? uncontrolled
   direction = props.swipeDirection ?? "down"
@@ -68,8 +68,6 @@ export component DrawerRoot(props: DrawerRootProps) {
     swipeDismissed := true
     setOpen(false)
   }
-  action writePopup(element: HTMLElement) { popup := element }
-  setPopup = createRef(writePopup)
 
   // Mouse presses in DrawerContent don't start a swipe, so its text can be selected; touch still swipes.
   swipe = createSwipe(popup, { enabled: isOpen, directions: [direction], threshold: props.swipeThreshold ?? 0, velocity: 0.5, textSelector: "[data-drawer-content]" }, swiped)

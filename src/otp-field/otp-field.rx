@@ -15,7 +15,7 @@
 // (`onValueComplete`, `autoSubmit`), and the Field wiring. Keeping a whole code in one native input was tried and
 // can't do this: `maxlength` cuts a pasted "12 34-56" to "12 34-" before anything can strip the spaces, and nothing
 // can style each character as a slot.
-import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createInputElement, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { otpSlotPattern, otpRootPattern, otpInputMode, normalizeOtpValueWithDetails, normalizeOtpValue, replaceOtpValue, removeOtpCharacter, otpLength, otpCharAt, createSlotOrder, slotIndex, createSlotText, restoreSlot, selectSlot, focusSlot, isFullySelected, containsNode, clipboardText, isAndroid, createComposition, isRtl, createOTPWatch, createLabelFallback, joinIds } from "../internal/otp-field.js"
@@ -343,11 +343,9 @@ export component OTPFieldRoot(props: OTPFieldRootProps) {
 // empty one. A paste, a fill or several typed characters are spread from this slot on. Only the first slot takes an
 // `aria-label`'s place from the field's label; the others keep one they are given ("Character 2 of 6").
 export fn otpFieldInput(ref c: OTPFieldContext, ref ariaLabel: string | undefined): PartProps {
-  source element: HTMLInputElement | undefined := undefined
+  [element, setElement] = createInputElement()
   // An IME composition in progress: its text is the IME's, shown as it is and entered once it ends.
   composition = createComposition()
-  action writeElement(input: HTMLInputElement) { element := input }
-  setElement = createRef(writeElement)
   index = slotIndex(c.slots, element)
   slotChar = otpCharAt(c.value, index)
   last = c.length > 1 ? c.length - 1 : 0

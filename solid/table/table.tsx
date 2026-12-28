@@ -24,7 +24,7 @@
 // The data and the state (`rows`, `state`) are fine there.
 import { For, Show, action, createMemo, createSignal, omit, type Accessor } from "solid-js";
 import { latest } from "../watch.ts";
-import { mergeProps, createRef } from "../../src/internal/impl/props.ts";
+import { mergeProps, createInputElement, createRef } from "../../src/internal/impl/props.ts";
 import {
   dragColumn,
   resizeKey,
@@ -423,9 +423,6 @@ export type TableColumnFilterProps = {
 // A text input that filters by its column. For anything else (a list of choices from `column.counts`, a range
 // between the ends of `column.range`) call `column.setFilter` from a control of your own.
 export function TableColumnFilter(props: TableColumnFilterProps) {
-  const writeElement = action(function* (input: HTMLInputElement): Generator<unknown, void, any> {
-    setElementSignal(input);
-  });
   const input = action(function* (
     event: InputEvent & { currentTarget: HTMLInputElement },
   ): Generator<unknown, void, any> {
@@ -433,8 +430,7 @@ export function TableColumnFilter(props: TableColumnFilterProps) {
   });
   const column = createMemo(() => props.column);
   const rest = omit(props, "column", "children");
-  const [element, setElementSignal] = createSignal<HTMLInputElement | undefined>(undefined);
-  const setElement = createRef(writeElement);
+  const [element, setElement] = createInputElement();
   // Written to the input only when it differs, so a filter set elsewhere (a reset button) shows, and typing
   // is never overwritten.
   createInputValue(
@@ -462,9 +458,6 @@ export type TableSearchProps = {
 
 // A search input over every column: rows are kept that have each of its words in some column.
 export function TableSearch(props: TableSearchProps) {
-  const writeElement = action(function* (input: HTMLInputElement): Generator<unknown, void, any> {
-    setElementSignal(input);
-  });
   const input = action(function* (
     event: InputEvent & { currentTarget: HTMLInputElement },
   ): Generator<unknown, void, any> {
@@ -472,8 +465,7 @@ export function TableSearch(props: TableSearchProps) {
   });
   const table = createMemo(() => props.table);
   const rest = omit(props, "table", "children");
-  const [element, setElementSignal] = createSignal<HTMLInputElement | undefined>(undefined);
-  const setElement = createRef(writeElement);
+  const [element, setElement] = createInputElement();
   const text = createMemo(() => table().state.search);
   createInputValue(element, text);
   const own = createMemo(() => ({

@@ -1,0 +1,19 @@
+import { PopoverRoot, PopoverTrigger, PopoverPopup } from "../popover.rx"
+import { onceSettled } from "./settled.js"
+
+component Editor() {
+  _focus = onceSettled("first")
+  <PopoverRoot>
+    <PopoverTrigger id="first">First</PopoverTrigger>
+    <PopoverPopup aria-label="Choices">Choices</PopoverPopup>
+  </PopoverRoot>
+}
+
+// What an app does once its elements are in the page, around a popover.
+export default component Fixture() {
+  source editing := false
+  <main>
+    <button onClick={() => { editing := true }}>Edit</button>
+    {if editing { <Editor /> }}
+  </main>
+}

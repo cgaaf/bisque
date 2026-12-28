@@ -1,8 +1,8 @@
 // Generated from src/button/button.rx: change that.
 
-import { action, createMemo, createSignal, omit, type Accessor } from "solid-js";
+import { action, createMemo, omit, type Accessor } from "solid-js";
 import { latest } from "../watch.ts";
-import { mergeProps, createRef } from "../../src/internal/impl/props.ts";
+import { mergeProps, createElement } from "../../src/internal/impl/props.ts";
 import { createFocusKeeper } from "../../src/internal/impl/focus-keeper.ts";
 import { clickElement } from "../internal/dom.ts";
 import { type ButtonProps, type PartProps } from "../types.tsx";
@@ -22,9 +22,6 @@ export type ButtonOptions = {
 // Button behaviour for the element that plays one. The consumer's activation handlers must be dropped while it
 // is disabled: `mergeProps(button(o), gateButtonHandlers(rest, disabled))`.
 export function button(o: Accessor<ButtonOptions>): Accessor<PartProps> {
-  const writeElement = action(function* (el: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(el);
-  });
   const click = action(function* (event: MouseEvent): Generator<unknown, void, any> {
     if (disabled()) {
       event.preventDefault();
@@ -73,8 +70,7 @@ export function button(o: Accessor<ButtonOptions>): Accessor<PartProps> {
   const focusable = createMemo(() => latest(() => o().focusableWhenDisabled) ?? false);
   const native = createMemo(() => latest(() => o().native) ?? true);
   const composite = createMemo(() => latest(() => o().composite) ?? false);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const setElement = createRef(writeElement);
+  const [element, setElement] = createElement();
   // A native button disabled while it has focus (`disabled={pending? request}`) loses it; it takes focus back when
   // re-enabled, if focus hasn't moved elsewhere.
   createFocusKeeper(

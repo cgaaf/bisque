@@ -1,7 +1,7 @@
 // Slides shown a page at a time. The viewport scrolls and snaps natively, so swipes, trackpads and the scrollbar work,
 // and so does the page before any script runs. The library reads which page is showing and scrolls to another: for
 // the buttons, the indicators, the arrow keys, rotation and the owner.
-import { mergeProps, mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createElement, createSafeProps, guardProps } from "../internal/props.js"
 import { CarouselAlign, CarouselLayout, createCarousel, createRotation, prefersReducedMotion, isFocusVisible } from "../internal/carousel.js"
 import { ButtonProps, DivProps, PartProps } from "../types.rx"
 
@@ -63,8 +63,8 @@ fn slideLabel(index: number, count: number): string => `${index + 1} of ${count}
 export component CarouselRoot(props: CarouselRootProps) {
   source uncontrolled: number := peek(props.defaultPage ?? 1)
   source started: boolean := peek((props.defaultPlaying ?? false) && !prefersReducedMotion())
-  source root: HTMLElement | undefined := undefined
-  source viewport: HTMLElement | undefined := undefined
+  [root, setRoot] = createElement()
+  [viewport, setViewport] = createElement()
   viewportId = createId("carousel")
   // Often read from an answer that can fail: that is the app's to show.
   safe: CarouselRootProps = createSafeProps()
@@ -109,10 +109,6 @@ export component CarouselRoot(props: CarouselRootProps) {
   paused = createRotation(root, isPlaying && count > 1, interval, page, turn)
   // The keyboard moving in stops it: what is being read or used must stay.
   action focusIn(event: FocusEvent) { if (isFocusVisible(event)) { setPlaying(false) } }
-  action writeRoot(element: HTMLElement) { root := element }
-  action writeViewport(element: HTMLElement) { viewport := element }
-  setRoot = createRef(writeRoot)
-  setViewport = createRef(writeViewport)
 
   {if true {
     provide carousel = {
@@ -192,9 +188,7 @@ export component CarouselViewport(props: DivProps) {
 // One slide.
 export component CarouselItem(props: DivProps) {
   c = use carousel
-  source element: HTMLElement | undefined := undefined
-  action write(next: HTMLElement) { element := next }
-  setElement = createRef(write)
+  [element, setElement] = createElement()
   layout = c.layout
   index = layout.slides.findIndex((slide) => slide == element)
   page = layout.pageOf[index]

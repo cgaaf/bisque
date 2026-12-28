@@ -31,6 +31,7 @@ import { latest, watch } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,
+  createElement,
   createRef,
   createSafeProps,
   guardProps,
@@ -346,12 +347,8 @@ export function fileUploadTrigger(c: Accessor<FileUploadContext>): Accessor<Part
 }
 
 export function FileUploadTrigger(props: ButtonProps) {
-  const writeElement = action(function* (button: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(button);
-  });
   const c = useContext(fileUpload);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const setElement = createRef(writeElement);
+  const [element, setElement] = createElement();
   // Disabled while it had focus (`disabled={pending? upload}`), it takes focus back when re-enabled.
   createFocusKeeper(
     element,
@@ -367,15 +364,11 @@ export function FileUploadTrigger(props: ButtonProps) {
 // are left to the page. It is not focusable and has no role: put a FileUploadTrigger in it (or beside it) for
 // everyone who doesn't drag. Dropped files go through the root's rules like picked ones.
 export function FileUploadDropZone(props: DivProps) {
-  const writeElement = action(function* (zone: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(zone);
-  });
   const drop = action(function* (files: File[]): Generator<unknown, void, any> {
     c().addFiles(files);
   });
   const c = useContext(fileUpload);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const setElement = createRef(writeElement);
+  const [element, setElement] = createElement();
   const isDisabled = createMemo(() => c().disabled);
   const accept = createMemo(() => c().accept);
   const room = createMemo(() => c().room);

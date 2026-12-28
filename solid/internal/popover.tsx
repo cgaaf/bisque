@@ -4,7 +4,7 @@
 // trigger and popup elements, and a native `popover` element kept in step with that state. The browser provides
 // the top layer, light dismiss, Escape and the placement against the trigger (../internal/native.js).
 import { action, createMemo, createSignal, onFlush, type Accessor } from "solid-js";
-import { createId, createRef } from "../../src/internal/impl/props.ts";
+import { createId, createElement } from "../../src/internal/impl/props.ts";
 import {
   createNativePopover,
   createPlacement,
@@ -54,19 +54,11 @@ export function createPopoverState(
       onOpenChange()!(next);
     }
   });
-  const writeTrigger = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setTriggerSignal(element);
-  });
-  const writePopup = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setPopupSignal(element);
-  });
   const [uncontrolled, setUncontrolled] = createSignal<boolean>(initial);
-  const [trigger, setTriggerSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const [popup, setPopupSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [trigger, setTrigger] = createElement();
+  const [popup, setPopup] = createElement();
   const isOpen = createMemo(() => controlled() ?? uncontrolled());
   const popupId = createId("popup");
-  const setTrigger = createRef(writeTrigger);
-  const setPopup = createRef(writePopup);
   const [built, present] = createNativePopover(popup, isOpen, trigger, setOpen);
   const placed = createPlacement(popup, trigger, isOpen);
   return createMemo<PopoverState>(() => ({

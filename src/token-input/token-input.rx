@@ -3,7 +3,7 @@
 //
 // The value is text, with each token written as `[@Ada Lovelace](mention:ada)`: what a form sends, what is copied, and
 // what `parseTokens` in ../internal/token-input.js reads. A hidden <textarea> holds it for the form and the field.
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createElement, createRef } from "../internal/props.js"
 import { createTokenInput } from "../internal/token-input.js"
 import { submitByKey, setInputValue } from "../internal/field.js"
 import { createInputValue } from "../internal/listbox.js"
@@ -28,7 +28,7 @@ export type TokenInputProps = {
 
 export component TokenInput(props: TokenInputProps) {
   f = use field
-  source element: HTMLElement | undefined := undefined
+  [element, setElement] = createElement()
   source hidden: HTMLTextAreaElement | undefined := undefined
   { value, defaultValue, onValueChange, placeholder, name, required, disabled, readOnly, submitShortcut, ...rest } = props
   // As in Input: the app's handler runs in a change of its own.
@@ -52,9 +52,7 @@ export component TokenInput(props: TokenInputProps) {
   _stored = createInputValue(hidden, text)
 
   action keyDown(event: KeyboardEvent) { submitByKey(event, submitShortcut, hidden) }
-  action writeElement(next: HTMLElement) { element := next }
   action writeHidden(next: HTMLTextAreaElement) { hidden := next }
-  setElement = createRef(writeElement)
   setHidden = createRef(writeHidden)
   base = fieldControlProps(f)
   labelId = f?.labelId

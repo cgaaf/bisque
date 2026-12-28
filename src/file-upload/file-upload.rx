@@ -14,7 +14,7 @@
 // rejections with their reasons, a drop zone's drag state, removal buttons that keep focus in the list, and the
 // Field wiring. Uploading is not in scope: the family hands the app `File` objects through `onFilesChange`, and
 // the app sends them, tracks progress and retries.
-import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createElement, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { createFormReset } from "../internal/field.js"
 import { clickElement } from "../internal/dom.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
@@ -237,9 +237,7 @@ export fn fileUploadTrigger(ref c: FileUploadContext): PartProps {
 
 export component FileUploadTrigger(props: ButtonProps) {
   c = use fileUpload
-  source element: HTMLElement | undefined := undefined
-  action writeElement(button: HTMLElement) { element := button }
-  setElement = createRef(writeElement)
+  [element, setElement] = createElement()
   // Disabled while it had focus (`disabled={pending? upload}`), it takes focus back when re-enabled.
   _focus = createFocusKeeper(element, c.disabled)
   base = fileUploadTrigger(c)
@@ -254,9 +252,7 @@ export component FileUploadTrigger(props: ButtonProps) {
 // everyone who doesn't drag. Dropped files go through the root's rules like picked ones.
 export component FileUploadDropZone(props: DivProps) {
   c = use fileUpload
-  source element: HTMLElement | undefined := undefined
-  action writeElement(zone: HTMLElement) { element := zone }
-  setElement = createRef(writeElement)
+  [element, setElement] = createElement()
   action drop(files: File[]) { c.addFiles(files) }
   isDisabled = c.disabled
   accept = c.accept
