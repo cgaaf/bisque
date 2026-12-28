@@ -71,19 +71,23 @@ test("what is asked can come in, and what was there doesn't", async () => {
 test("a turn that is made again stays where it was", async () => {
   const app = mount(basic);
   await press(app, "ask");
+  await expect.poll(() => top(app, "n2")).toBe(0);
   await still(app);
+  await press(app, "rename");
+  await still(app);
+  expect(top(app, "n2_")).toBe(0);
   view(app).scrollTop = 40;
   await press(app, "rename");
   await still(app);
   expect(view(app).scrollTop).toBe(40);
-  expect(app.getByTestId("id").hasAttribute("data-current")).toBe(true);
+  expect(app.getByTestId("n2__").hasAttribute("data-current")).toBe(true);
   // The first of a conversation too.
   await press(app, "clear");
   await press(app, "ask");
   await press(app, "rename");
   await still(app);
-  expect(top(app, "id")).toBe(0);
-  expect(app.getByTestId("id").hasAttribute("data-current")).toBe(true);
+  expect(top(app, "n0_")).toBe(0);
+  expect(app.getByTestId("n0_").hasAttribute("data-current")).toBe(true);
 });
 
 test("the turn before gives its room back", async () => {
@@ -166,8 +170,9 @@ test("a hidden one is in its place once it is shown", async () => {
   await still(app);
   await press(app, "show");
   await press(app, "ask");
+  await press(app, "rename");
   await press(app, "show");
-  await expect.poll(() => top(app, "n2")).toBe(0);
+  await expect.poll(() => top(app, "n2_")).toBe(0);
   await press(app, "show");
   await press(app, "another");
   await press(app, "show");

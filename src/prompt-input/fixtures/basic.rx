@@ -5,13 +5,14 @@ export default component Fixture() {
   source sent: string[] := []
   source stops := 0
   source errors := 0
+  source typed := ""
   source replying: boolean := false
   source controlled := "draft"
   source here: boolean := true
   server = createServer()
   <>
     {if here {
-      <PromptInputRoot data-testid="form" replying={replying} onSend={(text) => { sent := [...sent, text]; return server.receive(text) }} onSendError={() => { errors := errors + 1 }} onStop={() => { stops := stops + 1; replying := false }}>
+      <PromptInputRoot data-testid="form" onValueChange={(next) => { typed := next }} replying={replying} onSend={(text) => { sent := [...sent, text]; return server.receive(text) }} onSendError={() => { errors := errors + 1 }} onStop={() => { stops := stops + 1; replying := false }}>
         <PromptInputField aria-label="Message" />
         <PromptInputSend>{replying ? "Stop" : "Send"}</PromptInputSend>
       </PromptInputRoot>
@@ -22,6 +23,7 @@ export default component Fixture() {
     <button onClick={() => { replying := !replying }}>reply</button>
     <output data-testid="sent">{sent.join("|")}</output>
     <output data-testid="stops">{stops}</output>
+    <output data-testid="typed">{typed}</output>
     <output data-testid="errors">{errors}</output>
     <PromptInputRoot value={controlled} onValueChange={(next) => { controlled := next }} onSend={(text) => { sent := [...sent, text] }}>
       <PromptInputField aria-label="Controlled" />

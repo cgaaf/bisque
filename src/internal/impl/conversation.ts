@@ -36,10 +36,17 @@ export function createConversation(
   const below = (view: HTMLElement) => {
     const last = known.at(-1);
     if (!last) return 0;
-    const said = document.createRange();
-    said.selectNodeContents(last);
-    const { top } = view.getBoundingClientRect();
-    return said.getBoundingClientRect().bottom - (top + view.clientTop + view.clientHeight);
+    const parts = [...last.children].filter((part) => part.getClientRects().length > 0);
+    const end = Math.max(
+      ...(parts.length > 0 ? parts : [last]).map((part) => part.getBoundingClientRect().bottom),
+    );
+    return end - (view.getBoundingClientRect().top + view.clientTop + view.clientHeight);
+  };
+
+  /** To the last turn, which goes to the top. */
+  const toTurn = (view: HTMLElement) => {
+    const top = known.at(-1)!.getBoundingClientRect().top - view.getBoundingClientRect().top - view.clientTop;
+    goTo(view, view.scrollTop + top - parseFloat(getComputedStyle(view).paddingTop), "smooth");
   };
 
   watch(viewport, (view) => {
@@ -57,36 +64,31 @@ export function createConversation(
       const last = known.at(-1);
       if (last && !before.includes(last)) {
         const id = last.getAttribute(TURN)!;
-        // The last turn was made again, as when its key changes from the app's to the server's.
+        // The turn that was asked last was made again, as when its key changes from the app's to the server's.
         const again =
           known.length === before.length &&
-          (known.length > 1 || isCurrent(before[0])) &&
+          isCurrent(before.at(-1)) &&
           before.slice(0, -1).every((turn, at) => turn === known[at]);
         // Several turns at once, or none of those that were there: another conversation, or one that was loaded.
         const goesOn =
           before.length > 0 ? before.some((turn) => known.includes(turn)) : known.length === 1 && begun;
-        if (again) {
-          if (isCurrent(before.at(-1))) setCurrent(id);
-        } else if (goesOn) {
+        if (again || goesOn) {
           setCurrent(id);
           // It has the room it is given for being the current one, and its attribute, before anything is measured: the
-          // styles it starts from (`@starting-style`) are those of its first moment.
+          // view isn't too short for a moment, and the styles it starts from (`@starting-style`) are those of its first.
           flush();
-          shown(view, () => {
-            const top = last.getBoundingClientRect().top - view.getBoundingClientRect().top - view.clientTop;
-            goTo(view, view.scrollTop + top - parseFloat(getComputedStyle(view).paddingTop), "smooth");
-          });
         } else {
           setCurrent(undefined);
-          shown(view, () => view.scrollTo({ top: view.scrollHeight, behavior: "instant" }));
         }
+        // The reader of a turn that was made again stays where they are.
+        if (!again) shown(view, goesOn ? () => toTurn(view) : () => goTo(view, view.scrollHeight, "instant"));
       } else {
         if (!known.some(isCurrent)) setCurrent(undefined);
         // Older turns came in above. The browser holds what is read in place, but not at the very top.
         const first = known.find((turn) => before.includes(turn));
         if (first && first !== known[0] && view.scrollTop === 0) {
           const moved = first.getBoundingClientRect().top - known[0].getBoundingClientRect().top;
-          view.scrollTo({ top: moved, behavior: "instant" });
+          goTo(view, moved, "instant");
         }
       }
       // Any part of the last turn may grow, and the turn itself hides that while it is higher than what is in it.

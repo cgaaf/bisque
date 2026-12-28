@@ -5,6 +5,6 @@ import type { Accessor } from "solid-js";
 type Implementation = typeof import("./impl/prompt-input.ts");
 type Conforms<Actual extends Declared, Declared> = Actual;
 export type Checked = [
-  Conforms<Implementation["createSending"], () => [Accessor<boolean>, (send: (text: string) => unknown, text: string, onError: (error: unknown) => void) => void]>,
+  Conforms<Implementation["createSending"], () => [Accessor<boolean>, (send: (text: string) => unknown, text: string, onError: (error: unknown, here: boolean) => void) => void]>,
   Conforms<Implementation["createTouchScreen"], () => Accessor<boolean>>,
 ];

@@ -68,7 +68,7 @@ export function PromptInputRoot(props: PromptInputRootProps) {
     }
   });
   const reset = action(function* (): Generator<unknown, void, any> {
-    if (value() !== first()) {
+    if (props.value === undefined && value() !== first()) {
       setValue(first());
     }
   });
@@ -95,18 +95,24 @@ export function PromptInputRoot(props: PromptInputRootProps) {
     }
     setValue("");
     if (props.onSend) {
-      start(props.onSend, text, (error) => {
-        failed(text, error);
+      start(props.onSend, text, (error, here) => {
+        failed(text, error, here);
       });
     }
   });
-  const failed = action(function* (text: string, error: unknown): Generator<unknown, void, any> {
-    setValue(
-      value() === ""
-        ? text
-        : `${text}
+  const failed = action(function* (
+    text: string,
+    error: unknown,
+    here: boolean,
+  ): Generator<unknown, void, any> {
+    if (here) {
+      setValue(
+        value() === ""
+          ? text
+          : `${text}
 ${value()}`,
-    );
+      );
+    }
     if (props.onSendError) {
       props.onSendError(error);
     } else {
@@ -114,9 +120,9 @@ ${value()}`,
     }
   });
   const [uncontrolled, setUncontrolled] = createSignal(untrack(() => props.defaultValue ?? ""));
-  const value = createMemo(() => props.value ?? uncontrolled());
-  const first = createMemo(() => untrack(() => value()));
+  const first = createMemo(() => untrack(() => props.defaultValue ?? ""));
   const [field, writeField] = createSignal<HTMLElement | undefined>(undefined);
+  const value = createMemo(() => props.value ?? uncontrolled());
   const isDisabled = createMemo(() => latest(() => props.disabled) ?? false);
   const isReplying = createMemo(() => latest(() => props.replying) ?? false);
   const canStop = createMemo(() => latest(() => props.onStop) !== undefined);
@@ -209,7 +215,7 @@ export function promptInputSend(c: Accessor<PromptInputContext>): Accessor<PartP
     }
   });
   const keyDown = action(function* (event: KeyboardEvent): Generator<unknown, void, any> {
-    if (event.repeat) {
+    if (event.repeat && event.key === "Enter") {
       event.preventDefault();
     }
   });

@@ -112,6 +112,11 @@ test("a reset puts the first text back", async () => {
   app.getByTestId<HTMLFormElement>("form").reset();
   await expect.poll(() => button(app, "Send").getAttribute("aria-disabled")).toBe("true");
   expect(field(app).value).toBe("");
+  // A text that the app holds is the app's.
+  await app.user.type(field(app, "Controlled"), "!");
+  field(app, "Controlled").form!.reset();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(field(app, "Controlled").value).toBe("draft!");
 });
 
 test("a failure is told to the app when the prompt input is gone by then", async () => {
@@ -122,6 +127,15 @@ test("a failure is told to the app when the prompt input is gone by then", async
   expect(app.queryByTestId("form")).toBeNull();
   await app.user.click(button(app, "fail"));
   await expect.poll(() => text(app, "errors")).toBe("1");
+  // The field it would be put back in isn't there: the app's text is left alone.
+  expect(text(app, "typed")).toBe("");
+});
+
+test("a key that is held to go on goes past the button", async () => {
+  const app = mount(basic);
+  await app.user.click(field(app));
+  await app.user.keyboard("{Tab>3}");
+  expect(document.activeElement).toBe(button(app, "fail"));
 });
 
 test("Enter that ends a composition doesn't send", async () => {

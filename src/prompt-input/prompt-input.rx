@@ -46,7 +46,7 @@ export type PromptInputRootProps = {
 
 export component PromptInputRoot(props: PromptInputRootProps) {
   source uncontrolled := peek(props.defaultValue ?? "")
-  first = peek(value)
+  first = peek(props.defaultValue ?? "")
   source field: HTMLElement | undefined := undefined
   value = props.value ?? uncontrolled
   isDisabled = latest props.disabled ?? false
@@ -64,7 +64,7 @@ export component PromptInputRoot(props: PromptInputRootProps) {
       onFlush(() => { report(next) })
     }
   }
-  action reset() { if (value != first) { setValue(first) } }
+  action reset() { if (props.value == undefined && value != first) { setValue(first) } }
   action setField(element: HTMLElement) { field := element }
   action stop() {
     if (props.onStop) {
@@ -80,10 +80,10 @@ export component PromptInputRoot(props: PromptInputRootProps) {
     if (!touch) { focusElement(field) }
     if (!ready || isReplying) { return }
     setValue("")
-    if (props.onSend) { start(props.onSend, text, (error) => { failed(text, error) }) }
+    if (props.onSend) { start(props.onSend, text, (error, here) => { failed(text, error, here) }) }
   }
-  action failed(text: string, error: unknown) {
-    setValue(value == "" ? text : `${text}\n${value}`)
+  action failed(text: string, error: unknown, here: boolean) {
+    if (here) { setValue(value == "" ? text : `${text}\n${value}`) }
     if (props.onSendError) { props.onSendError(error) } else { reportFailure(error) }
   }
 
@@ -143,7 +143,7 @@ export fn promptInputSend(ref c: PromptInputContext): PartProps {
     if (c.replying || isSecond) { event.preventDefault() }
     if (c.replying && c.ready && !isSecond) { c.stop() }
   }
-  action keyDown(event: KeyboardEvent) { if (event.repeat) { event.preventDefault() } }
+  action keyDown(event: KeyboardEvent) { if (event.repeat && event.key == "Enter") { event.preventDefault() } }
   {
     // Enter in the field presses the form's submit button, and mustn't stop a reply.
     type: isReplying ? "button" : "submit",
