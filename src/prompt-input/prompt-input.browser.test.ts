@@ -85,6 +85,45 @@ test("the second press of a double click on Send doesn't stop the reply", async 
   expect(text(app, "stops")).toBe("0");
 });
 
+test("a double click on Stop, or a key that is held, doesn't send what is in the field", async () => {
+  const app = mount(basic);
+  await app.user.click(button(app, "reply"));
+  await app.user.type(field(app), "not finished");
+  await app.user.dblClick(button(app, "Stop"));
+  await expect.poll(() => text(app, "stops")).toBe("1");
+  expect(field(app).value).toBe("not finished");
+  button(app, "Send").focus();
+  await app.user.keyboard("{Enter>3}");
+  await frame();
+  expect(text(app, "sent")).toBe("not finished");
+  await app.user.click(button(app, "answer"));
+  await app.user.click(button(app, "reply"));
+  await app.user.type(field(app), "nor this");
+  button(app, "Stop").focus();
+  await app.user.keyboard("{Enter>3}");
+  await frame();
+  expect(text(app, "stops")).toBe("2");
+  expect(field(app).value).toBe("nor this");
+});
+
+test("a reset puts the first text back", async () => {
+  const app = mount(basic);
+  await app.user.type(field(app), "one");
+  app.getByTestId<HTMLFormElement>("form").reset();
+  await expect.poll(() => button(app, "Send").getAttribute("aria-disabled")).toBe("true");
+  expect(field(app).value).toBe("");
+});
+
+test("a failure is told to the app when the prompt input is gone by then", async () => {
+  const app = mount(basic);
+  await app.user.type(field(app), "one{Enter}");
+  await expect.poll(() => text(app, "sent")).toBe("one");
+  await app.user.click(button(app, "leave"));
+  expect(app.queryByTestId("form")).toBeNull();
+  await app.user.click(button(app, "fail"));
+  await expect.poll(() => text(app, "errors")).toBe("1");
+});
+
 test("Enter that ends a composition doesn't send", async () => {
   const app = mount(basic);
   await app.user.type(field(app), "かな");

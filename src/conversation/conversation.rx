@@ -2,6 +2,7 @@
 // (`overflow-anchor`). This family adds where it is scrolled to: it opens at its end, and what the person asks next goes to
 // the top, with room below it for the reply. The reply then grows down the page, and nothing moves under the reader.
 import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
+import { focusElement } from "../internal/dom.js"
 import { createConversation } from "../internal/conversation.js"
 import { createKeyTest } from "../internal/shared.js"
 import { ButtonProps, DivProps, PartProps } from "../types.rx"
@@ -12,6 +13,7 @@ export type ConversationContext = {
   // Whether the turn with this id was added last.
   isCurrent: (id: string) => boolean
   scrollToEnd: () => void
+  focusViewport: () => void
   setViewport: (element: HTMLElement) => void
 }
 
@@ -22,10 +24,11 @@ export component ConversationRoot(props: DivProps) {
   source viewport: HTMLElement | undefined := undefined
   action setViewport(element: HTMLElement) { viewport := element }
   [current, atEnd, scrollToEnd] = createConversation(viewport)
+  action focusViewport() { focusElement(viewport) }
   isCurrent = createKeyTest(current == undefined ? [] : [current])
 
   {if true {
-    provide conversation = { atEnd: atEnd, isCurrent: isCurrent, scrollToEnd: scrollToEnd, setViewport: setViewport }
+    provide conversation = { atEnd: atEnd, isCurrent: isCurrent, scrollToEnd: scrollToEnd, focusViewport: focusViewport, setViewport: setViewport }
     { children } = props
     merged = latest mergeProps({ "data-at-end": atEnd ? "" : undefined }, props)
     <div {...merged}>{children}</div>
@@ -80,7 +83,11 @@ export component ConversationTurn(props: DivProps) {
 
 export fn conversationScrollButton(ref c: ConversationContext): PartProps {
   hidden = c.atEnd
-  action press() { c.scrollToEnd() }
+  // The button goes away, and what it scrolled takes its focus.
+  action press() {
+    c.focusViewport()
+    c.scrollToEnd()
+  }
   { type: "button", hidden: hidden ? true : undefined, onClick: press }
 }
 

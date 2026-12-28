@@ -1,6 +1,6 @@
 {
   "ConversationRoot": {
-    "description": "Holds the viewport, and what lies over it.",
+    "description": "Holds the viewport, and what lies over it. Render it once the conversation is loaded: a first turn that comes into an empty one counts as asked.",
     "dataAttributes": { "data-at-end": "Present while the end is in view." }
   },
   "ConversationViewport": {

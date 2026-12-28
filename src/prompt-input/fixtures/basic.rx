@@ -7,14 +7,18 @@ export default component Fixture() {
   source errors := 0
   source replying: boolean := false
   source controlled := "draft"
+  source here: boolean := true
   server = createServer()
   <>
-    <PromptInputRoot data-testid="form" replying={replying} onSend={(text) => { sent := [...sent, text]; return server.receive(text) }} onSendError={() => { errors := errors + 1 }} onStop={() => { stops := stops + 1; replying := false }}>
-      <PromptInputField aria-label="Message" />
-      <PromptInputSend>{replying ? "Stop" : "Send"}</PromptInputSend>
-    </PromptInputRoot>
+    {if here {
+      <PromptInputRoot data-testid="form" replying={replying} onSend={(text) => { sent := [...sent, text]; return server.receive(text) }} onSendError={() => { errors := errors + 1 }} onStop={() => { stops := stops + 1; replying := false }}>
+        <PromptInputField aria-label="Message" />
+        <PromptInputSend>{replying ? "Stop" : "Send"}</PromptInputSend>
+      </PromptInputRoot>
+    }}
     <button onClick={() => { server.answer() }}>answer</button>
     <button onClick={() => { server.fail() }}>fail</button>
+    <button onClick={() => { here := false }}>leave</button>
     <button onClick={() => { replying := !replying }}>reply</button>
     <output data-testid="sent">{sent.join("|")}</output>
     <output data-testid="stops">{stops}</output>

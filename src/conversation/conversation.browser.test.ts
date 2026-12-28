@@ -53,6 +53,37 @@ test("what is asked goes to the top, with room for the reply, which grows withou
   await app.user.click(toEnd(app));
   await expect.poll(() => isAtEnd(app)).toBe(true);
   await expect.poll(() => toEnd(app).hidden).toBe(true);
+  // The button had the focus, and is gone.
+  expect(document.activeElement).toBe(view(app));
+});
+
+test("what is asked can come in, and what was there doesn't", async () => {
+  const app = mount(basic);
+  const style = document.createElement("style");
+  style.textContent = `[data-current] { transition: opacity 9s; @starting-style { opacity: 0 } }`;
+  app.container.append(style);
+  await still(app);
+  await press(app, "ask");
+  expect(app.getByTestId("n2").getAnimations()).toHaveLength(1);
+  expect(app.getByTestId("b").getAnimations()).toHaveLength(0);
+});
+
+test("a turn that is made again stays where it was", async () => {
+  const app = mount(basic);
+  await press(app, "ask");
+  await still(app);
+  view(app).scrollTop = 40;
+  await press(app, "rename");
+  await still(app);
+  expect(view(app).scrollTop).toBe(40);
+  expect(app.getByTestId("id").hasAttribute("data-current")).toBe(true);
+  // The first of a conversation too.
+  await press(app, "clear");
+  await press(app, "ask");
+  await press(app, "rename");
+  await still(app);
+  expect(top(app, "id")).toBe(0);
+  expect(app.getByTestId("id").hasAttribute("data-current")).toBe(true);
 });
 
 test("the turn before gives its room back", async () => {
@@ -77,6 +108,18 @@ test("a reader who has scrolled away stays there while the reply grows", async (
   expect(toEnd(app).hidden).toBe(false);
 });
 
+test("the button is there once a reply grows out of view inside the room it has", async () => {
+  const app = mount(basic);
+  await press(app, "ask");
+  await still(app);
+  view(app).scrollTop -= 100;
+  await still(app);
+  expect(toEnd(app).hidden).toBe(true);
+  await press(app, "grow");
+  await expect.poll(() => toEnd(app).hidden).toBe(false);
+  expect(app.getByTestId("n2").getBoundingClientRect().height).toBe(200);
+});
+
 test("a message that changes keeps its element, and what is typed in it", async () => {
   const app = mount(basic);
   const input = app.getByLabelText<HTMLInputElement>("in b");
@@ -94,6 +137,13 @@ test("older turns come in above without moving what is read", async () => {
   await still(app);
   expect(top(app, "b")).toBe(before);
   expect(app.container.querySelector("[data-current]")).toBeNull();
+  // Also at the very top, where the browser doesn't hold its place.
+  view(app).scrollTop = 0;
+  await still(app);
+  expect(top(app, "old2")).toBe(0);
+  await press(app, "older");
+  await still(app);
+  expect(top(app, "old2")).toBe(0);
 });
 
 test("another conversation opens at its end", async () => {

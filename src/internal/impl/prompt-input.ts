@@ -10,20 +10,13 @@ export function createSending(): [
   (send: (text: string) => unknown, text: string, onError: (error: unknown) => void) => void,
 ] {
   const [sending, setSending] = createSignal(false);
-  let live = true;
-  onCleanup(() => {
-    live = false;
-  });
   const start = (send: (text: string) => unknown, text: string, onError: (error: unknown) => void) => {
     setSending(true);
     void Promise.resolve()
       .then(() => send(text))
       .then(
-        () => {
-          if (live) setSending(false);
-        },
+        () => void setSending(false),
         (error: unknown) => {
-          if (!live) return reportError(error);
           setSending(false);
           onError(error);
         },

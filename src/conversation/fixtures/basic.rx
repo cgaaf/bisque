@@ -1,5 +1,5 @@
 import { ConversationRoot, ConversationViewport, ConversationTurn, ConversationScrollButton } from "../conversation.rx"
-import { said, grown } from "./said.js"
+import { said, grown, renamed } from "./said.js"
 
 // Each turn is a question 30px high and a reply of 20px a line. The view is 200px, with 10px around the turns.
 export default component Fixture() {
@@ -10,7 +10,8 @@ export default component Fixture() {
   <div>
     <button onClick={() => { talk := `${talk} n${turns.length}:1` }}>ask</button>
     <button onClick={() => { talk := grown(talk) }}>grow</button>
-    <button onClick={() => { talk := `old:10 ${talk}` }}>older</button>
+    <button onClick={() => { talk := `old${turns.length}:10 ${talk}` }}>older</button>
+    <button onClick={() => { talk := renamed(talk) }}>rename</button>
     <button onClick={() => { talk := "x:8 y:9" }}>another</button>
     <button onClick={() => { talk := "" }}>clear</button>
     <button onClick={() => { shown := !shown }}>show</button>
@@ -24,6 +25,7 @@ export default component Fixture() {
               {for reply in turn.replies {
                 <div style={{ height: `${reply.lines * 20}px` }}><input aria-label={`in ${turn.id}`} /></div>
               }}
+              <div hidden>Actions</div>
             </ConversationTurn>
           }}
         </ConversationViewport>

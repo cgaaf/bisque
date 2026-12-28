@@ -1,6 +1,6 @@
 // Where a conversation is scrolled to (src/conversation/conversation.rx). The turns are found in the document, by the
 // attribute their part gives them, so it doesn't matter how the app renders them.
-import { createSignal, untrack, type Accessor } from "solid-js";
+import { createSignal, flush, untrack, type Accessor } from "solid-js";
 import { watch } from "./watch.ts";
 
 const TURN = "data-bisque-turn";
@@ -23,7 +23,7 @@ export function createConversation(
 ): [Accessor<string | undefined>, Accessor<boolean>, () => void] {
   const [current, setCurrent] = createSignal<string | undefined>(undefined);
   const [atEnd, setAtEnd] = createSignal(true);
-  let known = new Set<Element>();
+  let known: Element[] = [];
   /** What waits for the viewport to be shown: nothing scrolls while it is hidden. */
   let due: (() => void) | undefined;
 
@@ -31,17 +31,15 @@ export function createConversation(
     due = view.clientHeight > 0 ? undefined : scroll;
     if (!due) scroll();
   };
-  /** The last thing said. Its turn may be higher than what is in it. */
-  const lastWords = () => {
-    const turn = [...known].at(-1);
-    return turn?.lastElementChild ?? turn;
-  };
-  /** How far the end is below the view. */
+  const isCurrent = (turn: Element | undefined) => turn?.getAttribute(TURN) === untrack(current);
+  /** How far the end is below the view: of what is in the last turn, which may be higher than that. */
   const below = (view: HTMLElement) => {
-    const words = lastWords();
-    if (!words) return 0;
+    const last = known.at(-1);
+    if (!last) return 0;
+    const said = document.createRange();
+    said.selectNodeContents(last);
     const { top } = view.getBoundingClientRect();
-    return words.getBoundingClientRect().bottom - (top + view.clientTop + view.clientHeight);
+    return said.getBoundingClientRect().bottom - (top + view.clientTop + view.clientHeight);
   };
 
   watch(viewport, (view) => {
@@ -51,26 +49,53 @@ export function createConversation(
       if (due) shown(view, due);
       read();
     });
-    let words: Element | undefined;
+    let watched: Element[] = [];
+    let begun = false;
     const look = () => {
-      const turns = [...view.querySelectorAll(`[${TURN}]`)];
-      const last = turns.at(-1);
-      const isNew = last !== undefined && !known.has(last);
-      // Several turns at once, or none of those that were there: another conversation, or one that was loaded.
-      const goesOn = known.size > 0 ? turns.some((turn) => known.has(turn)) : turns.length === 1 && begun;
-      known = new Set(turns);
-      if (isNew) setCurrent(goesOn ? last.getAttribute(TURN)! : undefined);
-      else if (!turns.some((turn) => turn.getAttribute(TURN) === untrack(current))) setCurrent(undefined);
-      if (isNew && !goesOn) shown(view, () => view.scrollTo({ top: view.scrollHeight, behavior: "instant" }));
-      const next = lastWords();
-      if (next !== words) {
-        if (words) sizes.unobserve(words);
-        if (next) sizes.observe(next);
-        words = next;
+      const before = known;
+      known = [...view.querySelectorAll(`[${TURN}]`)];
+      const last = known.at(-1);
+      if (last && !before.includes(last)) {
+        const id = last.getAttribute(TURN)!;
+        // The last turn was made again, as when its key changes from the app's to the server's.
+        const again =
+          known.length === before.length &&
+          (known.length > 1 || isCurrent(before[0])) &&
+          before.slice(0, -1).every((turn, at) => turn === known[at]);
+        // Several turns at once, or none of those that were there: another conversation, or one that was loaded.
+        const goesOn =
+          before.length > 0 ? before.some((turn) => known.includes(turn)) : known.length === 1 && begun;
+        if (again) {
+          if (isCurrent(before.at(-1))) setCurrent(id);
+        } else if (goesOn) {
+          setCurrent(id);
+          // It has the room it is given for being the current one, and its attribute, before anything is measured: the
+          // styles it starts from (`@starting-style`) are those of its first moment.
+          flush();
+          shown(view, () => {
+            const top = last.getBoundingClientRect().top - view.getBoundingClientRect().top - view.clientTop;
+            goTo(view, view.scrollTop + top - parseFloat(getComputedStyle(view).paddingTop), "smooth");
+          });
+        } else {
+          setCurrent(undefined);
+          shown(view, () => view.scrollTo({ top: view.scrollHeight, behavior: "instant" }));
+        }
+      } else {
+        if (!known.some(isCurrent)) setCurrent(undefined);
+        // Older turns came in above. The browser holds what is read in place, but not at the very top.
+        const first = known.find((turn) => before.includes(turn));
+        if (first && first !== known[0] && view.scrollTop === 0) {
+          const moved = first.getBoundingClientRect().top - known[0].getBoundingClientRect().top;
+          view.scrollTo({ top: moved, behavior: "instant" });
+        }
       }
+      // Any part of the last turn may grow, and the turn itself hides that while it is higher than what is in it.
+      const parts = last ? [last, ...last.children] : [];
+      for (const part of watched) if (!parts.includes(part)) sizes.unobserve(part);
+      for (const part of parts) if (!watched.includes(part)) sizes.observe(part);
+      watched = parts;
       read();
     };
-    let begun = false;
     look();
     begun = true;
     sizes.observe(view);
@@ -81,20 +106,9 @@ export function createConversation(
       sizes.disconnect();
       changes.disconnect();
       view.removeEventListener("scroll", read);
-      known = new Set();
+      known = [];
       due = undefined;
     };
-  });
-
-  // Once the turn has the room it is given for being the current one.
-  watch(current, (id) => {
-    const view = untrack(viewport);
-    const turn = [...known].at(-1);
-    if (!id || !view || !turn) return;
-    shown(view, () => {
-      const top = turn.getBoundingClientRect().top - view.getBoundingClientRect().top - view.clientTop;
-      goTo(view, view.scrollTop + top - parseFloat(getComputedStyle(view).paddingTop), "smooth");
-    });
   });
 
   const toEnd = () => {

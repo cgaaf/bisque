@@ -16,7 +16,7 @@ import {
 } from "solid-js";
 import { mergeProps, mergePropsExcept, createRef } from "../../src/internal/impl/props.ts";
 import { focusElement } from "../internal/dom.ts";
-import { reportFailure } from "../../src/internal/impl/field.ts";
+import { createFormReset, reportFailure } from "../../src/internal/impl/field.ts";
 import { createFields } from "../../src/internal/impl/shared.ts";
 import { createSending, createTouchScreen } from "../../src/internal/impl/prompt-input.ts";
 import { Textarea, type TextareaComponentProps } from "../textarea/textarea.tsx";
@@ -67,6 +67,11 @@ export function PromptInputRoot(props: PromptInputRootProps) {
       });
     }
   });
+  const reset = action(function* (): Generator<unknown, void, any> {
+    if (value() !== first()) {
+      setValue(first());
+    }
+  });
   const setField = action(function* (element: HTMLElement): Generator<unknown, void, any> {
     writeField(element);
   });
@@ -109,13 +114,15 @@ ${value()}`,
     }
   });
   const [uncontrolled, setUncontrolled] = createSignal(untrack(() => props.defaultValue ?? ""));
-  const [field, writeField] = createSignal<HTMLElement | undefined>(undefined);
   const value = createMemo(() => props.value ?? uncontrolled());
+  const first = createMemo(() => untrack(() => value()));
+  const [field, writeField] = createSignal<HTMLElement | undefined>(undefined);
   const isDisabled = createMemo(() => latest(() => props.disabled) ?? false);
   const isReplying = createMemo(() => latest(() => props.replying) ?? false);
   const canStop = createMemo(() => latest(() => props.onStop) !== undefined);
   const touch = createTouchScreen();
   const [sending, start] = createSending();
+  createFormReset(field, reset);
   const ready = createMemo(
     () => !isDisabled() && (isReplying() ? canStop() : !sending() && value().trim() !== ""),
   );
@@ -188,15 +195,22 @@ export function PromptInputField(
 
 // Spread on a <button> in the form.
 export function promptInputSend(c: Accessor<PromptInputContext>): Accessor<PartProps> {
+  // The button changes what it does under the finger. The second press of a double click, and those of a key that is held,
+  // are meant for what it did: they neither stop the reply that the first one asked for, nor send what is in the field
+  // once the first one has stopped the reply.
   const press = action(function* (event: MouseEvent): Generator<unknown, void, any> {
-    if (!c().replying) {
-      return;
-    }
+    const isSecond = event.detail > 1;
     // Once the app has stopped the reply the button is a submit button again, before the browser acts on this press.
-    event.preventDefault();
-    // The second press of a double click on Send would stop the reply that the first one asked for.
-    if (c().ready && event.detail < 2) {
+    if (c().replying || isSecond) {
+      event.preventDefault();
+    }
+    if (c().replying && c().ready && !isSecond) {
       c().stop();
+    }
+  });
+  const keyDown = action(function* (event: KeyboardEvent): Generator<unknown, void, any> {
+    if (event.repeat) {
+      event.preventDefault();
     }
   });
   const isReplying = createMemo(() => c().replying);
@@ -209,6 +223,7 @@ export function promptInputSend(c: Accessor<PromptInputContext>): Accessor<PartP
     "data-disabled": isReady() ? undefined : "",
     "data-replying": isReplying() ? "" : undefined,
     onClick: press,
+    onKeyDown: keyDown,
   }));
 }
 

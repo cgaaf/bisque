@@ -44,6 +44,10 @@ export default component Page() {
       every row again. In SolidJS, make the list with <code>createProjection</code> and its <code>key</code>.
     </p>
     <p>
+      Render the conversation once it is loaded, as here. A first turn that comes into an empty one counts as asked, and goes
+      to the top.
+    </p>
+    <p>
       What a person writes goes in a <a href={href("components/prompt-input")}>Prompt Input</a>.
     </p>
 

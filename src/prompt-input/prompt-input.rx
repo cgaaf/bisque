@@ -3,7 +3,7 @@
 // of the one button, and what happens to the text: it leaves the field when it is sent and comes back if that fails.
 import { mergeProps, mergePropsExcept, createRef } from "../internal/props.js"
 import { focusElement } from "../internal/dom.js"
-import { reportFailure } from "../internal/field.js"
+import { createFormReset, reportFailure } from "../internal/field.js"
 import { createFields } from "../internal/shared.js"
 import { createSending, createTouchScreen } from "../internal/prompt-input.js"
 import { Textarea, TextareaComponentProps } from "../textarea/textarea.rx"
@@ -46,6 +46,7 @@ export type PromptInputRootProps = {
 
 export component PromptInputRoot(props: PromptInputRootProps) {
   source uncontrolled := peek(props.defaultValue ?? "")
+  first = peek(value)
   source field: HTMLElement | undefined := undefined
   value = props.value ?? uncontrolled
   isDisabled = latest props.disabled ?? false
@@ -53,6 +54,7 @@ export component PromptInputRoot(props: PromptInputRootProps) {
   canStop = latest props.onStop != undefined
   touch = createTouchScreen()
   [sending, start] = createSending()
+  _reset = createFormReset(field, reset)
   ready = !isDisabled && (isReplying ? canStop : !sending && value.trim() != "")
 
   action setValue(next: string) {
@@ -62,6 +64,7 @@ export component PromptInputRoot(props: PromptInputRootProps) {
       onFlush(() => { report(next) })
     }
   }
+  action reset() { if (value != first) { setValue(first) } }
   action setField(element: HTMLElement) { field := element }
   action stop() {
     if (props.onStop) {
@@ -131,13 +134,16 @@ export fn promptInputSend(ref c: PromptInputContext): PartProps {
   isReplying = c.replying
   isReady = c.ready
   isSending = c.sending
+  // The button changes what it does under the finger. The second press of a double click, and those of a key that is held,
+  // are meant for what it did: they neither stop the reply that the first one asked for, nor send what is in the field
+  // once the first one has stopped the reply.
   action press(event: MouseEvent) {
-    if (!c.replying) { return }
+    let isSecond = event.detail > 1
     // Once the app has stopped the reply the button is a submit button again, before the browser acts on this press.
-    event.preventDefault()
-    // The second press of a double click on Send would stop the reply that the first one asked for.
-    if (c.ready && event.detail < 2) { c.stop() }
+    if (c.replying || isSecond) { event.preventDefault() }
+    if (c.replying && c.ready && !isSecond) { c.stop() }
   }
+  action keyDown(event: KeyboardEvent) { if (event.repeat) { event.preventDefault() } }
   {
     // Enter in the field presses the form's submit button, and mustn't stop a reply.
     type: isReplying ? "button" : "submit",
@@ -147,6 +153,7 @@ export fn promptInputSend(ref c: PromptInputContext): PartProps {
     "data-disabled": isReady ? undefined : "",
     "data-replying": isReplying ? "" : undefined,
     onClick: press,
+    onKeyDown: keyDown,
   }
 }
 

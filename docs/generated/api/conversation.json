@@ -5,7 +5,7 @@
       "name": "ConversationRoot",
       "type": "DivProps",
       "element": "div",
-      "description": "Holds the viewport, and what lies over it.",
+      "description": "Holds the viewport, and what lies over it. Render it once the conversation is loaded: a first turn that comes into an empty one counts as asked.",
       "props": [],
       "dataAttributes": [
         {

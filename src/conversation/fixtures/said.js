@@ -10,3 +10,6 @@ export const said = (turns) =>
 
 /** The last reply is four lines longer. */
 export const grown = (turns) => turns.replace(/\d+$/, (lines) => String(Number(lines) + 4));
+
+/** The last turn has another id, as when the server has given it its own. */
+export const renamed = (turns) => turns.replace(/\w+(:\d+)$/, "id$1");

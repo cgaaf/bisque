@@ -5,6 +5,7 @@
 // the top, with room below it for the reply. The reply then grows down the page, and nothing moves under the reader.
 import { action, createContext, createMemo, createSignal, latest, useContext, type Accessor } from "solid-js";
 import { mergeProps, mergePropsExcept, createId, createRef } from "../../src/internal/impl/props.ts";
+import { focusElement } from "../internal/dom.ts";
 import { createConversation } from "../../src/internal/impl/conversation.ts";
 import { createKeyTest } from "../../src/internal/impl/shared.ts";
 import { type ButtonProps, type DivProps, type PartProps } from "../types.tsx";
@@ -15,6 +16,7 @@ export type ConversationContext = {
   // Whether the turn with this id was added last.
   isCurrent: (id: string) => boolean;
   scrollToEnd: () => void;
+  focusViewport: () => void;
   setViewport: (element: HTMLElement) => void;
 };
 
@@ -24,6 +26,9 @@ export const conversation = createContext<Accessor<ConversationContext>>();
 export function ConversationRoot(props: DivProps) {
   const setViewport = action(function* (element: HTMLElement): Generator<unknown, void, any> {
     writeViewport(element);
+  });
+  const focusViewport = action(function* (): Generator<unknown, void, any> {
+    focusElement(viewport());
   });
   const [viewport, writeViewport] = createSignal<HTMLElement | undefined>(undefined);
   const [current, atEnd, scrollToEnd] = createConversation(viewport);
@@ -37,6 +42,7 @@ export function ConversationRoot(props: DivProps) {
         atEnd: atEnd(),
         isCurrent: isCurrent,
         scrollToEnd: scrollToEnd,
+        focusViewport: focusViewport,
         setViewport: setViewport,
       }))}
     >
@@ -89,7 +95,9 @@ export function ConversationTurn(props: DivProps) {
 }
 
 export function conversationScrollButton(c: Accessor<ConversationContext>): Accessor<PartProps> {
+  // The button goes away, and what it scrolled takes its focus.
   const press = action(function* (): Generator<unknown, void, any> {
+    c().focusViewport();
     c().scrollToEnd();
   });
   const hidden = createMemo(() => c().atEnd);

@@ -6,6 +6,7 @@ export type ConversationContext = {
     atEnd: boolean;
     isCurrent: (id: string) => boolean;
     scrollToEnd: () => void;
+    focusViewport: () => void;
     setViewport: (element: HTMLElement) => void;
 };
 export declare const conversation: import("solid-js").Context<Accessor<ConversationContext>>;

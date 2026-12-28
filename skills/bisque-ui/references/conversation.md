@@ -22,7 +22,7 @@ import { ConversationRoot, ConversationViewport, ConversationTurn, ConversationS
 
 ## ConversationRoot
 
-Renders `<div>`. Holds the viewport, and what lies over it.
+Renders `<div>`. Holds the viewport, and what lies over it. Render it once the conversation is loaded: a first turn that comes into an empty one counts as asked.
 
 Props type: `DivProps`
 
