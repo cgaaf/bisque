@@ -1,0 +1,38 @@
+import { PromptInputRoot, PromptInputField, PromptInputSend } from "../prompt-input.rx"
+import { createServer } from "./server.js"
+
+export default component Fixture() {
+  source sent: string[] := []
+  source stops := 0
+  source errors := 0
+  source typed := ""
+  source replying: boolean := false
+  source controlled := "draft"
+  source here: boolean := true
+  server = createServer()
+  <>
+    {if here {
+      <PromptInputRoot data-testid="form" onValueChange={(next) => { typed := next }} replying={replying} onSend={(text) => { sent := [...sent, text]; return server.receive(text) }} onSendError={() => { errors := errors + 1 }} onStop={() => { stops := stops + 1; replying := false }}>
+        <PromptInputField aria-label="Message" />
+        <PromptInputSend>{replying ? "Stop" : "Send"}</PromptInputSend>
+      </PromptInputRoot>
+    }}
+    <button onClick={() => { server.answer() }}>answer</button>
+    <button onClick={() => { server.fail() }}>fail</button>
+    <button onClick={() => { here := false }}>leave</button>
+    <button onClick={() => { replying := !replying }}>reply</button>
+    <output data-testid="sent">{sent.join("|")}</output>
+    <output data-testid="stops">{stops}</output>
+    <output data-testid="typed">{typed}</output>
+    <output data-testid="errors">{errors}</output>
+    <PromptInputRoot value={controlled} onValueChange={(next) => { controlled := next }} onSend={(text) => { sent := [...sent, text] }}>
+      <PromptInputField aria-label="Controlled" />
+      <PromptInputSend>Send controlled</PromptInputSend>
+    </PromptInputRoot>
+    <output data-testid="controlled">{controlled}</output>
+    <PromptInputRoot disabled defaultValue="off" onSend={(text) => { sent := [...sent, text] }}>
+      <PromptInputField aria-label="Disabled" />
+      <PromptInputSend>Send disabled</PromptInputSend>
+    </PromptInputRoot>
+  </>
+}

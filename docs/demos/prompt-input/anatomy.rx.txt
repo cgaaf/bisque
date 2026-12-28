@@ -1,0 +1,6 @@
+import { PromptInputRoot, PromptInputField, PromptInputSend } from "./bisque/prompt-input/prompt-input.rx"
+
+<PromptInputRoot replying={replying} onSend={(text) => ask(text)} onStop={stop}>
+  <PromptInputField aria-label="Message" />
+  <PromptInputSend>{replying ? "Stop" : "Send"}</PromptInputSend>
+</PromptInputRoot>

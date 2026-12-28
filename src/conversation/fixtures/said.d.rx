@@ -1,0 +1,5 @@
+// How the fixture calls ./said.js. One declaration per line: scripts/gen-dts.mjs writes ./said.d.ts.
+export type Said = { id: string; replies: { lines: number }[] }
+export pure fn said(turns: string): Said[]
+export pure fn grown(turns: string): string
+export pure fn renamed(turns: string): string

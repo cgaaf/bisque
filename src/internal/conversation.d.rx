@@ -1,0 +1,3 @@
+// How .rx may use ./conversation.js (implemented in ./impl/conversation.ts).
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./conversation.d.ts.
+export pure fn createConversation(ref viewport: HTMLElement | undefined): [ref string | undefined, ref boolean, () => void] instantiates

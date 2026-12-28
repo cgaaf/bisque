@@ -1,0 +1,4 @@
+<PromptInputRoot
+  onSend={(text) => server.send(text)}
+  onSendError={(error) => { problem := "That wasn’t sent. Try again." }}
+>
