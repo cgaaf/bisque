@@ -4,6 +4,7 @@ import { createEffect, createMemo, createSignal, flush, untrack, type Accessor }
 import { latest } from "./latest.ts";
 import { actionDepth } from "solid-js/internal";
 import { lockScroll } from "./dom.ts";
+import { unfocused } from "./focus-keeper.ts";
 
 function nextFrame(callback: () => void): () => void {
   const id = requestAnimationFrame(callback);
@@ -250,9 +251,13 @@ export function createNativePopover(
   onOpenChange: (open: boolean) => void,
 ): [built: Accessor<boolean>, present: () => void] {
   const [built, build] = createContent();
+  // Whether focus was in the popup when it closed.
+  let hadFocus = false;
   // A `popovertarget` button opens the element before `open` follows, and a frame can be drawn in between.
   const onBeforeToggle = (event: Event) => {
-    if ((event as ToggleEvent).newState === "open") build();
+    if ((event as ToggleEvent).newState === "open") return build();
+    const el = event.currentTarget as HTMLElement;
+    hadFocus = el.contains(el.ownerDocument.activeElement);
   };
   createEffect(
     () => element(),
@@ -260,6 +265,12 @@ export function createNativePopover(
       if (!el) return;
       const onToggle = (event: Event) => {
         const isOpen = (event as ToggleEvent).newState === "open";
+        // The browser gives focus back for the first popover of a stack only: closing one opened from another leaves
+        // it on the body, or on what is now hidden.
+        const active = el.ownerDocument.activeElement;
+        if (!isOpen && hadFocus && (unfocused(el.ownerDocument) || el.contains(active)))
+          untrack(source)?.focus({ preventScroll: true });
+        hadFocus = false;
         if (isOpen !== untrack(open)) onOpenChange(isOpen);
         // The owner may have refused the change: a later frame puts the element back in step.
         queueMicrotask(() => sync(el));

@@ -479,15 +479,20 @@ export function createTriggerGroup(
   const hover = (event: Event, again: () => Event) => {
     const to = reached(event);
     if (!to) return;
-    const go = () => {
+    const take = () => {
       adopt(to);
       if (to.isNew) to.found.dispatchEvent(again());
     };
-    const { open, setOpen } = untrack(popover);
-    const moves = open && to.isNew;
-    if (moves) setOpen(false);
-    // Once the app has been told that it closed, or the action or the effect that moved the focus is over.
-    if (moves || actionDepth > 0 || event.type === "focusin") queueMicrotask(go);
+    const go = () => {
+      const { open, setOpen } = untrack(popover);
+      // The trigger that lost focus may have closed it already.
+      if (!open || !to.isNew) return take();
+      setOpen(false);
+      // Once the app has been told that it closed.
+      queueMicrotask(take);
+    };
+    // Once the action or the effect that moved the focus is over.
+    if (actionDepth > 0 || event.type === "focusin") queueMicrotask(go);
     else go();
   };
   const handlers: Handlers =

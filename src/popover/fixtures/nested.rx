@@ -1,0 +1,20 @@
+import { PopoverRoot, PopoverTrigger, PopoverPopup, PopoverClose } from "../popover.rx"
+
+// A popover opened from inside another one.
+export default component Fixture() {
+  <main>
+    <PopoverRoot>
+      <PopoverTrigger>People</PopoverTrigger>
+      <PopoverPopup aria-label="People" data-testid="outer">
+        <PopoverRoot>
+          <PopoverTrigger>Remove</PopoverTrigger>
+          <PopoverPopup aria-label="Remove?" data-testid="inner">
+            <button>Yes</button>
+            <PopoverClose autofocus={true}>Cancel</PopoverClose>
+          </PopoverPopup>
+        </PopoverRoot>
+        <button>Next</button>
+      </PopoverPopup>
+    </PopoverRoot>
+  </main>
+}
