@@ -1,0 +1,16 @@
+import { PopoverRoot, PopoverTrigger, PopoverPopup } from "../popover.rx"
+
+// The owner's draft opens the popover and is what it shows: closing takes the content out in the same change.
+export default component Fixture() {
+  source draft: string | undefined := undefined
+  action toggle(open: boolean) { draft := open ? "December" : undefined }
+  action apply() { draft := undefined }
+  <main>
+    <PopoverRoot open={draft !== undefined} onOpenChange={toggle}>
+      <PopoverTrigger>Period</PopoverTrigger>
+      <PopoverPopup aria-label="Period">
+        {if draft !== undefined { <button onClick={apply}>Apply {draft}</button> }}
+      </PopoverPopup>
+    </PopoverRoot>
+  </main>
+}

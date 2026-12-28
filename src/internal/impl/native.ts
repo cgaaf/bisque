@@ -253,11 +253,19 @@ export function createNativePopover(
   const [built, build] = createContent();
   // Whether focus was in the popup when it closed.
   let hadFocus = false;
+  // What was focused in it last: an owner that empties the popup as it closes takes the focused element out first.
+  let last: EventTarget | null = null;
+  const onFocus = (event: FocusEvent) => {
+    last = event.target;
+  };
   // A `popovertarget` button opens the element before `open` follows, and a frame can be drawn in between.
   const onBeforeToggle = (event: Event) => {
     if ((event as ToggleEvent).newState === "open") return build();
     const el = event.currentTarget as HTMLElement;
-    hadFocus = el.contains(el.ownerDocument.activeElement);
+    hadFocus =
+      el.contains(el.ownerDocument.activeElement) ||
+      (last instanceof Element && !last.isConnected && unfocused(el.ownerDocument));
+    last = null;
   };
   createEffect(
     () => element(),
@@ -276,8 +284,10 @@ export function createNativePopover(
         queueMicrotask(() => sync(el));
       };
       el.addEventListener("beforetoggle", onBeforeToggle);
+      el.addEventListener("focusin", onFocus);
       el.addEventListener("toggle", onToggle);
       return () => {
+        el.removeEventListener("focusin", onFocus);
         el.removeEventListener("beforetoggle", onBeforeToggle);
         el.removeEventListener("toggle", onToggle);
         if (el.isConnected && shown(el)) el.hidePopover();
