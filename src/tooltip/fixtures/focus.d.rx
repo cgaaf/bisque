@@ -1,1 +1,2 @@
 export fn focusFirst(event: MouseEvent): void
+export fn focusNamed(name: string): void

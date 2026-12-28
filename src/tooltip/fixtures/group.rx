@@ -1,5 +1,5 @@
 import { PopoverRoot, PopoverTriggerGroup, popoverGroupTrigger, PopoverPopup } from "../../popover/popover.rx"
-import { focusFirst } from "./focus.js"
+import { focusFirst, focusNamed } from "./focus.js"
 import { TooltipProvider, TooltipRoot, TooltipTriggerGroup, tooltipGroupTrigger, TooltipPopup } from "../tooltip.rx"
 
 export default component Fixture() {
@@ -10,6 +10,8 @@ export default component Fixture() {
     count := count + 1
     focusFirst(event)
   }
+  source next := ""
+  effect (next) { if (next) { focusNamed(next) } }
   <main style="padding: 60px">
     <TooltipProvider delay={200} timeout={400}>
       <TooltipRoot onOpenChange={(isOpen) => { if (!isOpen) { shown := "" } }}>
@@ -21,6 +23,7 @@ export default component Fixture() {
         <TooltipPopup data-testid="popup" side="right" sideOffset={8}>About {shown}</TooltipPopup>
       </TooltipRoot>
     </TooltipProvider>
+    <button type="button" onClick={() => { next := "Ines" }}>Focus Ines from an effect</button>
     <button type="button" onClick={(event) => { focusFrom(event) }}>Focus it, {count}</button>
     <PopoverRoot>
       <TooltipRoot>

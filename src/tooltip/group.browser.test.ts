@@ -1,5 +1,4 @@
 // One tooltip for many triggers.
-import { createEffect, createRoot, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { mount } from "../test/browser.ts";
 import group from "./fixtures/group.rx";
@@ -44,20 +43,13 @@ test("a pointer that only passes over opens nothing, and leaving closes it", asy
   expect(document.querySelectorAll("[data-tooltip-value][data-popup-open]")).toHaveLength(0);
 });
 
+// The setup fails a test in which Solid reports something, such as a flush in an effect, where it does nothing.
 test("opens when an effect moves the focus, as a popover that opens does", async () => {
   const { trigger, user, popup, isShown } = await setup();
-  await user.keyboard("{Tab}");
-  const end = createRoot((dispose) => {
-    createEffect(
-      () => "Ines",
-      (name) => trigger(name).focus(),
-    );
-    return dispose;
-  });
-  flush();
+  trigger("Focus Ines from an effect").focus();
+  await user.keyboard("{Enter}");
   await expect.poll(isShown).toBe(true);
   expect(popup.textContent).toBe("About Ines");
-  end();
 });
 
 test("opens on keyboard focus, and Escape closes it", async () => {
