@@ -89,6 +89,7 @@ const COMPONENTS = [
   "token-input",
   "toolbar",
   "tooltip",
+  "trace",
   "tree",
   "trigger-menu",
   "waterfall",

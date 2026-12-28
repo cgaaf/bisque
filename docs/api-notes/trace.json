@@ -1,0 +1,44 @@
+{
+  "TraceRoot": {
+    "description": "Details with a line that opens them, a `<details>`. It goes anywhere: on its own, or in a TraceStep.",
+    "props": {
+      "status": "How far it is. In a TraceStep it is that step’s status, unless this is given.",
+      "openWhileRunning": "It is open while its status is `running` or `waiting` and closes after that, until the person opens or closes it, or uses what is in it.",
+      "open": "Whether it is open. Pass it with `onOpenChange` to control it.",
+      "defaultOpen": "Whether it is open at first. Once this is given, `openWhileRunning` does nothing.",
+      "onOpenChange": "Called when the person opens or closes it, and not when `openWhileRunning` does.",
+      "disabled": "Whether it can’t be opened or closed."
+    },
+    "dataAttributes": { "data-status": "Its status.", "data-disabled": "Present when it is disabled." }
+  },
+  "TraceTrigger": {
+    "description": "The `<summary>` that opens the details: what is done, in words. It is the first child of the root.",
+    "dataAttributes": {
+      "data-status": "The status of the details.",
+      "data-disabled": "Present when the details are disabled."
+    }
+  },
+  "TracePanel": {
+    "description": "The details. It is a Collapsible’s panel, and closes with a transition the same way.",
+    "dataAttributes": { "data-ending-style": "Present while it closes." },
+    "cssVariables": {
+      "--collapsible-panel-height": "The height of its content: in px while it opens and closes, `auto` once it is open.",
+      "--collapsible-panel-width": "The width of its content: in px while it opens and closes, `auto` once it is open."
+    }
+  },
+  "TraceList": {
+    "description": "Steps, in order: a `list`."
+  },
+  "TraceStep": {
+    "description": "One step, a `listitem`: a line of text, or a TraceRoot for one with details.",
+    "props": { "status": "How far it is." },
+    "dataAttributes": { "data-status": "Its status." }
+  },
+  "TraceStatus": {
+    "description": "Says the status in words, for who can’t see an icon or a color. It goes in a TraceStep, or in the TraceTrigger of details that have a status.",
+    "props": {
+      "getStatusLabel": "The words for each status, instead of `Not started`, `In progress`, `Waiting for you`, `Done`, `Failed` and `Canceled`."
+    },
+    "dataAttributes": { "data-status": "The status." }
+  }
+}

@@ -74,6 +74,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Token Input | A text with tokens in it, such as people who are mentioned and files that are attached. | [token-input.md](token-input.md) |
 | Toolbar | A row of buttons and controls that is one stop for the Tab key. | [toolbar.md](toolbar.md) |
 | Tooltip | A short label that appears when a button is hovered or focused. | [tooltip.md](tooltip.md) |
+| Trace | What an assistant does, step by step, and how each step went. | [trace.md](trace.md) |
 | Tree | Items inside items, opened and closed in place, to browse and select from. | [tree.md](tree.md) |
 | Trigger Menu | Suggestions while someone writes: people after an @, commands after a slash. | [trigger-menu.md](trigger-menu.md) |
 | Waterfall | Spans of time on a shared axis, such as a trace, a page's requests or the steps of a build. | [waterfall.md](waterfall.md) |

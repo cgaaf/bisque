@@ -1,0 +1,95 @@
+.TraceHero {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 1rem;
+  width: min(100%, 20rem);
+  min-height: 11rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+
+  .Root {
+    width: 100%;
+  }
+
+  .Trigger {
+    /* A <summary> is a list item with a marker: hide it (the second rule is for Safari). */
+    list-style: none;
+    width: fit-content;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .Trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .Panel {
+    height: var(--collapsible-panel-height);
+    overflow: hidden;
+    transition: height 200ms ease;
+  }
+
+  /* Opening starts from 0. Safari animates from the closed rule, Chrome from @starting-style. */
+  .Root:not([open]) > .Panel,
+  .Panel[data-ending-style] {
+    height: 0;
+  }
+
+  @starting-style {
+    .Root[open] > .Panel {
+      height: 0;
+    }
+  }
+
+  .List {
+    display: grid;
+    gap: 0.375rem;
+    padding-top: 0.5rem;
+  }
+
+  .Step {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .Step::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1.5px solid light-dark(#a0a0ab, #70707b);
+    border-radius: 50%;
+  }
+
+  .Step[data-status="running"]::before {
+    border-color: light-dark(#2f5bea, #8eabff);
+  }
+
+  .Step[data-status="done"]::before {
+    border-color: light-dark(#1a7f4b, #5fce95);
+    background: light-dark(#1a7f4b, #5fce95);
+  }
+
+  .Status {
+    margin-inline-start: auto;
+    color: light-dark(#5c5c66, #a0a0ab);
+    font-size: 0.8125rem;
+  }
+
+  .Next {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #1c1c21);
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  :is(.Trigger, .Next):focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 2px;
+  }
+}
