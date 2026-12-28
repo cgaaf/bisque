@@ -133,8 +133,7 @@ export default component Page() {
     <p>
       Animate a toast in with <code>@starting-style</code>, and out under <code>[data-ending-style]</code>: a
       closing toast stays in the list until the transitions and animations on it and inside it have finished.
-      An animation that never ends, such as a spinner, keeps it there, so stop it under{" "}
-      <code>[data-ending-style]</code> as the promise demo does.
+      One that never ends, such as a spinner's, isn't waited for.
     </p>
 
     <h3 id="dialogs">Toasts and modal dialogs</h3>

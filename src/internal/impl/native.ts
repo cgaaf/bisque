@@ -2,6 +2,7 @@
 // these only keep a native element in step with a component's `open` state and report what the user did to it.
 import { createEffect, createMemo, createSignal, flush, latest, untrack, type Accessor } from "solid-js";
 import { actionDepth } from "solid-js/internal";
+import { afterAnimations } from "./animations.ts";
 import { lockScroll } from "./dom.ts";
 
 function nextFrame(callback: () => void): () => void {
@@ -27,9 +28,7 @@ export function animateOut(element: HTMLElement, done: () => void): () => void {
   };
   // The attribute has to be styled before the animations it starts can be found.
   const cancelFrame = nextFrame(() => {
-    const running = element.getAnimations({ subtree: true });
-    if (running.length === 0) finish();
-    else void Promise.allSettled(running.map((animation) => animation.finished)).then(finish);
+    afterAnimations(element, finish);
   });
   return () => {
     abandoned = true;
