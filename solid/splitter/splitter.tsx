@@ -17,17 +17,16 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
-import { watch } from "../watch.ts";
+import { latest, watch } from "../watch.ts";
 import {
   mergePropsExcept,
   createId,
-  createRef,
+  createElement,
   createSafeProps,
   guardProps,
 } from "../../src/internal/impl/props.ts";
@@ -184,10 +183,7 @@ export function SplitterRoot(props: SplitterRootProps) {
   const setDragging = action(function* (handle: string): Generator<unknown, void, any> {
     setDraggingHandle(handle);
   });
-  const writeRoot = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setRootSignal(element);
-  });
-  const [root, setRootSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [root, setRoot] = createElement();
   // The root's own layout, and the ids of the panels it was for: a panel added or removed after mount then keeps
   // the others' sizes. `defaultSizes` is positional (no ids). Seeded with a copy: a list source aliases its seed.
   const [ownSizes, setOwnSizes] = createSignal<number[] | undefined>(
@@ -225,7 +221,6 @@ export function SplitterRoot(props: SplitterRootProps) {
   const axis = createMemo(() => latest(() => props.orientation) ?? "horizontal");
   const step = createMemo(() => latest(() => props.keyboardStep) ?? 10);
   const idPrefix = createId("splitter");
-  const setRoot = createRef(writeRoot);
   createSplitterDrag(
     root,
     createMemo(() => ({ layout: layout(), items: items(), orientation: axis(), disabled: givenDisabled() })),

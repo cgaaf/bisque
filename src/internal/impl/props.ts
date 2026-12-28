@@ -1,7 +1,8 @@
 // Prop helpers for parts. `.rx` spreads are last-wins, so a consumer's `onClick` or `ref` would replace a part's
 // own: `mergeProps` is what lets both run.
 
-import { $PROXY, latest, untrack, type Accessor } from "solid-js";
+import { $PROXY, createSignal, untrack, type Accessor } from "solid-js";
+import { latest } from "./latest.ts";
 import { createErrorBoundary } from "solid-js/internal";
 import { createOwned } from "./shared.ts";
 import type { PartProps } from "./types.ts";
@@ -126,6 +127,22 @@ export function createRef<E extends Element>(set: (element: E) => void): (elemen
     set(element);
   };
 }
+
+/**
+ * An element of the component, and the `ref` that says which. Not written by an action, as `createRef`'s is: one that
+ * runs while the page is being built below a context ends the build's own change early, and an app's `onSettled` around
+ * it then runs before its elements are in the page (Solid 2.0.6). A page of buttons is also built without one for each.
+ * An element whose own props depend on it (a size read from it) still takes `createRef`: Solid warns of the loop here.
+ */
+export function createElement<E extends HTMLElement = HTMLElement>(): [
+  Accessor<E | undefined>,
+  (element: E) => void,
+] {
+  const [element, setElement] = createSignal<E | undefined>(undefined, { ownedWrite: true });
+  return [element, (next) => void setElement(() => next)];
+}
+export const createInputElement = createElement<HTMLInputElement>;
+export const createDialogElement = createElement<HTMLDialogElement>;
 
 let nextId = 0;
 

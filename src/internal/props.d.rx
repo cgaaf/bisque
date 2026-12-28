@@ -5,6 +5,9 @@ export pure fn mergePropsExcept(internal: any, external: any, except: string[]):
 export pure fn withoutHandlers(external: any, disabled: boolean): any
 export pure fn createId(prefix: string): string instantiates
 export fn preventDefaultBehavior(event: Event): void
+export pure fn createElement(): [ref HTMLElement | undefined, (element: HTMLElement) => void] instantiates
+export pure fn createInputElement(): [ref HTMLInputElement | undefined, (element: HTMLInputElement) => void] instantiates
+export pure fn createDialogElement(): [ref HTMLDialogElement | undefined, (element: HTMLDialogElement) => void] instantiates
 export pure fn createRef(set: (element: any) => void): (element: any) => void instantiates
 // A stand-in for a part's props, in which the `guarded` ones read as undefined while they have failed. `ahead` names
 // those of them the part reads with `latest`.

@@ -1,4 +1,4 @@
-import { mergeProps, createRef } from "../internal/props.js"
+import { mergeProps, createElement } from "../internal/props.js"
 import { createFocusKeeper } from "../internal/focus-keeper.js"
 import { clickElement } from "../internal/dom.js"
 import { ButtonProps, PartProps } from "../types.rx"
@@ -22,9 +22,7 @@ export fn button(ref o: ButtonOptions): PartProps {
   focusable = latest o.focusableWhenDisabled ?? false
   native = latest o.native ?? true
   composite = latest o.composite ?? false
-  source element: HTMLElement | undefined := undefined
-  action writeElement(el: HTMLElement) { element := el }
-  setElement = createRef(writeElement)
+  [element, setElement] = createElement()
   // A native button disabled while it has focus (`disabled={pending? request}`) loses it; it takes focus back when
   // re-enabled, if focus hasn't moved elsewhere.
   _focus = createFocusKeeper(element, native && disabled && !focusable)
@@ -37,8 +35,8 @@ export fn button(ref o: ButtonOptions): PartProps {
   }
   action keyDown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
     if (disabled) {
-      // A focusable disabled button keeps focus moving (Tab) but does nothing else.
-      if (focusable && event.key != "Tab") { event.preventDefault() }
+      // A focusable disabled button keeps focus moving (Tab) and what is around it closing (Escape), but does nothing else.
+      if (focusable && event.key != "Tab" && event.key != "Escape") { event.preventDefault() }
       return
     }
     if (native || event.target != event.currentTarget) { return }

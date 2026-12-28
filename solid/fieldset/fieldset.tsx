@@ -3,8 +3,14 @@
 // A native <fieldset> named by its native <legend>. The browser provides the group role, the name (from the
 // fieldset's first <legend> child), and disabling: a disabled fieldset disables every form control inside it, and
 // `:disabled` matches the fieldset and those controls. This family tells the Fields inside that they are disabled.
-import { action, createContext, createMemo, createSignal, latest, omit, type Accessor } from "solid-js";
-import { mergePropsExcept, createRef, createSafeProps, guardProps } from "../../src/internal/impl/props.ts";
+import { createContext, createMemo, omit, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
+import {
+  mergePropsExcept,
+  createElement,
+  createSafeProps,
+  guardProps,
+} from "../../src/internal/impl/props.ts";
 import { createFocusKeeper } from "../../src/internal/impl/focus-keeper.ts";
 import { type FieldsetProps, type LegendProps } from "../types.tsx";
 
@@ -21,10 +27,7 @@ export type FieldsetRootProps = {
 } & FieldsetProps;
 
 export function FieldsetRoot(props: FieldsetRootProps) {
-  const writeElement = action(function* (fieldset: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(fieldset);
-  });
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   // Often `disabled={pending? save}`, or read from an answer that can fail: a failure there is the app's to show.
   const safe: FieldsetRootProps = createSafeProps();
   guardProps(
@@ -37,7 +40,6 @@ export function FieldsetRoot(props: FieldsetRootProps) {
   // Disabled while a control inside had focus (a section locked while its save is out), that control takes focus
   // back when the fieldset is enabled again.
   createFocusKeeper(element, isDisabled);
-  const setElement = createRef(writeElement);
   const merged = createMemo(() =>
     latest(() =>
       mergePropsExcept({ disabled: isDisabled() ? true : undefined, ref: setElement }, safe, ["disabled"]),

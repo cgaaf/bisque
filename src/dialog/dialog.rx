@@ -2,7 +2,7 @@
 // moving in and back out, Escape and the ::backdrop; this family adds the open state, ARIA labelling and the
 // exit animation. There is no Portal and no Backdrop part: the popup is the <dialog>, styled with `[open]`,
 // `::backdrop`, `@starting-style` and `[data-ending-style]`.
-import { mergeProps, createId, createRef } from "../internal/props.js"
+import { mergeProps, createId, createDialogElement } from "../internal/props.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { createNativeDialog } from "../internal/native.js"
 import { ButtonProps, DialogElementProps, HeadingProps, ParagraphProps, PartProps } from "../types.rx"
@@ -43,7 +43,7 @@ export type DialogRootProps = {
 
 export component DialogRoot(props: DialogRootProps) {
   source uncontrolled: boolean := peek(props.defaultOpen ?? false)
-  source popup: HTMLDialogElement | undefined := undefined
+  [popup, setPopup] = createDialogElement()
   source titleId: string | undefined := undefined
   source descriptionId: string | undefined := undefined
   isOpen = props.open ?? uncontrolled
@@ -68,8 +68,6 @@ export component DialogRoot(props: DialogRootProps) {
     if (reason == "outside-press" && (props.disablePointerDismissal ?? false)) { return }
     setOpen(false)
   }
-  action writePopup(element: HTMLDialogElement) { popup := element }
-  setPopup = createRef(writePopup)
   action setTitleId(id: string | undefined) { titleId := id }
   action setDescriptionId(id: string | undefined) { descriptionId := id }
 

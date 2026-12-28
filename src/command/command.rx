@@ -3,7 +3,7 @@
 // of its own, so put it in a Dialog or a Popover for one.
 //
 // The filtering and the highlight are written to the page by createOptionList, not by the parts: see there.
-import { mergeProps, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, withoutHandlers, createId, createElement, createInputElement, createSafeProps, guardProps } from "../internal/props.js"
 import { createOptionList } from "../internal/option-list.js"
 import { createInputValue } from "../internal/listbox.js"
 import { focusElement } from "../internal/dom.js"
@@ -63,9 +63,9 @@ export type CommandRootProps = {
 } & DivProps
 
 export component CommandRoot(props: CommandRootProps) {
-  source root: HTMLElement | undefined := undefined
-  source input: HTMLInputElement | undefined := undefined
-  source list: HTMLElement | undefined := undefined
+  [root, setRoot] = createElement()
+  [input, setInput] = createInputElement()
+  [list, setList] = createElement()
   source typed: string := peek(props.defaultQuery ?? "")
   // Held as they are given, not seeded with a list: a list would be a store, which compares item by item.
   initialPages = peek([...(props.defaultPages ?? [])])
@@ -144,12 +144,6 @@ export component CommandRoot(props: CommandRootProps) {
     }
   }
   action run(value: string) { keys.run(value) }
-  action writeRoot(element: HTMLElement) { root := element }
-  action writeInput(element: HTMLInputElement) { input := element }
-  action writeList(element: HTMLElement) { list := element }
-  setRoot = createRef(writeRoot)
-  setInput = createRef(writeInput)
-  setList = createRef(writeList)
 
   {if true {
     provide command = {

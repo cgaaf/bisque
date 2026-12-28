@@ -669,7 +669,7 @@ class Printer {
       case "peek":
         return ctx.imp ? go(e.e) : `${this.use("untrack")}(() => ${this.arrowBody(e.e, env, ctx)})`;
       case "latest":
-        return `${this.use("latest")}(() => ${this.arrowBody(e.e, env, RE)})`;
+        return `${this.help("latest")}(() => ${this.arrowBody(e.e, env, RE)})`;
       case "pending":
         return `${this.use("isPending")}(() => ${this.arrowBody(e.e, env, RE)})`;
       case "if":

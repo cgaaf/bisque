@@ -67,18 +67,17 @@ import {
   createProjection,
   createSignal,
   createStore,
-  latest,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
-import { watch } from "../watch.ts";
+import { latest, watch } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,
   withoutHandlers,
-  createRef,
+  createElement,
   createSafeProps,
   guardProps,
 } from "../../src/internal/impl/props.ts";
@@ -502,9 +501,6 @@ function calendarRootState(
       );
     }
   });
-  const writeElement = action(function* (div: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(div);
-  });
   const isRange = createMemo(() => mode === "range");
   // Temporal values are held in a box (../internal/date.d.rx): a source seeded with one breaks its methods.
   const [held, setHeld] = createStore<Held>(
@@ -517,7 +513,7 @@ function calendarRootState(
   const [pendingRange, setPendingRange] = createStore<Pending>({ anchor: undefined, hover: undefined });
   const [focused, writeFocused] = createStore<{ date: PlainDate | undefined }>({ date: undefined });
   const [request, setRequest] = createSignal<FocusRequest>({ key: "", count: 0 });
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   // `value` is often read from an answer that can fail: a failure there is the app's to show, not the calendar's.
   // `null` is a controlled "nothing"; undefined leaves the calendar uncontrolled.
   const safe: CalendarCoreProps = createSafeProps();
@@ -635,7 +631,6 @@ function calendarRootState(
         : valueKey(),
   );
   createFormReset(element, reset);
-  const setElement = createRef(writeElement);
   // Read through `latest` whole: a plain object below `latest` reads runs twice per action, the second time new
   // but equal, and every part below would run again (UNSTABLE_MEMO_OUTPUT, ../../.claude/skills/bisque-components/
   // references/language-notes.md).

@@ -1,12 +1,12 @@
 import { createShortcut } from "../shortcut.rx"
 import { activeShortcuts } from "../../internal/shortcut.js"
-import { createRef } from "../../internal/props.js"
+import { createElement } from "../../internal/props.js"
 import { DialogRoot, DialogTrigger, DialogPopup } from "../../dialog/dialog.rx"
 
 export default component Fixture() {
   source log: string[] := []
   source enabled: boolean := true
-  source editor: HTMLElement | undefined := undefined
+  [editor, setEditor] = createElement()
   source help := ""
   action note(name: string) { log := (before) => [...before, name] }
   action savePressed() { note("save") }
@@ -17,17 +17,13 @@ export default component Fixture() {
   action helpPressed() { note("help") }
   action enterPressed() { note("enter") }
   action innerPressed() { note("inner") }
-  source inside: HTMLElement | undefined := undefined
+  [inside, setInside] = createElement()
   action dialogPressed() { note("dialog") }
-  action writeInside(element: HTMLElement) { inside := element }
-  setInside = createRef(writeInside)
   _dialog = createShortcut("mod+d", dialogPressed, { owner: inside })
   action outPressed() { note("out") }
   action sixPressed() { note("six") }
   _out = createShortcut("mod+-", outPressed, {})
   _six = createShortcut("mod+6", sixPressed, {})
-  action writeEditor(element: HTMLElement) { editor := element }
-  setEditor = createRef(writeEditor)
   save = createShortcut("mod+s", savePressed, { description: "Save" })
   _new = createShortcut("n", newPressed, {})
   _down = createShortcut("j", downPressed, { repeat: true })

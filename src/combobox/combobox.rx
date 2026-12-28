@@ -8,7 +8,7 @@
 // exempt), so this family closes it itself, on Escape, on Tab and on a press outside. There is no Portal or
 // Positioner part. The options are rendered once the input has been focused, or from the start while a selected value has
 // no label but theirs, and stay in the document while it is closed.
-import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId, createElement, createRef, createSafeProps, guardProps } from "../internal/props.js"
 import { capturePointer } from "../internal/scroll-area.js"
 import { focusElement } from "../internal/dom.js"
 import { adjacentItemId, scrollItemIntoView, itemLabel, clickItem, itemIdByValue, itemValueById, elementText, matchesFilter, createOnShow, createOutsidePress, createLabels, createItemObserver, createInputValue } from "../internal/listbox.js"
@@ -136,10 +136,10 @@ export component InputListRoot(props: InputListRootProps) {
   source visibleCount := 0
   source focused: boolean := false
   source input: HTMLElement | undefined := undefined
-  source list: HTMLElement | undefined := undefined
+  [list, setList] = createElement()
   source chips: HTMLElement | undefined := undefined
-  source button: HTMLElement | undefined := undefined
-  source clearButton: HTMLElement | undefined := undefined
+  [button, setButton] = createElement()
+  [clearButton, setClear] = createElement()
 
   // The app's handlers are called in a change of their own (`onFlush`), never in the change that updates this
   // component: a handler that writes something a loading question reads (`query := text` with
@@ -252,14 +252,8 @@ export component InputListRoot(props: InputListRootProps) {
     state.setTrigger(element)
   }
   action focus() { focused := true }
-  action writeList(element: HTMLElement) { list := element }
-  action writeButton(element: HTMLElement) { button := element }
-  action writeClear(element: HTMLElement) { clearButton := element }
   setInput = createRef(writeInput)
   setChips = createRef(writeChips)
-  setList = createRef(writeList)
-  setButton = createRef(writeButton)
-  setClear = createRef(writeClear)
 
   action changeInput(text: string) {
     if (isDisabled || isReadOnly) { return }
@@ -817,12 +811,10 @@ export component ComboboxItemIndicator(props: { keepMounted?: boolean } & SpanPr
 // Groups options under a label. Hidden while none of its options match.
 export component ComboboxGroup(props: DivProps) {
   source labelId: string | undefined := undefined
-  source element: HTMLElement | undefined := undefined
+  [element, setElement] = createElement()
   source count := 0
   action setLabelId(id: string | undefined) { labelId := id }
-  action writeElement(el: HTMLElement) { element := el }
   action setCount(n: number) { count := n }
-  setElement = createRef(writeElement)
   _items = createItemObserver(element, setCount)
   {if true {
     provide comboboxGroup = { labelId: labelId, setLabelId: setLabelId }

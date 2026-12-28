@@ -14,12 +14,12 @@ import {
   action,
   createContext,
   createMemo,
-  latest,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, mergePropsExcept } from "../../src/internal/impl/props.ts";
 import { createKeptFocus } from "../internal/dom.ts";
 import { createHoverIntent, createManualDismiss } from "../../src/internal/impl/overlay.ts";

@@ -1,0 +1,1 @@
+export pure fn onceSettled(id: string): void instantiates

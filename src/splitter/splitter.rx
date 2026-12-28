@@ -10,7 +10,7 @@
 // and no ARIA. The sizes are applied as each panel's flex grow factor on a zero basis, so they are percentages
 // of the space the panels share and handles of any thickness need no subtracting. The maths and the pointer drag
 // are in ../internal/impl/splitter.ts.
-import { mergePropsExcept, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergePropsExcept, createId, createElement, createSafeProps, guardProps } from "../internal/props.js"
 import { encodePanel, isCollapsed, resolveLayout, initialLayout, sameSizes, handleLimit, keyLayout, collapseTarget, toggleCollapse, restoreSizeFor, rememberCollapsed, panelIds, panelIndex, handleBefore, roundSize, panelGrow, isRightToLeft, createSplitterRegistry, createSplitterDrag } from "../internal/splitter.js"
 import { DivProps, PartProps } from "../types.rx"
 
@@ -66,7 +66,7 @@ export type SplitterRootProps = {
 } & Omit<DivProps, "children">
 
 export component SplitterRoot(props: SplitterRootProps) {
-  source root: HTMLElement | undefined := undefined
+  [root, setRoot] = createElement()
   // The root's own layout, and the ids of the panels it was for: a panel added or removed after mount then keeps
   // the others' sizes. `defaultSizes` is positional (no ids). Seeded with a copy: a list source aliases its seed.
   source ownSizes: number[] | undefined := peek(props.defaultSizes == undefined ? undefined : [...props.defaultSizes])
@@ -137,8 +137,6 @@ export component SplitterRoot(props: SplitterRootProps) {
   action pointerChange(next: number[]) { emit(next, "drag") }
   action pointerCommit(next: number[]) { commit(next, "drag") }
   action setDragging(handle: string) { draggingHandle := handle }
-  action writeRoot(element: HTMLElement) { root := element }
-  setRoot = createRef(writeRoot)
 
   _drag = createSplitterDrag(root, { layout: layout, items: items, orientation: axis, disabled: givenDisabled }, pointerChange, pointerCommit, setDragging)
 

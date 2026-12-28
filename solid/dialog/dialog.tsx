@@ -17,7 +17,7 @@ import {
   type Accessor,
 } from "solid-js";
 import { watch } from "../watch.ts";
-import { mergeProps, createId, createRef } from "../../src/internal/impl/props.ts";
+import { mergeProps, createId, createDialogElement } from "../../src/internal/impl/props.ts";
 import { createKeptFocus } from "../internal/dom.ts";
 import { createNativeDialog } from "../../src/internal/impl/native.ts";
 import {
@@ -99,9 +99,6 @@ export function DialogRoot(props: DialogRootProps) {
     }
     setOpen(false);
   });
-  const writePopup = action(function* (element: HTMLDialogElement): Generator<unknown, void, any> {
-    setPopupSignal(element);
-  });
   const setTitleId = action(function* (id: string | undefined): Generator<unknown, void, any> {
     writeTitleId(id);
   });
@@ -109,13 +106,12 @@ export function DialogRoot(props: DialogRootProps) {
     writeDescriptionId(id);
   });
   const [uncontrolled, setUncontrolled] = createSignal<boolean>(untrack(() => props.defaultOpen ?? false));
-  const [popup, setPopupSignal] = createSignal<HTMLDialogElement | undefined>(undefined);
+  const [popup, setPopup] = createDialogElement();
   const [titleId, writeTitleId] = createSignal<string | undefined>(undefined);
   const [descriptionId, writeDescriptionId] = createSignal<string | undefined>(undefined);
   const isOpen = createMemo(() => props.open ?? uncontrolled());
   const isModal = createMemo(() => props.modal ?? true);
   const popupId = createId("dialog");
-  const setPopup = createRef(writePopup);
   // A modal dialog also locks the page's scroll, until it has animated out.
   const [built, present] = createNativeDialog(popup, isOpen, isModal, requestClose);
   // Content that loads or fails inside the open dialog replaces what had focus: focus stays in the dialog.

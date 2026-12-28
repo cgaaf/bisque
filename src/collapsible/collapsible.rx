@@ -2,7 +2,7 @@
 // (click, Enter, Space), hides the content (`::details-content`) and opens it for find-in-page. This family adds a
 // controlled `open`, `disabled`, the panel's measured size and the exit animation. Style it with `[open]`:
 // `details[open] > .panel`, and `[data-ending-style]` on the panel while it animates out.
-import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createElement, createRef } from "../internal/props.js"
 import { createDisclosure } from "../internal/disclosure.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { DetailsProps, SummaryProps, DivProps, PartProps } from "../types.rx"
@@ -29,7 +29,7 @@ export type CollapsibleRootProps = {
 export component CollapsibleRoot(props: CollapsibleRootProps) {
   source uncontrolled: boolean := peek(props.defaultOpen ?? false)
   source details: HTMLDetailsElement | undefined := undefined
-  source panel: HTMLElement | undefined := undefined
+  [panel, setPanel] = createElement()
   isOpen = props.open ?? uncontrolled
   isDisabled = latest props.disabled ?? false
   // Rendered once, so an open disclosure doesn't animate in on mount; the driver keeps it in step after that.
@@ -49,8 +49,6 @@ export component CollapsibleRoot(props: CollapsibleRootProps) {
   }
   action writeDetails(element: HTMLDetailsElement) { details := element }
   setDetails = createRef(writeDetails)
-  action writePanel(element: HTMLElement) { panel := element }
-  setPanel = createRef(writePanel)
 
   _details = createDisclosure(details, panel, isOpen, "collapsible-panel", setOpen)
   // Content that loads or fails inside the open panel replaces what had focus: focus stays in the panel.

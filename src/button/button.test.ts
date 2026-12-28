@@ -43,6 +43,11 @@ test("focusableWhenDisabled: stays focusable, announces disabled, ignores activa
   await user.keyboard("{Enter}");
   await user.keyboard(" ");
   expect(getByTestId("clicks").textContent).toBe("F");
+  // What is around it still closes.
+  let escape: boolean | undefined;
+  document.addEventListener("keydown", (event) => (escape = event.defaultPrevented), { once: true });
+  await user.keyboard("{Escape}");
+  expect(escape).toBe(false);
 });
 
 test("follows a disabled prop that changes", async () => {

@@ -12,7 +12,7 @@
 // There is no Header part. Base UI wraps its trigger button in a heading; here the trigger is the <summary>, which
 // must be the first child of its <details>, so nothing can wrap it. A summary may contain a heading instead:
 // `<AccordionTrigger><h3>Shipping</h3></AccordionTrigger>`.
-import { mergeProps, mergePropsExcept, createId, createRef } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createId, createElement, createRef } from "../internal/props.js"
 import { createDisclosure, focusAdjacentTrigger } from "../internal/disclosure.js"
 import { createKeptFocus } from "../internal/dom.js"
 import { createFields, createKeyTest } from "../internal/shared.js"
@@ -132,7 +132,7 @@ fn itemState(ref root: AccordionContext, ref item: AccordionItemContext): PartPr
 export component AccordionItem(props: AccordionItemProps) {
   root = use accordion
   source details: HTMLDetailsElement | undefined := undefined
-  source panel: HTMLElement | undefined := undefined
+  [panel, setPanel] = createElement()
   fallbackValue = createId("accordion-item")
   triggerId = createId("accordion-trigger")
   panelId = createId("accordion-panel")
@@ -153,8 +153,6 @@ export component AccordionItem(props: AccordionItemProps) {
   }
   action writeDetails(element: HTMLDetailsElement) { details := element }
   setDetails = createRef(writeDetails)
-  action writePanel(element: HTMLElement) { panel := element }
-  setPanel = createRef(writePanel)
 
   _details = createDisclosure(details, panel, isOpen, "accordion-panel", setOpen)
   // Content that loads or fails inside the open panel replaces what had focus: focus stays in the panel.

@@ -36,7 +36,6 @@ import {
   createMemo,
   createProjection,
   createSignal,
-  latest,
   omit,
   onFlush,
   onSettled,
@@ -44,10 +43,11 @@ import {
   useContext,
   type Accessor,
 } from "solid-js";
-import { watch } from "../watch.ts";
+import { latest, watch } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,
+  createElement,
   createRef,
   createSafeProps,
   guardProps,
@@ -362,9 +362,6 @@ export function TagsInputRoot(props: TagsInputRootProps) {
       f()!.setInput(next);
     }
   });
-  const writeElement = action(function* (next: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(next);
-  });
   const f = useContext(field);
   // Seeded with a copy: a write to a list source replaces its contents in place, which would change the
   // consumer's array.
@@ -377,7 +374,7 @@ export function TagsInputRoot(props: TagsInputRootProps) {
   const [highlighted, setHighlighted] = createSignal<number | undefined>(undefined);
   const [announcement, setAnnouncement] = createSignal("");
   const [input, setInputSignal] = createSignal<HTMLInputElement | undefined>(undefined);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   // `value`, `disabled` and `readOnly` are often read from an answer that can fail (`value={saved}` with
   // `saved = await load()`): a failure there is the app's to show, in its `errored` region, not the root's.
   const safe: TagsInputRootProps = createSafeProps();
@@ -411,7 +408,6 @@ export function TagsInputRoot(props: TagsInputRootProps) {
   // Disabled while it had focus (`disabled={pending? saved}`), the input takes focus back when it is enabled again.
   createFocusKeeper(input, isDisabled);
   const setInput = createRef(writeInput);
-  const setElement = createRef(writeElement);
   const self = createFields(
     createMemo(() => ({
       value: current(),

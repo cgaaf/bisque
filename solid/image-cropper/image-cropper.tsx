@@ -9,13 +9,12 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
-import { watch } from "../watch.ts";
+import { latest, watch } from "../watch.ts";
 import { mergeProps, mergePropsExcept, withoutHandlers, createRef } from "../../src/internal/impl/props.ts";
 import { createShownValue } from "../../src/internal/impl/shown-value.ts";
 import { focusElement } from "../internal/dom.ts";

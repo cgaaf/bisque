@@ -12,17 +12,9 @@
 // for every case is know which section is in view (`:target-current` / `scroll-target-group` are Chrome only);
 // that is `createTableOfContents` in ../internal/impl/table-of-contents.ts. There is no List or Item part: they
 // would be a `<ul>` and an `<li>` with nothing to add, and nesting is just a list inside an item.
-import {
-  Show,
-  action,
-  createContext,
-  createMemo,
-  createSignal,
-  latest,
-  useContext,
-  type Accessor,
-} from "solid-js";
-import { mergeProps, mergePropsExcept, createRef } from "../../src/internal/impl/props.ts";
+import { Show, action, createContext, createMemo, useContext, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
+import { mergeProps, mergePropsExcept, createElement } from "../../src/internal/impl/props.ts";
 import {
   targetId,
   createTableOfContents,
@@ -57,9 +49,6 @@ export type TableOfContentsRootProps = {
 // The sections followed are the targets of the fragment links inside the root (`href="#id"`), read from the DOM,
 // so a list rendered from content that arrives later needs nothing more.
 export function TableOfContentsRoot(props: TableOfContentsRootProps) {
-  const writeNav = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setNavSignal(element);
-  });
   // Called from a scroll frame or the click itself, never inside a change of the component's own.
   const report = action(function* (id: string | undefined): Generator<unknown, void, any> {
     if (props.onActiveChange) {
@@ -67,8 +56,7 @@ export function TableOfContentsRoot(props: TableOfContentsRootProps) {
       notify(id);
     }
   });
-  const [nav, setNavSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const setNav = createRef(writeNav);
+  const [nav, setNav] = createElement();
   const spied = createTableOfContents(
     nav,
     createMemo(() => props.container),

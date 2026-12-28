@@ -9,18 +9,15 @@
 // is, the container's height with it. `transition: height 200ms ease` on the container is how long and how, and none is
 // no movement. A child that is new has `data-entering` while its own animation runs, and one that is gone is kept with
 // `data-ending-style` while its animation does: style both with `@keyframes`. A row of a table has no exit.
-import { action, createMemo, createSignal, latest, type Accessor } from "solid-js";
-import { mergePropsExcept, createRef } from "../../src/internal/impl/props.ts";
+import { createMemo, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
+import { mergePropsExcept, createElement } from "../../src/internal/impl/props.ts";
 import { createMotion } from "../../src/internal/impl/motion.ts";
 import { type DivProps, type PartProps } from "../types.tsx";
 
 // Spread on the element that holds the children, where that is a part of its own, such as a SortableRoot or a card.
 export function motionRoot(change: Accessor<unknown>): Accessor<PartProps> {
-  const write = action(function* (next: HTMLElement): Generator<unknown, void, any> {
-    writeElement(next);
-  });
-  const [element, writeElement] = createSignal<HTMLElement | undefined>(undefined);
-  const setElement = createRef(write);
+  const [element, setElement] = createElement();
   createMotion(element, change);
   return createMemo<PartProps>(() => ({ ref: setElement }));
 }

@@ -3,17 +3,9 @@
 // Dated events in order. A timeline is a list, and the browser has everything a list needs: this family adds the
 // status of an event and, for one that loads more as people scroll, the feed pattern of the ARIA guide. The marker
 // and the line between events are CSS (`::before` and `::after` of an item).
-import {
-  action,
-  createContext,
-  createMemo,
-  createSignal,
-  latest,
-  omit,
-  useContext,
-  type Accessor,
-} from "solid-js";
-import { mergeProps, createId, createRef } from "../../src/internal/impl/props.ts";
+import { createContext, createMemo, omit, useContext, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
+import { mergeProps, createId, createElement } from "../../src/internal/impl/props.ts";
 import { createFeed } from "../../src/internal/impl/timeline.ts";
 import { type DivProps, type TimeProps } from "../types.tsx";
 
@@ -32,15 +24,11 @@ export type TimelineRootProps = {
 
 // The roles are written out, because Safari doesn't announce an <ol> whose `list-style` is none as a list.
 export function TimelineRoot(props: TimelineRootProps) {
-  const writeElement = action(function* (next: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(next);
-  });
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   const isFeed = createMemo(() => latest(() => props.feed) ?? false);
   const isBusy = createMemo(() => latest(() => props.busy) ?? false);
   const feedElement = createMemo(() => (isFeed() ? element() : undefined));
   createFeed(feedElement);
-  const setElement = createRef(writeElement);
   const rest = omit(props, "feed", "busy");
   const own = createMemo(() => ({
     role: isFeed() ? "feed" : "list",

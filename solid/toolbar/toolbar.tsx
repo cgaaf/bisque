@@ -1,6 +1,7 @@
 // Generated from src/toolbar/toolbar.rx: change that.
 
-import { action, createMemo, createSignal, latest, omit, useContext, type Accessor } from "solid-js";
+import { action, createMemo, createSignal, omit, useContext, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, mergePropsExcept } from "../../src/internal/impl/props.ts";
 import { createRovingFocus, skipsInToolbar } from "../internal/dom.ts";
 import {

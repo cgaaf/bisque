@@ -14,7 +14,7 @@ export default defineConfig({
   test: {
     ...base.test,
     dir: top,
-    include: ["src/**/*.test.ts", "scripts/solid/test/*.test.ts"],
+    include: ["src/**/*.test.ts", "scripts/solid/test/*.test.{ts,tsx}"],
     // What is in `test` is about ReactiveScript itself.
     exclude: [...(base.test?.exclude ?? []), "src/test/**"],
     setupFiles: [path.join(top, "src/test/setup.ts")],

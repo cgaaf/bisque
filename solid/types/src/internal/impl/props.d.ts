@@ -43,6 +43,18 @@ export declare function withoutHandlers(external: Source, disabled: boolean): So
  * calling an action is an error (`ACTION_CALLED_IN_OWNED_SCOPE`). The same element again is therefore ignored.
  */
 export declare function createRef<E extends Element>(set: (element: E) => void): (element: E) => void;
+/**
+ * An element of the component, and the `ref` that says which. Not written by an action, as `createRef`'s is: one that
+ * runs while the page is being built below a context ends the build's own change early, and an app's `onSettled` around
+ * it then runs before its elements are in the page (Solid 2.0.6). A page of buttons is also built without one for each.
+ * An element whose own props depend on it (a size read from it) still takes `createRef`: Solid warns of the loop here.
+ */
+export declare function createElement<E extends HTMLElement = HTMLElement>(): [
+    Accessor<E | undefined>,
+    (element: E) => void
+];
+export declare const createInputElement: () => [Accessor<HTMLInputElement | undefined>, (element: HTMLInputElement) => void];
+export declare const createDialogElement: () => [Accessor<HTMLDialogElement | undefined>, (element: HTMLDialogElement) => void];
 /** A document-unique id for wiring ARIA relationships (`aria-controls`, `aria-labelledby`). */
 export declare function createId(prefix: string): string;
 /**

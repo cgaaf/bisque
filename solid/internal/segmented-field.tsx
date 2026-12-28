@@ -28,12 +28,11 @@ import {
   createMemo,
   createProjection,
   createSignal,
-  latest,
   onFlush,
   untrack,
   type Accessor,
 } from "solid-js";
-import { watch } from "../watch.ts";
+import { latest, watch } from "../watch.ts";
 import { createId, createRef } from "../../src/internal/impl/props.ts";
 import {
   incrementSegment,

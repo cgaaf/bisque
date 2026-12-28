@@ -18,19 +18,19 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   onFlush,
   onSettled,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
-import { watch } from "../watch.ts";
+import { latest, watch } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,
   withoutHandlers,
   createId,
+  createElement,
   createRef,
   createSafeProps,
   guardProps,
@@ -265,15 +265,6 @@ export function InputListRoot(props: InputListRootProps) {
   const focus = action(function* (): Generator<unknown, void, any> {
     setFocused(true);
   });
-  const writeList = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setListSignal(element);
-  });
-  const writeButton = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setButtonSignal(element);
-  });
-  const writeClear = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setClearButton(element);
-  });
   const changeInput = action(function* (text: string): Generator<unknown, void, any> {
     if (isDisabled() || isReadOnly()) {
       return;
@@ -449,10 +440,10 @@ export function InputListRoot(props: InputListRootProps) {
   const [visibleCount, setVisibleCount] = createSignal(0);
   const [focused, setFocused] = createSignal<boolean>(false);
   const [input, setInputSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const [list, setListSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [list, setList] = createElement();
   const [chips, setChipsSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const [button, setButtonSignal] = createSignal<HTMLElement | undefined>(undefined);
-  const [clearButton, setClearButton] = createSignal<HTMLElement | undefined>(undefined);
+  const [button, setButton] = createElement();
+  const [clearButton, setClear] = createElement();
   const state = createPopoverState(
     createMemo(() => props.open),
     untrack(() => props.defaultOpen ?? false),
@@ -518,9 +509,6 @@ export function InputListRoot(props: InputListRootProps) {
   );
   const setInput = createRef(writeInput);
   const setChips = createRef(writeChips);
-  const setList = createRef(writeList);
-  const setButton = createRef(writeButton);
-  const setClear = createRef(writeClear);
   createOutsidePress(
     isOpen,
     createMemo(() => [state().popup, input(), chips(), button(), clearButton()]),
@@ -1162,16 +1150,12 @@ export function ComboboxGroup(props: DivProps) {
   const setLabelId = action(function* (id: string | undefined): Generator<unknown, void, any> {
     writeLabelId(id);
   });
-  const writeElement = action(function* (el: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(el);
-  });
   const setCount = action(function* (n: number): Generator<unknown, void, any> {
     writeCount(n);
   });
   const [labelId, writeLabelId] = createSignal<string | undefined>(undefined);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   const [count, writeCount] = createSignal(0);
-  const setElement = createRef(writeElement);
   createItemObserver(element, setCount);
   const merged = createMemo(() =>
     latest(() =>

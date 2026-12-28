@@ -22,7 +22,7 @@
 // and toggles the option it reaches; Shift+Space and Shift+click select every option from the anchor (the option
 // last toggled) to this one; Ctrl/Cmd+Shift+Home and End select from the focused option to the first or last and
 // move there; Ctrl/Cmd+A selects every enabled option, or clears them when all are already selected.
-import { mergeProps, mergePropsExcept, withoutHandlers, createId, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, withoutHandlers, createId, createElement, createSafeProps, guardProps } from "../internal/props.js"
 import { createRovingFocus, focusElement, focusListItem } from "../internal/dom.js"
 import { createTypeahead, itemValue } from "../internal/listbox.js"
 import { withKeys, withoutKeys } from "../internal/primitives.js"
@@ -80,7 +80,7 @@ export component ListboxRoot(props: ListboxRootProps) {
   source uncontrolled: string[] | undefined := undefined
   // Where a range starts: the option last selected or toggled on its own.
   source anchor: string | undefined := undefined
-  source element: HTMLElement | undefined := undefined
+  [element, setElement] = createElement()
   source input: HTMLInputElement | undefined := undefined
   isMultiple = props.multiple ?? false
   // `value` is often read from an answer that can fail (`value={saved}` with `saved = await load()`): a failure
@@ -218,8 +218,6 @@ export component ListboxRoot(props: ListboxRootProps) {
     if (f) { f.reset(isMultiple ? next : next.length > 0 ? next[0] : null) }
   }
   _reset = createFormReset(element, reset)
-  action writeElement(div: HTMLElement) { element := div }
-  setElement = createRef(writeElement)
   action setInput(element: HTMLInputElement) {
     input := element
     if (f) { f.setInput(element) }

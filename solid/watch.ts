@@ -1,5 +1,7 @@
 import { createEffect, deep, untrack } from "solid-js";
 
+export { latest } from "../src/internal/impl/latest.ts";
+
 /** Whether two inputs say the same: equal, or plain objects and arrays whose contents are. */
 function isSame(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;

@@ -2,6 +2,8 @@
 
 import { type Accessor } from "solid-js";
 type MaybeElement = HTMLElement | undefined;
+/** Whether focus is nowhere in particular: on the body, or on nothing. */
+export declare function unfocused(doc: Document): boolean;
 /**
  * Focuses `element` again when it is re-enabled, if it had focus when it was disabled and focus hasn't gone
  * anywhere since. For a container that disables what is inside it (a <fieldset>), the element inside it that had

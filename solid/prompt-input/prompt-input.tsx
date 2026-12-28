@@ -8,12 +8,12 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, mergePropsExcept, createRef } from "../../src/internal/impl/props.ts";
 import { focusElement } from "../internal/dom.ts";
 import { createFormReset, reportFailure } from "../../src/internal/impl/field.ts";

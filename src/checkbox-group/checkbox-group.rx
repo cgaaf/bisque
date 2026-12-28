@@ -1,4 +1,4 @@
-import { mergeProps, mergePropsExcept, createRef, createSafeProps, guardProps } from "../internal/props.js"
+import { mergeProps, mergePropsExcept, createElement, createSafeProps, guardProps } from "../internal/props.js"
 import { createFields, createKeyTest } from "../internal/shared.js"
 import { createFormReset, sameValue } from "../internal/field.js"
 import { field, fieldGroupProps } from "../field/context.rx"
@@ -33,7 +33,7 @@ export component CheckboxGroup(props: CheckboxGroupProps) {
   source saved: string[] := peek([...(givenValue ?? props.defaultValue ?? [])])
   source status: "mixed" | "on" | "off" := "mixed"
   source revision := 0
-  source element: HTMLElement | undefined := undefined
+  [element, setElement] = createElement()
   // What a form reset puts back. Each box's `defaultChecked` is whether this list holds its value.
   initialValue = peek([...current])
   all = latest props.allValues ?? []
@@ -74,8 +74,6 @@ export component CheckboxGroup(props: CheckboxGroupProps) {
     }
     if (f) { f.reset(next) }
   }
-  action writeElement(div: HTMLElement) { element := div }
-  setElement = createRef(writeElement)
   action pressParent() {
     if (saved.length == 0 || saved.length == all.length) {
       commit(current.length == all.length ? [] : [...all])

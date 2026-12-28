@@ -2,17 +2,15 @@ import { TokenInput } from "../token-input.rx"
 import { insertToken } from "../../internal/token-input.js"
 import { TriggerMenuRoot, TriggerMenuTokenInput, TriggerMenuPopup, TriggerMenuList, TriggerMenuItem } from "../../trigger-menu/trigger-menu.rx"
 import { FieldRoot, FieldLabel, FieldError } from "../../field/field.rx"
-import { createRef } from "../../internal/props.js"
+import { createElement } from "../../internal/props.js"
 
 export default component Fixture() {
   source text := "Ask [@Ada](mention:ada)[@Alan](mention:alan)"
   source sent: string[] := []
-  source prompt: HTMLElement | undefined := undefined
+  [prompt, setPrompt] = createElement()
   source locked: boolean := false
   source loud := ""
   source short := "hell"
-  action writePrompt(element: HTMLElement) { prompt := element }
-  setPrompt = createRef(writePrompt)
   action attach() { if (prompt) { insertToken(prompt, { type: "file", value: "src/a.ts", label: "a.ts" }) } }
   <div style={{ font: "16px/24px monospace" }}>
     <TokenInput aria-label="Prompt" value={text} onValueChange={(next) => { text := next }} readOnly={locked} ref={setPrompt} style={{ width: "400px" }} />

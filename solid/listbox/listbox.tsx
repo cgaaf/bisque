@@ -31,20 +31,19 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   omit,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
-import { watch } from "../watch.ts";
+import { latest, watch } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,
   withoutHandlers,
   createId,
-  createRef,
+  createElement,
   createSafeProps,
   guardProps,
 } from "../../src/internal/impl/props.ts";
@@ -255,9 +254,6 @@ export function ListboxRoot(props: ListboxRootProps) {
       f()!.reset(isMultiple() ? next : next.length > 0 ? next[0] : null);
     }
   });
-  const writeElement = action(function* (div: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(div);
-  });
   const setInput = action(function* (element: HTMLInputElement): Generator<unknown, void, any> {
     writeInput(element);
     if (f()) {
@@ -270,7 +266,7 @@ export function ListboxRoot(props: ListboxRootProps) {
   const [uncontrolled, setUncontrolled] = createSignal<string[] | undefined>(undefined);
   // Where a range starts: the option last selected or toggled on its own.
   const [anchor, setAnchor] = createSignal<string | undefined>(undefined);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   const [input, writeInput] = createSignal<HTMLInputElement | undefined>(undefined);
   const isMultiple = createMemo(() => props.multiple ?? false);
   // `value` is often read from an answer that can fail (`value={saved}` with `saved = await load()`): a failure
@@ -305,7 +301,6 @@ export function ListboxRoot(props: ListboxRootProps) {
   // Tab comes back to the selected option, not the one focus left from.
   createSelectedTabStop(element);
   createFormReset(element, reset);
-  const setElement = createRef(writeElement);
   const shared = createFields(
     createMemo(() => ({
       multiple: isMultiple(),

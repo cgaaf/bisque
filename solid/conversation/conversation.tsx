@@ -3,7 +3,8 @@
 // A conversation that a person reads while it is written. The browser scrolls it and holds the reader's place
 // (`overflow-anchor`). This family adds where it is scrolled to: it opens at its end, and what the person asks next goes to
 // the top, with room below it for the reply. The reply then grows down the page, and nothing moves under the reader.
-import { action, createContext, createMemo, createSignal, latest, useContext, type Accessor } from "solid-js";
+import { action, createContext, createMemo, createSignal, useContext, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, mergePropsExcept, createId, createRef } from "../../src/internal/impl/props.ts";
 import { focusElement } from "../internal/dom.ts";
 import { createConversation } from "../../src/internal/impl/conversation.ts";

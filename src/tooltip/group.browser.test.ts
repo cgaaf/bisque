@@ -43,6 +43,15 @@ test("a pointer that only passes over opens nothing, and leaving closes it", asy
   expect(document.querySelectorAll("[data-tooltip-value][data-popup-open]")).toHaveLength(0);
 });
 
+// The setup fails a test in which Solid reports something, such as a flush in an effect, where it does nothing.
+test("opens when an effect moves the focus, as a popover that opens does", async () => {
+  const { trigger, user, popup, isShown } = await setup();
+  trigger("Focus Ines from an effect").focus();
+  await user.keyboard("{Enter}");
+  await expect.poll(isShown).toBe(true);
+  expect(popup.textContent).toBe("About Ines");
+});
+
 test("opens on keyboard focus, and Escape closes it", async () => {
   const { trigger, user, popup, isShown } = await setup();
   // So that focus moved by script counts as the keyboard's in every engine.

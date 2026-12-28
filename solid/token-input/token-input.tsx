@@ -5,8 +5,9 @@
 //
 // The value is text, with each token written as `[@Ada Lovelace](mention:ada)`: what a form sends, what is copied, and
 // what `parseTokens` in ../internal/token-input.js reads. A hidden <textarea> holds it for the form and the field.
-import { action, createMemo, createSignal, latest, omit, onFlush, untrack, useContext } from "solid-js";
-import { mergeProps, createRef } from "../../src/internal/impl/props.ts";
+import { action, createMemo, createSignal, omit, onFlush, untrack, useContext } from "solid-js";
+import { latest } from "../watch.ts";
+import { mergeProps, createElement, createRef } from "../../src/internal/impl/props.ts";
 import { createTokenInput } from "../../src/internal/impl/token-input.ts";
 import { submitByKey, setInputValue } from "../../src/internal/impl/field.ts";
 import { createInputValue } from "../../src/internal/impl/listbox.ts";
@@ -47,14 +48,11 @@ export function TokenInput(props: TokenInputProps) {
   const keyDown = action(function* (event: KeyboardEvent): Generator<unknown, void, any> {
     submitByKey(event, props.submitShortcut, hidden());
   });
-  const writeElement = action(function* (next: HTMLElement): Generator<unknown, void, any> {
-    setElementSignal(next);
-  });
   const writeHidden = action(function* (next: HTMLTextAreaElement): Generator<unknown, void, any> {
     setHiddenSignal(next);
   });
   const f = useContext(field);
-  const [element, setElementSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [element, setElement] = createElement();
   const [hidden, setHiddenSignal] = createSignal<HTMLTextAreaElement | undefined>(undefined);
   const onValueChange = createMemo(() => props.onValueChange);
   const required = createMemo(() => props.required);
@@ -83,7 +81,6 @@ export function TokenInput(props: TokenInputProps) {
   const isReadOnly = createMemo(() => latest(() => props.readOnly) ?? false);
   createTokenInput(element, text, change);
   createInputValue(hidden, text);
-  const setElement = createRef(writeElement);
   const setHidden = createRef(writeHidden);
   const base = fieldControlProps(f);
   const labelId = createMemo(() => f()?.labelId);

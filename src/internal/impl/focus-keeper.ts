@@ -5,7 +5,7 @@ import { createEffect, type Accessor } from "solid-js";
 type MaybeElement = HTMLElement | undefined;
 
 /** Whether focus is nowhere in particular: on the body, or on nothing. */
-function unfocused(doc: Document): boolean {
+export function unfocused(doc: Document): boolean {
   return doc.activeElement === null || doc.activeElement === doc.body;
 }
 

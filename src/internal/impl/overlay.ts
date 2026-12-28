@@ -271,6 +271,12 @@ export function createHoverIntent(
     stopTracking = () => document.removeEventListener("pointermove", onMove);
   }
 
+  // Once the change that moved the focus is over, which may have put it back.
+  function closeUnfocused() {
+    const focused = [untrack(trigger), untrack(popup)].some((el) => el?.matches(":focus-within"));
+    if (!focused) change(false, "focus");
+  }
+
   const triggerHandlers = {
     pointerenter(event: PointerEvent) {
       if (!isMouseLike(event)) return;
@@ -319,14 +325,19 @@ export function createHoverIntent(
       }
       // Programmatic focus after a pointer interaction (focus returned when a menu closes) isn't focus-visible.
       if (isOpen() || !matchesFocusVisible(event.target)) return;
-      scheduleOpen(current().focusDelay, "focus");
+      // Focus moves inside a change too: a dialog that leaves the page gives it back, or loses it with the element
+      // that had it. The popup's own change follows that one.
+      const el = event.target as Element;
+      queueMicrotask(() => {
+        if (el.matches(":focus")) scheduleOpen(current().focusDelay, "focus");
+      });
     },
     blur(event: FocusEvent) {
       pointerFocus = false;
       if (!current().focus) return;
       clearOpen();
       if (within(untrack(popup), event.relatedTarget)) return;
-      if (isOpen()) change(false, "focus");
+      if (isOpen()) queueMicrotask(closeUnfocused);
     },
   };
 
@@ -345,7 +356,7 @@ export function createHoverIntent(
       const next = event.relatedTarget;
       if (!current().focus || next === null) return;
       if (within(untrack(popup), next) || within(untrack(trigger), next)) return;
-      if (isOpen()) change(false, "focus");
+      if (isOpen()) queueMicrotask(closeUnfocused);
     },
   };
 
@@ -475,15 +486,20 @@ export function createTriggerGroup(
   const hover = (event: Event, again: () => Event) => {
     const to = reached(event);
     if (!to) return;
-    const go = () => {
+    const take = () => {
       adopt(to);
       if (to.isNew) to.found.dispatchEvent(again());
     };
-    const { open, setOpen } = untrack(popover);
-    const moves = open && to.isNew;
-    if (moves) setOpen(false);
-    // Once the app has been told that it closed, or its action is over.
-    if (moves || actionDepth > 0) queueMicrotask(go);
+    const go = () => {
+      const { open, setOpen } = untrack(popover);
+      // The trigger that lost focus may have closed it already.
+      if (!open || !to.isNew) return take();
+      setOpen(false);
+      // Once the app has been told that it closed.
+      queueMicrotask(take);
+    };
+    // Once the action or the effect that moved the focus is over.
+    if (actionDepth > 0 || event.type === "focusin") queueMicrotask(go);
     else go();
   };
   const handlers: Handlers =

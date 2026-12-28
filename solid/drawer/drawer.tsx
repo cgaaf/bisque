@@ -15,13 +15,13 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   omit,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
+import { latest } from "../watch.ts";
 import {
   DialogRoot,
   DialogTrigger,
@@ -32,7 +32,7 @@ import {
   dialogPopup,
   type DialogContext,
 } from "../dialog/dialog.tsx";
-import { mergeProps, createRef } from "../../src/internal/impl/props.ts";
+import { mergeProps, createElement } from "../../src/internal/impl/props.ts";
 import { createSwipe } from "../../src/internal/impl/swipe.ts";
 import {
   type ButtonProps,
@@ -101,15 +101,11 @@ export function DrawerRoot(props: DrawerRootProps) {
     setSwipeDismissed(true);
     setOpen(false);
   });
-  const writePopup = action(function* (element: HTMLElement): Generator<unknown, void, any> {
-    setPopupSignal(element);
-  });
   const [uncontrolled, setUncontrolled] = createSignal<boolean>(untrack(() => props.defaultOpen ?? false));
-  const [popup, setPopupSignal] = createSignal<HTMLElement | undefined>(undefined);
+  const [popup, setPopup] = createElement();
   const [swipeDismissed, setSwipeDismissed] = createSignal<boolean>(false);
   const isOpen = createMemo(() => props.open ?? uncontrolled());
   const direction = createMemo(() => props.swipeDirection ?? "down");
-  const setPopup = createRef(writePopup);
   // Mouse presses in DrawerContent don't start a swipe, so its text can be selected; touch still swipes.
   const swipe = createSwipe(
     popup,

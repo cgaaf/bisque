@@ -7,16 +7,8 @@
 // and the indicator's four sides are that anchor's. Nothing is measured. Chrome and Safari animate a transition of
 // `inset` when the anchor moves to another segment; Firefox doesn't yet (bugzilla.mozilla.org/1924226) and moves
 // the indicator at once.
-import {
-  action,
-  createContext,
-  createMemo,
-  createSignal,
-  latest,
-  omit,
-  useContext,
-  type Accessor,
-} from "solid-js";
+import { action, createContext, createMemo, createSignal, omit, useContext, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, createId } from "../../src/internal/impl/props.ts";
 import { RadioGroup, RadioRoot, type RadioGroupProps, radioGroup } from "../radio/radio.tsx";
 import { type LabelProps, type SpanProps } from "../types.tsx";

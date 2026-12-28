@@ -1,6 +1,7 @@
 // When to ask a server: after a pause in typing, and when the end of a list comes near. `../loading.d.rx` declares
 // how `.rx` may call it.
-import { createEffect, createSignal, latest, untrack, type Accessor } from "solid-js";
+import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
+import { latest } from "./latest.ts";
 
 /** `text`, once it hasn't changed for `delay` ms. */
 export function createDebounced(text: Accessor<string>, delay: Accessor<number>): Accessor<string> {
