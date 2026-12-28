@@ -25,13 +25,13 @@ import {
   createMemo,
   createProjection,
   createSignal,
-  latest,
   omit,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, mergePropsExcept, createSafeProps, guardProps } from "../../src/internal/impl/props.ts";
 import { paginate } from "../../src/internal/impl/pagination.ts";
 import { type ButtonProps, type NavProps, type SpanProps, type PartProps } from "../types.tsx";

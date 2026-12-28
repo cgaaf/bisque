@@ -19,12 +19,12 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, mergePropsExcept, createId, createRef } from "../../src/internal/impl/props.ts";
 import { createDisclosure, focusAdjacentTrigger } from "../../src/internal/impl/disclosure.ts";
 import { createKeptFocus } from "../internal/dom.ts";

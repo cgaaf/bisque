@@ -1,7 +1,7 @@
 // Generated from src/checkbox-group/checkbox-group.rx: change that.
 
-import { action, createMemo, createSignal, latest, onFlush, untrack, useContext } from "solid-js";
-import { watch } from "../watch.ts";
+import { action, createMemo, createSignal, onFlush, untrack, useContext } from "solid-js";
+import { latest, watch } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,

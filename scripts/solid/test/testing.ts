@@ -1,5 +1,5 @@
 // What a converted fixture needs that a component does not.
-export { watch } from "../../../solid/watch.ts";
+export { latest, watch } from "../../../solid/watch.ts";
 const isNode = (v: unknown) =>
   typeof v === "function" || (typeof v === "object" && v !== null && "nodeType" in v);
 const isView = (v: unknown): boolean =>

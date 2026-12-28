@@ -1,6 +1,7 @@
 // Generated from src/textarea/textarea.rx: change that.
 
-import { action, createMemo, latest, omit, onFlush, untrack, useContext } from "solid-js";
+import { action, createMemo, omit, onFlush, untrack, useContext } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps } from "../../src/internal/impl/props.ts";
 import { submitByKey } from "../../src/internal/impl/field.ts";
 import { field } from "../field/context.tsx";

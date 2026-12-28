@@ -3,7 +3,8 @@
 // A native <fieldset> named by its native <legend>. The browser provides the group role, the name (from the
 // fieldset's first <legend> child), and disabling: a disabled fieldset disables every form control inside it, and
 // `:disabled` matches the fieldset and those controls. This family tells the Fields inside that they are disabled.
-import { action, createContext, createMemo, createSignal, latest, omit, type Accessor } from "solid-js";
+import { action, createContext, createMemo, createSignal, omit, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergePropsExcept, createRef, createSafeProps, guardProps } from "../../src/internal/impl/props.ts";
 import { createFocusKeeper } from "../../src/internal/impl/focus-keeper.ts";
 import { type FieldsetProps, type LegendProps } from "../types.tsx";

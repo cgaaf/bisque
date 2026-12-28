@@ -12,16 +12,8 @@
 // for every case is know which section is in view (`:target-current` / `scroll-target-group` are Chrome only);
 // that is `createTableOfContents` in ../internal/impl/table-of-contents.ts. There is no List or Item part: they
 // would be a `<ul>` and an `<li>` with nothing to add, and nesting is just a list inside an item.
-import {
-  Show,
-  action,
-  createContext,
-  createMemo,
-  createSignal,
-  latest,
-  useContext,
-  type Accessor,
-} from "solid-js";
+import { Show, action, createContext, createMemo, createSignal, useContext, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, mergePropsExcept, createRef } from "../../src/internal/impl/props.ts";
 import {
   targetId,

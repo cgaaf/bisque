@@ -1,6 +1,7 @@
 // Generated from src/toggle-group/toggle-group.rx: change that.
 
-import { action, createMemo, createSignal, latest, onFlush, untrack, useContext } from "solid-js";
+import { action, createMemo, createSignal, onFlush, untrack, useContext } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergePropsExcept, createSafeProps, guardProps } from "../../src/internal/impl/props.ts";
 import { createRovingFocus } from "../internal/dom.ts";
 import { createFields, createKeyTest } from "../../src/internal/impl/shared.ts";

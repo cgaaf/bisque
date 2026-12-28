@@ -4,13 +4,13 @@ import {
   action,
   createMemo,
   createSignal,
-  latest,
   omit,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, createId, createSafeProps, guardProps } from "../../src/internal/impl/props.ts";
 import { type ButtonProps, type PartProps } from "../types.tsx";
 import { button, gateButtonHandlers } from "../button/button.tsx";

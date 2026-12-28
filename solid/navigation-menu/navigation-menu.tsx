@@ -15,13 +15,13 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   omit,
   onFlush,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, mergePropsExcept, withoutHandlers, createId } from "../../src/internal/impl/props.ts";
 import { createHoverIntent } from "../../src/internal/impl/overlay.ts";
 import { createRovingFocus, staysInField } from "../internal/dom.ts";

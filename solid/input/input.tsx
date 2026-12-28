@@ -1,6 +1,7 @@
 // Generated from src/input/input.rx: change that.
 
-import { action, createMemo, latest, omit, onFlush, untrack, useContext } from "solid-js";
+import { action, createMemo, omit, onFlush, untrack, useContext } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps } from "../../src/internal/impl/props.ts";
 import { field } from "../field/context.tsx";
 import { fieldControl, type FieldControlProps } from "../field/control.tsx";

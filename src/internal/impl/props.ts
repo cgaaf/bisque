@@ -1,7 +1,8 @@
 // Prop helpers for parts. `.rx` spreads are last-wins, so a consumer's `onClick` or `ref` would replace a part's
 // own: `mergeProps` is what lets both run.
 
-import { $PROXY, latest, untrack, type Accessor } from "solid-js";
+import { $PROXY, untrack, type Accessor } from "solid-js";
+import { latest } from "./latest.ts";
 import { createErrorBoundary } from "solid-js/internal";
 import { createOwned } from "./shared.ts";
 import type { PartProps } from "./types.ts";

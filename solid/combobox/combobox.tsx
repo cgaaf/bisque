@@ -18,14 +18,13 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   onFlush,
   onSettled,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
-import { watch } from "../watch.ts";
+import { latest, watch } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,

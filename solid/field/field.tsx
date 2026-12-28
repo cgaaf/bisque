@@ -7,13 +7,12 @@ import {
   createContext,
   createMemo,
   createSignal,
-  latest,
   omit,
   untrack,
   useContext,
   type Accessor,
 } from "solid-js";
-import { watch } from "../watch.ts";
+import { latest, watch } from "../watch.ts";
 import { mergeProps, mergePropsExcept, createId } from "../../src/internal/impl/props.ts";
 import {
   createFieldValidation,

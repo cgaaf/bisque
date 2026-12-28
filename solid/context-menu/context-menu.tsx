@@ -8,16 +8,8 @@
 // is moved to the point the menu opens at, and the popup is anchored to it. The browser then places the popup
 // below and to the right of the point and flips it at the viewport's edges. The anchor is `position: fixed`, so
 // a transformed (or filtered, or `contain`ed) ancestor of the trigger area puts it in the wrong place.
-import {
-  action,
-  createContext,
-  createMemo,
-  createSignal,
-  latest,
-  omit,
-  useContext,
-  type Accessor,
-} from "solid-js";
+import { action, createContext, createMemo, createSignal, omit, useContext, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
 import {
   MenuRoot,
   MenuPopup,

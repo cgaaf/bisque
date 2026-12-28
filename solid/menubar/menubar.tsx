@@ -4,7 +4,8 @@
 // ../menu/menu.rx: inside a MenubarRoot they become one composite. The triggers are one Tab stop moved through
 // with the arrow keys, at most one menu is open, ArrowLeft and ArrowRight in an open menu move to the
 // neighbouring one, and while one is open, hovering another trigger opens that one instead.
-import { action, createMemo, createSignal, latest } from "solid-js";
+import { action, createMemo, createSignal } from "solid-js";
+import { latest } from "../watch.ts";
 import { menubar } from "../menu/menu.tsx";
 import { mergePropsExcept } from "../../src/internal/impl/props.ts";
 import { createRovingFocus } from "../internal/dom.ts";

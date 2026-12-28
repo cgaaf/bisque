@@ -1,7 +1,7 @@
 // Generated from src/meter/meter.rx: change that.
 
-import { action, createContext, createMemo, createSignal, latest, useContext, type Accessor } from "solid-js";
-import { watch } from "../watch.ts";
+import { action, createContext, createMemo, createSignal, useContext, type Accessor } from "solid-js";
+import { latest, watch } from "../watch.ts";
 import { mergeProps, mergePropsExcept, createId } from "../../src/internal/impl/props.ts";
 import { rangeValue } from "../../src/internal/impl/range-format.ts";
 import { type DivProps, type SpanProps, type PartProps } from "../types.tsx";

@@ -24,16 +24,8 @@
 // range is two roots inside the picker's own `role="group"`, each with its own `aria-label` ("Start date", "End
 // date"); each root is a group of its own. The props functions (`dateFieldRoot`, `dateFieldInput`,
 // `dateFieldSegment`) put the behaviour on any element.
-import {
-  Show,
-  action,
-  createContext,
-  createMemo,
-  createSignal,
-  latest,
-  useContext,
-  type Accessor,
-} from "solid-js";
+import { Show, action, createContext, createMemo, createSignal, useContext, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
 import {
   mergeProps,
   mergePropsExcept,

@@ -1,7 +1,7 @@
 // Generated from src/form/form.rx: change that.
 
-import { action, createContext, createMemo, createSignal, latest, type Accessor } from "solid-js";
-import { watch } from "../watch.ts";
+import { action, createContext, createMemo, createSignal, type Accessor } from "solid-js";
+import { latest, watch } from "../watch.ts";
 import { mergePropsExcept, createRef } from "../../src/internal/impl/props.ts";
 import {
   createFormRegistry,

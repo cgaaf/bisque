@@ -1,15 +1,7 @@
 // Generated from src/scroll-area/scroll-area.rx: change that.
 
-import {
-  Show,
-  action,
-  createContext,
-  createMemo,
-  createSignal,
-  latest,
-  useContext,
-  type Accessor,
-} from "solid-js";
+import { Show, action, createContext, createMemo, createSignal, useContext, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, mergePropsExcept } from "../../src/internal/impl/props.ts";
 import {
   createScrollMetrics,

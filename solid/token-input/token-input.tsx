@@ -5,7 +5,8 @@
 //
 // The value is text, with each token written as `[@Ada Lovelace](mention:ada)`: what a form sends, what is copied, and
 // what `parseTokens` in ../internal/token-input.js reads. A hidden <textarea> holds it for the form and the field.
-import { action, createMemo, createSignal, latest, omit, onFlush, untrack, useContext } from "solid-js";
+import { action, createMemo, createSignal, omit, onFlush, untrack, useContext } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, createRef } from "../../src/internal/impl/props.ts";
 import { createTokenInput } from "../../src/internal/impl/token-input.ts";
 import { submitByKey, setInputValue } from "../../src/internal/impl/field.ts";

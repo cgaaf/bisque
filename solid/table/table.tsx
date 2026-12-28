@@ -22,7 +22,8 @@
 //
 // Never put a table, row or column in a `source` or a keyed equation: both wrap it in a store, which breaks it.
 // The data and the state (`rows`, `state`) are fine there.
-import { For, Show, action, createMemo, createSignal, latest, omit, type Accessor } from "solid-js";
+import { For, Show, action, createMemo, createSignal, omit, type Accessor } from "solid-js";
+import { latest } from "../watch.ts";
 import { mergeProps, createRef } from "../../src/internal/impl/props.ts";
 import {
   dragColumn,
