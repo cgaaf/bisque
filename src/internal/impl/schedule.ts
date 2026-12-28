@@ -634,7 +634,13 @@ export function createSchedule(input: Accessor<ScheduleOptions>): Schedule {
       if (before !== 0 && before === after && carried === after) return;
       gone.add(key);
       const by = was.top - is.top - less;
-      if (Math.abs(by) >= 0.1) move(target, [{ translate: `0 ${by}px` }, { translate: "0 0" }]);
+      if (Math.abs(by) >= 0.1)
+        // Nothing here has a `flood-opacity` to show. But for its sake Chrome draws the move with the page, in step with
+        // the heights below: alone, the move goes on while the page is busy, and leaves gaps.
+        move(target, [
+          { translate: `0 ${by}px`, floodOpacity: 0 },
+          { translate: "0 0", floodOpacity: 1 },
+        ]);
       return is.height - was.height;
     };
     for (const line of element!.children) {
