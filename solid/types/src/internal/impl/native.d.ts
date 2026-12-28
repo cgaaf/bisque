@@ -10,6 +10,11 @@ import { type Accessor } from "solid-js";
  * `@starting-style`. Returns a function that abandons the exit (the element was reopened).
  */
 export declare function animateOut(element: HTMLElement, done: () => void): () => void;
+/**
+ * Calls `then` once `el` is in the page, at once if it is. The effects of content that a `Loading` holds back run
+ * before the content is attached, and the browser opens nothing that isn't. Returns a function that stops waiting.
+ */
+export declare function whenConnected(el: HTMLElement, then: () => void): () => void;
 export type DialogCloseReason = "escape-key" | "outside-press" | "close";
 /**
  * Keeps a `<dialog>` in step with `open`: `showModal()` (or `show()` when not `modal`) to open, and `close()`

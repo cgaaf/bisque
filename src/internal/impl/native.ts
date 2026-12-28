@@ -39,6 +39,22 @@ export function animateOut(element: HTMLElement, done: () => void): () => void {
   };
 }
 
+/**
+ * Calls `then` once `el` is in the page, at once if it is. The effects of content that a `Loading` holds back run
+ * before the content is attached, and the browser opens nothing that isn't. Returns a function that stops waiting.
+ */
+export function whenConnected(el: HTMLElement, then: () => void): () => void {
+  // `document`: an element that hasn't been attached yet belongs to its template's.
+  const attached = new MutationObserver(() => {
+    if (!el.isConnected) return;
+    attached.disconnect();
+    then();
+  });
+  if (el.isConnected) then();
+  else attached.observe(document, { childList: true, subtree: true });
+  return () => attached.disconnect();
+}
+
 const shown = (el: HTMLElement) => el.matches(":popover-open");
 
 export type DialogCloseReason = "escape-key" | "outside-press" | "close";
@@ -205,6 +221,7 @@ export function createNativeDialog(
       if (!el) return;
       if (isOpen) {
         result = undefined;
+        if (!el.isConnected) return whenConnected(el, present);
         if (untrack(built)) present();
         else queueMicrotask(present);
         return;
@@ -306,6 +323,7 @@ export function createNativePopover(
     },
     ([el, isOpen]) => {
       if (!el) return;
+      if (isOpen && !el.isConnected) return whenConnected(el, present);
       if (!isOpen || untrack(built)) sync(el);
       else queueMicrotask(present);
     },
