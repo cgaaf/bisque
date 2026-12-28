@@ -86,3 +86,34 @@ test("a popover opens once it is in the page, unless it closed before", async ()
   await expect.poll(() => stays.matches(":popover-open")).toBe(true);
   expect(closes.matches(":popover-open")).toBe(false);
 });
+
+test("a tooltip opens when a menu that closes gives focus back to what it is for", async () => {
+  document.body.innerHTML = `<button>Actions</button><div popover="auto"><button>One</button></div><div popover="manual"></div>`;
+  const [trigger, menu, tip] = document.body.children as unknown as HTMLElement[];
+  const [open, setOpen] = createSignal(false);
+  own(() => {
+    createNativePopover(
+      () => tip,
+      open,
+      none,
+      () => {},
+    );
+  });
+  flush();
+  trigger.addEventListener("focus", () => {
+    setOpen(true);
+    flush();
+  });
+  trigger.addEventListener("blur", () => {
+    setOpen(false);
+    flush();
+  });
+  trigger.focus();
+  await expect.poll(() => tip.matches(":popover-open")).toBe(true);
+  menu.showPopover();
+  menu.querySelector("button")!.focus();
+  await expect.poll(() => tip.matches(":popover-open")).toBe(false);
+  // The browser gives focus back in the middle of hiding it.
+  menu.hidePopover();
+  await expect.poll(() => tip.matches(":popover-open")).toBe(true);
+});
