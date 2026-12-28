@@ -96,6 +96,18 @@ test("animates its height in from 0 to the measured size", async () => {
   expect(panel.getBoundingClientRect().height).toBe(120);
 });
 
+test("an animation in it that never ends isn't waited for", async () => {
+  const { getByTestId, getByText, user } = mount(basic);
+  const root = details(getByTestId("uncontrolled"));
+  const panel = getByTestId("panel");
+  panel.firstElementChild!.animate({ rotate: ["0turn", "1turn"] }, { duration: 500, iterations: Infinity });
+  const trigger = summary(getByText, "Toggle");
+  await user.click(trigger);
+  await expect.poll(() => panel.style.getPropertyValue("--collapsible-panel-height")).toBe("auto");
+  await user.click(trigger);
+  await expect.poll(() => root.open).toBe(false);
+});
+
 test("a controlled disclosure follows its owner, not the summary", async () => {
   const { getByRole, getByTestId, getByText, user } = mount(basic);
   const root = details(getByTestId("controlled"));

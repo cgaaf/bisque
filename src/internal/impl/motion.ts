@@ -5,12 +5,11 @@
 // needs no layout; the container goes to its new height with them. What was taken out is put back, out of the flow and
 // inert, until its exit animation has ended.
 import { createEffect, createMemo, onCleanup, type Accessor } from "solid-js";
+import { finite } from "./animations.ts";
 
 const seconds = (text: string) => Number.parseFloat(text) * (text.endsWith("ms") ? 1 : 1000) || 0;
 /** The first of a list such as `ease, cubic-bezier(0, 0, 1, 1)`. */
 const firstOf = (list: string) => /^(?:[^,(]|\([^)]*\))+/.exec(list)?.[0] ?? "ease";
-const finite = (element: Element, options?: GetAnimationsOptions) =>
-  element.getAnimations(options).filter((each) => each.effect?.getComputedTiming().endTime !== Infinity);
 /** Its own animations have ended, or were called off. One that never ends isn't waited for. */
 const ended = (element: Element) =>
   Promise.allSettled(finite(element).map((animation) => animation.finished));

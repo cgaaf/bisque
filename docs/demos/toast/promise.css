@@ -84,10 +84,6 @@
   .Icon[data-type="loading"] {
     border: 2px solid light-dark(#d4d4dc, #3a3a43);
     border-top-color: light-dark(#18181b, #f4f4f5);
-  }
-
-  /* A closing toast waits for its animations to end, and an endless one never does: stop it on the way out. */
-  .Toast:not([data-ending-style]) .Icon[data-type="loading"] {
     animation: toast-promise-spin 700ms linear infinite;
   }
 

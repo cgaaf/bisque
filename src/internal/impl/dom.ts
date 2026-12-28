@@ -2,6 +2,7 @@
 // Each `create*` is a Solid primitive: called once by a component, it owns its effects and cleans them up with
 // the component. `../dom.d.rx` declares how `.rx` may call them, through the `../dom.js` facade.
 import { createEffect, createMemo, createSignal, untrack, type Accessor } from "solid-js";
+import { afterAnimations } from "./animations.ts";
 
 type MaybeElement = HTMLElement | undefined;
 
@@ -94,9 +95,7 @@ export function createPresence(
       };
       // The ending attribute has to reach the DOM before the animations it starts can be found.
       const cancelFrame = nextFrame(() => {
-        const running = el?.getAnimations?.({ subtree: true }) ?? [];
-        if (running.length === 0) finish();
-        else void Promise.allSettled(running.map((animation) => animation.finished)).then(finish);
+        afterAnimations(el, finish);
       });
       return () => {
         cancelled = true;
