@@ -1,0 +1,4 @@
+// How .rx may use ./prompt-input.js (implemented in ./impl/prompt-input.ts).
+// One declaration per line: scripts/gen-dts.mjs turns this file into ./prompt-input.d.ts.
+export pure fn createSending(): [ref boolean, (send: (text: string) => unknown, text: string, onError: (error: unknown) => void) => void] instantiates
+export pure fn createTouchScreen(): ref boolean instantiates

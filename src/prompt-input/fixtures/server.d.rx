@@ -1,0 +1,2 @@
+// How the fixture calls ./server.js. One declaration per line: scripts/gen-dts.mjs writes ./server.d.ts.
+export pure fn createServer(): { receive: (text: string) => Promise<void>; answer: () => void; fail: () => void }

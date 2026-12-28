@@ -1,0 +1,28 @@
+import { ConversationRoot, ConversationViewport, ConversationTurn, ConversationScrollButton } from "../../../src/conversation/conversation.rx"
+
+type Turn = { question: string; answer: string[] }
+
+export component ConversationHero() {
+  talk: Turn[] = [
+    { question: "Why is the sea salty?", answer: ["Rain wears salt out of rock, and rivers carry it down.", "The sun takes the water back up and leaves the salt behind. It has been going on for billions of years."] },
+    { question: "Is every sea as salty?", answer: ["No. The Baltic has about a fifth of the salt of the Atlantic, because many rivers run into it and little water evaporates.", "The Red Sea has more than the Atlantic, for the opposite reason."] },
+    { question: "Can I float in the Dead Sea?", answer: ["Yes, and it is hard not to. It has nearly ten times the salt of the ocean, so it is much heavier than you are.", "Keep your eyes out of it."] },
+    { question: "Where does the salt go?", answer: ["Some of it ends up in the sea floor, and some in thick beds of rock where a sea has dried up.", "That rock is where much table salt comes from."] },
+  ]
+  source asked := 2
+  next = talk[asked]?.question
+  <div class="ConversationHero">
+    <ConversationRoot class="Conversation">
+      <ConversationViewport class="Viewport" aria-label="Questions about the sea">
+        {for turn in talk.slice(0, asked) {
+          <ConversationTurn class="Turn">
+            <p class="Question">{turn.question}</p>
+            {for paragraph in turn.answer { <p>{paragraph}</p> }}
+          </ConversationTurn>
+        }}
+      </ConversationViewport>
+      <ConversationScrollButton class="ToEnd">Go to the end</ConversationScrollButton>
+    </ConversationRoot>
+    <button class="Ask" type="button" disabled={next == undefined} onClick={() => { asked := asked + 1 }}>{next ?? "That was all"}</button>
+  </div>
+}

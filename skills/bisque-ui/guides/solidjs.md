@@ -45,16 +45,17 @@ export function DeleteProject() {
 
 ## Reading an `.rx` example as SolidJS
 
-| `.rx`                                          | SolidJS                                                        |
-| ---------------------------------------------- | -------------------------------------------------------------- |
-| `source open := false`, `open := true`         | `const [open, setOpen] = createSignal(false)`, `setOpen(true)` |
-| `total = price * count`                        | `const total = createMemo(() => price() * count())`            |
-| `open={open}`                                  | `open={open()}`                                                |
-| `table = createTable({ rows: rows, … })`       | `const table = createTable(() => ({ rows: rows(), … }))`       |
-| `{...dialogTrigger(c)}`                        | `const trigger = dialogTrigger(c)`, then `{...trigger()}`      |
-| `c = use dialog`                               | `const c = useContext(dialog)`, read as `c().open`             |
-| `action save() { … }`                          | `const save = action(function* () { … })`                      |
-| `{if x { … }}`, `{for x in xs key x.id { … }}` | `<Show>`, `<For>`                                              |
+| `.rx`                                          | SolidJS                                                                    |
+| ---------------------------------------------- | -------------------------------------------------------------------------- |
+| `source open := false`, `open := true`         | `const [open, setOpen] = createSignal(false)`, `setOpen(true)`             |
+| `total = price * count`                        | `const total = createMemo(() => price() * count())`                        |
+| `open={open}`                                  | `open={open()}`                                                            |
+| `table = createTable({ rows: rows, … })`       | `const table = createTable(() => ({ rows: rows(), … }))`                   |
+| `{...dialogTrigger(c)}`                        | `const trigger = dialogTrigger(c)`, then `{...trigger()}`                  |
+| `c = use dialog`                               | `const c = useContext(dialog)`, read as `c().open`                         |
+| `action save() { … }`                          | `const save = action(function* () { … })`                                  |
+| `rows key id = rowsOf(answer)`                 | `const rows = createProjection(() => rowsOf(answer()), [], { key: "id" })` |
+| `{if x { … }}`, `{for x in xs key x.id { … }}` | `<Show>`, `<For>`                                                          |
 
 A function takes a function for each argument that may change, and gives one back: its types say which. Don't call it with a
 value that was read already, or it won't follow the changes.

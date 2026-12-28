@@ -1,0 +1,83 @@
+.ConversationHero {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 24rem);
+
+  .Conversation {
+    position: relative;
+  }
+
+  /* What scrolls needs a height. */
+  .Viewport {
+    height: 18rem;
+    padding: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid light-dark(#e4e4e8, #2a2a31);
+    border-radius: 0.75rem;
+    background: light-dark(#fff, #1c1c21);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .Turn {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0.75rem;
+  }
+
+  .Turn + .Turn {
+    margin-top: 1.5rem;
+  }
+
+  .Turn p {
+    margin: 0;
+  }
+
+  .Turn .Question {
+    align-self: end;
+    max-width: 85%;
+    padding: 0.5rem 0.875rem;
+    border-radius: 1rem;
+    background: light-dark(#eef1fd, #252b40);
+  }
+
+  /* The last question that was asked comes in. The first ones are there. */
+  .Turn[data-current] {
+    transition: opacity 300ms;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .ToEnd {
+    position: absolute;
+    bottom: 0.75rem;
+    inset-inline: 0;
+    margin-inline: auto;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  }
+
+  :is(.Ask, .ToEnd):not([hidden]) {
+    width: fit-content;
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    border: 1px solid light-dark(#d4d4dc, #3a3a43);
+    border-radius: 0.5rem;
+    background: light-dark(#fff, #1c1c21);
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  .Ask:disabled {
+    opacity: 0.5;
+  }
+
+  :is(.Ask, .ToEnd, .Viewport):focus-visible {
+    outline: 2px solid light-dark(#2f5bea, #8eabff);
+    outline-offset: 2px;
+  }
+}

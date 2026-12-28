@@ -1,0 +1,11 @@
+source asked := 0
+
+// All new objects each time it is asked for.
+turns key id = await loadConversation(asked) -> []
+
+{for turn in turns {
+  <ConversationTurn>
+    <p>{turn.question}</p>
+    {for part in turn.parts { <Part part={part} /> }}
+  </ConversationTurn>
+}}

@@ -1,0 +1,185 @@
+{
+  "family": "prompt-input",
+  "parts": [
+    {
+      "name": "PromptInputRoot",
+      "type": "PromptInputRootProps",
+      "element": "form",
+      "description": "The form. It holds the text, sends it, and puts it back if that fails.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text. Pass it with `onValueChange` to control it."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": "\"\"",
+          "required": false,
+          "description": "The text at first, when it isn't controlled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": "Called with the text when it changes, also when it is sent and the field is emptied."
+        },
+        {
+          "name": "onSend",
+          "type": "(text: string) => void | Promise<void>",
+          "default": null,
+          "required": false,
+          "description": "Called with the text, without space around it, when a person sends it. Return a promise, or be an action that awaits, and nothing more can be sent until it ends. If it rejects, the text is back in the field, before what was typed since."
+        },
+        {
+          "name": "onSendError",
+          "type": "(error: unknown) => void",
+          "default": null,
+          "required": false,
+          "description": "Called when `onSend` throws or its promise rejects. Without it the failure is reported to the page as an uncaught error."
+        },
+        {
+          "name": "replying",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "A reply is being written. The next text can be typed, and is sent once this is false."
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "default": null,
+          "required": false,
+          "description": "Stops the reply. With it the button is a stop button while `replying`."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "Nothing can be typed or sent."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present when it is disabled."
+        },
+        {
+          "name": "data-replying",
+          "description": "Present while a reply is written."
+        },
+        {
+          "name": "data-sending",
+          "description": "Present while the text is on its way."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "PromptInputField",
+      "type": null,
+      "element": "textarea",
+      "description": "The text, a Textarea. Enter sends it and Shift+Enter starts a new line; on a touch screen Enter starts a new line. `field-sizing: content` makes it as high as its text.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "default": null,
+          "required": false,
+          "description": "The text at first, when the textarea isn't controlled, and what a form reset puts back."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "submitShortcut",
+          "type": "\"enter\" | \"mod+enter\"",
+          "default": null,
+          "required": false,
+          "description": "Which keys submit the textarea's form: \"enter\", with Shift+Enter for a new line, or \"mod+enter\" (Command or Control with Enter), with Enter for a new line. Without it Enter always starts a new line."
+        }
+      ],
+      "dataAttributes": [
+        {
+          "name": "data-dirty",
+          "description": "Present once the field's value has changed."
+        },
+        {
+          "name": "data-disabled",
+          "description": "Present when the part is disabled."
+        },
+        {
+          "name": "data-filled",
+          "description": "Present when the field has a value."
+        },
+        {
+          "name": "data-focused",
+          "description": "Present while the field has focus."
+        },
+        {
+          "name": "data-invalid",
+          "description": "Present when the field is invalid."
+        },
+        {
+          "name": "data-touched",
+          "description": "Present once the field has been focused and left."
+        },
+        {
+          "name": "data-valid",
+          "description": "Present when the field is valid."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "PromptInputSend",
+      "type": "ButtonProps",
+      "element": "button",
+      "description": "Sends the text, and stops the reply while one is written. Name it for each. It keeps the focus when there is nothing to send: it has `aria-disabled`, not `disabled`.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-disabled",
+          "description": "Present while a press does nothing: there is no text, the last one is on its way, or a reply can't be stopped."
+        },
+        {
+          "name": "data-replying",
+          "description": "Present while it stops the reply."
+        }
+      ],
+      "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "promptInputSend",
+      "params": "c: PromptInputContext",
+      "file": "prompt-input/prompt-input.rx",
+      "description": "Spread on a <button> in the form.",
+      "contexts": [
+        {
+          "name": "promptInput",
+          "type": "PromptInputContext",
+          "file": "prompt-input/prompt-input.rx"
+        }
+      ],
+      "types": []
+    }
+  ]
+}

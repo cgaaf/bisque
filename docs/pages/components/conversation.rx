@@ -1,0 +1,59 @@
+import { DocsPage, Demo, Code, ApiReference } from "../../shell.rx"
+import { href } from "../../lib/site.js"
+import { ConversationHero } from "../../demos/conversation/hero.rx"
+
+export default component Page() {
+  <DocsPage title="Conversation" subtitle="Messages that can be read while the last one is still being written.">
+    <Demo source="conversation/hero"><ConversationHero /></Demo>
+
+    <h2 id="anatomy">Anatomy</h2>
+    <p>
+      A turn is a question and all that answers it. The turns are the viewport's direct children, and the viewport needs a
+      height, an <code>overflow</code> and a name.
+    </p>
+    <Code file="conversation/anatomy.rx.txt" />
+
+    <h2 id="platform">What the browser does</h2>
+    <p>
+      The browser scrolls, and its scroll anchoring holds what is read in place when something above it changes. The
+      viewport is a <code>log</code>, which a screen reader follows. The library decides where the view goes.
+    </p>
+    <ul>
+      <li>It opens at its end, and so does another conversation that takes its place.</li>
+      <li>A new turn goes to the top, with an empty view below it. The reply grows down into that, and nothing moves while it is read.</li>
+      <li>From then on it is the reader's. Nothing follows the reply down, and the button goes to its end.</li>
+    </ul>
+
+    <h2 id="examples">Examples</h2>
+
+    <h3 id="writing">While a reply is written</h3>
+    <p>
+      Set <code>busy</code> on the viewport until the reply is done. A screen reader then reads it once and whole, and not
+      each time it has grown. Say what is going on in a <code>{"role=\"status\""}</code> of its own.
+    </p>
+
+    <h3 id="keyed">Asking for the conversation again</h3>
+    <p>
+      A reply may come in pieces, or the page may ask its server for the whole conversation every half second. Give the turns
+      a key and all that hasn't changed stays in the page: a selection, a video that plays, an open panel. The key covers
+      the lists inside each turn too.
+    </p>
+    <Code file="conversation/keyed.rx.txt" />
+    <p>
+      The list has to be computed from what the server sent. Kept in a <code>source</code> on its way, each answer makes
+      every row again. In SolidJS, make the list with <code>createProjection</code> and its <code>key</code>.
+    </p>
+    <p>
+      What a person writes goes in a <a href={href("components/prompt-input")}>Prompt Input</a>.
+    </p>
+
+    <h3 id="current">The turn that was added</h3>
+    <p>
+      It has <code>data-current</code>, and is at least as high as the view. A turn that was there from the start doesn't, so
+      an entrance that is styled on it plays for new questions alone.
+    </p>
+
+    <h2 id="api-reference">API reference</h2>
+    <ApiReference family="conversation" />
+  </DocsPage>
+}

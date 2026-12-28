@@ -1,0 +1,89 @@
+{
+  "family": "conversation",
+  "parts": [
+    {
+      "name": "ConversationRoot",
+      "type": "DivProps",
+      "element": "div",
+      "description": "Holds the viewport, and what lies over it.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-at-end",
+          "description": "Present while the end is in view."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ConversationViewport",
+      "type": "ConversationViewportProps",
+      "element": "div",
+      "description": "What scrolls: a `log`, which a keyboard reaches. Give it a height, an `overflow` and an `aria-label`. The turns are its direct children.",
+      "props": [
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false,
+          "description": "A reply is being written: a screen reader waits, and reads it when it is done."
+        }
+      ],
+      "dataAttributes": [],
+      "cssVariables": []
+    },
+    {
+      "name": "ConversationTurn",
+      "type": "DivProps",
+      "element": "div",
+      "description": "What a person asked and all that answers it. One that is added goes to the top of the view, with room below it for the reply.",
+      "props": [],
+      "dataAttributes": [
+        {
+          "name": "data-current",
+          "description": "Present on the turn that was added last. It is at least as high as the view."
+        }
+      ],
+      "cssVariables": []
+    },
+    {
+      "name": "ConversationScrollButton",
+      "type": "ButtonProps",
+      "element": "button",
+      "description": "Goes to the end. It is hidden while the end is in view.",
+      "props": [],
+      "dataAttributes": [],
+      "cssVariables": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "conversationTurn",
+      "params": "c: ConversationContext",
+      "file": "conversation/conversation.rx",
+      "description": "Spread on the element that holds what a person asked and all that answers it.",
+      "contexts": [
+        {
+          "name": "conversation",
+          "type": "ConversationContext",
+          "file": "conversation/conversation.rx"
+        }
+      ],
+      "types": []
+    },
+    {
+      "name": "conversationScrollButton",
+      "params": "c: ConversationContext",
+      "file": "conversation/conversation.rx",
+      "description": "",
+      "contexts": [
+        {
+          "name": "conversation",
+          "type": "ConversationContext",
+          "file": "conversation/conversation.rx"
+        }
+      ],
+      "types": []
+    }
+  ]
+}

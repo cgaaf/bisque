@@ -1,0 +1,161 @@
+// What a person writes to an assistant. It is a <form> with a <textarea> that grows with its text (`field-sizing: content`),
+// and one button, which sends and then stops the reply. The browser submits, and the library adds the keys, the state
+// of the one button, and what happens to the text: it leaves the field when it is sent and comes back if that fails.
+import { mergeProps, mergePropsExcept, createRef } from "../internal/props.js"
+import { focusElement } from "../internal/dom.js"
+import { reportFailure } from "../internal/field.js"
+import { createFields } from "../internal/shared.js"
+import { createSending, createTouchScreen } from "../internal/prompt-input.js"
+import { Textarea, TextareaComponentProps } from "../textarea/textarea.rx"
+import { ButtonProps, FormProps, PartProps } from "../types.rx"
+
+export type PromptInputContext = {
+  value: string
+  setValue: (value: string) => void
+  // A reply is being written: the button stops it.
+  replying: boolean
+  // The text is on its way.
+  sending: boolean
+  disabled: boolean
+  // Whether a press of the button does something.
+  ready: boolean
+  // Enter is a new line, because the keyboard on the screen has no Shift+Enter.
+  touch: boolean
+  stop: () => void
+  setField: (element: HTMLElement) => void
+}
+
+export context promptInput: lane PromptInputContext
+
+export type PromptInputRootProps = {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  // Called with the text, without space around it, when a person sends it. The field is empty by then. Return a promise,
+  // or be an action that awaits, and nothing more can be sent until it ends. If it rejects, the text is back in the
+  // field, before what was typed since.
+  onSend?: (text: string) => void | Promise<void>
+  // Called when `onSend` throws or its promise rejects. Without it the failure is reported to the page as an uncaught error.
+  onSendError?: (error: unknown) => void
+  // A reply is being written. The next text can be typed, and is sent once this is false. Default: false.
+  replying?: boolean
+  // Stops the reply. With it the button is a stop button while `replying`.
+  onStop?: () => void
+  disabled?: boolean
+} & Omit<FormProps, "onSubmit">
+
+export component PromptInputRoot(props: PromptInputRootProps) {
+  source uncontrolled := peek(props.defaultValue ?? "")
+  source field: HTMLElement | undefined := undefined
+  value = props.value ?? uncontrolled
+  isDisabled = latest props.disabled ?? false
+  isReplying = latest props.replying ?? false
+  canStop = latest props.onStop != undefined
+  touch = createTouchScreen()
+  [sending, start] = createSending()
+  ready = !isDisabled && (isReplying ? canStop : !sending && value.trim() != "")
+
+  action setValue(next: string) {
+    uncontrolled := next
+    if (props.onValueChange) {
+      let report = props.onValueChange
+      onFlush(() => { report(next) })
+    }
+  }
+  action setField(element: HTMLElement) { field := element }
+  action stop() {
+    if (props.onStop) {
+      let handler = props.onStop
+      onFlush(() => { handler() })
+    }
+  }
+
+  action submit(event: SubmitEvent) {
+    event.preventDefault()
+    let text = value.trim()
+    // The keyboard of a touch screen is left to close, which makes room for the reply.
+    if (!touch) { focusElement(field) }
+    if (!ready || isReplying) { return }
+    setValue("")
+    if (props.onSend) { start(props.onSend, text, (error) => { failed(text, error) }) }
+  }
+  action failed(text: string, error: unknown) {
+    setValue(value == "" ? text : `${text}\n${value}`)
+    if (props.onSendError) { props.onSendError(error) } else { reportFailure(error) }
+  }
+
+  {if true {
+    shared: PromptInputContext = createFields({
+      value: value,
+      setValue: setValue,
+      replying: isReplying,
+      sending: sending,
+      disabled: isDisabled,
+      ready: ready,
+      touch: touch,
+      stop: stop,
+      setField: setField,
+    })
+    provide promptInput = shared
+
+    { children } = props
+    own = {
+      "data-replying": isReplying ? "" : undefined,
+      "data-sending": sending ? "" : undefined,
+      "data-disabled": isDisabled ? "" : undefined,
+      onSubmit: submit,
+    }
+    merged = latest mergePropsExcept(own, props, ["value", "defaultValue", "onValueChange", "onSend", "onSendError", "replying", "onStop", "disabled"])
+    <form {...merged}>{children}</form>
+  }}
+}
+
+// The text. Enter sends it and Shift+Enter starts a new line. On a touch screen, whose keyboard has no Shift+Enter, Enter
+// starts a new line and the button sends.
+export component PromptInputField(props: Omit<TextareaComponentProps, "value" | "defaultValue" | "onValueChange">) {
+  c = use promptInput
+  action writeField(element: HTMLElement) { c.setField(element) }
+  setElement = createRef(writeField)
+  own = {
+    rows: 1,
+    enterkeyhint: c.touch ? "enter" : "send",
+    submitShortcut: c.touch ? "mod+enter" : "enter",
+    ref: setElement,
+  }
+  merged = latest mergeProps(own, props)
+  <Textarea {...merged} value={c.value} onValueChange={c.setValue} disabled={c.disabled || props.disabled == true} />
+}
+
+// Spread on a <button> in the form.
+export fn promptInputSend(ref c: PromptInputContext): PartProps {
+  isReplying = c.replying
+  isReady = c.ready
+  isSending = c.sending
+  action press(event: MouseEvent) {
+    if (!c.replying) { return }
+    // Once the app has stopped the reply the button is a submit button again, before the browser acts on this press.
+    event.preventDefault()
+    // The second press of a double click on Send would stop the reply that the first one asked for.
+    if (c.ready && event.detail < 2) { c.stop() }
+  }
+  {
+    // Enter in the field presses the form's submit button, and mustn't stop a reply.
+    type: isReplying ? "button" : "submit",
+    // It keeps the focus while there is nothing to send, as it does from Send to Stop.
+    "aria-disabled": isReady ? undefined : "true",
+    "aria-busy": isSending ? "true" : undefined,
+    "data-disabled": isReady ? undefined : "",
+    "data-replying": isReplying ? "" : undefined,
+    onClick: press,
+  }
+}
+
+// Sends the text, and stops the reply while one is written. It is one button, so what has the focus stays. Give it a name
+// for each: read `replying` from the app, or from the context.
+export component PromptInputSend(props: ButtonProps) {
+  c = use promptInput
+  own = promptInputSend(c)
+  { children } = props
+  merged = latest mergeProps(own, props)
+  <button {...merged}>{children}</button>
+}

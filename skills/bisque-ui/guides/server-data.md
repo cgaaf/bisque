@@ -59,3 +59,6 @@ searching = results == null || pending? results
 - A source written before an `await` in an action is held until the action ends, and so is a prop computed from
   it; a few parts then wait for your request. Write with `guess`, or clear messages in `onFlush`, so the change
   shows at once.
+- A list that is asked for again and again (a reply being written, a job's progress) keeps its rows, and the lists in
+  them, with a key: `turns key id = await loadTurns(asked) -> []`. A video goes on playing and a selection stays. Compute
+  it straight from the answer: through a `source`, every row is new each time.

@@ -19,6 +19,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Combobox | An input that filters a list of options to choose from. | [combobox.md](combobox.md) |
 | Command | A search field over a list of actions, on its own or as a command palette. | [command.md](command.md) |
 | Context Menu | A menu that opens at the pointer on a right-click or a long press. | [context-menu.md](context-menu.md) |
+| Conversation | Messages that can be read while the last one is still being written. | [conversation.md](conversation.md) |
 | Date Field | A date typed or stepped one segment at a time, in the locale's order. | [date-field.md](date-field.md) |
 | Date Picker | A date field with a calendar in a popup, behind one value. | [date-picker.md](date-picker.md) |
 | Date Range Picker | Two date fields with a range calendar in a popup, behind one range. | [date-range-picker.md](date-range-picker.md) |
@@ -44,6 +45,7 @@ Import a family's parts from `<copy>/<family>/<family>.rx`. Read the family's ow
 | Popover | An accessible popup anchored to a button. | [popover.md](popover.md) |
 | Preview Card | A card that previews what a link points to while the link is hovered or focused. | [preview-card.md](preview-card.md) |
 | Progress | Shows how far a task that takes a while has got. | [progress.md](progress.md) |
+| Prompt Input | What a person writes to an assistant: a field that grows, and one button that sends and then stops the reply. | [prompt-input.md](prompt-input.md) |
 | Question | A multiple-choice question with one answer or several, for a survey or a quiz. | [question.md](question.md) |
 | Radio | A set of native radios of which one is checked. | [radio.md](radio.md) |
 | Rating | A score picked from a row of stars, whole or half. | [rating.md](rating.md) |
