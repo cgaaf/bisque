@@ -44,15 +44,14 @@ export function animateOut(element: HTMLElement, done: () => void): () => void {
  * before the content is attached, and the browser opens nothing that isn't. Returns a function that stops waiting.
  */
 export function whenConnected(el: HTMLElement, then: () => void): () => void {
-  // `document`: an element that hasn't been attached yet belongs to its template's.
-  const attached = new MutationObserver(() => {
-    if (!el.isConnected) return;
-    attached.disconnect();
-    then();
-  });
-  if (el.isConnected) then();
-  else attached.observe(document, { childList: true, subtree: true });
-  return () => attached.disconnect();
+  let cancel = () => {};
+  // Looked at in each frame, ahead of its paint: nothing tells of an attachment inside a shadow root.
+  const look = () => {
+    if (el.isConnected) then();
+    else cancel = nextFrame(look);
+  };
+  look();
+  return () => cancel?.();
 }
 
 const shown = (el: HTMLElement) => el.matches(":popover-open");

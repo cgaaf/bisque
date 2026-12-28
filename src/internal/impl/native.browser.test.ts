@@ -33,6 +33,18 @@ test("the toast layer is shown once it is in the page", async () => {
   await expect.poll(() => el.matches(":popover-open")).toBe(true);
 });
 
+test("so it is in a shadow root", async () => {
+  const el = held(`<div popover="manual"></div>`);
+  const host = document.createElement("div");
+  const root = host.attachShadow({ mode: "open" });
+  document.body.append(host);
+  own(() => createToastLayer(() => el));
+  flush();
+  await new Promise(requestAnimationFrame);
+  root.append(el);
+  await expect.poll(() => el.matches(":popover-open")).toBe(true);
+});
+
 test("a dialog that starts open opens once it is in the page", async () => {
   const el = held(`<dialog></dialog>`) as HTMLDialogElement;
   own(() => {
